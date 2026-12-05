@@ -257,7 +257,7 @@ private fun SurahIndexView(
             item {
                 ArabicSectionHeader(
                     title = "المُصْحَفُ وَالتَّدَبُّر",
-                    subtitle = "تلاوة خاشعة، تحكم مرن بالسرعة، وتفسير ميسر",
+                    subtitle = "نص عثماني كامل؛ التفسير الميسّر متاح لبعض المواضع فقط",
                     trailing = {
                         AmbientSoundControlPill(
                             soundState = ambientSoundState,

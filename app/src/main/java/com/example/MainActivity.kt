@@ -1,0 +1,319 @@
+package com.example
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.data.local.CuratedIslamicRepository
+import com.example.domain.notifications.NoorNotificationHelper
+import com.example.ui.components.FloatingLuminousOrbDock
+import com.example.ui.components.LivingRealmCanvas
+import com.example.ui.components.LuminousRealmDestination
+import com.example.ui.components.RemindersBottomSheet
+import com.example.ui.screens.DhikrSphereScreen
+import com.example.ui.screens.FloatingAthkarScreen
+import com.example.ui.screens.JournalWirdScreen
+import com.example.ui.screens.KnowledgeHubScreen
+import com.example.ui.screens.PrayerQiblaScreen
+import com.example.ui.screens.QuranSanctuaryScreen
+import com.example.ui.screens.SanctuaryIntentRoute
+import com.example.ui.screens.SplashAndPortalScreen
+import com.example.ui.theme.NoorAlAbadTheme
+import com.example.ui.viewmodel.NoorViewModel
+
+private const val ROUTE_PORTAL = "portal"
+private const val ROUTE_QURAN = "quran"
+private const val ROUTE_PRAYER = "prayer"
+private const val ROUTE_DHIKR = "dhikr"
+private const val ROUTE_KNOWLEDGE = "knowledge"
+private const val ROUTE_JOURNAL = "journal"
+private const val ROUTE_FLOATING_ATHKAR = "floating_athkar"
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            val viewModel: NoorViewModel = viewModel()
+            val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+
+            NoorAlAbadTheme(lightingMode = prefs.lightingMode) {
+                NoorAppShell(viewModel = viewModel)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoorAppShell(viewModel: NoorViewModel) {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route ?: ROUTE_PORTAL
+
+    var splashCompleted by rememberSaveable { mutableStateOf(false) }
+    var showRemindersSheet by rememberSaveable { mutableStateOf(false) }
+
+    val realmDestinations = remember {
+        listOf(
+            LuminousRealmDestination(ROUTE_PORTAL, "البوابة", Icons.Rounded.Home),
+            LuminousRealmDestination(ROUTE_QURAN, "المصحف", Icons.AutoMirrored.Rounded.MenuBook),
+            LuminousRealmDestination(ROUTE_PRAYER, "المواقيت", Icons.Rounded.Explore),
+            LuminousRealmDestination(ROUTE_DHIKR, "الذكر", Icons.Rounded.RadioButtonChecked),
+            LuminousRealmDestination(ROUTE_KNOWLEDGE, "المعرفة", Icons.Rounded.AutoAwesome),
+            LuminousRealmDestination(ROUTE_JOURNAL, "الأثر", Icons.Rounded.EditNote)
+        )
+    }
+
+    val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    val reminderSettings by viewModel.reminderSettings.collectAsStateWithLifecycle()
+    val overlaySettings by viewModel.overlaySettings.collectAsStateWithLifecycle()
+    val prayerSchedule by viewModel.prayerSchedule.collectAsStateWithLifecycle()
+    val recitationState by viewModel.recitationState.collectAsStateWithLifecycle()
+    val ambientSoundState by viewModel.ambientSoundState.collectAsStateWithLifecycle()
+    val compassAzimuth by viewModel.compassAzimuth.collectAsStateWithLifecycle()
+    val locationFeedback by viewModel.locationFeedback.collectAsStateWithLifecycle()
+    val selectedSurahId by viewModel.selectedSurahId.collectAsStateWithLifecycle()
+    val quranSearchQuery by viewModel.quranSearchQuery.collectAsStateWithLifecycle()
+    val knowledgeCategory by viewModel.knowledgeCategory.collectAsStateWithLifecycle()
+    val knowledgeSearchQuery by viewModel.knowledgeSearchQuery.collectAsStateWithLifecycle()
+    val showOnlyBookmarked by viewModel.showOnlyBookmarkedKnowledge.collectAsStateWithLifecycle()
+    val bookmarkedIds by viewModel.bookmarkedKnowledgeIds.collectAsStateWithLifecycle()
+    val completedWirdIds by viewModel.completedWirdIds.collectAsStateWithLifecycle()
+    val activeWirdDays by viewModel.activeWirdDaysCount.collectAsStateWithLifecycle()
+    val journalEntries by viewModel.journalEntries.collectAsStateWithLifecycle()
+
+    val activity = LocalContext.current as? android.app.Activity
+    LaunchedEffect(Unit) {
+        val targetRoute = activity?.intent?.getStringExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
+        val validRoutes = realmDestinations.map { it.route } + ROUTE_FLOATING_ATHKAR
+        if (!targetRoute.isNullOrBlank() && validRoutes.contains(targetRoute)) {
+            splashCompleted = true
+            navController.navigate(targetRoute) {
+                launchSingleTop = true
+            }
+            activity.intent?.removeExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
+        }
+    }
+
+    fun navigateToRoute(route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    LivingRealmCanvas(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            NavHost(
+                navController = navController,
+                startDestination = ROUTE_PORTAL,
+                enterTransition = {
+                    fadeIn(tween(320)) + scaleIn(initialScale = 0.96f, animationSpec = tween(320))
+                },
+                exitTransition = {
+                    fadeOut(tween(220)) + scaleOut(targetScale = 1.02f, animationSpec = tween(220))
+                }
+            ) {
+                composable(ROUTE_PORTAL) {
+                    SplashAndPortalScreen(
+                        showSplashInitially = !splashCompleted,
+                        onSplashDismissed = {
+                            splashCompleted = true
+                            viewModel.activateAmbientFromEntryGesture()
+                        },
+                        lightingMode = prefs.lightingMode,
+                        onCycleLightingMode = viewModel::cycleLightingMode,
+                        ambientSoundState = ambientSoundState,
+                        onToggleAmbientMute = viewModel::toggleAmbientMute,
+                        onCycleAmbientSoundscape = viewModel::cycleAmbientSoundscape,
+                        prayerSchedule = prayerSchedule,
+                        lastReadSurahId = prefs.lastReadSurahId,
+                        lastReadAyahNumber = prefs.lastReadAyahNumber,
+                        completedWirdCount = completedWirdIds.size,
+                        totalWirdCount = CuratedIslamicRepository.dailyWirdTemplates.size,
+                        activeRemindersCount = reminderSettings.activeCount,
+                        onOpenReminders = { showRemindersSheet = true },
+                        onSelectIntent = { intent: SanctuaryIntentRoute ->
+                            if (intent == SanctuaryIntentRoute.FLOATING_ATHKAR) {
+                                navController.navigate(ROUTE_FLOATING_ATHKAR) {
+                                    launchSingleTop = true
+                                }
+                            } else {
+                                navigateToRoute(intent.route)
+                            }
+                        },
+                        onContinueLastRead = { surahId ->
+                            viewModel.openSurah(surahId)
+                            navigateToRoute(ROUTE_QURAN)
+                        }
+                    )
+                }
+
+                composable(ROUTE_QURAN) {
+                    QuranSanctuaryScreen(
+                        selectedSurahId = selectedSurahId,
+                        searchQuery = quranSearchQuery,
+                        lastReadSurahId = prefs.lastReadSurahId,
+                        lastReadAyahNumber = prefs.lastReadAyahNumber,
+                        quranFontSizeSp = prefs.quranFontSizeSp,
+                        selectedReciterId = prefs.selectedReciterId,
+                        favoriteReciterIds = prefs.favoriteReciterIds,
+                        playbackSpeed = prefs.quranPlaybackSpeed,
+                        recitationState = recitationState,
+                        lightingMode = prefs.lightingMode,
+                        ambientSoundState = ambientSoundState,
+                        onCycleLightingMode = viewModel::cycleLightingMode,
+                        onToggleAmbientMute = viewModel::toggleAmbientMute,
+                        onSearchChange = viewModel::updateQuranSearch,
+                        onOpenSurah = viewModel::openSurah,
+                        onCloseSurah = viewModel::closeSurahReader,
+                        onAdjustFontSize = viewModel::adjustQuranFontSize,
+                        onSelectReciter = viewModel::selectReciter,
+                        onToggleFavoriteReciter = viewModel::toggleFavoriteReciter,
+                        onSetPlaybackSpeed = viewModel::setQuranPlaybackSpeed,
+                        onCycleRepeatMode = viewModel::cycleQuranRepeatMode,
+                        onPlayNextAyah = viewModel::playNextAyah,
+                        onPlayPreviousAyah = viewModel::playPreviousAyah,
+                        onSeekRecitation = viewModel::seekRecitation,
+                        onPlayOrToggleAyah = viewModel::playOrToggleAyah,
+                        onStopRecitation = viewModel::stopRecitation
+                    )
+                }
+
+                composable(ROUTE_PRAYER) {
+                    PrayerQiblaScreen(
+                        schedule = prayerSchedule,
+                        activeMethod = prefs.calculationMethod,
+                        compassAzimuth = compassAzimuth,
+                        hasCompassHardware = viewModel.hasCompassHardware,
+                        locationFeedback = locationFeedback,
+                        activeRemindersCount = reminderSettings.activeCount,
+                        onOpenReminders = { showRemindersSheet = true },
+                        onStartCompass = viewModel::startCompass,
+                        onStopCompass = viewModel::stopCompass,
+                        onFetchLocation = viewModel::fetchCoarseLocation,
+                        onLocationDenied = viewModel::setLocationDeniedFeedback,
+                        onSelectCity = viewModel::selectCity,
+                        onSelectMethod = viewModel::selectCalculationMethod
+                    )
+                }
+
+                composable(ROUTE_DHIKR) {
+                    DhikrSphereScreen(
+                        selectedDhikrId = prefs.selectedDhikrId,
+                        currentCount = prefs.dhikrCurrentCount,
+                        targetCount = prefs.dhikrTargetCount,
+                        lifetimeCount = prefs.dhikrLifetimeCount,
+                        activeRemindersCount = reminderSettings.activeCount,
+                        ambientSoundState = ambientSoundState,
+                        onToggleAmbientMute = viewModel::toggleAmbientMute,
+                        onOpenReminders = { showRemindersSheet = true },
+                        onOpenFloatingAthkar = {
+                            navController.navigate(ROUTE_FLOATING_ATHKAR) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onTapDhikr = viewModel::incrementDhikr,
+                        onReset = viewModel::resetDhikrCount,
+                        onSelectPreset = viewModel::selectDhikrPreset,
+                        onSelectTarget = viewModel::setDhikrTarget
+                    )
+                }
+
+                composable(ROUTE_FLOATING_ATHKAR) {
+                    FloatingAthkarScreen(
+                        settings = overlaySettings,
+                        onSelectStyle = viewModel::selectOverlayStyle,
+                        onSetOpacity = viewModel::setOverlayOpacity,
+                        onSetFontSize = viewModel::setOverlayFontSize,
+                        onSetDuration = viewModel::setOverlayDuration,
+                        onSetHaptic = viewModel::setOverlayHaptic,
+                        onLaunchLiveOverlay = viewModel::launchLiveOverlayTest,
+                        onStopLiveOverlay = viewModel::stopLiveOverlay,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable(ROUTE_KNOWLEDGE) {
+                    KnowledgeHubScreen(
+                        selectedCategory = knowledgeCategory,
+                        searchQuery = knowledgeSearchQuery,
+                        showOnlyBookmarked = showOnlyBookmarked,
+                        bookmarkedIds = bookmarkedIds,
+                        onSelectCategory = viewModel::setKnowledgeCategory,
+                        onSearchChange = viewModel::setKnowledgeSearch,
+                        onToggleBookmarkedFilter = viewModel::toggleBookmarkedFilter,
+                        onToggleBookmark = viewModel::toggleBookmark
+                    )
+                }
+
+                composable(ROUTE_JOURNAL) {
+                    JournalWirdScreen(
+                        completedWirdIds = completedWirdIds,
+                        activeDaysCount = activeWirdDays,
+                        journalEntries = journalEntries,
+                        onToggleWirdHabit = viewModel::toggleWirdHabit,
+                        onAddJournalReflection = viewModel::addJournalReflection,
+                        onDeleteJournalEntry = viewModel::deleteJournalEntry
+                    )
+                }
+            }
+
+            // Sleek Floating Luminous Portal/Orb Switcher (replaces Bottom Nav Bar & Navigation Rail)
+            if (splashCompleted) {
+                FloatingLuminousOrbDock(
+                    destinations = realmDestinations,
+                    currentRoute = if (currentRoute == ROUTE_FLOATING_ATHKAR) ROUTE_DHIKR else currentRoute,
+                    onNavigateRoute = { route -> navigateToRoute(route) },
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
+
+            if (showRemindersSheet) {
+                RemindersBottomSheet(
+                    reminderSettings = reminderSettings,
+                    cityNameArabic = prayerSchedule.city.nameArabic,
+                    onDismiss = { showRemindersSheet = false },
+                    onSetCustomReminder = viewModel::setCustomReminder,
+                    onToggleAutoPrayer = viewModel::toggleAutoPrayerReminder,
+                    onSelectPrayerOffset = viewModel::setPrayerReminderOffset,
+                    onSendTestNotification = viewModel::sendTestReminderNotification
+                )
+            }
+        }
+    }
+}

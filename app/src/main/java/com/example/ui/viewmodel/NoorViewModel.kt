@@ -1,0 +1,563 @@
+package com.example.ui.viewmodel
+
+import android.annotation.SuppressLint
+import android.app.Application
+import android.location.Location
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.data.local.CuratedIslamicRepository
+import com.example.data.local.CuratedQuranData
+import com.example.data.local.JournalEntryEntity
+import com.example.data.local.KnowledgeBookmarkEntity
+import com.example.data.local.NoorDatabase
+import com.example.data.local.PreferencesManager
+import com.example.data.local.UserPreferencesState
+import com.example.data.local.DailyWirdCompletionEntity
+import com.example.domain.engine.AmbientSoundEngine
+import com.example.domain.engine.AmbientSoundState
+import com.example.domain.engine.AmbientSoundscape
+import com.example.domain.engine.CompassSensorManager
+import com.example.domain.engine.PrayerTimeCalculator
+import com.example.domain.engine.QuranAudioController
+import com.example.domain.model.CityLocation
+import com.example.domain.model.DhikrPreset
+import com.example.domain.model.KnowledgeCategory
+import com.example.domain.model.KnowledgeEntry
+import com.example.domain.model.OverlayCustomizationSettings
+import com.example.domain.model.PrayerCalculationMethod
+import com.example.domain.model.PrayerKey
+import com.example.domain.model.PrayerReminderOffset
+import com.example.domain.model.PrayerSchedule
+import com.example.domain.model.RecitationState
+import com.example.domain.model.Reciter
+import com.example.domain.model.ReflectionMood
+import com.example.domain.model.ReminderKind
+import com.example.domain.model.ReminderSettingsState
+import com.example.domain.model.Surah
+import com.example.domain.notifications.NoorNotificationHelper
+import com.example.domain.notifications.ReminderScheduler
+import com.example.domain.overlay.FloatingAthkarOverlayService
+import com.example.ui.theme.NoorLightingMode
+import com.google.android.gms.location.LocationServices
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.util.TimeZone
+
+class NoorViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val prefsManager = PreferencesManager(application)
+    private val database = NoorDatabase.getInstance(application)
+    private val journalDao = database.journalDao()
+    private val wirdDao = database.wirdDao()
+    private val bookmarkDao = database.bookmarkDao()
+
+    private val audioController = QuranAudioController(application, viewModelScope)
+    private val ambientSoundEngine = AmbientSoundEngine(viewModelScope)
+    private val compassManager = CompassSensorManager(application)
+
+    private val todayKey = PrayerTimeCalculator.currentDateKey()
+
+    val preferences: StateFlow<UserPreferencesState> = prefsManager.preferencesFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserPreferencesState())
+
+    val reminderSettings: StateFlow<ReminderSettingsState> = prefsManager.reminderSettingsFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ReminderSettingsState())
+
+    val overlaySettings: StateFlow<OverlayCustomizationSettings> = combine(
+        prefsManager.overlaySettingsFlow,
+        FloatingAthkarOverlayService.isRunningFlow
+    ) { settings, running ->
+        settings.copy(isOverlayActive = running)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, OverlayCustomizationSettings())
+
+    val recitationState: StateFlow<RecitationState> = audioController.state
+    val ambientSoundState: StateFlow<AmbientSoundState> = ambientSoundEngine.state
+
+    val compassAzimuth: StateFlow<Float?> = compassManager.azimuthDegrees
+    val hasCompassHardware: Boolean get() = compassManager.hasCompassHardware
+
+    private val _tickerMillis = MutableStateFlow(System.currentTimeMillis())
+
+    val prayerSchedule: StateFlow<PrayerSchedule> = combine(
+        preferences,
+        _tickerMillis
+    ) { prefs, nowMillis ->
+        val fallbackCity = CuratedIslamicRepository.cities.firstOrNull { it.id == prefs.selectedCityId }
+            ?: CuratedIslamicRepository.cities.first()
+
+        val activeCity = if (prefs.useGpsCoordinates && prefs.gpsLatitude != null && prefs.gpsLongitude != null) {
+            CityLocation(
+                id = "gps",
+                nameArabic = "موقعك الحالي",
+                countryArabic = "تحديد جغرافي تلقائي",
+                latitude = prefs.gpsLatitude,
+                longitude = prefs.gpsLongitude,
+                timeZoneId = TimeZone.getDefault().id
+            )
+        } else {
+            fallbackCity
+        }
+
+        PrayerTimeCalculator.computeSchedule(
+            city = activeCity,
+            method = prefs.calculationMethod,
+            isFromGps = prefs.useGpsCoordinates && prefs.gpsLatitude != null,
+            nowMillis = nowMillis
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = PrayerTimeCalculator.computeSchedule(
+            city = CuratedIslamicRepository.cities.first(),
+            method = PrayerCalculationMethod.UMM_AL_QURA,
+            isFromGps = false
+        )
+    )
+
+    val journalEntries: StateFlow<List<JournalEntryEntity>> = journalDao.observeEntries()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val completedWirdIds: StateFlow<Set<String>> = wirdDao.observeCompletedHabitIds(todayKey)
+        .combine(MutableStateFlow(Unit)) { list, _ -> list.toSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+    val activeWirdDaysCount: StateFlow<Int> = wirdDao.observeActiveDaysCount()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val bookmarkedKnowledgeIds: StateFlow<Set<String>> = bookmarkDao.observeBookmarkedIds()
+        .combine(MutableStateFlow(Unit)) { list, _ -> list.toSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+    // Quran selection state
+    private val _selectedSurahId = MutableStateFlow<Int?>(null)
+    val selectedSurahId: StateFlow<Int?> = _selectedSurahId.asStateFlow()
+
+    private val _quranSearchQuery = MutableStateFlow("")
+    val quranSearchQuery: StateFlow<String> = _quranSearchQuery.asStateFlow()
+
+    // Knowledge filter state
+    private val _knowledgeCategory = MutableStateFlow(KnowledgeCategory.ALL)
+    val knowledgeCategory: StateFlow<KnowledgeCategory> = _knowledgeCategory.asStateFlow()
+
+    private val _knowledgeSearchQuery = MutableStateFlow("")
+    val knowledgeSearchQuery: StateFlow<String> = _knowledgeSearchQuery.asStateFlow()
+
+    private val _showOnlyBookmarkedKnowledge = MutableStateFlow(false)
+    val showOnlyBookmarkedKnowledge: StateFlow<Boolean> = _showOnlyBookmarkedKnowledge.asStateFlow()
+
+    // Location permission status message
+    private val _locationFeedback = MutableStateFlow<String?>(null)
+    val locationFeedback: StateFlow<String?> = _locationFeedback.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            preferences.collect { prefs ->
+                audioController.setPlaybackSpeed(prefs.quranPlaybackSpeed)
+            }
+        }
+        viewModelScope.launch {
+            while (true) {
+                delay(1000L)
+                _tickerMillis.value = System.currentTimeMillis()
+            }
+        }
+    }
+
+    fun startCompass() {
+        compassManager.start()
+    }
+
+    fun stopCompass() {
+        compassManager.stop()
+    }
+
+    fun cycleLightingMode() {
+        val current = preferences.value.lightingMode
+        val next = when (current) {
+            NoorLightingMode.SACRED_NIGHT -> NoorLightingMode.MORNING_LIGHT
+            NoorLightingMode.MORNING_LIGHT -> NoorLightingMode.AUTO_TIME
+            NoorLightingMode.AUTO_TIME -> NoorLightingMode.SACRED_NIGHT
+        }
+        viewModelScope.launch { prefsManager.setLightingMode(next) }
+    }
+
+    fun setLightingMode(mode: NoorLightingMode) {
+        viewModelScope.launch { prefsManager.setLightingMode(mode) }
+    }
+
+    // ---- Quran Actions ----
+    fun openSurah(surahId: Int) {
+        _selectedSurahId.value = surahId
+        viewModelScope.launch {
+            prefsManager.setLastRead(surahId, 1)
+        }
+    }
+
+    fun closeSurahReader() {
+        _selectedSurahId.value = null
+    }
+
+    fun updateQuranSearch(query: String) {
+        _quranSearchQuery.value = query
+    }
+
+    fun adjustQuranFontSize(deltaSp: Float) {
+        val next = (preferences.value.quranFontSizeSp + deltaSp).coerceIn(18f, 36f)
+        viewModelScope.launch { prefsManager.setQuranFontSize(next) }
+    }
+
+    fun markAyahRead(surahId: Int, ayahNumber: Int) {
+        viewModelScope.launch {
+            prefsManager.setLastRead(surahId, ayahNumber)
+        }
+    }
+
+    fun selectReciter(reciter: Reciter) {
+        viewModelScope.launch {
+            prefsManager.setSelectedReciter(reciter.id)
+        }
+        val activeState = recitationState.value
+        if (activeState.status == com.example.domain.model.AudioPlaybackStatus.PLAYING ||
+            activeState.status == com.example.domain.model.AudioPlaybackStatus.OFFLINE_FALLBACK
+        ) {
+            val surah = CuratedQuranData.surahs.firstOrNull { it.id == activeState.surahId } ?: return
+            audioController.playAyah(surah, activeState.ayahNumber, reciter)
+        }
+    }
+
+    fun toggleFavoriteReciter(reciterId: String) {
+        viewModelScope.launch {
+            prefsManager.toggleFavoriteReciter(reciterId)
+        }
+    }
+
+    fun setQuranPlaybackSpeed(speed: Float) {
+        audioController.setPlaybackSpeed(speed)
+        viewModelScope.launch {
+            prefsManager.setQuranPlaybackSpeed(speed)
+        }
+    }
+
+    fun cycleQuranRepeatMode() {
+        audioController.cycleRepeatMode()
+    }
+
+    fun playNextAyah(surah: Surah) {
+        val reciter = activeReciter()
+        audioController.playNextAyah(surah, reciter)
+        val nextNum = recitationState.value.ayahNumber
+        markAyahRead(surah.id, nextNum)
+    }
+
+    fun playPreviousAyah(surah: Surah) {
+        val reciter = activeReciter()
+        audioController.playPreviousAyah(surah, reciter)
+        val prevNum = recitationState.value.ayahNumber
+        markAyahRead(surah.id, prevNum)
+    }
+
+    fun seekRecitation(fraction: Float) {
+        audioController.seekToFraction(fraction)
+    }
+
+    fun playOrToggleAyah(surah: Surah, ayahNumber: Int) {
+        val reciter = activeReciter()
+        val current = recitationState.value
+        if (current.surahId == surah.id && current.ayahNumber == ayahNumber &&
+            current.status != com.example.domain.model.AudioPlaybackStatus.IDLE
+        ) {
+            audioController.togglePlayPause(surah, ayahNumber, reciter)
+        } else {
+            audioController.playAyah(surah, ayahNumber, reciter)
+        }
+        markAyahRead(surah.id, ayahNumber)
+    }
+
+    fun stopRecitation() {
+        audioController.stop()
+    }
+
+    private fun activeReciter(): Reciter {
+        return CuratedQuranData.reciters.firstOrNull {
+            it.id == preferences.value.selectedReciterId
+        } ?: CuratedQuranData.reciters.first()
+    }
+
+    // ---- Prayer & Location Actions ----
+    fun selectCity(cityId: String) {
+        _locationFeedback.value = null
+        viewModelScope.launch {
+            prefsManager.selectCity(cityId)
+            rescheduleRemindersInternal()
+        }
+    }
+
+    fun selectCalculationMethod(method: PrayerCalculationMethod) {
+        viewModelScope.launch {
+            prefsManager.setCalculationMethod(method)
+            rescheduleRemindersInternal()
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun fetchCoarseLocation() {
+        val app = getApplication<Application>()
+        val client = LocationServices.getFusedLocationProviderClient(app)
+        _locationFeedback.value = "جارٍ تحديد موقعك لتحديث المواقيت والقبلة..."
+        client.lastLocation
+            .addOnSuccessListener { location: Location? ->
+                if (location != null) {
+                    viewModelScope.launch {
+                        prefsManager.setGpsLocation(location.latitude, location.longitude)
+                        rescheduleRemindersInternal()
+                    }
+                    _locationFeedback.value = "تم تحديث المواقيت واتجاه القبلة حسب موقعك الجغرافي"
+                } else {
+                    _locationFeedback.value = "تعذر الحصول على إحداثيات حالية؛ يمكنك اختيار المدينة يدوياً"
+                }
+            }
+            .addOnFailureListener {
+                _locationFeedback.value = "تعذر الوصول للموقع؛ يُعتمد التوقيت حسب المدينة المختارة"
+            }
+    }
+
+    fun setLocationDeniedFeedback() {
+        _locationFeedback.value = "تم الإبقاء على الاختيار اليدوي للمدينة لحساب المواقيت والقبلة"
+    }
+
+    // ---- Scheduled Reminder Actions ----
+    fun setCustomReminder(kind: ReminderKind, enabled: Boolean, hour24: Int, minute: Int) {
+        viewModelScope.launch {
+            val updated = prefsManager.updateReminderSettings { current ->
+                when (kind) {
+                    ReminderKind.CUSTOM_PRAYER -> current.copy(
+                        customPrayerEnabled = enabled,
+                        customPrayerHour = hour24,
+                        customPrayerMinute = minute
+                    )
+                    ReminderKind.MORNING_ADHKAR -> current.copy(
+                        morningAdhkarEnabled = enabled,
+                        morningAdhkarHour = hour24,
+                        morningAdhkarMinute = minute
+                    )
+                    ReminderKind.EVENING_ADHKAR -> current.copy(
+                        eveningAdhkarEnabled = enabled,
+                        eveningAdhkarHour = hour24,
+                        eveningAdhkarMinute = minute
+                    )
+                    ReminderKind.DAILY_WIRD -> current.copy(
+                        dailyWirdEnabled = enabled,
+                        dailyWirdHour = hour24,
+                        dailyWirdMinute = minute
+                    )
+                }
+            }
+            ReminderScheduler.rescheduleAll(getApplication(), preferences.value, updated)
+        }
+    }
+
+    fun toggleAutoPrayerReminder(key: PrayerKey) {
+        viewModelScope.launch {
+            val updated = prefsManager.updateReminderSettings { current ->
+                val nextSet = if (current.enabledAutoPrayers.contains(key)) {
+                    current.enabledAutoPrayers - key
+                } else {
+                    current.enabledAutoPrayers + key
+                }
+                current.copy(enabledAutoPrayers = nextSet)
+            }
+            ReminderScheduler.rescheduleAll(getApplication(), preferences.value, updated)
+        }
+    }
+
+    fun setPrayerReminderOffset(offset: PrayerReminderOffset) {
+        viewModelScope.launch {
+            val updated = prefsManager.updateReminderSettings { current ->
+                current.copy(prayerOffset = offset)
+            }
+            ReminderScheduler.rescheduleAll(getApplication(), preferences.value, updated)
+        }
+    }
+
+    fun sendTestReminderNotification() {
+        NoorNotificationHelper.showReminderNotification(
+            context = getApplication(),
+            notificationId = 9999,
+            titleArabic = "نُور الأَبَد • تذكير تجريبي",
+            bodyArabic = "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ — التنبيهات المجدولة تعمل بنجاح.",
+            targetRoute = "dhikr"
+        )
+    }
+
+    private fun rescheduleRemindersInternal() {
+        ReminderScheduler.rescheduleAll(getApplication(), preferences.value, reminderSettings.value)
+    }
+
+    // ---- Ambient Sound Controls ----
+    fun activateAmbientFromEntryGesture() {
+        ambientSoundEngine.activateFromUserGesture(unmuteIfInitial = false)
+    }
+
+    fun toggleAmbientMute() {
+        ambientSoundEngine.toggleMute()
+    }
+
+    fun cycleAmbientSoundscape() {
+        ambientSoundEngine.cycleSoundscape()
+    }
+
+    fun selectAmbientSoundscape(soundscape: AmbientSoundscape) {
+        ambientSoundEngine.setSoundscape(soundscape)
+    }
+
+    // ---- Dhikr Actions ----
+    fun incrementDhikr(): Boolean {
+        val current = preferences.value.dhikrCurrentCount
+        val target = preferences.value.dhikrTargetCount.coerceAtLeast(1)
+        val next = current + 1
+        val reachedTarget = next == target
+        ambientSoundEngine.playSoftDhikrPulse()
+        viewModelScope.launch {
+            prefsManager.updateDhikrState(
+                currentCount = if (next > target) 1 else next,
+                incrementLifetimeBy = 1
+            )
+        }
+        return reachedTarget
+    }
+
+    fun resetDhikrCount() {
+        viewModelScope.launch {
+            prefsManager.updateDhikrState(currentCount = 0)
+        }
+    }
+
+    fun selectDhikrPreset(preset: DhikrPreset) {
+        viewModelScope.launch {
+            prefsManager.updateDhikrState(
+                dhikrId = preset.id,
+                currentCount = 0,
+                targetCount = preset.defaultTarget
+            )
+        }
+    }
+
+    fun setDhikrTarget(target: Int) {
+        viewModelScope.launch {
+            prefsManager.updateDhikrState(targetCount = target.coerceAtLeast(1), currentCount = 0)
+        }
+    }
+
+    // ---- Knowledge Actions ----
+    fun setKnowledgeCategory(category: KnowledgeCategory) {
+        _knowledgeCategory.value = category
+    }
+
+    fun setKnowledgeSearch(query: String) {
+        _knowledgeSearchQuery.value = query
+    }
+
+    fun toggleBookmarkedFilter() {
+        _showOnlyBookmarkedKnowledge.value = !_showOnlyBookmarkedKnowledge.value
+    }
+
+    fun toggleBookmark(entry: KnowledgeEntry) {
+        viewModelScope.launch {
+            if (bookmarkedKnowledgeIds.value.contains(entry.id)) {
+                bookmarkDao.removeBookmark(entry.id)
+            } else {
+                bookmarkDao.addBookmark(KnowledgeBookmarkEntity(entryId = entry.id))
+            }
+        }
+    }
+
+    // ---- Journal & Daily Wird Actions ----
+    fun toggleWirdHabit(habitId: String) {
+        viewModelScope.launch {
+            if (completedWirdIds.value.contains(habitId)) {
+                wirdDao.unmarkCompleted(todayKey, habitId)
+            } else {
+                wirdDao.markCompleted(DailyWirdCompletionEntity(dateKey = todayKey, habitId = habitId))
+            }
+        }
+    }
+
+    fun addJournalReflection(title: String, body: String, mood: ReflectionMood) {
+        val cleanTitle = title.trim()
+        val cleanBody = body.trim()
+        if (cleanBody.isEmpty()) return
+        val resolvedTitle = cleanTitle.ifEmpty { "تأمل في ${mood.labelArabic}" }
+        val hijri = PrayerTimeCalculator.formatHijriDateArabic()
+        viewModelScope.launch {
+            journalDao.insertEntry(
+                JournalEntryEntity(
+                    title = resolvedTitle,
+                    body = cleanBody,
+                    moodKey = mood.name,
+                    hijriDate = hijri
+                )
+            )
+        }
+    }
+
+    fun deleteJournalEntry(id: Long) {
+        viewModelScope.launch {
+            journalDao.deleteById(id)
+        }
+    }
+
+    // ---- Floating Athkar Overlay Actions ----
+    fun selectOverlayStyle(styleId: Int) {
+        viewModelScope.launch {
+            prefsManager.updateOverlaySettings { it.copy(selectedStyleId = styleId.coerceIn(1, 30)) }
+        }
+    }
+
+    fun setOverlayOpacity(opacity: Float) {
+        viewModelScope.launch {
+            prefsManager.updateOverlaySettings { it.copy(opacity = opacity.coerceIn(0.45f, 1.0f)) }
+        }
+    }
+
+    fun setOverlayFontSize(fontSizeSp: Float) {
+        viewModelScope.launch {
+            prefsManager.updateOverlaySettings { it.copy(fontSizeSp = fontSizeSp.coerceIn(12f, 22f)) }
+        }
+    }
+
+    fun setOverlayDuration(seconds: Int) {
+        viewModelScope.launch {
+            prefsManager.updateOverlaySettings { it.copy(autoDismissSeconds = seconds.coerceIn(4, 10)) }
+        }
+    }
+
+    fun setOverlayHaptic(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsManager.updateOverlaySettings { it.copy(hapticEnabled = enabled) }
+        }
+    }
+
+    fun launchLiveOverlayTest() {
+        FloatingAthkarOverlayService.startOrTrigger(
+            context = getApplication(),
+            styleId = overlaySettings.value.selectedStyleId
+        )
+    }
+
+    fun stopLiveOverlay() {
+        FloatingAthkarOverlayService.stop(getApplication())
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        audioController.release()
+        ambientSoundEngine.release()
+        compassManager.stop()
+    }
+}

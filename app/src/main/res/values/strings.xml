@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">نُور الأَبَد</string>
+    <string name="nav_portal">البوابة</string>
+    <string name="nav_quran">القرآن</string>
+    <string name="nav_prayer">المواقيت</string>
+    <string name="nav_dhikr">التسبيح</string>
+    <string name="nav_knowledge">المعرفة</string>
+    <string name="nav_journal">الأثر</string>
+    <string name="theme_sacred_night">الليل القدسي</string>
+    <string name="theme_morning_light">النور الصباحي</string>
+    <string name="enter_sanctuary">الدخول إلى السكينة</string>
+    <string name="scholarly_integrity_notice">ميثاق التثبت العلمي: جميع الآيات مضبوطة بالرسم الواضح مع ذكر مصدر التفسير، وجميع الأحاديث منقولة بالراوي والمصدر ودرجة الصحة من الكتب المعتمدة، ولا يُنشئ التطبيق فتاوى شرعية آلياً.</string>
+    <string name="notification_channel_name">تذكيرات الصلاة والأذكار</string>
+    <string name="notification_channel_desc">تنبيهات يومية لمواقيت الصلاة وأذكار الصباح والمساء والورد اليومي</string>
+    <string name="overlay_service_channel_name">الجزيرة العائمة للأذكار</string>
+    <string name="overlay_service_channel_desc">خدمة إظهار الأذكار العائمة بهدوء فوق التطبيقات</string>
+    <string name="overlay_service_notif_title">الجزيرة العائمة للأذكار نشطة</string>
+    <string name="overlay_service_notif_body">اضغط لإظهار ذكر جديد فوق التطبيقات أو إيقاف الخدمة</string>
+</resources>

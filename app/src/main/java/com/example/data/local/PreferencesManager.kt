@@ -1,0 +1,261 @@
+package com.example.data.local
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.example.domain.model.OverlayCustomizationSettings
+import com.example.domain.model.PrayerCalculationMethod
+import com.example.domain.model.PrayerKey
+import com.example.domain.model.PrayerReminderOffset
+import com.example.domain.model.ReminderKind
+import com.example.domain.model.ReminderSettingsState
+import com.example.ui.theme.NoorLightingMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.noorDataStore: DataStore<Preferences> by preferencesDataStore(name = "noor_preferences")
+
+data class UserPreferencesState(
+    val lightingMode: NoorLightingMode = NoorLightingMode.SACRED_NIGHT,
+    val selectedCityId: String = "makkah",
+    val gpsLatitude: Double? = null,
+    val gpsLongitude: Double? = null,
+    val useGpsCoordinates: Boolean = false,
+    val calculationMethod: PrayerCalculationMethod = PrayerCalculationMethod.UMM_AL_QURA,
+    val lastReadSurahId: Int = 1,
+    val lastReadAyahNumber: Int = 1,
+    val quranFontSizeSp: Float = 24f,
+    val selectedReciterId: String = "alafasy",
+    val favoriteReciterIds: Set<String> = setOf("alafasy"),
+    val quranPlaybackSpeed: Float = 1.0f,
+    val selectedDhikrId: String = "subhanallah",
+    val dhikrCurrentCount: Int = 0,
+    val dhikrTargetCount: Int = 33,
+    val dhikrLifetimeCount: Int = 0
+)
+
+class PreferencesManager(private val context: Context) {
+
+    private object Keys {
+        val LIGHTING_MODE = stringPreferencesKey("lighting_mode")
+        val SELECTED_CITY_ID = stringPreferencesKey("selected_city_id")
+        val GPS_LAT = doublePreferencesKey("gps_lat")
+        val GPS_LON = doublePreferencesKey("gps_lon")
+        val USE_GPS = booleanPreferencesKey("use_gps")
+        val CALC_METHOD = stringPreferencesKey("calc_method")
+        val LAST_SURAH_ID = intPreferencesKey("last_surah_id")
+        val LAST_AYAH_NUM = intPreferencesKey("last_ayah_num")
+        val QURAN_FONT_SP = floatPreferencesKey("quran_font_sp")
+        val RECITER_ID = stringPreferencesKey("reciter_id")
+        val FAVORITE_RECITERS = stringSetPreferencesKey("favorite_reciters")
+        val QURAN_PLAYBACK_SPEED = floatPreferencesKey("quran_playback_speed")
+        val DHIKR_ID = stringPreferencesKey("dhikr_id")
+        val DHIKR_CURRENT = intPreferencesKey("dhikr_current")
+        val DHIKR_TARGET = intPreferencesKey("dhikr_target")
+        val DHIKR_LIFETIME = intPreferencesKey("dhikr_lifetime")
+        val REM_CUSTOM_PRAYER_ENABLED = booleanPreferencesKey("rem_custom_prayer_enabled")
+        val REM_CUSTOM_PRAYER_HOUR = intPreferencesKey("rem_custom_prayer_hour")
+        val REM_CUSTOM_PRAYER_MIN = intPreferencesKey("rem_custom_prayer_min")
+        val REM_MORNING_ENABLED = booleanPreferencesKey("rem_morning_enabled")
+        val REM_MORNING_HOUR = intPreferencesKey("rem_morning_hour")
+        val REM_MORNING_MIN = intPreferencesKey("rem_morning_min")
+        val REM_EVENING_ENABLED = booleanPreferencesKey("rem_evening_enabled")
+        val REM_EVENING_HOUR = intPreferencesKey("rem_evening_hour")
+        val REM_EVENING_MIN = intPreferencesKey("rem_evening_min")
+        val REM_WIRD_ENABLED = booleanPreferencesKey("rem_wird_enabled")
+        val REM_WIRD_HOUR = intPreferencesKey("rem_wird_hour")
+        val REM_WIRD_MIN = intPreferencesKey("rem_wird_min")
+        val REM_AUTO_PRAYERS = stringSetPreferencesKey("rem_auto_prayers")
+        val REM_PRAYER_OFFSET = stringPreferencesKey("rem_prayer_offset")
+        val OVERLAY_STYLE_ID = intPreferencesKey("overlay_style_id")
+        val OVERLAY_OPACITY = floatPreferencesKey("overlay_opacity")
+        val OVERLAY_FONT_SP = floatPreferencesKey("overlay_font_sp")
+        val OVERLAY_DURATION_SEC = intPreferencesKey("overlay_duration_sec")
+        val OVERLAY_HAPTIC = booleanPreferencesKey("overlay_haptic")
+    }
+
+    val preferencesFlow: Flow<UserPreferencesState> = context.noorDataStore.data.map { prefs ->
+        val mode = prefs[Keys.LIGHTING_MODE]?.let { raw ->
+            NoorLightingMode.entries.firstOrNull { it.name == raw }
+        } ?: NoorLightingMode.SACRED_NIGHT
+
+        val method = prefs[Keys.CALC_METHOD]?.let { raw ->
+            PrayerCalculationMethod.entries.firstOrNull { it.id == raw }
+        } ?: PrayerCalculationMethod.UMM_AL_QURA
+
+        UserPreferencesState(
+            lightingMode = mode,
+            selectedCityId = prefs[Keys.SELECTED_CITY_ID] ?: "makkah",
+            gpsLatitude = prefs[Keys.GPS_LAT],
+            gpsLongitude = prefs[Keys.GPS_LON],
+            useGpsCoordinates = prefs[Keys.USE_GPS] ?: false,
+            calculationMethod = method,
+            lastReadSurahId = prefs[Keys.LAST_SURAH_ID] ?: 1,
+            lastReadAyahNumber = prefs[Keys.LAST_AYAH_NUM] ?: 1,
+            quranFontSizeSp = prefs[Keys.QURAN_FONT_SP] ?: 24f,
+            selectedReciterId = prefs[Keys.RECITER_ID] ?: "alafasy",
+            favoriteReciterIds = prefs[Keys.FAVORITE_RECITERS] ?: setOf("alafasy"),
+            quranPlaybackSpeed = prefs[Keys.QURAN_PLAYBACK_SPEED] ?: 1.0f,
+            selectedDhikrId = prefs[Keys.DHIKR_ID] ?: "subhanallah",
+            dhikrCurrentCount = prefs[Keys.DHIKR_CURRENT] ?: 0,
+            dhikrTargetCount = prefs[Keys.DHIKR_TARGET] ?: 33,
+            dhikrLifetimeCount = prefs[Keys.DHIKR_LIFETIME] ?: 0
+        )
+    }
+
+    suspend fun setLightingMode(mode: NoorLightingMode) {
+        context.noorDataStore.edit { it[Keys.LIGHTING_MODE] = mode.name }
+    }
+
+    suspend fun selectCity(cityId: String) {
+        context.noorDataStore.edit {
+            it[Keys.SELECTED_CITY_ID] = cityId
+            it[Keys.USE_GPS] = false
+        }
+    }
+
+    suspend fun setGpsLocation(latitude: Double, longitude: Double) {
+        context.noorDataStore.edit {
+            it[Keys.GPS_LAT] = latitude
+            it[Keys.GPS_LON] = longitude
+            it[Keys.USE_GPS] = true
+        }
+    }
+
+    suspend fun setCalculationMethod(method: PrayerCalculationMethod) {
+        context.noorDataStore.edit { it[Keys.CALC_METHOD] = method.id }
+    }
+
+    suspend fun setLastRead(surahId: Int, ayahNumber: Int) {
+        context.noorDataStore.edit {
+            it[Keys.LAST_SURAH_ID] = surahId
+            it[Keys.LAST_AYAH_NUM] = ayahNumber
+        }
+    }
+
+    suspend fun setQuranFontSize(sizeSp: Float) {
+        context.noorDataStore.edit { it[Keys.QURAN_FONT_SP] = sizeSp.coerceIn(18f, 36f) }
+    }
+
+    suspend fun setSelectedReciter(reciterId: String) {
+        context.noorDataStore.edit { it[Keys.RECITER_ID] = reciterId }
+    }
+
+    suspend fun toggleFavoriteReciter(reciterId: String) {
+        context.noorDataStore.edit { prefs ->
+            val current = prefs[Keys.FAVORITE_RECITERS] ?: setOf("alafasy")
+            prefs[Keys.FAVORITE_RECITERS] = if (current.contains(reciterId)) {
+                current - reciterId
+            } else {
+                current + reciterId
+            }
+        }
+    }
+
+    suspend fun setQuranPlaybackSpeed(speed: Float) {
+        context.noorDataStore.edit {
+            it[Keys.QURAN_PLAYBACK_SPEED] = speed.coerceIn(0.5f, 2.0f)
+        }
+    }
+
+    suspend fun updateDhikrState(
+        dhikrId: String? = null,
+        currentCount: Int? = null,
+        targetCount: Int? = null,
+        incrementLifetimeBy: Int = 0
+    ) {
+        context.noorDataStore.edit { prefs ->
+            dhikrId?.let { prefs[Keys.DHIKR_ID] = it }
+            currentCount?.let { prefs[Keys.DHIKR_CURRENT] = it }
+            targetCount?.let { prefs[Keys.DHIKR_TARGET] = it }
+            if (incrementLifetimeBy > 0) {
+                prefs[Keys.DHIKR_LIFETIME] = (prefs[Keys.DHIKR_LIFETIME] ?: 0) + incrementLifetimeBy
+            }
+        }
+    }
+
+    val reminderSettingsFlow: Flow<ReminderSettingsState> = context.noorDataStore.data.map { prefs ->
+        val prayerKeys = (prefs[Keys.REM_AUTO_PRAYERS] ?: emptySet()).mapNotNull { name ->
+            PrayerKey.entries.firstOrNull { it.name == name }
+        }.toSet()
+        val offset = prefs[Keys.REM_PRAYER_OFFSET]?.let { raw ->
+            PrayerReminderOffset.entries.firstOrNull { it.name == raw }
+        } ?: PrayerReminderOffset.AT_TIME
+
+        ReminderSettingsState(
+            customPrayerEnabled = prefs[Keys.REM_CUSTOM_PRAYER_ENABLED] ?: false,
+            customPrayerHour = prefs[Keys.REM_CUSTOM_PRAYER_HOUR] ?: ReminderKind.CUSTOM_PRAYER.defaultHour,
+            customPrayerMinute = prefs[Keys.REM_CUSTOM_PRAYER_MIN] ?: ReminderKind.CUSTOM_PRAYER.defaultMinute,
+            morningAdhkarEnabled = prefs[Keys.REM_MORNING_ENABLED] ?: false,
+            morningAdhkarHour = prefs[Keys.REM_MORNING_HOUR] ?: ReminderKind.MORNING_ADHKAR.defaultHour,
+            morningAdhkarMinute = prefs[Keys.REM_MORNING_MIN] ?: ReminderKind.MORNING_ADHKAR.defaultMinute,
+            eveningAdhkarEnabled = prefs[Keys.REM_EVENING_ENABLED] ?: false,
+            eveningAdhkarHour = prefs[Keys.REM_EVENING_HOUR] ?: ReminderKind.EVENING_ADHKAR.defaultHour,
+            eveningAdhkarMinute = prefs[Keys.REM_EVENING_MIN] ?: ReminderKind.EVENING_ADHKAR.defaultMinute,
+            dailyWirdEnabled = prefs[Keys.REM_WIRD_ENABLED] ?: false,
+            dailyWirdHour = prefs[Keys.REM_WIRD_HOUR] ?: ReminderKind.DAILY_WIRD.defaultHour,
+            dailyWirdMinute = prefs[Keys.REM_WIRD_MIN] ?: ReminderKind.DAILY_WIRD.defaultMinute,
+            enabledAutoPrayers = prayerKeys,
+            prayerOffset = offset
+        )
+    }
+
+    suspend fun updateReminderSettings(
+        transform: (ReminderSettingsState) -> ReminderSettingsState
+    ): ReminderSettingsState {
+        val current = reminderSettingsFlow.first()
+        val updated = transform(current)
+        context.noorDataStore.edit { prefs ->
+            prefs[Keys.REM_CUSTOM_PRAYER_ENABLED] = updated.customPrayerEnabled
+            prefs[Keys.REM_CUSTOM_PRAYER_HOUR] = updated.customPrayerHour
+            prefs[Keys.REM_CUSTOM_PRAYER_MIN] = updated.customPrayerMinute
+            prefs[Keys.REM_MORNING_ENABLED] = updated.morningAdhkarEnabled
+            prefs[Keys.REM_MORNING_HOUR] = updated.morningAdhkarHour
+            prefs[Keys.REM_MORNING_MIN] = updated.morningAdhkarMinute
+            prefs[Keys.REM_EVENING_ENABLED] = updated.eveningAdhkarEnabled
+            prefs[Keys.REM_EVENING_HOUR] = updated.eveningAdhkarHour
+            prefs[Keys.REM_EVENING_MIN] = updated.eveningAdhkarMinute
+            prefs[Keys.REM_WIRD_ENABLED] = updated.dailyWirdEnabled
+            prefs[Keys.REM_WIRD_HOUR] = updated.dailyWirdHour
+            prefs[Keys.REM_WIRD_MIN] = updated.dailyWirdMinute
+            prefs[Keys.REM_AUTO_PRAYERS] = updated.enabledAutoPrayers.map { it.name }.toSet()
+            prefs[Keys.REM_PRAYER_OFFSET] = updated.prayerOffset.name
+        }
+        return updated
+    }
+
+    val overlaySettingsFlow: Flow<OverlayCustomizationSettings> = context.noorDataStore.data.map { prefs ->
+        OverlayCustomizationSettings(
+            selectedStyleId = prefs[Keys.OVERLAY_STYLE_ID] ?: 1,
+            opacity = prefs[Keys.OVERLAY_OPACITY] ?: 0.92f,
+            fontSizeSp = prefs[Keys.OVERLAY_FONT_SP] ?: 15f,
+            autoDismissSeconds = prefs[Keys.OVERLAY_DURATION_SEC] ?: 6,
+            hapticEnabled = prefs[Keys.OVERLAY_HAPTIC] ?: true,
+            isOverlayActive = false
+        )
+    }
+
+    suspend fun updateOverlaySettings(
+        transform: (OverlayCustomizationSettings) -> OverlayCustomizationSettings
+    ): OverlayCustomizationSettings {
+        val current = overlaySettingsFlow.first()
+        val updated = transform(current)
+        context.noorDataStore.edit { prefs ->
+            prefs[Keys.OVERLAY_STYLE_ID] = updated.selectedStyleId.coerceIn(1, 30)
+            prefs[Keys.OVERLAY_OPACITY] = updated.opacity.coerceIn(0.45f, 1.0f)
+            prefs[Keys.OVERLAY_FONT_SP] = updated.fontSizeSp.coerceIn(12f, 22f)
+            prefs[Keys.OVERLAY_DURATION_SEC] = updated.autoDismissSeconds.coerceIn(4, 10)
+            prefs[Keys.OVERLAY_HAPTIC] = updated.hapticEnabled
+        }
+        return updated
+    }
+}

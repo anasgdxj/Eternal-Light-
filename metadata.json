@@ -1,0 +1,6 @@
+{
+  "name": "نُور الأَبَد",
+  "description": "تطبيق إسلامي تفاعلي للقرآن والتدبر والأذكار ومواقيت الصلاة والقبلة ومنارة العلم ودفتر الأثر",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

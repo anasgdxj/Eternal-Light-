@@ -124,7 +124,7 @@ fun QuranSanctuaryScreen(
     onPlayOrToggleAyah: (Surah, Int) -> Unit,
     onStopRecitation: () -> Unit
 ) {
-    val activeSurah = remember(selectedSurahId) {
+    val activeSurah = remember(selectedSurahId, surahs) {
         selectedSurahId?.let { id -> surahs.firstOrNull { it.id == id } }
     }
     val activeReciter = remember(selectedReciterId) {

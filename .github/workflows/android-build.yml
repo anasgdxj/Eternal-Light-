@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew --no-daemon --stacktrace --warning-mode all \
+          ./gradlew --no-daemon --stacktrace --warning-mode all --continue \
             :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee gradle-build.log
 
       - name: Upload build diagnostics

@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.CuratedIslamicRepository
 import com.example.data.local.CuratedQuranData
+import com.example.data.local.QuranContentRepository
 import com.example.data.local.JournalEntryEntity
 import com.example.data.local.KnowledgeBookmarkEntity
 import com.example.data.local.NoorDatabase
@@ -45,6 +46,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.TimeZone
@@ -56,12 +59,19 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val journalDao = database.journalDao()
     private val wirdDao = database.wirdDao()
     private val bookmarkDao = database.bookmarkDao()
+    private val quranContentRepository = QuranContentRepository(application)
+
+    private val _quranSurahs = MutableStateFlow(CuratedQuranData.surahs)
+    val quranSurahs: StateFlow<List<Surah>> = _quranSurahs.asStateFlow()
+    private val _quranDataStatus = MutableStateFlow("جارٍ تحميل نص المصحف الكامل والتحقق منه...")
+    val quranDataStatus: StateFlow<String> = _quranDataStatus.asStateFlow()
+    private var isQuranLoading = false
 
     private val audioController = QuranAudioController(application, viewModelScope)
     private val ambientSoundEngine = AmbientSoundEngine(viewModelScope)
     private val compassManager = CompassSensorManager(application)
 
-    private val todayKey = PrayerTimeCalculator.currentDateKey()
+    private val _todayKey = MutableStateFlow(PrayerTimeCalculator.currentDateKey())
 
     val preferences: StateFlow<UserPreferencesState> = prefsManager.preferencesFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, UserPreferencesState())
@@ -123,8 +133,9 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     val journalEntries: StateFlow<List<JournalEntryEntity>> = journalDao.observeEntries()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val completedWirdIds: StateFlow<Set<String>> = wirdDao.observeCompletedHabitIds(todayKey)
-        .combine(MutableStateFlow(Unit)) { list, _ -> list.toSet() }
+    val completedWirdIds: StateFlow<Set<String>> = _todayKey
+        .flatMapLatest { dateKey -> wirdDao.observeCompletedHabitIds(dateKey) }
+        .map { completedIds -> completedIds.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
     val activeWirdDaysCount: StateFlow<Int> = wirdDao.observeActiveDaysCount()
@@ -156,6 +167,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     val locationFeedback: StateFlow<String?> = _locationFeedback.asStateFlow()
 
     init {
+        loadQuranContent(forceRefresh = false)
         viewModelScope.launch {
             preferences.collect { prefs ->
                 audioController.setPlaybackSpeed(prefs.quranPlaybackSpeed)
@@ -164,7 +176,34 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             while (true) {
                 delay(1000L)
-                _tickerMillis.value = System.currentTimeMillis()
+                val now = System.currentTimeMillis()
+                _tickerMillis.value = now
+                _todayKey.value = PrayerTimeCalculator.currentDateKey()
+            }
+        }
+    }
+
+    fun refreshQuranContent() {
+        loadQuranContent(forceRefresh = true)
+    }
+
+    private fun loadQuranContent(forceRefresh: Boolean) {
+        if (isQuranLoading) return
+        isQuranLoading = true
+        _quranDataStatus.value = if (forceRefresh) {
+            "جارٍ تحديث نص المصحف والتحقق من اكتماله..."
+        } else {
+            "جارٍ تجهيز المصحف الكامل لأول استخدام..."
+        }
+        viewModelScope.launch {
+            try {
+                val result = quranContentRepository.load(forceRefresh)
+                _quranSurahs.value = result.surahs
+                _quranDataStatus.value = result.messageArabic
+            } catch (_: Exception) {
+                _quranDataStatus.value = "تعذّر تجهيز المصحف؛ تحقق من الاتصال ثم أعد المحاولة."
+            } finally {
+                isQuranLoading = false
             }
         }
     }
@@ -226,7 +265,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         if (activeState.status == com.example.domain.model.AudioPlaybackStatus.PLAYING ||
             activeState.status == com.example.domain.model.AudioPlaybackStatus.OFFLINE_FALLBACK
         ) {
-            val surah = CuratedQuranData.surahs.firstOrNull { it.id == activeState.surahId } ?: return
+            val surah = quranSurahs.value.firstOrNull { it.id == activeState.surahId } ?: return
             audioController.playAyah(surah, activeState.ayahNumber, reciter)
         }
     }
@@ -481,9 +520,9 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleWirdHabit(habitId: String) {
         viewModelScope.launch {
             if (completedWirdIds.value.contains(habitId)) {
-                wirdDao.unmarkCompleted(todayKey, habitId)
+                wirdDao.unmarkCompleted(_todayKey.value, habitId)
             } else {
-                wirdDao.markCompleted(DailyWirdCompletionEntity(dateKey = todayKey, habitId = habitId))
+                wirdDao.markCompleted(DailyWirdCompletionEntity(dateKey = _todayKey.value, habitId = habitId))
             }
         }
     }

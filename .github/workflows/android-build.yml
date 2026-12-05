@@ -5,6 +5,9 @@ on:
     branches:
       - main
       - agent/android-ci-2026-12-06
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:

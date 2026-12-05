@@ -27,15 +27,13 @@ class PrayerTimeCalculatorTest {
     )
 
     @Test
-    fun qiblaBearingIsBoundedAndPointsNorthFromTheKaaba() {
+    fun qiblaBearingForIstanbulIsApproximatelySouthEast() {
         val istanbulBearing = PrayerTimeCalculator.calculateQiblaBearing(
             istanbul.latitude,
             istanbul.longitude
         )
         assertTrue("Bearing must be in [0, 360)", istanbulBearing >= 0.0 && istanbulBearing < 360.0)
-
-        val atKaaba = PrayerTimeCalculator.calculateQiblaBearing(21.422487, 39.826206)
-        assertEquals(0.0, atKaaba, 1e-6)
+        assertEquals(151.6, istanbulBearing, 2.0)
     }
 
     @Test

@@ -94,6 +94,9 @@ import com.example.ui.theme.quranVerseTextStyle
 
 @Composable
 fun QuranSanctuaryScreen(
+    surahs: List<Surah>,
+    quranDataStatus: String,
+    onRefreshQuranContent: () -> Unit,
     selectedSurahId: Int?,
     searchQuery: String,
     lastReadSurahId: Int,
@@ -122,7 +125,7 @@ fun QuranSanctuaryScreen(
     onStopRecitation: () -> Unit
 ) {
     val activeSurah = remember(selectedSurahId) {
-        selectedSurahId?.let { id -> CuratedQuranData.surahs.firstOrNull { it.id == id } }
+        selectedSurahId?.let { id -> surahs.firstOrNull { it.id == id } }
     }
     val activeReciter = remember(selectedReciterId) {
         CuratedQuranData.reciters.firstOrNull { it.id == selectedReciterId }
@@ -157,6 +160,9 @@ fun QuranSanctuaryScreen(
         )
     } else {
         SurahIndexView(
+            surahs = surahs,
+            quranDataStatus = quranDataStatus,
+            onRefreshQuranContent = onRefreshQuranContent,
             searchQuery = searchQuery,
             lastReadSurahId = lastReadSurahId,
             lastReadAyahNumber = lastReadAyahNumber,
@@ -190,6 +196,9 @@ fun QuranSanctuaryScreen(
 
 @Composable
 private fun SurahIndexView(
+    surahs: List<Surah>,
+    quranDataStatus: String,
+    onRefreshQuranContent: () -> Unit,
     searchQuery: String,
     lastReadSurahId: Int,
     lastReadAyahNumber: Int,
@@ -206,19 +215,19 @@ private fun SurahIndexView(
     onOpenReciterPicker: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
-    val filteredSurahs = remember(searchQuery) {
-        if (searchQuery.isBlank()) CuratedQuranData.surahs
-        else CuratedQuranData.surahs.filter {
+    val filteredSurahs = remember(searchQuery, surahs) {
+        if (searchQuery.isBlank()) surahs
+        else surahs.filter {
             it.nameArabic.contains(searchQuery.trim()) ||
                 it.subtitleArabic.contains(searchQuery.trim())
         }
     }
-    val lastSurah = remember(lastReadSurahId) {
-        CuratedQuranData.surahs.firstOrNull { it.id == lastReadSurahId } ?: CuratedQuranData.surahs.first()
+    val lastSurah = remember(lastReadSurahId, surahs) {
+        surahs.firstOrNull { it.id == lastReadSurahId } ?: surahs.first()
     }
-    val playerSurah = remember(recitationState.surahId, recitationState.status, lastSurah) {
+    val playerSurah = remember(recitationState.surahId, recitationState.status, lastSurah, surahs) {
         if (recitationState.status != AudioPlaybackStatus.IDLE) {
-            CuratedQuranData.surahs.firstOrNull { it.id == recitationState.surahId } ?: lastSurah
+            surahs.firstOrNull { it.id == recitationState.surahId } ?: lastSurah
         } else {
             lastSurah
         }
@@ -233,6 +242,18 @@ private fun SurahIndexView(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            item {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = quranDataStatus,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = noorColors.textSecondary
+                    )
+                    TextButton(onClick = onRefreshQuranContent) {
+                        Text(if (surahs.size == 114) "تحديث نسخة المصحف" else "إعادة محاولة تحميل المصحف الكامل")
+                    }
+                }
+            }
             item {
                 ArabicSectionHeader(
                     title = "المُصْحَفُ وَالتَّدَبُّر",

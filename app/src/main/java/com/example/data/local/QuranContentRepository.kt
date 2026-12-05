@@ -1,0 +1,185 @@
+package com.example.data.local
+
+import android.content.Context
+import com.example.domain.model.Ayah
+import com.example.domain.model.Surah
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+
+data class QuranLoadResult(
+    val surahs: List<Surah>,
+    val messageArabic: String
+)
+
+/**
+ * Downloads the Uthmani Quran edition once, validates its complete structure,
+ * and stores the response privately in app storage for offline reading.
+ *
+ * Source: https://api.alquran.cloud/v1/quran/quran-uthmani
+ * This endpoint does not require an API key.
+ */
+class QuranContentRepository(context: Context) {
+
+    private val appContext = context.applicationContext
+    private val cacheFile = File(appContext.filesDir, "quran-uthmani-v1.json")
+
+    suspend fun load(forceRefresh: Boolean = false): QuranLoadResult = withContext(Dispatchers.IO) {
+        val cached = readCache()
+
+        if (!forceRefresh && cached != null) {
+            return@withContext QuranLoadResult(
+                surahs = cached,
+                messageArabic = "المصحف الكامل محفوظ على الجهاز: ١١٤ سورة و٦٢٣٦ آية، ومتاح دون اتصال."
+            )
+        }
+
+        try {
+            val payload = downloadQuran()
+            val surahs = parseAndValidate(payload)
+            writeCache(payload)
+            QuranLoadResult(
+                surahs = surahs,
+                messageArabic = "اكتمل تحميل المصحف: ١١٤ سورة و٦٢٣٦ آية بالرسم العثماني، وحُفظ محلياً."
+            )
+        } catch (_: Exception) {
+            if (cached != null) {
+                QuranLoadResult(
+                    surahs = cached,
+                    messageArabic = "تعذّر تحديث المصحف؛ نستخدم النسخة الكاملة المحفوظة على الجهاز دون اتصال."
+                )
+            } else {
+                QuranLoadResult(
+                    surahs = CuratedQuranData.surahs,
+                    messageArabic = "تعذّر تحميل المصحف الكامل. المتاح محلياً حالياً ١٢ سورة فقط؛ اتصل بالإنترنت ثم أعد المحاولة."
+                )
+            }
+        }
+    }
+
+    private fun downloadQuran(): String {
+        val connection = (URL(QURAN_URL).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 15_000
+            readTimeout = 25_000
+            instanceFollowRedirects = true
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "NoorAlAbad-Android")
+        }
+
+        return try {
+            val responseCode = connection.responseCode
+            if (responseCode !in 200..299) {
+                throw IllegalStateException("Quran service returned HTTP $responseCode")
+            }
+            connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun readCache(): List<Surah>? {
+        if (!cacheFile.isFile || cacheFile.length() <= 0L) return null
+        return try {
+            parseAndValidate(cacheFile.readText(Charsets.UTF_8))
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun writeCache(payload: String) {
+        val tempFile = File(appContext.filesDir, "quran-uthmani-v1.json.tmp")
+        tempFile.writeText(payload, Charsets.UTF_8)
+        if (cacheFile.exists() && !cacheFile.delete()) {
+            tempFile.delete()
+            throw IllegalStateException("Unable to replace Quran cache")
+        }
+        if (!tempFile.renameTo(cacheFile)) {
+            tempFile.copyTo(cacheFile, overwrite = true)
+            tempFile.delete()
+        }
+    }
+
+    private fun parseAndValidate(payload: String): List<Surah> {
+        val root = JSONObject(payload)
+        require(root.optInt("code") == 200 && root.optString("status") == "OK") {
+            "Quran service returned an unsuccessful response"
+        }
+
+        val data = root.getJSONObject("data")
+        val sourceSurahs = data.getJSONArray("surahs")
+        require(sourceSurahs.length() == EXPECTED_SURAH_COUNT) {
+            "Incomplete Quran response: expected 114 surahs"
+        }
+
+        val curatedTafsir = CuratedQuranData.surahs
+            .flatMap { it.ayahs }
+            .associateBy { it.globalNumber }
+
+        var expectedGlobalNumber = 1
+        val surahs = ArrayList<Surah>(EXPECTED_SURAH_COUNT)
+
+        for (surahIndex in 0 until sourceSurahs.length()) {
+            val sourceSurah = sourceSurahs.getJSONObject(surahIndex)
+            val surahNumber = sourceSurah.getInt("number")
+            require(surahNumber == surahIndex + 1) { "Unexpected Surah order" }
+
+            val expectedAyahCount = sourceSurah.getInt("numberOfAyahs")
+            val sourceAyahs = sourceSurah.getJSONArray("ayahs")
+            require(sourceAyahs.length() == expectedAyahCount) {
+                "Incomplete Ayah list for Surah $surahNumber"
+            }
+
+            val ayahs = ArrayList<Ayah>(expectedAyahCount)
+            for (ayahIndex in 0 until sourceAyahs.length()) {
+                val sourceAyah = sourceAyahs.getJSONObject(ayahIndex)
+                val globalNumber = sourceAyah.getInt("number")
+                require(globalNumber == expectedGlobalNumber) {
+                    "Quran Ayah sequence is incomplete or out of order"
+                }
+                expectedGlobalNumber++
+
+                val curated = curatedTafsir[globalNumber]
+                ayahs += Ayah(
+                    numberInSurah = sourceAyah.getInt("numberInSurah"),
+                    globalNumber = globalNumber,
+                    arabicText = sourceAyah.getString("text"),
+                    tafsirText = curated?.tafsirText
+                        ?: "لم يُربط تفسير موثّق لهذه الآية في التطبيق بعد.",
+                    tafsirSource = curated?.tafsirSource ?: "التفسير غير متاح حالياً"
+                )
+            }
+
+            val revelationType = when (sourceSurah.optString("revelationType")) {
+                "Meccan" -> "مكية"
+                "Medinan" -> "مدنية"
+                else -> "غير محدد"
+            }
+
+            surahs += Surah(
+                id = surahNumber,
+                nameArabic = sourceSurah.getString("name"),
+                revelationTypeArabic = revelationType,
+                ayahCount = expectedAyahCount,
+                subtitleArabic = "$revelationType • $expectedAyahCount آية",
+                ayahs = ayahs,
+                // Al-Fatihah begins with the Basmala as its first Ayah; At-Tawbah has no Basmala.
+                hasBismillah = surahNumber != 1 && surahNumber != 9
+            )
+        }
+
+        require(expectedGlobalNumber == EXPECTED_AYAH_COUNT + 1) {
+            "Incomplete Quran response: expected 6236 Ayahs"
+        }
+        return surahs
+    }
+
+    private companion object {
+        const val QURAN_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani"
+        const val EXPECTED_SURAH_COUNT = 114
+        const val EXPECTED_AYAH_COUNT = 6236
+    }
+}

@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -133,6 +134,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     val journalEntries: StateFlow<List<JournalEntryEntity>> = journalDao.observeEntries()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val completedWirdIds: StateFlow<Set<String>> = _todayKey
         .flatMapLatest { dateKey -> wirdDao.observeCompletedHabitIds(dateKey) }
         .map { completedIds -> completedIds.toSet() }

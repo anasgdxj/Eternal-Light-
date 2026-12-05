@@ -33,7 +33,7 @@ class QuranContentRepository(context: Context) {
         if (!forceRefresh && cached != null) {
             return@withContext QuranLoadResult(
                 surahs = cached,
-                messageArabic = "المصحف الكامل محفوظ على الجهاز: ١١٤ سورة و٦٢٣٦ آية، ومتاح دون اتصال."
+                messageArabic = "المصحف الكامل محفوظ على الجهاز: ١١٤ سورة و٦٢٣٦ آية، ومتاح دون اتصال. التفسير الميسّر مرتبط ببعض المواضع فقط."
             )
         }
 
@@ -43,7 +43,7 @@ class QuranContentRepository(context: Context) {
             writeCache(payload)
             QuranLoadResult(
                 surahs = surahs,
-                messageArabic = "اكتمل تحميل المصحف: ١١٤ سورة و٦٢٣٦ آية بالرسم العثماني، وحُفظ محلياً."
+                messageArabic = "اكتمل تحميل المصحف: ١١٤ سورة و٦٢٣٦ آية بالرسم العثماني، وحُفظ محلياً. التفسير الميسّر مرتبط ببعض المواضع فقط."
             )
         } catch (_: Exception) {
             if (cached != null) {

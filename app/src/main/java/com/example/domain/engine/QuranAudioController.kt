@@ -25,7 +25,6 @@ class QuranAudioController(
 ) {
     private var mediaPlayer: MediaPlayer? = null
     private var progressJob: Job? = null
-    private var fallbackJob: Job? = null
 
     private val _state = MutableStateFlow(RecitationState())
     val state: StateFlow<RecitationState> = _state.asStateFlow()
@@ -210,7 +209,6 @@ class QuranAudioController(
 
     private fun stopInternal(resetIdle: Boolean) {
         progressJob?.cancel()
-        fallbackJob?.cancel()
         try {
             mediaPlayer?.stop()
         } catch (_: Exception) {
@@ -277,35 +275,10 @@ class QuranAudioController(
             progressFraction = 0f,
             playbackSpeed = currentSpeed,
             repeatMode = currentRepeatMode,
-            durationMs = 6000,
+            durationMs = 0,
             positionMs = 0,
-            statusMessage = "وضع القراءة الهادئة (لا يتوفر اتصال بالصوت حالياً)"
+            statusMessage = "لا يتوفر اتصال بالتلاوة الآن. أوقفنا التقدم التلقائي حتى لا يظهر أن صوتاً يعمل دون تشغيل فعلي."
         )
-        fallbackJob = scope.launch(Dispatchers.Main) {
-            val steps = 40
-            for (i in 1..steps) {
-                val stepDelay = (150f / currentSpeed).toLong().coerceIn(75L, 250L)
-                delay(stepDelay)
-                _state.value = _state.value.copy(
-                    progressFraction = i.toFloat() / steps.toFloat(),
-                    positionMs = ((6000f * i) / steps).toInt()
-                )
-            }
-            when (currentRepeatMode) {
-                RecitationRepeatMode.REPEAT_AYAH -> startCalmOfflineFallback(surah, ayahNumber, reciter)
-                RecitationRepeatMode.REPEAT_SURAH -> {
-                    val next = if (ayahNumber < surah.ayahCount) ayahNumber + 1 else 1
-                    startCalmOfflineFallback(surah, next, reciter)
-                }
-                RecitationRepeatMode.NONE -> {
-                    if (ayahNumber < surah.ayahCount) {
-                        startCalmOfflineFallback(surah, ayahNumber + 1, reciter)
-                    } else {
-                        stop()
-                    }
-                }
-            }
-        }
     }
 
     private fun isNetworkAvailable(): Boolean {

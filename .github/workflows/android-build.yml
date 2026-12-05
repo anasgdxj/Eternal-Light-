@@ -3,7 +3,8 @@ name: Android build verification
 on:
   push:
     branches:
-      - "**"
+      - main
+      - agent/android-ci-2026-12-06
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   build-debug-apk:
     name: Test and assemble debug APK
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     steps:
@@ -34,8 +35,8 @@ jobs:
 
       - name: Install Android SDK platform and build tools
         run: |
-          sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
           yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36.1" "build-tools;36.0.0"
 
       - name: Prepare temporary debug signing key
         run: |

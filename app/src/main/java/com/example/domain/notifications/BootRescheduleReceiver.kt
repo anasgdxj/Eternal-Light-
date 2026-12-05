@@ -11,7 +11,13 @@ import kotlinx.coroutines.launch
 
 class BootRescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val rescheduleActions = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_DATE_CHANGED
+        )
+        if (intent.action !in rescheduleActions) return
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {

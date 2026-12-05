@@ -40,6 +40,8 @@ import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
 import com.example.ui.theme.NoorLightingMode
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -351,21 +353,43 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         val app = getApplication<Application>()
         val client = LocationServices.getFusedLocationProviderClient(app)
         _locationFeedback.value = "جارٍ تحديد موقعك لتحديث المواقيت والقبلة..."
-        client.lastLocation
-            .addOnSuccessListener { location: Location? ->
-                if (location != null) {
-                    viewModelScope.launch {
-                        prefsManager.setGpsLocation(location.latitude, location.longitude)
-                        rescheduleRemindersInternal()
-                    }
-                    _locationFeedback.value = "تم تحديث المواقيت واتجاه القبلة حسب موقعك الجغرافي"
-                } else {
-                    _locationFeedback.value = "تعذر الحصول على إحداثيات حالية؛ يمكنك اختيار المدينة يدوياً"
+
+        fun acceptLocation(location: Location?) {
+            if (location == null ||
+                location.latitude !in -90.0..90.0 ||
+                location.longitude !in -180.0..180.0
+            ) {
+                _locationFeedback.value =
+                    "تعذر الحصول على موقع حديث؛ يمكنك اختيار المدينة يدوياً."
+                return
+            }
+
+            viewModelScope.launch {
+                prefsManager.setGpsLocation(location.latitude, location.longitude)
+                rescheduleRemindersInternal()
+                _locationFeedback.value =
+                    "تم تحديث المواقيت واتجاه القبلة حسب موقعك الجغرافي."
+            }
+        }
+
+        fun useLastKnownLocation() {
+            client.lastLocation
+                .addOnSuccessListener { lastLocation -> acceptLocation(lastLocation) }
+                .addOnFailureListener {
+                    _locationFeedback.value =
+                        "تعذر الوصول للموقع؛ يُعتمد التوقيت حسب المدينة المختارة."
                 }
-            }
-            .addOnFailureListener {
-                _locationFeedback.value = "تعذر الوصول للموقع؛ يُعتمد التوقيت حسب المدينة المختارة"
-            }
+        }
+
+        client.getCurrentLocation(
+            Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+            CancellationTokenSource().token
+        ).addOnSuccessListener { currentLocation ->
+            if (currentLocation != null) acceptLocation(currentLocation)
+            else useLastKnownLocation()
+        }.addOnFailureListener {
+            useLastKnownLocation()
+        }
     }
 
     fun setLocationDeniedFeedback() {

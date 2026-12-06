@@ -99,6 +99,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     val quranAudioDownloadState: StateFlow<QuranAudioDownloadState> =
         _quranAudioDownloadState.asStateFlow()
     private var quranAudioDownloadJob: Job? = null
+    private var quranAudioDownloadStateGeneration: Long = 0L
     val ambientSoundState: StateFlow<AmbientSoundState> = ambientSoundEngine.state
 
     val compassAzimuth: StateFlow<Float?> = compassManager.azimuthDegrees
@@ -441,35 +442,44 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshQuranAudioDownload(surah: Surah, reciter: Reciter) {
         if (quranAudioDownloadJob?.isActive == true) return
-        val current = quranAudioDownloadState.value
-        if (current.reciterId == reciter.id && current.surahId == surah.id &&
-            current.isDownloading
-        ) return
+        val generation = ++quranAudioDownloadStateGeneration
+        _quranAudioDownloadState.value = QuranAudioDownloadState(
+            reciterId = reciter.id,
+            surahId = surah.id,
+            totalAyahs = surah.ayahCount
+        )
 
         viewModelScope.launch {
             try {
                 val progress = quranAudioDownloadRepository.getSurahProgress(reciter, surah)
-                _quranAudioDownloadState.value = progress.toUiState(reciter, surah)
+                if (generation == quranAudioDownloadStateGeneration &&
+                    quranAudioDownloadJob?.isActive != true
+                ) {
+                    _quranAudioDownloadState.value = progress.toUiState(reciter, surah)
+                }
             } catch (exception: Exception) {
-                _quranAudioDownloadState.value = current.copy(
-                    reciterId = reciter.id,
-                    surahId = surah.id,
-                    totalAyahs = surah.ayahCount,
-                    errorMessage = exception.message ?: "تعذر قراءة حالة ملفات التلاوة المحفوظة."
-                )
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = QuranAudioDownloadState(
+                        reciterId = reciter.id,
+                        surahId = surah.id,
+                        totalAyahs = surah.ayahCount,
+                        errorMessage = exception.message
+                            ?: "تعذر قراءة حالة ملفات التلاوة المحفوظة."
+                    )
+                }
             }
         }
     }
 
     fun downloadQuranSurahAudio(surah: Surah, reciter: Reciter) {
         if (quranAudioDownloadJob?.isActive == true) return
+        val generation = ++quranAudioDownloadStateGeneration
 
-        _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
+        _quranAudioDownloadState.value = QuranAudioDownloadState(
             reciterId = reciter.id,
             surahId = surah.id,
             totalAyahs = surah.ayahCount,
-            isDownloading = true,
-            errorMessage = null
+            isDownloading = true
         )
 
         quranAudioDownloadJob = viewModelScope.launch {
@@ -478,22 +488,31 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
                     reciter = reciter,
                     surah = surah,
                     onProgress = { currentProgress ->
-                        _quranAudioDownloadState.value =
-                            currentProgress.toUiState(reciter, surah, isDownloading = true)
+                        if (generation == quranAudioDownloadStateGeneration) {
+                            _quranAudioDownloadState.value =
+                                currentProgress.toUiState(reciter, surah, isDownloading = true)
+                        }
                     }
                 )
-                _quranAudioDownloadState.value = progress.toUiState(reciter, surah)
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = progress.toUiState(reciter, surah)
+                }
             } catch (cancelled: CancellationException) {
-                _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
-                    isDownloading = false,
-                    errorMessage = "تم إيقاف التنزيل؛ الآيات المكتملة محفوظة ويمكن استكمال الباقي لاحقاً."
-                )
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
+                        isDownloading = false,
+                        errorMessage = "تم إيقاف التنزيل؛ الآيات المكتملة محفوظة ويمكن استكمال الباقي لاحقاً."
+                    )
+                }
                 throw cancelled
             } catch (exception: Exception) {
-                _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
-                    isDownloading = false,
-                    errorMessage = exception.message ?: "تعذر إكمال تنزيل التلاوة. تحقق من الاتصال ثم أعد المحاولة."
-                )
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
+                        isDownloading = false,
+                        errorMessage = exception.message
+                            ?: "تعذر إكمال تنزيل التلاوة. تحقق من الاتصال ثم أعد المحاولة."
+                    )
+                }
             } finally {
                 quranAudioDownloadJob = null
             }
@@ -506,18 +525,23 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deleteQuranSurahAudio(surah: Surah, reciter: Reciter) {
         if (quranAudioDownloadJob?.isActive == true) return
+        val generation = ++quranAudioDownloadStateGeneration
         viewModelScope.launch {
             try {
                 quranAudioDownloadRepository.deleteSurah(reciter, surah.id)
-                _quranAudioDownloadState.value = QuranAudioDownloadState(
-                    reciterId = reciter.id,
-                    surahId = surah.id,
-                    totalAyahs = surah.ayahCount
-                )
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = QuranAudioDownloadState(
+                        reciterId = reciter.id,
+                        surahId = surah.id,
+                        totalAyahs = surah.ayahCount
+                    )
+                }
             } catch (exception: Exception) {
-                _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
-                    errorMessage = exception.message ?: "تعذر حذف ملفات التلاوة."
-                )
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
+                        errorMessage = exception.message ?: "تعذر حذف ملفات التلاوة."
+                    )
+                }
             }
         }
     }

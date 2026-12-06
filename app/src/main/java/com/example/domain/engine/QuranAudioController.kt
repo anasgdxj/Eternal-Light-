@@ -157,12 +157,6 @@ class QuranAudioController(
                 )
             } catch (_: Exception) {
             }
-        } else if (status == AudioPlaybackStatus.OFFLINE_FALLBACK) {
-            val dur = _state.value.durationMs.coerceAtLeast(1)
-            _state.value = _state.value.copy(
-                progressFraction = clamped,
-                positionMs = (dur * clamped).toInt()
-            )
         }
     }
 

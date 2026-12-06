@@ -62,7 +62,7 @@ The current Gradle release signing configuration uses alias `upload`. Do not los
 The workflow `.github/workflows/android-release.yml` is manual-only. It never uses a debug key as a release key and fails closed when signing secrets are missing.
 
 1. Keep the original upload keystore if this package has ever been distributed. Do not generate a replacement key for an app that must update installations signed by the original key.
-2. Encode the keystore file as one Base64 line. On Linux: `base64 -w 0 noor-upload-key.jks`. On macOS: `base64 < noor-upload-key.jks | tr -d '\\n'`.
+2. Encode the keystore file as one Base64 line. On Linux: `base64 -w 0 noor-upload-key.jks`. On macOS: `base64 < noor-upload-key.jks | tr -d '\n'`.
 3. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add:
    - `NOOR_KEYSTORE_BASE64`: the one-line Base64 keystore content
    - `NOOR_STORE_PASSWORD`: the keystore password

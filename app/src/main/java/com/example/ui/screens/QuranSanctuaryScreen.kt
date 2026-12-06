@@ -134,7 +134,7 @@ fun QuranSanctuaryScreen(
     onStopRecitation: () -> Unit,
     onRefreshQuranAudioDownload: (Surah, Reciter) -> Unit,
     onDownloadQuranSurahAudio: (Surah, Reciter) -> Unit,
-    onCancelQuranSurahAudioDownload: () -> Unit,
+    onCancelQuranSurahAudioDownload: (Surah, Reciter) -> Unit,
     onDeleteQuranSurahAudio: (Surah, Reciter) -> Unit
 ) {
     if (surahs.isEmpty()) {
@@ -202,7 +202,7 @@ fun QuranSanctuaryScreen(
             onPlayOrToggleAyah = onPlayOrToggleAyah,
             onStopRecitation = onStopRecitation,
             onDownloadSurahAudio = { onDownloadQuranSurahAudio(activeSurah, activeReciter) },
-            onCancelSurahAudioDownload = onCancelQuranSurahAudioDownload,
+            onCancelSurahAudioDownload = { onCancelQuranSurahAudioDownload(activeSurah, activeReciter) },
             onDeleteSurahAudio = { onDeleteQuranSurahAudio(activeSurah, activeReciter) }
         )
     } else {

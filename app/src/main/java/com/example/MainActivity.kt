@@ -61,17 +61,25 @@ private const val ROUTE_JOURNAL = "journal"
 private const val ROUTE_FLOATING_ATHKAR = "floating_athkar"
 
 class MainActivity : ComponentActivity() {
+    private var noorViewModel: NoorViewModel? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             val viewModel: NoorViewModel = viewModel()
+            noorViewModel = viewModel
             val prefs by viewModel.preferences.collectAsStateWithLifecycle()
 
             NoorAlAbadTheme(lightingMode = prefs.lightingMode) {
                 NoorAppShell(viewModel = viewModel)
             }
         }
+    }
+
+    override fun onStop() {
+        noorViewModel?.stopAudioForBackground()
+        super.onStop()
     }
 }
 

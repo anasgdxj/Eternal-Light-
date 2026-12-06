@@ -201,7 +201,7 @@ object CuratedIslamicRepository {
             category = DhikrCategory.MORNING_EVENING
         ),
         DhikrPreset(
-            id = "allahumma_ma_asbaha_bi_min_ni mah",
+            id = "allahumma_ma_asbaha_bi_min_nimah",
             textArabic = "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ، أَوْ بِأَحَدٍ مِنْ خَلْقِكَ، فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
             virtueArabic = "من قاله حين يصبح فقد أدى شكر يومه.",
             sourceArabic = "سنن أبي داود (٥٠٧٣)",
@@ -209,7 +209,7 @@ object CuratedIslamicRepository {
             category = DhikrCategory.MORNING
         ),
         DhikrPreset(
-            id = "allahumma_ma_amsa_bi_min_ni mah",
+            id = "allahumma_ma_amsa_bi_min_nimah",
             textArabic = "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ، أَوْ بِأَحَدٍ مِنْ خَلْقِكَ، فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
             virtueArabic = "من قاله حين يمسي فقد أدى شكر ليلته.",
             sourceArabic = "سنن أبي داود (٥٠٧٣)",

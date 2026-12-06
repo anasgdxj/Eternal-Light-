@@ -116,13 +116,16 @@ fun FloatingAthkarScreen(
     var previewTasbihCount by remember { mutableIntStateOf(0) }
     var previewDhikrIndex by remember { mutableIntStateOf(0) }
     var previewProgress by remember { mutableFloatStateOf(1f) }
-    var showPermissionPrompt by remember { mutableStateOf(false) }
+    var showPermissionPrompt by remember {
+        mutableStateOf(!Settings.canDrawOverlays(context))
+    }
 
     DisposableEffect(lifecycleOwner, settings.isOverlayActive) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 val permissionGranted = Settings.canDrawOverlays(context)
                 hasOverlayPermission = permissionGranted
+                showPermissionPrompt = !permissionGranted
                 if (!permissionGranted && settings.isOverlayActive) {
                     onStopLiveOverlay()
                 }

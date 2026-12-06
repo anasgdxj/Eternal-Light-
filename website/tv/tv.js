@@ -10,6 +10,17 @@
   let currentFontSize = Number(readStorage("noor-tv-font-size", "25")) || 25;
   let period = "morning";
   let currentDhikr = 0;
+  let currentAyah = 1;
+  let currentReciterIndex = 0;
+  const reciters = [
+    {name:"الشيخ مشاري راشد العفاسي",folder:"Alafasy_128kbps"},
+    {name:"الشيخ محمود خليل الحصري",folder:"Husary_64kbps"},
+    {name:"الشيخ عبد الباسط عبد الصمد",folder:"Abdul_Basit_Murattal_64kbps"},
+    {name:"الشيخ ماهر المعيقلي",folder:"MaherAlMuaiqly128kbps"},
+    {name:"الشيخ عبد الرحمن السديس",folder:"Abdurrahmaan_As-Sudais_192kbps"},
+    {name:"الشيخ سعود الشريم",folder:"Saood_ash-Shuraym_128kbps"},
+    {name:"الشيخ سعد الغامدي",folder:"Ghamadi_40kbps"}
+  ];
 
   function readStorage(key, fallback) {
     try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; }
@@ -100,11 +111,52 @@
     });
   }
 
+  function stopRecitation(message) {
+    const audio = q("#recitation-audio");
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    }
+    q("#recitation-status").textContent = message || "تم إيقاف التلاوة.";
+    q("#recitation-play").textContent = "تشغيل التلاوة";
+  }
+
+  function playCurrentAyah() {
+    const surah = surahs.find(function(item){ return item.id === currentSurah; });
+    if (!surah) return;
+    const ayah = Math.min(surah.ayas, Math.max(1, currentAyah));
+    currentAyah = ayah;
+    const reciter = reciters[currentReciterIndex];
+    const audio = q("#recitation-audio");
+    const surahNumber = String(currentSurah).padStart(3, "0");
+    const ayahNumber = String(currentAyah).padStart(3, "0");
+    audio.src = "https://everyayah.com/data/" + reciter.folder + "/" + surahNumber + ayahNumber + ".mp3";
+    q("#recitation-status").textContent = "جارٍ تحميل تلاوة " + reciter.name + " · الآية " + ayah;
+    q("#recitation-play").textContent = "إيقاف مؤقت";
+    const attempt = audio.play();
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(function() {
+        q("#recitation-status").textContent = "تعذر بدء الصوت. تحقق من اتصال التلفاز بالإنترنت ثم أعد المحاولة.";
+        q("#recitation-play").textContent = "إعادة التشغيل";
+      });
+    }
+  }
+
+  function moveAyah(delta) {
+    const surah = surahs.find(function(item){ return item.id === currentSurah; });
+    if (!surah) return;
+    currentAyah = Math.min(surah.ayas, Math.max(1, currentAyah + delta));
+    playCurrentAyah();
+  }
+
   function renderSurah(id) {
     const surah = surahs.find(function(item){ return item.id === id; });
     const ayahs = ayahsBySurah.get(id);
     if (!surah || !ayahs || ayahs.length !== surah.ayas) return;
+    stopRecitation("اختر تشغيل التلاوة للاستماع.");
     currentSurah = id;
+    currentAyah = 1;
     writeStorage("noor-tv-last-surah", currentSurah);
     q("#surah-name").textContent = "سورة " + surah.name;
     q("#surah-meta").textContent = surah.type + " · " + surah.ayas + " آيات";
@@ -164,6 +216,45 @@
   });
   q("#surah-previous").addEventListener("click", function(){ moveSurah(-1); });
   q("#surah-next").addEventListener("click", function(){ moveSurah(1); });
+  q("#reciter-name").textContent = reciters[currentReciterIndex].name;
+  q("#reciter-cycle").addEventListener("click", function() {
+    currentReciterIndex = (currentReciterIndex + 1) % reciters.length;
+    q("#reciter-name").textContent = reciters[currentReciterIndex].name;
+    q("#recitation-status").textContent = "تم اختيار " + reciters[currentReciterIndex].name;
+    if (!q("#recitation-audio").paused) playCurrentAyah();
+  });
+  q("#recitation-play").addEventListener("click", function() {
+    const audio = q("#recitation-audio");
+    if (audio.src && !audio.paused) {
+      audio.pause();
+      q("#recitation-play").textContent = "متابعة التلاوة";
+      q("#recitation-status").textContent = "التلاوة متوقفة مؤقتاً.";
+    } else if (audio.src && audio.paused) {
+      const attempt = audio.play();
+      if (attempt && typeof attempt.catch === "function") attempt.catch(function(){ playCurrentAyah(); });
+      q("#recitation-play").textContent = "إيقاف مؤقت";
+      q("#recitation-status").textContent = "متابعة التلاوة · الآية " + currentAyah;
+    } else {
+      playCurrentAyah();
+    }
+  });
+  q("#recitation-stop").addEventListener("click", function(){ stopRecitation(); });
+  q("#ayah-previous").addEventListener("click", function(){ moveAyah(-1); });
+  q("#ayah-next").addEventListener("click", function(){ moveAyah(1); });
+  q("#recitation-audio").addEventListener("ended", function() {
+    const surah = surahs.find(function(item){ return item.id === currentSurah; });
+    if (surah && currentAyah < surah.ayas) {
+      currentAyah += 1;
+      playCurrentAyah();
+    } else {
+      q("#recitation-status").textContent = "اكتملت تلاوة السورة.";
+      q("#recitation-play").textContent = "إعادة التشغيل";
+    }
+  });
+  q("#recitation-audio").addEventListener("error", function() {
+    q("#recitation-status").textContent = "تعذر تحميل ملف التلاوة من EveryAyah. تحقق من الاتصال أو جرّب قارئاً آخر.";
+    q("#recitation-play").textContent = "إعادة التشغيل";
+  });
   q("#dhikr-previous").addEventListener("click", function(){ moveDhikr(-1); });
   q("#dhikr-next").addEventListener("click", function(){ moveDhikr(1); });
   q("#font-smaller").addEventListener("click", function(){

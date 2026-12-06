@@ -519,8 +519,18 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun cancelQuranSurahAudioDownload() {
-        quranAudioDownloadJob?.cancel()
+    fun cancelQuranSurahAudioDownload(surah: Surah, reciter: Reciter) {
+        val activeJob = quranAudioDownloadJob
+        if (activeJob == null) {
+            refreshQuranAudioDownload(surah, reciter)
+            return
+        }
+
+        activeJob.cancel()
+        viewModelScope.launch {
+            activeJob.join()
+            refreshQuranAudioDownload(surah, reciter)
+        }
     }
 
     fun deleteQuranSurahAudio(surah: Surah, reciter: Reciter) {

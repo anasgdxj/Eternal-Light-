@@ -42,6 +42,7 @@ import com.example.ui.components.LivingRealmCanvas
 import com.example.ui.components.LuminousRealmDestination
 import com.example.ui.components.RemindersBottomSheet
 import com.example.ui.screens.DhikrSphereScreen
+import com.example.ui.screens.MorningEveningAdhkarScreen
 import com.example.ui.screens.FloatingAthkarScreen
 import com.example.ui.screens.JournalWirdScreen
 import com.example.ui.screens.KnowledgeHubScreen
@@ -56,6 +57,7 @@ private const val ROUTE_PORTAL = "portal"
 private const val ROUTE_QURAN = "quran"
 private const val ROUTE_PRAYER = "prayer"
 private const val ROUTE_DHIKR = "dhikr"
+private const val ROUTE_ADHKAR = "adhkar"
 private const val ROUTE_KNOWLEDGE = "knowledge"
 private const val ROUTE_JOURNAL = "journal"
 private const val ROUTE_FLOATING_ATHKAR = "floating_athkar"
@@ -130,7 +132,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     val activity = LocalContext.current as? android.app.Activity
     LaunchedEffect(Unit) {
         val targetRoute = activity?.intent?.getStringExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
-        val validRoutes = realmDestinations.map { it.route } + ROUTE_FLOATING_ATHKAR
+        val validRoutes = realmDestinations.map { it.route } + listOf(ROUTE_FLOATING_ATHKAR, ROUTE_ADHKAR)
         if (!targetRoute.isNullOrBlank() && validRoutes.contains(targetRoute)) {
             splashCompleted = true
             navController.navigate(targetRoute) {
@@ -278,6 +280,10 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         onSelectPreset = viewModel::selectDhikrPreset,
                         onSelectTarget = viewModel::setDhikrTarget
                     )
+                }
+
+                composable(ROUTE_ADHKAR) {
+                    MorningEveningAdhkarScreen()
                 }
 
                 composable(ROUTE_FLOATING_ATHKAR) {

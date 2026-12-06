@@ -111,6 +111,40 @@
   });
   setReleaseInfo("تنزيل مباشر لأحدث إصدار Android منشور على GitHub.", "أحدث إصدار منشور");
 
+  const shareSiteButton = $("#share-site");
+  if (shareSiteButton) {
+    shareSiteButton.addEventListener("click", async () => {
+      const websiteUrl = window.location.origin + window.location.pathname;
+      const shareData = {
+        title: "نُور الأَبَد",
+        text: "تعرّف على نُور الأَبَد، رفيق القرآن الكريم والأذكار ومواقيت الصلاة.",
+        url: websiteUrl
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          setReleaseInfo("تم فتح نافذة مشاركة الموقع الرسمي.", "مشاركة نُور الأَبَد");
+          return;
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(
+          `${shareData.text}\n${websiteUrl}\n\nتنزيل التطبيق: ${LATEST_APK_URL}`
+        );
+        setReleaseInfo("نُسخ رابط الموقع ورابط تنزيل التطبيق. أرسلهما لمن تريد.", "تم نسخ روابط المشاركة");
+      } catch (_) {
+        setReleaseInfo(
+          `رابط الموقع: ${websiteUrl} · رابط التنزيل: ${LATEST_APK_URL}`,
+          "انسخ روابط المشاركة"
+        );
+      }
+    });
+  }
+
   const formatArabicDate = value => {
     if (!value) return "";
     try { return new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(value)); }
@@ -139,6 +173,8 @@
       }
 
       const version = release.tag_name || release.name || "الأحدث";
+      const versionNode = $("#seal-version");
+      if (versionNode) versionNode.textContent = `الإصدار ${version}`;
       const date = formatArabicDate(release.published_at);
       setReleaseInfo(
         `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · تنزيل مباشر لملف APK الرسمي.`,
@@ -146,6 +182,8 @@
       );
     } catch (_) {
       // Do not replace the working latest/download endpoint when metadata fails.
+      const versionNode = $("#seal-version");
+      if (versionNode) versionNode.textContent = "الإصدار الأحدث";
       setReleaseInfo("تنزيل مباشر لأحدث إصدار منشور على GitHub.", "رابط التنزيل المباشر");
     } finally {
       window.clearTimeout(timeoutId);

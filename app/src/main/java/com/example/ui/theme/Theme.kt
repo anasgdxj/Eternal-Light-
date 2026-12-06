@@ -218,6 +218,7 @@ fun resolveIsSacredNight(mode: NoorLightingMode): Boolean {
 @Composable
 fun NoorAlAbadTheme(
     lightingMode: NoorLightingMode = NoorLightingMode.SACRED_NIGHT,
+    uiFontId: String = NoorUiFont.defaultFont.id,
     content: @Composable () -> Unit
 ) {
     val skyMood = resolveSkyMood(lightingMode)
@@ -318,7 +319,7 @@ fun NoorAlAbadTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = NoorTypography,
+            typography = NoorTypography(uiFontId),
             shapes = NoorShapes,
             content = content
         )

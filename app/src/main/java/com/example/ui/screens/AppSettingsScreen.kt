@@ -1,0 +1,305 @@
+package com.example.ui.screens
+
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.ui.theme.NoorUiFont
+import com.example.ui.theme.resolveNoorUiFontFamily
+
+private const val NOOR_WEBSITE_URL = "https://anasgdxj.github.io/Eternal-Light-/"
+private const val NOOR_DOWNLOAD_URL = "https://github.com/anasgdxj/Eternal-Light-/releases/latest/download/app-release.apk"
+private const val NOOR_REPOSITORY_URL = "https://github.com/anasgdxj/Eternal-Light-"
+
+@Composable
+fun AppSettingsScreen(
+    selectedFontId: String,
+    onSelectFont: (String) -> Unit,
+    onNavigateBack: () -> Unit
+) {
+    val context = LocalContext.current
+    BackHandler(onBack = onNavigateBack)
+
+    fun openExternalUrl(url: String) {
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
+    }
+
+    fun shareApplication() {
+        val shareText = buildString {
+            appendLine("نُور الأَبَد — رفيق القرآن الكريم والأذكار ومواقيت الصلاة.")
+            appendLine()
+            appendLine("الموقع الرسمي:")
+            appendLine(NOOR_WEBSITE_URL)
+            appendLine()
+            appendLine("تنزيل أحدث إصدار Android:")
+            appendLine(NOOR_DOWNLOAD_URL)
+        }
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "نُور الأَبَد — القرآن والذكر")
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        runCatching {
+            context.startActivity(Intent.createChooser(sendIntent, "مشاركة نُور الأَبَد"))
+        }
+    }
+
+    val selectedFont = NoorUiFont.fromId(selectedFontId)
+    val colors = MaterialTheme.colorScheme
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 18.dp)
+            .padding(top = 12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onNavigateBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "رجوع"
+                )
+            }
+            Spacer(modifier = Modifier.width(6.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "الإعدادات وعن التطبيق",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "خصص تجربة القراءة وشارك نور الأبد",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = colors.surfaceContainer,
+                    border = BorderStroke(1.dp, colors.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "الخط العربي",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "اختر خط واجهة التطبيق. يبقى نص القرآن بخط المصحف المعتمد (أميري) حفاظاً على شكل الآيات.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = colors.surface,
+                            border = BorderStroke(1.dp, colors.outlineVariant),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Text(
+                                    text = "نُور الأَبَد • واجهة عربية هادئة",
+                                    fontFamily = resolveNoorUiFontFamily(selectedFont.id),
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontFamily = resolveNoorUiFontFamily(selectedFont.id)
+                                    ),
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "معاينة الخط المختار: ${selectedFont.labelArabic}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant
+                                )
+                            }
+                        }
+                        NoorUiFont.entries.forEach { font ->
+                            val isSelected = selectedFont.id == font.id
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onSelectFont(font.id) },
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (isSelected) colors.secondaryContainer else colors.surface,
+                                border = BorderStroke(
+                                    if (isSelected) 1.5.dp else 0.8.dp,
+                                    if (isSelected) colors.secondary else colors.outlineVariant
+                                )
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = font.labelArabic,
+                                            fontFamily = resolveNoorUiFontFamily(font.id),
+                                            fontWeight = FontWeight.Bold,
+                                            style = MaterialTheme.typography.titleMedium.copy(
+                                                fontFamily = resolveNoorUiFontFamily(font.id)
+                                            )
+                                        )
+                                        Text(
+                                            text = font.descriptionArabic,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colors.onSurfaceVariant
+                                        )
+                                    }
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = "الخط المحدد",
+                                            tint = colors.secondary,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Text(
+                            text = "الخطوط الجديدة تُحمّل من مزوّد Google Fonts عند توفر خدمات Google والإنترنت، وتعود الواجهة تلقائياً إلى خط كايرو المحلي عند تعذّر التحميل.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = colors.surfaceContainer,
+                    border = BorderStroke(1.dp, colors.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "شارك التطبيق",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "أرسل الموقع الرسمي ورابط تنزيل أحدث نسخة مباشرة إلى العائلة والأصدقاء.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = ::shareApplication,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = CircleShape
+                        ) {
+                            Icon(Icons.Rounded.Share, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("مشاركة رابط التطبيق والتنزيل")
+                        }
+                        OutlinedButton(
+                            onClick = { openExternalUrl(NOOR_WEBSITE_URL) },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = CircleShape
+                        ) {
+                            Icon(Icons.Rounded.Language, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("فتح الموقع الرسمي")
+                        }
+                    }
+                }
+            }
+
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = colors.surfaceContainer,
+                    border = BorderStroke(1.dp, colors.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "عن التطبيق",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "نُور الأَبَد",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "المطوّر: anasgdxj",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant
+                        )
+                        OutlinedButton(
+                            onClick = { openExternalUrl(NOOR_REPOSITORY_URL) },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = CircleShape
+                        ) {
+                            Icon(Icons.Rounded.Code, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("المستودع ومصدر التطبيق")
+                        }
+                    }
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(90.dp))
+            }
+        }
+    }
+}

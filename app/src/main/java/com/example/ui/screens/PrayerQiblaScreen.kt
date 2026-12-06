@@ -1,7 +1,10 @@
 package com.example.ui.screens
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import android.hardware.GeomagneticField
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,6 +48,7 @@ import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -411,12 +415,56 @@ fun PrayerQiblaScreen(
                                 }
                             }
                             if (!locationFeedback.isNullOrBlank()) {
+                                val permissionIssue = locationFeedback.contains("إذن") ||
+                                    locationFeedback.contains("منح")
+                                val locationIssue = locationFeedback.contains("قراءة") ||
+                                    locationFeedback.contains("خدمات الموقع") ||
+                                    locationFeedback.contains("تعذر")
+                                val showSystemSettings = permissionIssue || locationIssue
+
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = locationFeedback,
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = noorColors.emeraldAccent
+                                    color = if (showSystemSettings) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        noorColors.emeraldAccent
+                                    }
                                 )
+
+                                if (showSystemSettings) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    OutlinedButton(
+                                        onClick = {
+                                            val settingsIntent = if (permissionIssue) {
+                                                Intent(
+                                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                    Uri.fromParts("package", context.packageName, null)
+                                                )
+                                            } else {
+                                                Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                                            }
+                                            runCatching { context.startActivity(settingsIntent) }
+                                        },
+                                        shape = CircleShape,
+                                        border = BorderStroke(0.8.dp, noorColors.glassBorder),
+                                        modifier = Modifier
+                                            .minimumInteractiveComponentSize()
+                                            .testTag("location_settings_button")
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.Settings,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text(
+                                            if (permissionIssue) "إعدادات إذن التطبيق" else "إعدادات خدمات الموقع",
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
                             }
                         }
 

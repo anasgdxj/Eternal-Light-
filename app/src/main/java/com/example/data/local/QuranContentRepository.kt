@@ -1,10 +1,13 @@
 package com.example.data.local
 
 import android.content.Context
+import android.util.AtomicFile
 import com.example.domain.model.Ayah
 import com.example.domain.model.Surah
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -50,9 +53,11 @@ data class QuranLoadResult(
 class QuranContentRepository(context: Context) {
 
     private val appContext = context.applicationContext
-    private val cacheFile = File(appContext.filesDir, "quran-uthmani-v1.json")
+    private val cacheFile = AtomicFile(File(appContext.filesDir, "quran-uthmani-v1.json"))
+    private val loadMutex = Mutex()
 
-    suspend fun load(forceRefresh: Boolean = false): QuranLoadResult = withContext(Dispatchers.IO) {
+    suspend fun load(forceRefresh: Boolean = false): QuranLoadResult = loadMutex.withLock {
+        withContext(Dispatchers.IO) {
         val cached = readCache()
 
         if (!forceRefresh && cached != null) {
@@ -83,6 +88,7 @@ class QuranContentRepository(context: Context) {
                 )
             }
         }
+        }
     }
 
     private fun downloadQuran(): String {
@@ -107,24 +113,22 @@ class QuranContentRepository(context: Context) {
     }
 
     private fun readCache(): List<Surah>? {
-        if (!cacheFile.isFile || cacheFile.length() <= 0L) return null
         return try {
-            parseAndValidate(cacheFile.readText(Charsets.UTF_8))
+            val payload = cacheFile.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
+            parseAndValidate(payload)
         } catch (_: Exception) {
             null
         }
     }
 
     private fun writeCache(payload: String) {
-        val tempFile = File(appContext.filesDir, "quran-uthmani-v1.json.tmp")
-        tempFile.writeText(payload, Charsets.UTF_8)
-        if (cacheFile.exists() && !cacheFile.delete()) {
-            tempFile.delete()
-            throw IllegalStateException("Unable to replace Quran cache")
-        }
-        if (!tempFile.renameTo(cacheFile)) {
-            tempFile.copyTo(cacheFile, overwrite = true)
-            tempFile.delete()
+        val output = cacheFile.startWrite()
+        try {
+            output.write(payload.toByteArray(Charsets.UTF_8))
+            cacheFile.finishWrite(output)
+        } catch (exception: Exception) {
+            runCatching { cacheFile.failWrite(output) }
+            throw exception
         }
     }
 

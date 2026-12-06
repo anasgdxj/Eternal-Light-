@@ -108,6 +108,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     val overlaySettings by viewModel.overlaySettings.collectAsStateWithLifecycle()
     val prayerSchedule by viewModel.prayerSchedule.collectAsStateWithLifecycle()
     val recitationState by viewModel.recitationState.collectAsStateWithLifecycle()
+    val quranAudioDownloadState by viewModel.quranAudioDownloadState.collectAsStateWithLifecycle()
     val ambientSoundState by viewModel.ambientSoundState.collectAsStateWithLifecycle()
     val compassAzimuth by viewModel.compassAzimuth.collectAsStateWithLifecycle()
     val locationFeedback by viewModel.locationFeedback.collectAsStateWithLifecycle()
@@ -214,6 +215,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         favoriteReciterIds = prefs.favoriteReciterIds,
                         playbackSpeed = prefs.quranPlaybackSpeed,
                         recitationState = recitationState,
+                        quranAudioDownloadState = quranAudioDownloadState,
                         lightingMode = prefs.lightingMode,
                         ambientSoundState = ambientSoundState,
                         onCycleLightingMode = viewModel::cycleLightingMode,
@@ -230,7 +232,11 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         onPlayPreviousAyah = viewModel::playPreviousAyah,
                         onSeekRecitation = viewModel::seekRecitation,
                         onPlayOrToggleAyah = viewModel::playOrToggleAyah,
-                        onStopRecitation = viewModel::stopRecitation
+                        onStopRecitation = viewModel::stopRecitation,
+                        onRefreshQuranAudioDownload = viewModel::refreshQuranAudioDownload,
+                        onDownloadQuranSurahAudio = viewModel::downloadQuranSurahAudio,
+                        onCancelQuranSurahAudioDownload = viewModel::cancelQuranSurahAudioDownload,
+                        onDeleteQuranSurahAudio = viewModel::deleteQuranSurahAudio
                     )
                 }
 

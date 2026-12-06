@@ -7,6 +7,7 @@ import com.example.data.local.CuratedIslamicRepository
 import com.example.data.local.CuratedKhatmahCatalog
 import com.example.data.local.CuratedQuranData
 import com.example.domain.engine.HijriLunarEngine
+import com.example.domain.engine.LocationFixPolicy
 import com.example.domain.engine.PrayerTimeCalculator
 import com.example.domain.engine.QuranSearchHelper
 import com.example.domain.model.OverlayCategory
@@ -169,4 +170,58 @@ class ExampleUnitTest {
     assertEquals(30, QuranSearchHelper.lookupJuzForAyah(surahId = 78, ayahNumber = 1))
     assertEquals(78..114, QuranSearchHelper.surahRangeForJuz(30))
   }
+  @Test
+  fun `location fix policy accepts only valid recent coordinates`() {
+    val now = 1_800_000_000_000L
+
+    assertTrue(
+      LocationFixPolicy.isAcceptable(
+        latitude = 41.0082,
+        longitude = 28.9784,
+        fixTimeMillis = now - 30_000L,
+        nowMillis = now
+      )
+    )
+    assertTrue(
+      !LocationFixPolicy.isAcceptable(
+        latitude = 41.0082,
+        longitude = 28.9784,
+        fixTimeMillis = now - LocationFixPolicy.MAX_CACHED_LOCATION_AGE_MILLIS - 1L,
+        nowMillis = now
+      )
+    )
+    assertTrue(
+      !LocationFixPolicy.isAcceptable(
+        latitude = 41.0082,
+        longitude = 28.9784,
+        fixTimeMillis = now + 1L,
+        nowMillis = now
+      )
+    )
+    assertTrue(
+      !LocationFixPolicy.isAcceptable(
+        latitude = 91.0,
+        longitude = 28.9784,
+        fixTimeMillis = now,
+        nowMillis = now
+      )
+    )
+    assertTrue(
+      !LocationFixPolicy.isAcceptable(
+        latitude = Double.NaN,
+        longitude = 28.9784,
+        fixTimeMillis = now,
+        nowMillis = now
+      )
+    )
+    assertTrue(
+      !LocationFixPolicy.isAcceptable(
+        latitude = 41.0082,
+        longitude = null,
+        fixTimeMillis = now,
+        nowMillis = now
+      )
+    )
+  }
+
 }

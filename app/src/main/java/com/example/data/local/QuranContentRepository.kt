@@ -7,7 +7,6 @@ import com.example.domain.model.Surah
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -56,38 +55,43 @@ class QuranContentRepository(context: Context) {
     private val cacheFile = AtomicFile(File(appContext.filesDir, "quran-uthmani-v1.json"))
     private val loadMutex = Mutex()
 
-    suspend fun load(forceRefresh: Boolean = false): QuranLoadResult = loadMutex.withLock {
-        withContext(Dispatchers.IO) {
-        val cached = readCache()
-
-        if (!forceRefresh && cached != null) {
-            return@withContext QuranLoadResult(
-                surahs = cached,
-                messageArabic = "المصحف الكامل محفوظ على الجهاز: ١١٤ سورة و٦٢٣٦ آية، ومتاح دون اتصال. التفسير الميسّر مرتبط ببعض المواضع فقط."
-            )
-        }
-
+    suspend fun load(forceRefresh: Boolean = false): QuranLoadResult {
+        loadMutex.lock()
         try {
-            val payload = downloadQuran()
-            val surahs = parseAndValidate(payload)
-            writeCache(payload)
-            QuranLoadResult(
-                surahs = surahs,
-                messageArabic = "اكتمل تحميل المصحف: ١١٤ سورة و٦٢٣٦ آية بالرسم العثماني، وحُفظ محلياً. التفسير الميسّر مرتبط ببعض المواضع فقط."
-            )
-        } catch (_: Exception) {
-            if (cached != null) {
-                QuranLoadResult(
-                    surahs = cached,
-                    messageArabic = "تعذّر تحديث المصحف؛ نستخدم النسخة الكاملة المحفوظة على الجهاز دون اتصال."
-                )
-            } else {
-                QuranLoadResult(
-                    surahs = CuratedQuranData.surahs,
-                    messageArabic = "تعذّر تحميل المصحف الكامل. المتاح محلياً حالياً ١٢ سورة فقط؛ اتصل بالإنترنت ثم أعد المحاولة."
-                )
+            return withContext(Dispatchers.IO) {
+                val cached = readCache()
+
+                if (!forceRefresh && cached != null) {
+                    return@withContext QuranLoadResult(
+                        surahs = cached,
+                        messageArabic = "المصحف الكامل محفوظ على الجهاز: ١١٤ سورة و٦٢٣٦ آية، ومتاح دون اتصال. التفسير الميسّر مرتبط ببعض المواضع فقط."
+                    )
+                }
+
+                try {
+                    val payload = downloadQuran()
+                    val surahs = parseAndValidate(payload)
+                    writeCache(payload)
+                    QuranLoadResult(
+                        surahs = surahs,
+                        messageArabic = "اكتمل تحميل المصحف: ١١٤ سورة و٦٢٣٦ آية بالرسم العثماني، وحُفظ محلياً. التفسير الميسّر مرتبط ببعض المواضع فقط."
+                    )
+                } catch (_: Exception) {
+                    if (cached != null) {
+                        QuranLoadResult(
+                            surahs = cached,
+                            messageArabic = "تعذّر تحديث المصحف؛ نستخدم النسخة الكاملة المحفوظة على الجهاز دون اتصال."
+                        )
+                    } else {
+                        QuranLoadResult(
+                            surahs = CuratedQuranData.surahs,
+                            messageArabic = "تعذّر تحميل المصحف الكامل. المتاح محلياً حالياً ١٢ سورة فقط؛ اتصل بالإنترنت ثم أعد المحاولة."
+                        )
+                    }
+                }
             }
-        }
+        } finally {
+            loadMutex.unlock()
         }
     }
 

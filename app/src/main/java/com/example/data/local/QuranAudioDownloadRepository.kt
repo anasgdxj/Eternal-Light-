@@ -85,8 +85,15 @@ class QuranAudioDownloadRepository(context: Context) {
             if (appContext.filesDir.usableSpace < MINIMUM_FREE_SPACE_BYTES) {
                 throw IOException("مساحة التخزين المتاحة منخفضة؛ حرّر مساحة ثم أعد التنزيل.")
             }
+            if (downloadedBytes >= MAX_SURAH_BYTES) {
+                throw IOException("وصل تنزيل هذه السورة إلى حد التخزين المسموح (512 ميغابايت).")
+            }
 
             val savedFile = downloadAyah(reciter, surah.id, ayahNumber)
+            if (downloadedBytes + savedFile.length() > MAX_SURAH_BYTES) {
+                savedFile.delete()
+                throw IOException("تجاوز حجم تلاوة السورة الحد المسموح (512 ميغابايت).")
+            }
             count++
             downloadedBytes += savedFile.length()
             onProgress(QuranAudioDownloadProgress(count, surah.ayahCount, downloadedBytes))
@@ -200,34 +207,14 @@ class QuranAudioDownloadRepository(context: Context) {
         return firstFile.parentFile ?: throw IOException("Invalid audio directory")
     }
 
-    private fun isValidMp3File(file: File): Boolean {
-        if (!file.isFile || file.length() < MINIMUM_MP3_BYTES) return false
-        return try {
-            file.inputStream().buffered().use { input ->
-                val header = ByteArray(3)
-                if (input.read(header) != header.size) {
-                    false
-                } else {
-                    val hasId3Tag = header[0] == 0x49.toByte() &&
-                        header[1] == 0x44.toByte() &&
-                        header[2] == 0x33.toByte()
-                    val hasMpegFrame = header[0] == 0xFF.toByte() &&
-                        (header[1].toInt() and 0xE0) == 0xE0
-                    hasId3Tag || hasMpegFrame
-                }
-            }
-        } catch (_: IOException) {
-            false
-        }
-    }
-
     private companion object {
         const val CONNECT_TIMEOUT_MS = 15_000
         const val READ_TIMEOUT_MS = 30_000
         const val BUFFER_SIZE = 64 * 1024
         const val MINIMUM_MP3_BYTES = 1_024L
         const val MAX_AYAH_BYTES = 32L * 1024L * 1024L
-        const val MINIMUM_FREE_SPACE_BYTES = 20L * 1024L * 1024L
+        const val MINIMUM_FREE_SPACE_BYTES = 50L * 1024L * 1024L
+        const val MAX_SURAH_BYTES = 512L * 1024L * 1024L
     }
 }
 

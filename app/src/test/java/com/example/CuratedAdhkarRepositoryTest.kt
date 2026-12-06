@@ -60,16 +60,22 @@ class CuratedAdhkarRepositoryTest {
 
         assertTrue("Floating island should have a useful variety of short adhkar", presets.size >= 18)
         assertTrue(
-            presets.all {
-                it.textArabic.length <= CuratedIslamicRepository.FLOATING_OVERLAY_MAX_TEXT_CHARACTERS &&
-                    '\n' !in it.textArabic &&
-                    '\r' !in it.textArabic
+            presets.all { preset ->
+                val visibleText = preset.textArabic
+                    .replace(Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]"), "")
+                    .filterNot { it.isWhitespace() }
+                visibleText.codePointCount(0, visibleText.length) <=
+                    CuratedIslamicRepository.FLOATING_OVERLAY_MAX_VISIBLE_CHARACTERS &&
+                    '\\n' !in preset.textArabic &&
+                    '\\r' !in preset.textArabic
             }
         )
         assertFalse(presets.any { it.id == "sayyid_al_istighfar" })
         assertFalse(presets.any { it.id == "asbahna_wa_asbahal_mulku" })
         assertFalse(presets.any { it.id == "amsayna_wa_amsal_mulku" })
         assertFalse(presets.any { it.id == "three_quls_morning_evening" })
+        assertFalse(presets.any { it.id == "hasbunallah" })
+        assertFalse(presets.any { it.id == "hasbi_allah_7" })
         assertTrue(presets.any { it.category == DhikrCategory.TASBIH })
         assertTrue(presets.any { it.category == DhikrCategory.MORNING_EVENING })
         assertTrue(presets.any { it.category == DhikrCategory.EVENING })

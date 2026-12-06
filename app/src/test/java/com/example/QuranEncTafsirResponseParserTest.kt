@@ -1,10 +1,16 @@
 package com.example
 
+import com.example.data.local.QuranEncTafsirRepository
 import com.example.data.local.QuranEncTafsirResponseParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class QuranEncTafsirResponseParserTest {
 
     @Test
@@ -41,7 +47,7 @@ class QuranEncTafsirResponseParserTest {
         assertEquals("حاشية المصدر الأولى", parsed[0].footnotes)
         assertEquals(2, parsed[1].ayahNumber)
         assertEquals("الثناء على الله بصفاته التي كلها أوصاف كمال.", parsed[1].tafsirText)
-        assertEquals(QuranEncTafsirResponseParserVersion.VALUE, parsed[0].sourceVersion)
+        assertEquals(QuranEncTafsirRepository.SOURCE_VERSION, parsed[0].sourceVersion)
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -85,6 +91,3 @@ class QuranEncTafsirResponseParserTest {
     }
 }
 
-private object QuranEncTafsirResponseParserVersion {
-    const val VALUE = "V1.0.1"
-}

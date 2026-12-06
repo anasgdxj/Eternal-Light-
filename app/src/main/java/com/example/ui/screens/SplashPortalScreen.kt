@@ -78,6 +78,7 @@ import com.example.R
 import com.example.data.local.CuratedQuranData
 import com.example.domain.engine.AmbientSoundState
 import com.example.domain.model.PrayerSchedule
+import com.example.domain.model.Surah
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.RemindersBadgeButton
@@ -113,6 +114,7 @@ fun SplashAndPortalScreen(
     onToggleAmbientMute: () -> Unit,
     onCycleAmbientSoundscape: () -> Unit,
     prayerSchedule: PrayerSchedule,
+    surahs: List<Surah>,
     lastReadSurahId: Int,
     lastReadAyahNumber: Int,
     completedWirdCount: Int,
@@ -152,6 +154,7 @@ fun SplashAndPortalScreen(
                 onToggleAmbientMute = onToggleAmbientMute,
                 onCycleAmbientSoundscape = onCycleAmbientSoundscape,
                 prayerSchedule = prayerSchedule,
+                surahs = surahs,
                 lastReadSurahId = lastReadSurahId,
                 lastReadAyahNumber = lastReadAyahNumber,
                 completedWirdCount = completedWirdCount,
@@ -307,6 +310,7 @@ private fun PortalGatewayContent(
     onToggleAmbientMute: () -> Unit,
     onCycleAmbientSoundscape: () -> Unit,
     prayerSchedule: PrayerSchedule,
+    surahs: List<Surah>,
     lastReadSurahId: Int,
     lastReadAyahNumber: Int,
     completedWirdCount: Int,
@@ -318,8 +322,8 @@ private fun PortalGatewayContent(
 ) {
     val noorColors = LocalNoorColors.current
     val greeting = remember { timeOfDayGreetingArabic() }
-    val lastSurah = remember(lastReadSurahId) {
-        CuratedQuranData.surahs.firstOrNull { it.id == lastReadSurahId } ?: CuratedQuranData.surahs.first()
+    val lastSurah = remember(lastReadSurahId, surahs) {
+        surahs.firstOrNull { it.id == lastReadSurahId } ?: surahs.firstOrNull()
     }
 
     Box(
@@ -470,7 +474,7 @@ private fun PortalGatewayContent(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(16.dp))
-                                        .clickable { onContinueLastRead(lastSurah.id) }
+                                        .clickable { lastSurah?.let { onContinueLastRead(it.id) } }
                                         .testTag("portal_resume_quran_card"),
                                     shape = RoundedCornerShape(16.dp),
                                     color = MaterialTheme.colorScheme.background.copy(alpha = 0.55f),
@@ -493,7 +497,7 @@ private fun PortalGatewayContent(
                                         }
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
-                                            text = "${lastSurah.nameArabic} • آية $lastReadAyahNumber",
+                                            text = lastSurah?.let { "${it.nameArabic} • آية $lastReadAyahNumber" } ?: "جارٍ تجهيز المصحف الشريف",
                                             style = MaterialTheme.typography.titleMedium,
                                             color = noorColors.textPrimary
                                         )

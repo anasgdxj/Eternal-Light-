@@ -64,6 +64,20 @@
             <button class="soft-button" id="surah-previous">السورة السابقة</button>
             <button class="soft-button" id="surah-next">السورة التالية</button>
           </div>
+          <section class="recitation-player" aria-label="مشغل تلاوة القرآن">
+            <div class="reciter-row">
+              <div><small>القارئ الحالي</small><strong id="reciter-name">الشيخ مشاري راشد العفاسي</strong></div>
+              <button class="soft-button" id="reciter-cycle">تغيير القارئ</button>
+            </div>
+            <div class="recitation-controls">
+              <button class="soft-button" id="ayah-previous">الآية السابقة</button>
+              <button class="primary-button" id="recitation-play">تشغيل التلاوة</button>
+              <button class="soft-button" id="recitation-stop">إيقاف</button>
+              <button class="soft-button" id="ayah-next">الآية التالية</button>
+            </div>
+            <p id="recitation-status" class="recitation-status" aria-live="polite">اختر تشغيل التلاوة للاستماع.</p>
+            <audio id="recitation-audio" preload="none"></audio>
+          </section>
         </article>
       </div>
     </section>

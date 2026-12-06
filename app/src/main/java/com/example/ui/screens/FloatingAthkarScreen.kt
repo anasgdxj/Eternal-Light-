@@ -151,7 +151,7 @@ fun FloatingAthkarScreen(
         AthkarOverlayStylesCatalog.byId(settings.selectedStyleId)
     }
     val activeDhikr = remember(previewDhikrIndex) {
-        val list = CuratedIslamicRepository.dhikrPresets
+        val list = CuratedIslamicRepository.floatingOverlayDhikrPresets
         list[previewDhikrIndex % list.size]
     }
     val filteredStyles = remember(selectedCategory) {

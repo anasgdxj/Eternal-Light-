@@ -471,3 +471,32 @@ h1 em, h2 em { color: var(--green); font-style: normal; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+
+/* Large-screen platform section */
+.screen-platform-section { padding-block: 76px 96px; background: var(--surface-soft); }
+.platform-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.platform-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 330px; padding: 28px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: 0 12px 34px rgba(24,42,30,.045); }
+.platform-card-primary { color: #f8f4e9; border-color: transparent; background: linear-gradient(145deg,#213b30,#355b49); }
+.platform-kicker { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.platform-card-primary .platform-kicker { color: #dfc99e; }
+.platform-icon { width: 48px; height: 48px; display: grid; place-items: center; margin-block: 22px 14px; border: 1px solid var(--line); border-radius: 15px; color: var(--green); font-size: 14px; font-weight: 900; }
+.platform-card-primary .platform-icon { color: #f1dfbd; border-color: rgba(255,255,255,.25); }
+.platform-card h3 { margin: 0 0 10px; font-size: 19px; line-height: 1.5; }
+.platform-card p { min-height: 82px; margin: 0 0 22px; color: var(--muted); font-size: 11px; line-height: 2; }
+.platform-card-primary p { color: rgba(248,244,233,.76); }
+.platform-card .button { margin-top: auto; }
+.button-platform { color: var(--text); border-color: var(--line); background: var(--surface-soft); }
+.platform-card small { display: block; margin-top: 13px; color: var(--muted); font-size: 9px; line-height: 1.9; }
+.platform-card-primary small { color: rgba(248,244,233,.67); }
+.platform-note { max-width: 860px; margin: 22px auto 0; color: var(--muted); text-align: center; font-size: 10px; line-height: 2; }
+@media (max-width: 900px) {
+  .platform-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .platform-card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .screen-platform-section { padding-block: 54px 62px; }
+  .platform-grid { grid-template-columns: 1fr; gap: 13px; }
+  .platform-card, .platform-card:last-child { grid-column: auto; min-height: 0; padding: 23px 20px; }
+  .platform-card p { min-height: 0; margin-bottom: 18px; }
+}

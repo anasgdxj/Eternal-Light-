@@ -80,6 +80,7 @@ class PreferencesManager(private val context: Context) {
         val OVERLAY_OPACITY = floatPreferencesKey("overlay_opacity")
         val OVERLAY_FONT_SP = floatPreferencesKey("overlay_font_sp")
         val OVERLAY_DURATION_SEC = intPreferencesKey("overlay_duration_sec")
+        val OVERLAY_REPEAT_INTERVAL_SEC = intPreferencesKey("overlay_repeat_interval_sec")
         val OVERLAY_HAPTIC = booleanPreferencesKey("overlay_haptic")
     }
 
@@ -239,6 +240,7 @@ class PreferencesManager(private val context: Context) {
             opacity = prefs[Keys.OVERLAY_OPACITY] ?: 0.92f,
             fontSizeSp = prefs[Keys.OVERLAY_FONT_SP] ?: 15f,
             autoDismissSeconds = prefs[Keys.OVERLAY_DURATION_SEC] ?: 6,
+            repeatIntervalSeconds = prefs[Keys.OVERLAY_REPEAT_INTERVAL_SEC] ?: 30,
             hapticEnabled = prefs[Keys.OVERLAY_HAPTIC] ?: true,
             isOverlayActive = false
         )
@@ -254,6 +256,7 @@ class PreferencesManager(private val context: Context) {
             prefs[Keys.OVERLAY_OPACITY] = updated.opacity.coerceIn(0.45f, 1.0f)
             prefs[Keys.OVERLAY_FONT_SP] = updated.fontSizeSp.coerceIn(12f, 22f)
             prefs[Keys.OVERLAY_DURATION_SEC] = updated.autoDismissSeconds.coerceIn(4, 10)
+            prefs[Keys.OVERLAY_REPEAT_INTERVAL_SEC] = updated.repeatIntervalSeconds.coerceIn(15, 120)
             prefs[Keys.OVERLAY_HAPTIC] = updated.hapticEnabled
         }
         return updated

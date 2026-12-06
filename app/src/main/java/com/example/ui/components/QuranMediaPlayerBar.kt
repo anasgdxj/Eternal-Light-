@@ -594,15 +594,15 @@ fun QuranInteractiveMediaPlayerDock(
                         }
                         TextButton(
                             onClick = when {
-                                isDownloadingThisSurah -> onCancelSurahAudioDownload
+                                isDownloadingThisSurah || isDownloadingAnotherSurah ->
+                                    onCancelSurahAudioDownload
                                 isDownloaded -> onDeleteSurahAudio
                                 else -> onDownloadSurahAudio
-                            },
-                            enabled = !isDownloadingAnotherSurah
+                            }
                         ) {
                             Text(
                                 text = when {
-                                    isDownloadingThisSurah -> "إلغاء"
+                                    isDownloadingThisSurah || isDownloadingAnotherSurah -> "إلغاء التنزيل"
                                     isDownloaded -> "حذف"
                                     downloadedAyahs > 0 -> "استكمال التنزيل"
                                     else -> "تنزيل السورة"

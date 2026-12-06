@@ -235,7 +235,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher_round)
+            .setSmallIcon(R.drawable.ic_stat_noor)
             .setContentTitle(getString(R.string.overlay_service_notif_title))
             .setContentText(getString(R.string.overlay_service_notif_body))
             .setOngoing(true)

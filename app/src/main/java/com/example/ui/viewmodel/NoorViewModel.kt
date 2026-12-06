@@ -299,7 +299,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         rows: List<com.example.data.local.QuranTafsirCacheEntity>
     ) {
         val byAyahNumber = rows.associateBy { it.ayahNumber }
-        val source = "${QuranEncTafsirRepository.SOURCE_NAME} — ${QuranEncTafsirRepository.SOURCE_SITE}، الإصدار ${rows.firstOrNull()?.sourceVersion ?: QuranEncTafsirRepository.SOURCE_VERSION}"
+        val source = "${QuranEncTafsirRepository.SOURCE_NAME} — ${QuranEncTafsirRepository.SOURCE_SITE}، الإصدار ${rows.firstOrNull()?.sourceVersion ?: QuranEncTafsirRepository.SOURCE_VERSION} (${QuranEncTafsirRepository.SOURCE_VERSION_DATE})"
 
         _quranSurahs.value = _quranSurahs.value.map { surah ->
             if (surah.id != surahId) {

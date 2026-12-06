@@ -61,17 +61,25 @@ private const val ROUTE_JOURNAL = "journal"
 private const val ROUTE_FLOATING_ATHKAR = "floating_athkar"
 
 class MainActivity : ComponentActivity() {
+    private var noorViewModel: NoorViewModel? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             val viewModel: NoorViewModel = viewModel()
+            noorViewModel = viewModel
             val prefs by viewModel.preferences.collectAsStateWithLifecycle()
 
             NoorAlAbadTheme(lightingMode = prefs.lightingMode) {
                 NoorAppShell(viewModel = viewModel)
             }
         }
+    }
+
+    override fun onStop() {
+        noorViewModel?.stopAudioForBackground()
+        super.onStop()
     }
 }
 
@@ -104,6 +112,11 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     val compassAzimuth by viewModel.compassAzimuth.collectAsStateWithLifecycle()
     val locationFeedback by viewModel.locationFeedback.collectAsStateWithLifecycle()
     val selectedSurahId by viewModel.selectedSurahId.collectAsStateWithLifecycle()
+    val quranSurahs by viewModel.quranSurahs.collectAsStateWithLifecycle()
+    val isQuranLoading by viewModel.isQuranLoading.collectAsStateWithLifecycle()
+    val quranLoadError by viewModel.quranLoadError.collectAsStateWithLifecycle()
+    val isTafsirLoading by viewModel.isTafsirLoading.collectAsStateWithLifecycle()
+    val tafsirLoadError by viewModel.tafsirLoadError.collectAsStateWithLifecycle()
     val quranSearchQuery by viewModel.quranSearchQuery.collectAsStateWithLifecycle()
     val knowledgeCategory by viewModel.knowledgeCategory.collectAsStateWithLifecycle()
     val knowledgeSearchQuery by viewModel.knowledgeSearchQuery.collectAsStateWithLifecycle()
@@ -161,6 +174,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         onToggleAmbientMute = viewModel::toggleAmbientMute,
                         onCycleAmbientSoundscape = viewModel::cycleAmbientSoundscape,
                         prayerSchedule = prayerSchedule,
+                        surahs = quranSurahs,
                         lastReadSurahId = prefs.lastReadSurahId,
                         lastReadAyahNumber = prefs.lastReadAyahNumber,
                         completedWirdCount = completedWirdIds.size,
@@ -186,6 +200,12 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                 composable(ROUTE_QURAN) {
                     QuranSanctuaryScreen(
                         selectedSurahId = selectedSurahId,
+                        surahs = quranSurahs,
+                        isQuranLoading = isQuranLoading,
+                        quranLoadError = quranLoadError,
+                        isTafsirLoading = isTafsirLoading,
+                        tafsirLoadError = tafsirLoadError,
+                        onRetryTafsir = viewModel::retryTafsir,
                         searchQuery = quranSearchQuery,
                         lastReadSurahId = prefs.lastReadSurahId,
                         lastReadAyahNumber = prefs.lastReadAyahNumber,

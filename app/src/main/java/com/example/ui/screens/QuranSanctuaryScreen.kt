@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -67,6 +70,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -95,6 +99,12 @@ import com.example.ui.theme.quranVerseTextStyle
 @Composable
 fun QuranSanctuaryScreen(
     selectedSurahId: Int?,
+    surahs: List<Surah>,
+    isQuranLoading: Boolean,
+    quranLoadError: String?,
+    isTafsirLoading: Boolean,
+    tafsirLoadError: String?,
+    onRetryTafsir: () -> Unit,
     searchQuery: String,
     lastReadSurahId: Int,
     lastReadAyahNumber: Int,
@@ -121,8 +131,32 @@ fun QuranSanctuaryScreen(
     onPlayOrToggleAyah: (Surah, Int) -> Unit,
     onStopRecitation: () -> Unit
 ) {
-    val activeSurah = remember(selectedSurahId) {
-        selectedSurahId?.let { id -> CuratedQuranData.surahs.firstOrNull { it.id == id } }
+    if (surahs.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize().padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (isQuranLoading) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    Text("جارٍ تجهيز المصحف الشريف...")
+                } else {
+                    Text(
+                        text = quranLoadError ?: "بيانات المصحف غير متاحة حالياً",
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+        return
+    }
+
+    val activeSurah = remember(selectedSurahId, surahs) {
+        selectedSurahId?.let { id -> surahs.firstOrNull { it.id == id } }
     }
     val activeReciter = remember(selectedReciterId) {
         CuratedQuranData.reciters.firstOrNull { it.id == selectedReciterId }
@@ -139,6 +173,9 @@ fun QuranSanctuaryScreen(
             favoriteReciterIds = favoriteReciterIds,
             playbackSpeed = playbackSpeed,
             recitationState = recitationState,
+            isTafsirLoading = isTafsirLoading,
+            tafsirLoadError = tafsirLoadError,
+            onRetryTafsir = onRetryTafsir,
             lightingMode = lightingMode,
             ambientSoundState = ambientSoundState,
             onCycleLightingMode = onCycleLightingMode,
@@ -157,6 +194,7 @@ fun QuranSanctuaryScreen(
         )
     } else {
         SurahIndexView(
+            surahs = surahs,
             searchQuery = searchQuery,
             lastReadSurahId = lastReadSurahId,
             lastReadAyahNumber = lastReadAyahNumber,
@@ -190,6 +228,7 @@ fun QuranSanctuaryScreen(
 
 @Composable
 private fun SurahIndexView(
+    surahs: List<Surah>,
     searchQuery: String,
     lastReadSurahId: Int,
     lastReadAyahNumber: Int,
@@ -206,19 +245,24 @@ private fun SurahIndexView(
     onOpenReciterPicker: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
-    val filteredSurahs = remember(searchQuery) {
-        if (searchQuery.isBlank()) CuratedQuranData.surahs
-        else CuratedQuranData.surahs.filter {
-            it.nameArabic.contains(searchQuery.trim()) ||
-                it.subtitleArabic.contains(searchQuery.trim())
+    val context = LocalContext.current
+    val filteredSurahs = remember(searchQuery, surahs) {
+        if (searchQuery.isBlank()) surahs
+        else {
+            val query = searchQuery.trim()
+            surahs.filter { surah ->
+                surah.nameArabic.contains(query) ||
+                    surah.subtitleArabic.contains(query) ||
+                    surah.ayahs.any { ayah -> ayah.arabicText.contains(query) }
+            }
         }
     }
-    val lastSurah = remember(lastReadSurahId) {
-        CuratedQuranData.surahs.firstOrNull { it.id == lastReadSurahId } ?: CuratedQuranData.surahs.first()
+    val lastSurah = remember(lastReadSurahId, surahs) {
+        surahs.firstOrNull { it.id == lastReadSurahId } ?: surahs.first()
     }
-    val playerSurah = remember(recitationState.surahId, recitationState.status, lastSurah) {
+    val playerSurah = remember(recitationState.surahId, recitationState.status, lastSurah, surahs) {
         if (recitationState.status != AudioPlaybackStatus.IDLE) {
-            CuratedQuranData.surahs.firstOrNull { it.id == recitationState.surahId } ?: lastSurah
+            surahs.firstOrNull { it.id == recitationState.surahId } ?: lastSurah
         } else {
             lastSurah
         }
@@ -236,7 +280,7 @@ private fun SurahIndexView(
             item {
                 ArabicSectionHeader(
                     title = "المُصْحَفُ وَالتَّدَبُّر",
-                    subtitle = "تلاوة خاشعة، تحكم مرن بالسرعة، وتفسير ميسر",
+                    subtitle = "المصحف الشريف كاملاً، تلاوة خاشعة، وحفظ موضع القراءة",
                     trailing = {
                         AmbientSoundControlPill(
                             soundState = ambientSoundState,
@@ -245,6 +289,24 @@ private fun SurahIndexView(
                         )
                     }
                 )
+            }
+
+            item {
+                TextButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://tanzil.net"))
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "مصدر النص العثماني: مشروع تنزيل (Tanzil) — الإصدار 1.1",
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
 
             item {
@@ -315,7 +377,7 @@ private fun SurahIndexView(
                         .fillMaxWidth()
                         .testTag("quran_search_field"),
                     placeholder = {
-                        Text("ابحث باسم السورة أو موضوعها...", style = MaterialTheme.typography.bodyMedium)
+                        Text("ابحث باسم السورة أو نص الآية...", style = MaterialTheme.typography.bodyMedium)
                     },
                     leadingIcon = {
                         Icon(Icons.Rounded.Search, contentDescription = "بحث")
@@ -419,6 +481,9 @@ private fun SurahReaderView(
     favoriteReciterIds: Set<String>,
     playbackSpeed: Float,
     recitationState: RecitationState,
+    isTafsirLoading: Boolean,
+    tafsirLoadError: String?,
+    onRetryTafsir: () -> Unit,
     lightingMode: NoorLightingMode,
     ambientSoundState: AmbientSoundState,
     onCycleLightingMode: () -> Unit,
@@ -436,7 +501,11 @@ private fun SurahReaderView(
     onStopRecitation: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
-    var tafsirAyah by remember { mutableStateOf<Ayah?>(null) }
+    val context = LocalContext.current
+    var selectedTafsirAyahNumber by remember(surah.id) { mutableStateOf<Int?>(null) }
+    val tafsirAyah = selectedTafsirAyahNumber?.let { number ->
+        surah.ayahs.firstOrNull { it.numberInSurah == number }
+    }
 
     val listState = rememberLazyListState()
 
@@ -700,11 +769,15 @@ private fun SurahReaderView(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             TextButton(
-                                onClick = { tafsirAyah = ayah },
+                                onClick = { selectedTafsirAyahNumber = ayah.numberInSurah },
                                 modifier = Modifier.testTag("tafsir_button_${ayah.numberInSurah}")
                             ) {
                                 Text(
-                                    text = "التفسير الميسر",
+                                    text = when {
+                                        !ayah.tafsirText.isNullOrBlank() -> "التفسير الميسر"
+                                        isTafsirLoading -> "جارٍ تحميل التفسير"
+                                        else -> "عرض التفسير"
+                                    },
                                     color = noorColors.emeraldAccent,
                                     style = MaterialTheme.typography.labelLarge
                                 )
@@ -768,11 +841,11 @@ private fun SurahReaderView(
         }
     }
 
-    // Tafsir Bottom Sheet
+    // Verified Tafsir Bottom Sheet
     if (tafsirAyah != null) {
-        val ayah = tafsirAyah!!
+        val ayah = tafsirAyah
         ModalBottomSheet(
-            onDismissRequest = { tafsirAyah = null },
+            onDismissRequest = { selectedTafsirAyahNumber = null },
             containerColor = MaterialTheme.colorScheme.surface
         ) {
             Column(
@@ -788,17 +861,81 @@ private fun SurahReaderView(
                     color = noorColors.goldPrimary
                 )
                 Spacer(modifier = Modifier.height(14.dp))
-                Text(
-                    text = ayah.tafsirText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = noorColors.textPrimary
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "المصدر: ${ayah.tafsirSource}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = noorColors.emeraldAccent
-                )
+
+                if (!ayah.tafsirText.isNullOrBlank()) {
+                    Text(
+                        text = ayah.tafsirText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = noorColors.textPrimary
+                    )
+                } else if (isTafsirLoading) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                        Text("جارٍ تحميل التفسير الميسر من المصدر الرسمي...")
+                    }
+                } else {
+                    Text(
+                        text = tafsirLoadError
+                            ?: "لم يتم تحميل تفسير هذه السورة بعد. يلزم الاتصال بالإنترنت للتنزيل الأول.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = noorColors.textSecondary
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = onRetryTafsir,
+                        enabled = !isTafsirLoading,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("إعادة تحميل التفسير")
+                    }
+                }
+
+                ayah.tafsirFootnotes?.takeIf { it.isNotBlank() }?.let { footnotes ->
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "الحواشي: $footnotes",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = noorColors.textSecondary
+                    )
+                }
+
+                ayah.tafsirSource?.takeIf { it.isNotBlank() }?.let { source ->
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "المصدر: $source",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = noorColors.emeraldAccent
+                    )
+                }
+
+                if (!ayah.tafsirText.isNullOrBlank() && !tafsirLoadError.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = tafsirLoadError,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = noorColors.textSecondary
+                    )
+                }
+
+                TextButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://quranenc.com/ar/browse/arabic_moyassar")
+                                )
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("عرض المصدر الرسمي وشروط إعادة النشر — QuranEnc.com")
+                }
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }

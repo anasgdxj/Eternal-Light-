@@ -152,6 +152,11 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action != ACTION_STOP_OVERLAY && !Settings.canDrawOverlays(this)) {
+            hideAndStopService()
+            return START_NOT_STICKY
+        }
+
         when (intent?.action) {
             ACTION_STOP_OVERLAY -> {
                 hideAndStopService()
@@ -235,7 +240,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher_round)
+            .setSmallIcon(R.drawable.ic_stat_noor)
             .setContentTitle(getString(R.string.overlay_service_notif_title))
             .setContentText(getString(R.string.overlay_service_notif_body))
             .setOngoing(true)

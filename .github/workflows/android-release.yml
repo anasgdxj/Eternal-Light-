@@ -1,0 +1,92 @@
+name: Android Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noor-android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Test, sign and verify release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Android SDK command-line tools were not found under ANDROID_HOME=$ANDROID_HOME"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-36.1" "build-tools;36.0.0"
+
+      - name: Validate and prepare protected signing key
+        shell: bash
+        env:
+          NOOR_KEYSTORE_BASE64: ${{ secrets.NOOR_KEYSTORE_BASE64 }}
+          NOOR_STORE_PASSWORD: ${{ secrets.NOOR_STORE_PASSWORD }}
+          NOOR_KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ runner.temp }}/noor-upload-key.jks
+        run: |
+          set -euo pipefail
+          for name in NOOR_KEYSTORE_BASE64 NOOR_STORE_PASSWORD NOOR_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Required repository secret $name is missing. Add all three NOOR signing secrets, then run this workflow again."
+              exit 1
+            fi
+          done
+
+          printf '%s' "$NOOR_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$NOOR_STORE_PASSWORD" -alias upload >/dev/null 2>&1 || {
+            echo "::error::The keystore cannot be opened or does not contain the required alias 'upload'."
+            exit 1
+          }
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run unit tests and build signed release APK
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/noor-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.NOOR_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+
+      - name: Verify release APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -s "$APK"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-al-abad-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14

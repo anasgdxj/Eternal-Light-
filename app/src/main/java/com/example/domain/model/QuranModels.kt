@@ -4,8 +4,9 @@ data class Ayah(
     val numberInSurah: Int,
     val globalNumber: Int,
     val arabicText: String,
-    val tafsirText: String,
-    val tafsirSource: String
+    val tafsirText: String? = null,
+    val tafsirFootnotes: String? = null,
+    val tafsirSource: String? = null
 )
 
 data class Surah(
@@ -37,7 +38,7 @@ enum class AudioPlaybackStatus(val labelArabic: String) {
     LOADING("جارٍ تهيئة التلاوة..."),
     PLAYING("يتلو الآن"),
     PAUSED("متوقف مؤقتاً"),
-    OFFLINE_FALLBACK("وضع القراءة الهادئة (بدون اتصال صوتي)")
+    ERROR("تعذر تشغيل التلاوة")
 }
 
 enum class RecitationRepeatMode(val labelArabic: String) {

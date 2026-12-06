@@ -11,6 +11,8 @@ import com.example.data.local.JournalEntryEntity
 import com.example.data.local.KnowledgeBookmarkEntity
 import com.example.data.local.NoorDatabase
 import com.example.data.local.PreferencesManager
+import com.example.data.local.QuranEncTafsirRepository
+import com.example.data.local.QuranTextRepository
 import com.example.data.local.UserPreferencesState
 import com.example.data.local.DailyWirdCompletionEntity
 import com.example.domain.engine.AmbientSoundEngine
@@ -34,11 +36,13 @@ import com.example.domain.model.ReflectionMood
 import com.example.domain.model.ReminderKind
 import com.example.domain.model.ReminderSettingsState
 import com.example.domain.model.Surah
+import kotlinx.coroutines.Job
 import com.example.domain.notifications.NoorNotificationHelper
 import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
 import com.example.ui.theme.NoorLightingMode
 import com.google.android.gms.location.LocationServices
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -56,6 +60,10 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val journalDao = database.journalDao()
     private val wirdDao = database.wirdDao()
     private val bookmarkDao = database.bookmarkDao()
+    private val quranTafsirDao = database.quranTafsirDao()
+    private val quranTafsirRepository = QuranEncTafsirRepository(quranTafsirDao)
+    private var tafsirLoadJob: Job? = null
+    private var tafsirLoadGeneration: Long = 0L
 
     private val audioController = QuranAudioController(application, viewModelScope)
     private val ambientSoundEngine = AmbientSoundEngine(viewModelScope)
@@ -141,6 +149,21 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val _quranSearchQuery = MutableStateFlow("")
     val quranSearchQuery: StateFlow<String> = _quranSearchQuery.asStateFlow()
 
+    private val _quranSurahs = MutableStateFlow<List<Surah>>(emptyList())
+    val quranSurahs: StateFlow<List<Surah>> = _quranSurahs.asStateFlow()
+
+    private val _isQuranLoading = MutableStateFlow(true)
+    val isQuranLoading: StateFlow<Boolean> = _isQuranLoading.asStateFlow()
+
+    private val _quranLoadError = MutableStateFlow<String?>(null)
+    val quranLoadError: StateFlow<String?> = _quranLoadError.asStateFlow()
+
+    private val _isTafsirLoading = MutableStateFlow(false)
+    val isTafsirLoading: StateFlow<Boolean> = _isTafsirLoading.asStateFlow()
+
+    private val _tafsirLoadError = MutableStateFlow<String?>(null)
+    val tafsirLoadError: StateFlow<String?> = _tafsirLoadError.asStateFlow()
+
     // Knowledge filter state
     private val _knowledgeCategory = MutableStateFlow(KnowledgeCategory.ALL)
     val knowledgeCategory: StateFlow<KnowledgeCategory> = _knowledgeCategory.asStateFlow()
@@ -159,6 +182,20 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             preferences.collect { prefs ->
                 audioController.setPlaybackSpeed(prefs.quranPlaybackSpeed)
+            }
+        }
+        viewModelScope.launch {
+            _isQuranLoading.value = true
+            _quranLoadError.value = null
+            try {
+                _quranSurahs.value = QuranTextRepository(getApplication()).loadSurahs()
+                _selectedSurahId.value?.let(::loadTafsirForSurah)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _quranLoadError.value = "تعذر تحميل بيانات المصحف المحلي. تحقق من ملفات بيانات القرآن داخل التطبيق."
+            } finally {
+                _isQuranLoading.value = false
             }
         }
         viewModelScope.launch {
@@ -197,10 +234,106 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             prefsManager.setLastRead(surahId, 1)
         }
+        loadTafsirForSurah(surahId)
     }
 
     fun closeSurahReader() {
         _selectedSurahId.value = null
+        tafsirLoadGeneration += 1L
+        tafsirLoadJob?.cancel()
+        _isTafsirLoading.value = false
+    }
+
+    fun retryTafsir() {
+        _selectedSurahId.value?.let(::loadTafsirForSurah)
+    }
+
+    private fun loadTafsirForSurah(surahId: Int) {
+        val surah = _quranSurahs.value.firstOrNull { it.id == surahId } ?: return
+        val generation = ++tafsirLoadGeneration
+        tafsirLoadJob?.cancel()
+        tafsirLoadJob = viewModelScope.launch {
+            if (generation != tafsirLoadGeneration) return@launch
+            _isTafsirLoading.value = true
+            _tafsirLoadError.value = null
+            try {
+                val cached = quranTafsirDao.getSurahTafsir(surahId)
+                    .sortedBy { it.ayahNumber }
+                if (generation != tafsirLoadGeneration) return@launch
+
+                val completeCache = cached.takeIf { rows ->
+                    rows.size == surah.ayahCount &&
+                        rows.map { it.ayahNumber } == (1..surah.ayahCount).toList()
+                }
+
+                if (completeCache != null) {
+                    applyTafsirRows(surahId, completeCache)
+                    if (quranTafsirRepository.isCacheFresh(completeCache, surah.ayahCount)) {
+                        return@launch
+                    }
+                }
+
+                try {
+                    val refreshed = quranTafsirRepository.refreshSurah(
+                        surahId = surahId,
+                        expectedAyahCount = surah.ayahCount
+                    )
+                    if (generation != tafsirLoadGeneration) return@launch
+                    applyTafsirRows(surahId, refreshed)
+                    _tafsirLoadError.value = null
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (generation == tafsirLoadGeneration) {
+                        _tafsirLoadError.value = if (completeCache != null) {
+                            "تعذر تحديث التفسير من QuranEnc حالياً؛ تعرض النسخة المحفوظة على جهازك."
+                        } else {
+                            "تعذر تحميل التفسير. تحقق من اتصال الإنترنت ثم أعد المحاولة."
+                        }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (generation == tafsirLoadGeneration) {
+                    _tafsirLoadError.value =
+                        "تعذر قراءة بيانات التفسير المحفوظة. يمكنك إعادة المحاولة."
+                }
+            } finally {
+                if (generation == tafsirLoadGeneration) {
+                    _isTafsirLoading.value = false
+                }
+            }
+        }
+    }
+
+    private fun applyTafsirRows(
+        surahId: Int,
+        rows: List<com.example.data.local.QuranTafsirCacheEntity>
+    ) {
+        val byAyahNumber = rows.associateBy { it.ayahNumber }
+        val source = "${QuranEncTafsirRepository.SOURCE_NAME} — ${QuranEncTafsirRepository.SOURCE_SITE}، الإصدار ${rows.firstOrNull()?.sourceVersion ?: QuranEncTafsirRepository.SOURCE_VERSION} (${QuranEncTafsirRepository.SOURCE_VERSION_DATE})"
+
+        _quranSurahs.value = _quranSurahs.value.map { surah ->
+            if (surah.id != surahId) {
+                surah
+            } else {
+                surah.copy(
+                    ayahs = surah.ayahs.map { ayah ->
+                        val tafsir = byAyahNumber[ayah.numberInSurah]
+                        if (tafsir == null) {
+                            ayah
+                        } else {
+                            ayah.copy(
+                                tafsirText = tafsir.tafsirText,
+                                tafsirFootnotes = tafsir.footnotes,
+                                tafsirSource = source
+                            )
+                        }
+                    }
+                )
+            }
+        }
     }
 
     fun updateQuranSearch(query: String) {
@@ -224,9 +357,11 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         }
         val activeState = recitationState.value
         if (activeState.status == com.example.domain.model.AudioPlaybackStatus.PLAYING ||
-            activeState.status == com.example.domain.model.AudioPlaybackStatus.OFFLINE_FALLBACK
+            activeState.status == com.example.domain.model.AudioPlaybackStatus.PAUSED ||
+            activeState.status == com.example.domain.model.AudioPlaybackStatus.ERROR
         ) {
-            val surah = CuratedQuranData.surahs.firstOrNull { it.id == activeState.surahId } ?: return
+            val surah = _quranSurahs.value.firstOrNull { it.id == activeState.surahId } ?: return
+            ambientSoundEngine.stopForBackground()
             audioController.playAyah(surah, activeState.ayahNumber, reciter)
         }
     }
@@ -249,6 +384,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playNextAyah(surah: Surah) {
+        ambientSoundEngine.stopForBackground()
         val reciter = activeReciter()
         audioController.playNextAyah(surah, reciter)
         val nextNum = recitationState.value.ayahNumber
@@ -256,6 +392,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playPreviousAyah(surah: Surah) {
+        ambientSoundEngine.stopForBackground()
         val reciter = activeReciter()
         audioController.playPreviousAyah(surah, reciter)
         val prevNum = recitationState.value.ayahNumber
@@ -267,6 +404,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playOrToggleAyah(surah: Surah, ayahNumber: Int) {
+        ambientSoundEngine.stopForBackground()
         val reciter = activeReciter()
         val current = recitationState.value
         if (current.surahId == surah.id && current.ayahNumber == ayahNumber &&
@@ -281,6 +419,24 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun stopRecitation() {
         audioController.stop()
+    }
+
+    /**
+     * The app does not provide background media playback. Stop both local audio engines as
+     * soon as its Activity leaves the foreground, even if Android retains this ViewModel.
+     */
+    fun stopAudioForBackground() {
+        audioController.stop()
+        ambientSoundEngine.stopForBackground()
+    }
+
+    private fun stopRecitationBeforeAmbientPlayback() {
+        when (recitationState.value.status) {
+            com.example.domain.model.AudioPlaybackStatus.LOADING,
+            com.example.domain.model.AudioPlaybackStatus.PLAYING,
+            com.example.domain.model.AudioPlaybackStatus.PAUSED -> audioController.stop()
+            else -> Unit
+        }
     }
 
     private fun activeReciter(): Reciter {
@@ -405,14 +561,19 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleAmbientMute() {
+        if (ambientSoundEngine.state.value.isMuted) {
+            stopRecitationBeforeAmbientPlayback()
+        }
         ambientSoundEngine.toggleMute()
     }
 
     fun cycleAmbientSoundscape() {
+        stopRecitationBeforeAmbientPlayback()
         ambientSoundEngine.cycleSoundscape()
     }
 
     fun selectAmbientSoundscape(soundscape: AmbientSoundscape) {
+        stopRecitationBeforeAmbientPlayback()
         ambientSoundEngine.setSoundscape(soundscape)
     }
 

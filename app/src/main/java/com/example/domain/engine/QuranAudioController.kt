@@ -14,9 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class QuranAudioController(
@@ -25,13 +23,11 @@ class QuranAudioController(
 ) {
     private var mediaPlayer: MediaPlayer? = null
     private var progressJob: Job? = null
-    private var fallbackJob: Job? = null
+    private var playbackGeneration: Long = 0L
 
-    private val _state = MutableStateFlow(RecitationState())
-    val state: StateFlow<RecitationState> = _state.asStateFlow()
+    private val _state = kotlinx.coroutines.flow.MutableStateFlow(RecitationState())
+    val state: kotlinx.coroutines.flow.StateFlow<RecitationState> = _state
 
-    private var activeSurah: Surah? = null
-    private var activeReciter: Reciter? = null
     private var currentSpeed: Float = 1.0f
     private var currentRepeatMode: RecitationRepeatMode = RecitationRepeatMode.NONE
 
@@ -39,31 +35,32 @@ class QuranAudioController(
         val clamped = speed.coerceIn(0.5f, 2.0f)
         currentSpeed = clamped
         _state.value = _state.value.copy(playbackSpeed = clamped)
-        val mp = mediaPlayer
-        if (mp != null && _state.value.status == AudioPlaybackStatus.PLAYING) {
-            try {
-                mp.playbackParams = mp.playbackParams.setSpeed(clamped)
-            } catch (_: Exception) {
+
+        val player = mediaPlayer
+        if (player != null &&
+            (_state.value.status == AudioPlaybackStatus.PLAYING ||
+                _state.value.status == AudioPlaybackStatus.PAUSED)
+        ) {
+            runCatching {
+                player.playbackParams = player.playbackParams.setSpeed(clamped)
             }
         }
     }
 
     fun cycleRepeatMode(): RecitationRepeatMode {
-        val next = when (currentRepeatMode) {
+        currentRepeatMode = when (currentRepeatMode) {
             RecitationRepeatMode.NONE -> RecitationRepeatMode.REPEAT_AYAH
             RecitationRepeatMode.REPEAT_AYAH -> RecitationRepeatMode.REPEAT_SURAH
             RecitationRepeatMode.REPEAT_SURAH -> RecitationRepeatMode.NONE
         }
-        currentRepeatMode = next
-        _state.value = _state.value.copy(repeatMode = next)
-        return next
+        _state.value = _state.value.copy(repeatMode = currentRepeatMode)
+        return currentRepeatMode
     }
 
     fun playAyah(surah: Surah, ayahNumber: Int, reciter: Reciter) {
         val clampedAyah = ayahNumber.coerceIn(1, surah.ayahCount)
-        activeSurah = surah
-        activeReciter = reciter
         stopInternal(resetIdle = false)
+        val requestGeneration = playbackGeneration
 
         _state.value = RecitationState(
             surahId = surah.id,
@@ -79,52 +76,91 @@ class QuranAudioController(
         )
 
         if (!isNetworkAvailable()) {
-            startCalmOfflineFallback(surah, clampedAyah, reciter)
+            failPlayback(
+                requestGeneration,
+                "لا يتوفر اتصال إنترنت صالح لتشغيل التلاوة. يمكنك إعادة المحاولة عند عودة الاتصال."
+            )
             return
         }
 
-        val url = reciter.ayahAudioUrl(surah.id, clampedAyah)
-        try {
-            val player = MediaPlayer().apply {
+        val player = try {
+            MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .setUsage(AudioAttributes.USAGE_MEDIA)
                         .build()
                 )
-                setDataSource(url)
-                setOnPreparedListener { mp ->
-                    try {
-                        mp.playbackParams = mp.playbackParams.setSpeed(currentSpeed)
-                    } catch (_: Exception) {
-                    }
-                    mp.start()
-                    _state.value = _state.value.copy(
-                        status = AudioPlaybackStatus.PLAYING,
-                        durationMs = mp.duration.coerceAtLeast(0),
-                        positionMs = 0,
-                        statusMessage = "يتلو الآن: ${surah.nameArabic} - آية $clampedAyah"
-                    )
-                    startProgressTracking()
-                }
-                setOnCompletionListener {
-                    handleAyahCompleted(surah, clampedAyah, reciter)
-                }
-                setOnErrorListener { _, _, _ ->
-                    startCalmOfflineFallback(surah, clampedAyah, reciter)
-                    true
-                }
-                prepareAsync()
             }
-            mediaPlayer = player
         } catch (_: Exception) {
-            startCalmOfflineFallback(surah, clampedAyah, reciter)
+            failPlayback(requestGeneration, "تعذر تهيئة مشغل الصوت على هذا الجهاز.")
+            return
+        }
+
+        mediaPlayer = player
+        player.setOnPreparedListener { preparedPlayer ->
+            if (requestGeneration != playbackGeneration || mediaPlayer !== preparedPlayer) {
+                runCatching { preparedPlayer.release() }
+                return@setOnPreparedListener
+            }
+
+            try {
+                preparedPlayer.playbackParams =
+                    preparedPlayer.playbackParams.setSpeed(currentSpeed)
+                preparedPlayer.start()
+                _state.value = _state.value.copy(
+                    status = AudioPlaybackStatus.PLAYING,
+                    durationMs = preparedPlayer.duration.coerceAtLeast(0),
+                    positionMs = 0,
+                    progressFraction = 0f,
+                    statusMessage = "يتلو الآن: ${surah.nameArabic} - آية $clampedAyah"
+                )
+                startProgressTracking(requestGeneration)
+            } catch (_: Exception) {
+                failPlayback(
+                    requestGeneration,
+                    "تعذر بدء التلاوة. حاول تشغيل الآية مرة أخرى."
+                )
+            }
+        }
+
+        player.setOnCompletionListener { completedPlayer ->
+            if (requestGeneration != playbackGeneration || mediaPlayer !== completedPlayer) {
+                return@setOnCompletionListener
+            }
+            runCatching { completedPlayer.release() }
+            mediaPlayer = null
+            handleAyahCompleted(surah, clampedAyah, reciter, requestGeneration)
+        }
+
+        player.setOnErrorListener { failedPlayer, _, _ ->
+            if (requestGeneration == playbackGeneration && mediaPlayer === failedPlayer) {
+                failPlayback(
+                    requestGeneration,
+                    "تعذر تحميل ملف التلاوة من المصدر الصوتي. تحقق من الاتصال ثم أعد المحاولة."
+                )
+            } else {
+                runCatching { failedPlayer.release() }
+            }
+            true
+        }
+
+        try {
+            player.setDataSource(reciter.ayahAudioUrl(surah.id, clampedAyah))
+            player.prepareAsync()
+        } catch (_: Exception) {
+            failPlayback(
+                requestGeneration,
+                "تعذر الاتصال بمصدر التلاوة. تحقق من الإنترنت ثم أعد المحاولة."
+            )
         }
     }
 
     fun playNextAyah(surah: Surah, reciter: Reciter) {
         val current = _state.value
-        val nextAyah = if (current.surahId == surah.id && current.status != AudioPlaybackStatus.IDLE) {
+        val nextAyah = if (current.surahId == surah.id &&
+            current.status != AudioPlaybackStatus.IDLE
+        ) {
             if (current.ayahNumber < surah.ayahCount) current.ayahNumber + 1 else 1
         } else {
             1
@@ -134,36 +170,35 @@ class QuranAudioController(
 
     fun playPreviousAyah(surah: Surah, reciter: Reciter) {
         val current = _state.value
-        val prevAyah = if (current.surahId == surah.id && current.status != AudioPlaybackStatus.IDLE) {
+        val previousAyah = if (current.surahId == surah.id &&
+            current.status != AudioPlaybackStatus.IDLE
+        ) {
             if (current.ayahNumber > 1) current.ayahNumber - 1 else surah.ayahCount
         } else {
             1
         }
-        playAyah(surah, prevAyah, reciter)
+        playAyah(surah, previousAyah, reciter)
     }
 
     fun seekToFraction(fraction: Float) {
         val clamped = fraction.coerceIn(0f, 1f)
-        val status = _state.value.status
-        val mp = mediaPlayer
-        if (mp != null && (status == AudioPlaybackStatus.PLAYING || status == AudioPlaybackStatus.PAUSED)) {
-            try {
-                val dur = mp.duration.coerceAtLeast(1)
-                val targetMs = (dur * clamped).toInt()
-                mp.seekTo(targetMs)
+        val currentStatus = _state.value.status
+        val player = mediaPlayer
+
+        if (player != null &&
+            (currentStatus == AudioPlaybackStatus.PLAYING ||
+                currentStatus == AudioPlaybackStatus.PAUSED)
+        ) {
+            runCatching {
+                val duration = player.duration.coerceAtLeast(1)
+                val targetPosition = (duration * clamped).toInt()
+                player.seekTo(targetPosition)
                 _state.value = _state.value.copy(
                     progressFraction = clamped,
-                    positionMs = targetMs,
-                    durationMs = dur
+                    positionMs = targetPosition,
+                    durationMs = duration
                 )
-            } catch (_: Exception) {
             }
-        } else if (status == AudioPlaybackStatus.OFFLINE_FALLBACK) {
-            val dur = _state.value.durationMs.coerceAtLeast(1)
-            _state.value = _state.value.copy(
-                progressFraction = clamped,
-                positionMs = (dur * clamped).toInt()
-            )
         }
     }
 
@@ -171,36 +206,49 @@ class QuranAudioController(
         val current = _state.value
         when {
             current.status == AudioPlaybackStatus.PLAYING && current.surahId == surah.id -> {
-                mediaPlayer?.pause()
-                progressJob?.cancel()
-                _state.value = current.copy(
-                    status = AudioPlaybackStatus.PAUSED,
-                    statusMessage = "تلاوة متوقفة مؤقتاً"
-                )
+                val player = mediaPlayer
+                if (player == null) {
+                    failPlayback(playbackGeneration, "فُقد اتصال مشغل الصوت. أعد تشغيل الآية.")
+                    return
+                }
+                runCatching {
+                    player.pause()
+                    progressJob?.cancel()
+                    _state.value = current.copy(
+                        status = AudioPlaybackStatus.PAUSED,
+                        statusMessage = "التلاوة متوقفة مؤقتاً"
+                    )
+                }.onFailure {
+                    failPlayback(playbackGeneration, "تعذر إيقاف التلاوة مؤقتاً.")
+                }
             }
+
             current.status == AudioPlaybackStatus.PAUSED && current.surahId == surah.id -> {
-                val mp = mediaPlayer
-                if (mp != null) {
-                    try {
-                        mp.playbackParams = mp.playbackParams.setSpeed(currentSpeed)
-                    } catch (_: Exception) {
-                    }
-                    mp.start()
+                val player = mediaPlayer
+                if (player == null) {
+                    playAyah(surah, current.ayahNumber, reciter)
+                    return
+                }
+                runCatching {
+                    player.playbackParams = player.playbackParams.setSpeed(currentSpeed)
+                    player.start()
                     _state.value = current.copy(
                         status = AudioPlaybackStatus.PLAYING,
                         statusMessage = "يتلو الآن: ${surah.nameArabic} - آية ${current.ayahNumber}"
                     )
-                    startProgressTracking()
-                } else {
-                    playAyah(surah, current.ayahNumber, reciter)
+                    startProgressTracking(playbackGeneration)
+                }.onFailure {
+                    failPlayback(playbackGeneration, "تعذر استئناف التلاوة. أعد تشغيل الآية.")
                 }
             }
-            current.status == AudioPlaybackStatus.OFFLINE_FALLBACK && current.surahId == surah.id -> {
-                stop()
+
+            current.status == AudioPlaybackStatus.ERROR && current.surahId == surah.id -> {
+                playAyah(surah, current.ayahNumber, reciter)
             }
-            else -> {
-                playAyah(surah, currentAyah, reciter)
-            }
+
+            current.status == AudioPlaybackStatus.LOADING && current.surahId == surah.id -> Unit
+
+            else -> playAyah(surah, currentAyah, reciter)
         }
     }
 
@@ -209,17 +257,11 @@ class QuranAudioController(
     }
 
     private fun stopInternal(resetIdle: Boolean) {
+        playbackGeneration += 1L
         progressJob?.cancel()
-        fallbackJob?.cancel()
-        try {
-            mediaPlayer?.stop()
-        } catch (_: Exception) {
-        }
-        try {
-            mediaPlayer?.release()
-        } catch (_: Exception) {
-        }
-        mediaPlayer = null
+        progressJob = null
+        releasePlayer()
+
         if (resetIdle) {
             _state.value = _state.value.copy(
                 status = AudioPlaybackStatus.IDLE,
@@ -231,31 +273,57 @@ class QuranAudioController(
         }
     }
 
-    private fun startProgressTracking() {
+    private fun releasePlayer() {
+        val player = mediaPlayer
+        mediaPlayer = null
+        if (player != null) {
+            runCatching { player.setOnPreparedListener(null) }
+            runCatching { player.setOnCompletionListener(null) }
+            runCatching { player.setOnErrorListener(null) }
+            runCatching { player.stop() }
+            runCatching { player.release() }
+        }
+    }
+
+    private fun startProgressTracking(requestGeneration: Long) {
         progressJob?.cancel()
         progressJob = scope.launch(Dispatchers.Main) {
-            while (true) {
-                val mp = mediaPlayer ?: break
-                if (mp.isPlaying) {
-                    val dur = mp.duration.coerceAtLeast(1)
-                    val pos = mp.currentPosition.coerceIn(0, dur)
-                    _state.value = _state.value.copy(
-                        progressFraction = pos.toFloat() / dur.toFloat(),
-                        durationMs = dur,
-                        positionMs = pos
+            while (isActive && requestGeneration == playbackGeneration) {
+                val player = mediaPlayer ?: break
+                try {
+                    if (player.isPlaying) {
+                        val duration = player.duration.coerceAtLeast(1)
+                        val position = player.currentPosition.coerceIn(0, duration)
+                        _state.value = _state.value.copy(
+                            progressFraction = position.toFloat() / duration.toFloat(),
+                            durationMs = duration,
+                            positionMs = position
+                        )
+                    }
+                } catch (_: Exception) {
+                    failPlayback(
+                        requestGeneration,
+                        "انقطع مشغل الصوت. أعد تشغيل الآية للمتابعة."
                     )
+                    break
                 }
                 delay(180L)
             }
         }
     }
 
-    private fun handleAyahCompleted(surah: Surah, currentAyah: Int, reciter: Reciter) {
+    private fun handleAyahCompleted(
+        surah: Surah,
+        currentAyah: Int,
+        reciter: Reciter,
+        completedGeneration: Long
+    ) {
+        if (completedGeneration != playbackGeneration) return
         when (currentRepeatMode) {
             RecitationRepeatMode.REPEAT_AYAH -> playAyah(surah, currentAyah, reciter)
             RecitationRepeatMode.REPEAT_SURAH -> {
-                val next = if (currentAyah < surah.ayahCount) currentAyah + 1 else 1
-                playAyah(surah, next, reciter)
+                val nextAyah = if (currentAyah < surah.ayahCount) currentAyah + 1 else 1
+                playAyah(surah, nextAyah, reciter)
             }
             RecitationRepeatMode.NONE -> {
                 if (currentAyah < surah.ayahCount) {
@@ -267,53 +335,28 @@ class QuranAudioController(
         }
     }
 
-    private fun startCalmOfflineFallback(surah: Surah, ayahNumber: Int, reciter: Reciter) {
-        stopInternal(resetIdle = false)
-        _state.value = RecitationState(
-            surahId = surah.id,
-            ayahNumber = ayahNumber,
-            status = AudioPlaybackStatus.OFFLINE_FALLBACK,
-            reciter = reciter,
+    private fun failPlayback(requestGeneration: Long, message: String) {
+        if (requestGeneration != playbackGeneration) return
+        progressJob?.cancel()
+        progressJob = null
+        releasePlayer()
+        _state.value = _state.value.copy(
+            status = AudioPlaybackStatus.ERROR,
             progressFraction = 0f,
-            playbackSpeed = currentSpeed,
-            repeatMode = currentRepeatMode,
-            durationMs = 6000,
+            durationMs = 0,
             positionMs = 0,
-            statusMessage = "وضع القراءة الهادئة (لا يتوفر اتصال بالصوت حالياً)"
+            statusMessage = message
         )
-        fallbackJob = scope.launch(Dispatchers.Main) {
-            val steps = 40
-            for (i in 1..steps) {
-                val stepDelay = (150f / currentSpeed).toLong().coerceIn(75L, 250L)
-                delay(stepDelay)
-                _state.value = _state.value.copy(
-                    progressFraction = i.toFloat() / steps.toFloat(),
-                    positionMs = ((6000f * i) / steps).toInt()
-                )
-            }
-            when (currentRepeatMode) {
-                RecitationRepeatMode.REPEAT_AYAH -> startCalmOfflineFallback(surah, ayahNumber, reciter)
-                RecitationRepeatMode.REPEAT_SURAH -> {
-                    val next = if (ayahNumber < surah.ayahCount) ayahNumber + 1 else 1
-                    startCalmOfflineFallback(surah, next, reciter)
-                }
-                RecitationRepeatMode.NONE -> {
-                    if (ayahNumber < surah.ayahCount) {
-                        startCalmOfflineFallback(surah, ayahNumber + 1, reciter)
-                    } else {
-                        stop()
-                    }
-                }
-            }
-        }
     }
 
     private fun isNetworkAvailable(): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return false
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        val connectivityManager =
+            context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return false
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
     fun release() {

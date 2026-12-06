@@ -109,9 +109,9 @@ class QuranTextRepository(private val context: Context) {
                 ayahCount = meta.ayahCount,
                 subtitleArabic = "ترتيب النزول: ${meta.revelationOrder}",
                 ayahs = ayahs.toList(),
-                // Tanzil's source text already includes the basmala in the first ayah where applicable.
-                // The reader therefore must not render a second, separate basmala header.
-                hasBismillah = false
+                // Al-Fatiha contains the Basmala as its first ayah. Other surahs show
+                // the separate opening Basmala except At-Tawbah (surah 9).
+                hasBismillah = surahNumber != 1 && surahNumber != 9
             )
         }
 

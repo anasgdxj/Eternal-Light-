@@ -25,7 +25,7 @@ concurrency:
 jobs:
   release:
     name: Test, sign and verify release APK
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - name: Checkout source
@@ -109,6 +109,8 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -camera-back none
           script: |
             adb install -r release-output/Noor-Al-Abad-1.1.4.apk
             adb shell monkey -p com.aistudio.nooralabad.qmrkzt 1

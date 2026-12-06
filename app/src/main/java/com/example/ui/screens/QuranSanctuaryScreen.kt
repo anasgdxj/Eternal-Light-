@@ -876,7 +876,9 @@ private fun SurahReaderView(
                 onDownloadSurahAudio = onDownloadSurahAudio,
                 onCancelSurahAudioDownload = onCancelSurahAudioDownload,
                 onDeleteSurahAudio = onDeleteSurahAudio,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 92.dp)
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = 12.dp, end = 12.dp, bottom = 92.dp)
             )
         }
     }

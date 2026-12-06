@@ -42,6 +42,7 @@ import com.example.ui.components.FloatingLuminousOrbDock
 import com.example.ui.components.LivingRealmCanvas
 import com.example.ui.components.LuminousRealmDestination
 import com.example.ui.components.RemindersBottomSheet
+import com.example.ui.screens.AppSettingsScreen
 import com.example.ui.screens.DhikrSphereScreen
 import com.example.ui.screens.FloatingAthkarScreen
 import com.example.ui.screens.JournalWirdScreen
@@ -62,6 +63,7 @@ private const val ROUTE_ADHKAR = "adhkar"
 private const val ROUTE_KNOWLEDGE = "knowledge"
 private const val ROUTE_JOURNAL = "journal"
 private const val ROUTE_FLOATING_ATHKAR = "floating_athkar"
+private const val ROUTE_SETTINGS = "settings"
 
 class MainActivity : ComponentActivity() {
     private var noorViewModel: NoorViewModel? = null
@@ -74,7 +76,7 @@ class MainActivity : ComponentActivity() {
             noorViewModel = viewModel
             val prefs by viewModel.preferences.collectAsStateWithLifecycle()
 
-            NoorAlAbadTheme(lightingMode = prefs.lightingMode) {
+            NoorAlAbadTheme(lightingMode = prefs.lightingMode, uiFontId = prefs.uiFontId) {
                 NoorAppShell(viewModel = viewModel)
             }
         }
@@ -240,11 +242,20 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         khatmahCompletedCount = prefs.completedKhatmahJuz.size,
                         activeRemindersCount = reminderSettings.activeCount,
                         onOpenReminders = { showRemindersSheet = true },
+                        onOpenSettings = { navigateToRoute(ROUTE_SETTINGS) },
                         onSelectIntent = ::handlePortalIntent,
                         onContinueLastRead = { surahId ->
                             viewModel.openSurah(surahId, prefs.lastReadAyahNumber)
                             navigateToRoute(ROUTE_QURAN)
                         }
+                    )
+                }
+
+                composable(ROUTE_SETTINGS) {
+                    AppSettingsScreen(
+                        selectedFontId = prefs.uiFontId,
+                        onSelectFont = viewModel::selectUiFont,
+                        onNavigateBack = { navController.popBackStack() }
                     )
                 }
 
@@ -418,7 +429,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
             }
 
             // Sleek Floating Luminous Portal/Orb Switcher
-            if (splashCompleted) {
+            if (splashCompleted && currentRoute != ROUTE_SETTINGS) {
                 FloatingLuminousOrbDock(
                     destinations = realmDestinations,
                     currentRoute = when (currentRoute) {

@@ -42,6 +42,12 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
     private var chimeJob: Job? = null
 
     @Volatile
+    private var activeStreamTrack: AudioTrack? = null
+
+    @Volatile
+    private var streamGeneration: Long = 0L
+
+    @Volatile
     private var currentSoundscape: AmbientSoundscape = AmbientSoundscape.DAWN_BREEZE
 
     @Volatile
@@ -141,6 +147,7 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
         if (streamJob?.isActive == true) return
         _state.update { it.copy(isPlaying = true) }
 
+        val generation = ++streamGeneration
         streamJob = scope.launch(Dispatchers.Default) {
             val sampleRate = 22050
             val minBuf = AudioTrack.getMinBufferSize(
@@ -168,6 +175,12 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
                     .setBufferSizeInBytes(minBuf)
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .build()
+                if (!isActive || generation != streamGeneration) {
+                    runCatching { track.release() }
+                    track = null
+                    return@launch
+                }
+                activeStreamTrack = track
                 track.play()
 
                 val chunkSamples = minBuf / 2
@@ -185,7 +198,9 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
                 var lfoPhase = 0.0
                 var gainEnvelope = 0f
 
-                while (isActive && (targetGain > 0.001f || gainEnvelope > 0.005f)) {
+                while (isActive && generation == streamGeneration &&
+                    (targetGain > 0.001f || gainEnvelope > 0.005f)
+                ) {
                     val mode = currentSoundscape
                     for (i in 0 until chunkSamples) {
                         gainEnvelope += (targetGain - gainEnvelope) * 0.0012f
@@ -231,11 +246,17 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
                         val scaled = (rawSample * gainEnvelope * 0.28f * Short.MAX_VALUE).toInt()
                         pcm[i] = scaled.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
                     }
-                    track.write(pcm, 0, pcm.size)
+                    val writeResult = track.write(pcm, 0, pcm.size)
+                    if (writeResult < 0) break
                 }
             } catch (_: Throwable) {
             } finally {
-                _state.update { it.copy(isPlaying = false) }
+                if (activeStreamTrack === track) {
+                    activeStreamTrack = null
+                }
+                if (generation == streamGeneration) {
+                    _state.update { it.copy(isPlaying = false) }
+                }
                 try {
                     track?.stop()
                     track?.release()
@@ -247,9 +268,11 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
 
     private fun stopStreamSmoothly() {
         targetGain = 0f
+        val stoppingGeneration = streamGeneration
         scope.launch {
             delay(320L)
-            if (targetGain == 0f) {
+            if (targetGain == 0f && stoppingGeneration == streamGeneration) {
+                streamGeneration += 1L
                 streamJob?.cancel()
                 streamJob = null
                 _state.update { it.copy(isPlaying = false) }
@@ -257,9 +280,30 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
         }
     }
 
-    fun release() {
+    /**
+     * Immediately releases every app-owned audio track when the Activity leaves the foreground.
+     * This is intentionally different from the short fade used by the in-app mute button.
+     */
+    fun stopForBackground() {
+        streamGeneration += 1L
         targetGain = 0f
         streamJob?.cancel()
+        streamJob = null
         chimeJob?.cancel()
+        chimeJob = null
+
+        activeStreamTrack?.let { track ->
+            runCatching { track.pause() }
+            runCatching { track.flush() }
+            runCatching { track.stop() }
+            runCatching { track.release() }
+        }
+        activeStreamTrack = null
+
+        _state.update { it.copy(isMuted = true, isPlaying = false) }
+    }
+
+    fun release() {
+        stopForBackground()
     }
 }

@@ -149,6 +149,8 @@ fun RemindersBottomSheet(
     ) { granted ->
         hasPermission = granted
         if (granted) {
+            NoorNotificationHelper.ensureChannel(context)
+            canShowHeadsUp = NoorNotificationHelper.canShowHeadsUp(context)
             pendingActionAfterPermission?.invoke()
         }
         pendingActionAfterPermission = null

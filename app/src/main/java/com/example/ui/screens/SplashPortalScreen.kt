@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Star
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -140,6 +142,7 @@ fun SplashAndPortalScreen(
     onOpenReminders: () -> Unit,
     onSelectIntent: (SanctuaryIntentRoute) -> Unit,
     onContinueLastRead: (Int) -> Unit,
+    onOpenSettings: () -> Unit,
     dhikrCurrentCount: Int = 0,
     dhikrTargetCount: Int = 33,
     khatmahCompletedCount: Int = 0
@@ -185,7 +188,8 @@ fun SplashAndPortalScreen(
                 activeRemindersCount = activeRemindersCount,
                 onOpenReminders = onOpenReminders,
                 onSelectIntent = onSelectIntent,
-                onContinueLastRead = onContinueLastRead
+                onContinueLastRead = onContinueLastRead,
+                onOpenSettings = onOpenSettings
             )
         }
     }
@@ -344,7 +348,8 @@ private fun PortalGatewayContent(
     activeRemindersCount: Int,
     onOpenReminders: () -> Unit,
     onSelectIntent: (SanctuaryIntentRoute) -> Unit,
-    onContinueLastRead: (Int) -> Unit
+    onContinueLastRead: (Int) -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
     val greeting = remember { timeOfDayGreetingArabic() }
@@ -394,10 +399,27 @@ private fun PortalGatewayContent(
                                 color = noorColors.textSecondary
                             )
                         }
-                        ThemeModeToggleChip(
-                            lightingMode = lightingMode,
-                            onCycleMode = onCycleLightingMode
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            IconButton(
+                                onClick = onOpenSettings,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .testTag("portal_settings_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = "الإعدادات والخطوط",
+                                    tint = noorColors.goldPrimary
+                                )
+                            }
+                            ThemeModeToggleChip(
+                                lightingMode = lightingMode,
+                                onCycleMode = onCycleLightingMode
+                            )
+                        }
                     }
 
                     Row(

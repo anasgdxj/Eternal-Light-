@@ -14,10 +14,11 @@ class ReminderSchedulerTest {
         month: Int,
         day: Int,
         hour: Int,
-        minute: Int
+        minute: Int,
+        second: Int = 0
     ): Calendar = Calendar.getInstance(istanbulTimeZone).apply {
         clear()
-        set(year, month, day, hour, minute, 0)
+        set(year, month, day, hour, minute, second)
         set(Calendar.MILLISECOND, 0)
     }
 
@@ -53,7 +54,7 @@ class ReminderSchedulerTest {
 
     @Test
     fun avoidsSchedulingWithinFiveSecondsOfTheCurrentTime() {
-        val now = localDateTime(2026, Calendar.DECEMBER, 6, 10, 0)
+        val now = localDateTime(2026, Calendar.DECEMBER, 6, 9, 59, 55)
         val expected = localDateTime(2026, Calendar.DECEMBER, 7, 10, 0)
 
         val actual = ReminderScheduler.computeNextTriggerMillis(

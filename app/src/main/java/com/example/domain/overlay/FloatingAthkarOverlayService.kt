@@ -131,6 +131,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
     private var overlayView: ComposeView? = null
     private var layoutParams: WindowManager.LayoutParams? = null
     private var autoDismissJob: Job? = null
+    private var repeatJob: Job? = null
     private var dhikrCursor = 0
 
     private val uiState = MutableStateFlow(OverlayServiceState())
@@ -280,6 +281,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
     }
 
     private fun triggerOverlayDisplay(explicitStyleId: Int?) {
+        repeatJob?.cancel()
         serviceScope.launch {
             val settings = prefsManager.overlaySettingsFlow.first()
             val styleId = explicitStyleId ?: settings.selectedStyleId
@@ -331,11 +333,18 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
                     delay(260L)
                 }
                 uiState.update { it.copy(visible = false, autoDismissProgress = 0f) }
-                val repeatDelayMs = uiState.value.repeatIntervalSeconds.coerceIn(15, 120) * 1000L
-                delay(repeatDelayMs)
-                if (_isRunningFlow.value && !uiState.value.visible && Settings.canDrawOverlays(this@FloatingAthkarOverlayService)) {
-                    triggerOverlayDisplay(null)
-                }
+                scheduleNextOverlay()
+            }
+        }
+    }
+
+    private fun scheduleNextOverlay() {
+        repeatJob?.cancel()
+        val repeatDelayMs = uiState.value.repeatIntervalSeconds.coerceIn(15, 120) * 1000L
+        repeatJob = serviceScope.launch {
+            delay(repeatDelayMs)
+            if (_isRunningFlow.value && !uiState.value.visible && Settings.canDrawOverlays(this@FloatingAthkarOverlayService)) {
+                triggerOverlayDisplay(null)
             }
         }
     }
@@ -404,7 +413,8 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
                                 },
                                 onDismiss = {
                                     autoDismissJob?.cancel()
-                                    uiState.update { it.copy(visible = false, expanded = false) }
+                                    uiState.update { it.copy(visible = false, expanded = false, autoDismissProgress = 0f) }
+                                    scheduleNextOverlay()
                                 }
                             )
                         }

@@ -104,8 +104,8 @@ fun KhatmahOrbitScreen(
     }
     val completedCount = completedJuz.size
     val progressFraction = (completedCount / 30f).coerceIn(0f, 1f)
-    val dailyPages = remember(completedCount, targetDays) {
-        CuratedKhatmahCatalog.calculateDailyPagesRequired(completedCount, targetDays)
+    val dailyPages = remember(completedJuz, targetDays) {
+        CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuz, targetDays)
     }
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {

@@ -58,10 +58,14 @@ object CuratedKhatmahCatalog {
         JuzInfo(30, "عَمَّ", "النبأ ١ — الناس ٦", 23, linkedSurahId = 93)
     )
 
-    fun calculateDailyPagesRequired(completedJuzCount: Int, targetDays: Int): Int {
-        val remainingJuz = (30 - completedJuzCount).coerceAtLeast(0)
-        if (remainingJuz == 0) return 0
-        val remainingPages = remainingJuz * 20
-        return ((remainingPages + targetDays - 1) / targetDays.coerceAtLeast(1)).coerceAtLeast(1)
+    fun calculateDailyPagesRequired(completedJuzNumbers: Set<Int>, targetDays: Int): Int {
+        val completed = completedJuzNumbers.filter { it in 1..30 }.toSet()
+        val remainingPages = ajza
+            .filterNot { it.number in completed }
+            .sumOf { it.pageCount }
+
+        if (remainingPages == 0) return 0
+        val safeTargetDays = targetDays.coerceAtLeast(1)
+        return ((remainingPages + safeTargetDays - 1) / safeTargetDays).coerceAtLeast(1)
     }
 }

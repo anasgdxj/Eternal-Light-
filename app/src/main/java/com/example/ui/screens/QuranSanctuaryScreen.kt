@@ -857,6 +857,7 @@ private fun SurahReaderView(
 
                 item { Spacer(modifier = Modifier.height(16.dp)) }
             }
+        }
 
             // Always-visible Interactive Media Player Dock (positioned cleanly above floating portal orb)
             QuranInteractiveMediaPlayerDock(
@@ -880,7 +881,6 @@ private fun SurahReaderView(
                     .align(Alignment.BottomCenter)
                     .padding(start = 12.dp, end = 12.dp, bottom = 92.dp)
             )
-        }
     }
 
     // Verified Tafsir Bottom Sheet

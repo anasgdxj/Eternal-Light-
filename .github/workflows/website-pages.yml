@@ -142,7 +142,7 @@ jobs:
 
           quran_lines = [
               line for line in (tv / "data" / "quran-uthmani.txt").read_text(encoding="utf-8").splitlines()
-              if line.strip()
+              if line and not line.startswith("#") and line.count("|") >= 2
           ]
           if len(quran_lines) != 6236:
               raise SystemExit(f"Expected 6236 Quran ayah records, found {len(quran_lines)}")

@@ -242,9 +242,13 @@ private fun SurahIndexView(
     val context = LocalContext.current
     val filteredSurahs = remember(searchQuery, surahs) {
         if (searchQuery.isBlank()) surahs
-        else surahs.filter {
-            it.nameArabic.contains(searchQuery.trim()) ||
-                it.subtitleArabic.contains(searchQuery.trim())
+        else {
+            val query = searchQuery.trim()
+            surahs.filter { surah ->
+                surah.nameArabic.contains(query) ||
+                    surah.subtitleArabic.contains(query) ||
+                    surah.ayahs.any { ayah -> ayah.arabicText.contains(query) }
+            }
         }
     }
     val lastSurah = remember(lastReadSurahId, surahs) {
@@ -367,7 +371,7 @@ private fun SurahIndexView(
                         .fillMaxWidth()
                         .testTag("quran_search_field"),
                     placeholder = {
-                        Text("ابحث باسم السورة أو موضوعها...", style = MaterialTheme.typography.bodyMedium)
+                        Text("ابحث باسم السورة أو نص الآية...", style = MaterialTheme.typography.bodyMedium)
                     },
                     leadingIcon = {
                         Icon(Icons.Rounded.Search, contentDescription = "بحث")

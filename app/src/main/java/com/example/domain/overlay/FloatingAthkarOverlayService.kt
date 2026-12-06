@@ -74,6 +74,7 @@ private data class OverlayServiceState(
     val opacity: Float = 0.92f,
     val fontSizeSp: Float = 15f,
     val autoDismissSeconds: Int = 6,
+    val repeatIntervalSeconds: Int = 30,
     val hapticEnabled: Boolean = true,
     val lightingMode: NoorLightingMode = NoorLightingMode.SACRED_NIGHT,
     val expanded: Boolean = false,
@@ -262,6 +263,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
                         opacity = settings.opacity,
                         fontSizeSp = settings.fontSizeSp,
                         autoDismissSeconds = settings.autoDismissSeconds,
+                        repeatIntervalSeconds = settings.repeatIntervalSeconds,
                         hapticEnabled = settings.hapticEnabled
                     )
                 }
@@ -294,6 +296,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
                     opacity = settings.opacity,
                     fontSizeSp = settings.fontSizeSp,
                     autoDismissSeconds = settings.autoDismissSeconds,
+                    repeatIntervalSeconds = settings.repeatIntervalSeconds,
                     hapticEnabled = settings.hapticEnabled,
                     expanded = false,
                     autoDismissProgress = 1f
@@ -328,6 +331,11 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
                     delay(260L)
                 }
                 uiState.update { it.copy(visible = false, autoDismissProgress = 0f) }
+                val repeatDelayMs = uiState.value.repeatIntervalSeconds.coerceIn(15, 120) * 1000L
+                delay(repeatDelayMs)
+                if (_isRunningFlow.value && !uiState.value.visible && Settings.canDrawOverlays(this@FloatingAthkarOverlayService)) {
+                    triggerOverlayDisplay(null)
+                }
             }
         }
     }

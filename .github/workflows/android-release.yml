@@ -96,7 +96,27 @@ jobs:
           unzip -t "$APK"
           "$ZIPALIGN" -c -P 16 -v 4 "$APK"
           "$AAPT" dump badging "$APK" | tee /tmp/noor-apk-badging.txt
-          grep -q "package: name='com.aistudio.nooralabad.qmrkzt' versionCode='8' versionName='1.1.4'" /tmp/noor-apk-badging.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          gradle = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          badging = Path("/tmp/noor-apk-badging.txt").read_text(encoding="utf-8")
+          expected = {
+              "name": re.search(r'applicationId\\s*=\\s*"([^"]+)"', gradle),
+              "versionCode": re.search(r'versionCode\\s*=\\s*(\\d+)', gradle),
+              "versionName": re.search(r'versionName\\s*=\\s*"([^"]+)"', gradle),
+          }
+          package_line = next((line for line in badging.splitlines() if line.startswith("package:")), "")
+          if not package_line:
+              raise SystemExit("APK package metadata is missing.")
+          for key, match in expected.items():
+              if match is None:
+                  raise SystemExit(f"Could not read {key} from app/build.gradle.kts.")
+              actual = f"{key}='{match.group(1)}'"
+              if actual not in package_line:
+                  raise SystemExit(f"APK metadata mismatch: expected {actual}; found {package_line}")
+          PY
           grep -q "sdkVersion:'24'" /tmp/noor-apk-badging.txt
           grep -q "targetSdkVersion:'36'" /tmp/noor-apk-badging.txt
           mkdir -p release-output

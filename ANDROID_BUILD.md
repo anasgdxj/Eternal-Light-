@@ -74,10 +74,18 @@ A successful debug build does not mean that release signing, Play policy complia
 
 The app requests approximate location at runtime. The overlay feature requires the user to grant the special overlay permission in Android Settings. Notification permission is requested by the reminders UI on Android 13+.
 
+## Bundled Quran dataset
+
+- `app/src/main/assets/quran-uthmani.txt`: Tanzil Quran Text (Uthmani, Version 1.1), preserved verbatim.
+- `app/src/main/assets/quran-metadata.xml`: Tanzil surah metadata, including Arabic names, verse counts and revelation types.
+- `app/src/main/assets/TANZIL_NOTICE.txt`: required source and license attribution.
+- `QuranTextRepository` loads the assets off the main thread and rejects incomplete or out-of-order data unless the 114-surah / 6,236-ayah checks pass.
+- The asset text itself must not be modified, normalized, stripped of diacritics or rewritten. The in-app Quran source link points to https://tanzil.net.
+
 ## Current known product limitations
 
-- The Quran dataset is a curated subset, not all 114 surahs.
-- Tafsir snippets are stored locally and need scholarly/content validation before being presented as a complete tafsir.
+- The full Tanzil Uthmani Quran text is now bundled locally: 114 surahs and 6,236 ayahs. The original text asset is retained verbatim with its attribution notice; do not normalize or edit its Arabic text.
+- A complete tafsir is not bundled. The UI must not label paraphrases or missing explanations as "التفسير الميسر"; add only a separately licensed, clearly attributed tafsir edition after validation.
 - Quran recitation uses remote EveryAyah MP3 URLs; there is no verified offline recitation cache yet.
 - Prayer times are calculated locally; they are not fetched from a prayer-times API.
 - Qibla uses a local bearing calculation and device compass sensors; compass calibration and device sensor behavior must be tested on physical devices.

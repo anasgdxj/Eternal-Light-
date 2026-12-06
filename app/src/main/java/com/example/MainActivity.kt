@@ -287,6 +287,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         onSetOpacity = viewModel::setOverlayOpacity,
                         onSetFontSize = viewModel::setOverlayFontSize,
                         onSetDuration = viewModel::setOverlayDuration,
+                        onSetRepeatInterval = viewModel::setOverlayRepeatInterval,
                         onSetHaptic = viewModel::setOverlayHaptic,
                         onLaunchLiveOverlay = viewModel::launchLiveOverlayTest,
                         onStopLiveOverlay = viewModel::stopLiveOverlay,

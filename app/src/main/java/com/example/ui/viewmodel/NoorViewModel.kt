@@ -881,6 +881,12 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setOverlayRepeatInterval(seconds: Int) {
+        viewModelScope.launch {
+            prefsManager.updateOverlaySettings { it.copy(repeatIntervalSeconds = seconds.coerceIn(15, 120)) }
+        }
+    }
+
     fun setOverlayHaptic(enabled: Boolean) {
         viewModelScope.launch {
             prefsManager.updateOverlaySettings { it.copy(hapticEnabled = enabled) }

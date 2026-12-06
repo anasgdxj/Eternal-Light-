@@ -100,7 +100,7 @@ jobs:
           grep -q "sdkVersion:'24'" /tmp/noor-apk-badging.txt
           grep -q "targetSdkVersion:'36'" /tmp/noor-apk-badging.txt
           mkdir -p release-output
-          cp "$APK" "release-output/Noor-Al-Abad-1.1.4.apk"
+          cp "$APK" "release-output/app-release.apk"
 
       - name: Verify release APK signature
         shell: bash
@@ -139,12 +139,12 @@ jobs:
           make_latest: true
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: release-output/Noor-Al-Abad-1.1.4.apk
+          files: release-output/app-release.apk
 
       - name: Upload signed release APK as CI artifact
         uses: actions/upload-artifact@v4
         with:
           name: noor-al-abad-release-apk
-          path: release-output/Noor-Al-Abad-1.1.4.apk
+          path: release-output/app-release.apk
           if-no-files-found: error
           retention-days: 14

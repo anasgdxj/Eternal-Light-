@@ -80,6 +80,7 @@ data class OverlayCustomizationSettings(
     val opacity: Float = 0.92f,
     val fontSizeSp: Float = 15f,
     val autoDismissSeconds: Int = 6,
+    val repeatIntervalSeconds: Int = 30,
     val hapticEnabled: Boolean = true,
     val isOverlayActive: Boolean = false
 )

@@ -49,11 +49,43 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
+      - name: Generate temporary CI-only release signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/noor-ci-only-upload.jks"
+          CI_KEY_PASSWORD="$(openssl rand -hex 32)"
+          keytool -genkeypair -noprompt \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass "$CI_KEY_PASSWORD" \
+            -keypass "$CI_KEY_PASSWORD" \
+            -alias upload \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 1 \
+            -dname "CN=CI-only signing key, OU=Build Verification, O=Noor Al Abad, C=US" \
+            >/dev/null 2>&1
+          {
+            echo "KEYSTORE_PATH=$KEYSTORE_PATH"
+            echo "STORE_PASSWORD=$CI_KEY_PASSWORD"
+            echo "KEY_PASSWORD=$CI_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
       - name: Run unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+      - name: Build debug APK and release-signing smoke APK
+        run: ./gradlew --no-daemon assembleDebug assembleRelease
+
+      - name: Verify temporary release APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          test -s "$APK"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

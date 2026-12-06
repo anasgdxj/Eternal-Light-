@@ -646,7 +646,7 @@ private fun SurahReaderView(
                     .fillMaxWidth()
                     .weight(1f)
                     .testTag("quran_ayah_list"),
-                contentPadding = PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 300.dp),
+                contentPadding = PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Quick Audio Launch & Favorite Reciters Bar
@@ -857,30 +857,31 @@ private fun SurahReaderView(
 
                 item { Spacer(modifier = Modifier.height(16.dp)) }
             }
-        }
 
-            // Always-visible Interactive Media Player Dock (positioned cleanly above floating portal orb)
-            QuranInteractiveMediaPlayerDock(
-                surah = surah,
-                activeReciter = activeReciter,
-                recitationState = recitationState,
-                playbackSpeed = playbackSpeed,
-                onPlayOrToggleAyah = { ayahNum -> onPlayOrToggleAyah(surah, ayahNum) },
-                onPlayNextAyah = onPlayNextAyah,
-                onPlayPreviousAyah = onPlayPreviousAyah,
-                onSeek = onSeekRecitation,
-                onSetSpeed = onSetPlaybackSpeed,
-                onCycleRepeatMode = onCycleRepeatMode,
-                onStop = onStopRecitation,
-                onOpenReciterPicker = onOpenReciterPicker,
-                audioDownloadState = quranAudioDownloadState,
-                onDownloadSurahAudio = onDownloadSurahAudio,
-                onCancelSurahAudioDownload = onCancelSurahAudioDownload,
-                onDeleteSurahAudio = onDeleteSurahAudio,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(start = 12.dp, end = 12.dp, bottom = 92.dp)
-            )
+
+        // Keep the player in the reader's vertical layout so it reserves space instead of covering verses.
+        // Always-visible Interactive Media Player Dock (positioned cleanly above floating portal orb)
+                    QuranInteractiveMediaPlayerDock(
+                        surah = surah,
+                        activeReciter = activeReciter,
+                        recitationState = recitationState,
+                        playbackSpeed = playbackSpeed,
+                        onPlayOrToggleAyah = { ayahNum -> onPlayOrToggleAyah(surah, ayahNum) },
+                        onPlayNextAyah = onPlayNextAyah,
+                        onPlayPreviousAyah = onPlayPreviousAyah,
+                        onSeek = onSeekRecitation,
+                        onSetSpeed = onSetPlaybackSpeed,
+                        onCycleRepeatMode = onCycleRepeatMode,
+                        onStop = onStopRecitation,
+                        onOpenReciterPicker = onOpenReciterPicker,
+                        audioDownloadState = quranAudioDownloadState,
+                        onDownloadSurahAudio = onDownloadSurahAudio,
+                        onCancelSurahAudioDownload = onCancelSurahAudioDownload,
+                        onDeleteSurahAudio = onDeleteSurahAudio,
+                        modifier = Modifier
+                            .padding(start = 12.dp, end = 12.dp, bottom = 92.dp)
+                    )
+        }
     }
 
     // Verified Tafsir Bottom Sheet

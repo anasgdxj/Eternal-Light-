@@ -95,6 +95,134 @@ object CuratedIslamicRepository {
             sourceArabic = "رواه أبو داود (٥٠٧٢) وحسّنه جمع من الحفاظ",
             defaultTarget = 3,
             category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "sayyid_al_istighfar",
+            textArabic = "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+            virtueArabic = "سيد الاستغفار، ويقال في الصباح والمساء مرة واحدة.",
+            sourceArabic = "صحيح البخاري (٦٣٠٦)",
+            defaultTarget = 1,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "asbahna_wa_asbahal_mulku",
+            textArabic = "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+            virtueArabic = "من أذكار الصباح المأثورة.",
+            sourceArabic = "صحيح مسلم (٢٧٢٣)",
+            defaultTarget = 1,
+            category = DhikrCategory.MORNING
+        ),
+        DhikrPreset(
+            id = "amsayna_wa_amsal_mulku",
+            textArabic = "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+            virtueArabic = "من أذكار المساء المأثورة.",
+            sourceArabic = "صحيح مسلم (٢٧٢٣)",
+            defaultTarget = 1,
+            category = DhikrCategory.EVENING
+        ),
+        DhikrPreset(
+            id = "allahumma_bika_asbahna",
+            textArabic = "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+            virtueArabic = "دعاء الصباح.",
+            sourceArabic = "سنن أبي داود (٥٠٦٨) وجامع الترمذي (٣٣٩١)",
+            defaultTarget = 1,
+            category = DhikrCategory.MORNING
+        ),
+        DhikrPreset(
+            id = "allahumma_bika_amsayna",
+            textArabic = "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+            virtueArabic = "دعاء المساء.",
+            sourceArabic = "سنن أبي داود (٥٠٦٨) وجامع الترمذي (٣٣٩١)",
+            defaultTarget = 1,
+            category = DhikrCategory.EVENING
+        ),
+        DhikrPreset(
+            id = "bismillah_ladhi_la_yadurru",
+            textArabic = "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+            virtueArabic = "يقال ثلاث مرات صباحاً وثلاث مرات مساءً.",
+            sourceArabic = "سنن أبي داود (٥٠٨٨) وجامع الترمذي (٣٣٨٨)",
+            defaultTarget = 3,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "allahumma_inni_asaluka_alafiyah",
+            textArabic = "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+            virtueArabic = "دعاء جامع للعفو والعافية.",
+            sourceArabic = "سنن أبي داود (٥٠٧٤) وابن ماجه (٣٨٧١)",
+            defaultTarget = 1,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "audhu_bikalimatillah",
+            textArabic = "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+            virtueArabic = "يقال في المساء ثلاث مرات.",
+            sourceArabic = "صحيح مسلم (٢٧٠٨)؛ وورد التقييد بالمساء في روايات السنن",
+            defaultTarget = 3,
+            category = DhikrCategory.EVENING
+        ),
+        DhikrPreset(
+            id = "subhanallah_wa_bihamdihi_100",
+            textArabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+            virtueArabic = "مائة مرة في اليوم.",
+            sourceArabic = "صحيح مسلم (٢٦٩٢)",
+            defaultTarget = 100,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "la_ilaha_illallah_10",
+            textArabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+            virtueArabic = "وردت صيغة العشر مرات في أذكار اليوم.",
+            sourceArabic = "صحيح البخاري (٦٤٠٤) وصحيح مسلم (٢٦٩٣)",
+            defaultTarget = 10,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "hasbi_allah_7",
+            textArabic = "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+            virtueArabic = "ورد عن بعض الصحابة في الصباح والمساء سبع مرات، وفي رفعه خلاف؛ لا ينسب هنا جزماً إلى النبي ﷺ.",
+            sourceArabic = "أبو داود (٥٠٨١) موقوفاً؛ صححه بعض أهل العلم",
+            defaultTarget = 7,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "tahlil",
+            textArabic = "لَا إِلَهَ إِلَّا اللَّهُ",
+            virtueArabic = "كلمة التوحيد.",
+            sourceArabic = "صحيح البخاري (٦٤٠٤) وصحيح مسلم (٢٦٩٣)",
+            defaultTarget = 100,
+            category = DhikrCategory.TASBIH
+        ),
+        DhikrPreset(
+            id = "la_hawla_wa_la_quwwata",
+            textArabic = "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+            virtueArabic = "كنز من كنوز الجنة.",
+            sourceArabic = "متفق عليه: البخاري (٦٣٨٤) ومسلم (٢٧٠٤)",
+            defaultTarget = 33,
+            category = DhikrCategory.TASBIH
+        ),
+        DhikrPreset(
+            id = "subhanallah_wa_alhamdulillah",
+            textArabic = "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ",
+            virtueArabic = "من أحب الكلام إلى الله.",
+            sourceArabic = "صحيح مسلم (٢٦٩٥)",
+            defaultTarget = 33,
+            category = DhikrCategory.TASBIH
+        ),
+        DhikrPreset(
+            id = "astaghfirullah",
+            textArabic = "أَسْتَغْفِرُ اللَّهَ",
+            virtueArabic = "كان النبي ﷺ يستغفر الله ويتوب إليه في اليوم أكثر من سبعين مرة.",
+            sourceArabic = "صحيح البخاري (٦٣٠٧)",
+            defaultTarget = 100,
+            category = DhikrCategory.ISTIGHFAR
+        ),
+        DhikrPreset(
+            id = "allahumma_salli_ala_muhammad",
+            textArabic = "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",
+            virtueArabic = "من صلى على النبي ﷺ صلاة صلى الله عليه بها عشراً.",
+            sourceArabic = "صحيح مسلم (٤٠٨)",
+            defaultTarget = 100,
+            category = DhikrCategory.ISTIGHFAR
         )
     )
 

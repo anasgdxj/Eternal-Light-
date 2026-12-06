@@ -1,0 +1,95 @@
+# نُور الأَبَد — Android build guide
+
+## Current project architecture
+
+This repository is a native Android application built with Kotlin, Jetpack Compose, Room, DataStore and Gradle. Do not wrap it in Capacitor.
+
+## Requirements
+
+- JDK 17
+- Android SDK Platform 36 (the Android Gradle Plugin is configured for API 36.1)
+- Android SDK Build Tools installed by Android Studio or the CI runner
+- Internet access for the first Gradle dependency download
+
+## Build a debug APK locally
+
+From the repository root:
+
+```bash
+chmod +x ./gradlew
+./gradlew --no-daemon clean testDebugUnitTest assembleDebug
+```
+
+APK output:
+
+```
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+The debug APK is signed with Android's standard debug key and is for testing only. It is not the release APK for distribution.
+
+## Release signing
+
+Never commit a keystore or passwords. Create a dedicated upload key and keep at least one encrypted offline backup.
+
+Example (run locally in a secure terminal; choose your own strong passwords):
+
+```bash
+keytool -genkeypair -v \
+  -keystore noor-upload-key.jks \
+  -alias upload \
+  -keyalg RSA \
+  -keysize 4096 \
+  -validity 10000
+```
+
+Keep the keystore outside the repository. Set these environment variables in the secure build environment:
+
+- `KEYSTORE_PATH`: absolute path to the keystore file
+- `STORE_PASSWORD`: keystore password
+- `KEY_PASSWORD`: alias password
+
+Then run:
+
+```bash
+./gradlew --no-daemon clean assembleRelease
+```
+
+The current Gradle release signing configuration uses alias `upload`. Do not lose the key: future APK updates must be signed with the same key.
+
+## GitHub Actions
+
+The workflow at `.github/workflows/android-ci.yml` runs unit tests and builds a debug APK on pushes, pull requests, or manual dispatch. Download the artifact named `noor-al-abad-debug-apk` from the completed workflow run.
+
+A successful debug build does not mean that release signing, Play policy compliance, runtime behavior, or the religious content audit has passed.
+
+## Android permissions already declared
+
+- Internet and network state
+- Approximate location
+- Notifications
+- Boot completed
+- Overlay permission
+- Foreground service / special-use foreground service
+
+The app requests approximate location at runtime. The overlay feature requires the user to grant the special overlay permission in Android Settings. Notification permission is requested by the reminders UI on Android 13+.
+
+## Current known product limitations
+
+- The Quran dataset is a curated subset, not all 114 surahs.
+- Tafsir snippets are stored locally and need scholarly/content validation before being presented as a complete tafsir.
+- Quran recitation uses remote EveryAyah MP3 URLs; there is no verified offline recitation cache yet.
+- Prayer times are calculated locally; they are not fetched from a prayer-times API.
+- Qibla uses a local bearing calculation and device compass sensors; compass calibration and device sensor behavior must be tested on physical devices.
+- Reminder scheduling uses `setAndAllowWhileIdle`, which is inexact. Exact-time reminders require a separate design, permission/policy review and fallback behavior.
+- No backend or account synchronization is configured in this repository.
+
+## Before public release
+
+1. Import and validate a complete Quran dataset with explicit source/license attribution.
+2. Validate all adhkar, hadith references, grades, and tafsir content with trusted references.
+3. Implement robust audio state handling, downloads/cache, retry and offline UX.
+4. Verify location permission handling, timezone/DST behavior and prayer calculation methods.
+5. Test reminder delivery under Doze, reboot, permission denial and battery restrictions.
+6. Run unit, instrumentation and physical-device tests on multiple screen sizes.
+7. Configure a protected release signing secret and verify the APK signature.

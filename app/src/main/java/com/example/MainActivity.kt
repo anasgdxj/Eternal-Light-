@@ -104,6 +104,9 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     val compassAzimuth by viewModel.compassAzimuth.collectAsStateWithLifecycle()
     val locationFeedback by viewModel.locationFeedback.collectAsStateWithLifecycle()
     val selectedSurahId by viewModel.selectedSurahId.collectAsStateWithLifecycle()
+    val quranSurahs by viewModel.quranSurahs.collectAsStateWithLifecycle()
+    val isQuranLoading by viewModel.isQuranLoading.collectAsStateWithLifecycle()
+    val quranLoadError by viewModel.quranLoadError.collectAsStateWithLifecycle()
     val quranSearchQuery by viewModel.quranSearchQuery.collectAsStateWithLifecycle()
     val knowledgeCategory by viewModel.knowledgeCategory.collectAsStateWithLifecycle()
     val knowledgeSearchQuery by viewModel.knowledgeSearchQuery.collectAsStateWithLifecycle()
@@ -186,6 +189,9 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                 composable(ROUTE_QURAN) {
                     QuranSanctuaryScreen(
                         selectedSurahId = selectedSurahId,
+                        surahs = quranSurahs,
+                        isQuranLoading = isQuranLoading,
+                        quranLoadError = quranLoadError,
                         searchQuery = quranSearchQuery,
                         lastReadSurahId = prefs.lastReadSurahId,
                         lastReadAyahNumber = prefs.lastReadAyahNumber,

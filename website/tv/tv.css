@@ -102,3 +102,16 @@ kbd { min-width: 34px; padding: 7px 10px; border: 1px solid var(--line); border-
   .dhikr-card { min-height: 280px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+.recitation-player { display: grid; gap: 12px; padding-top: 15px; margin-top: 12px; border-top: 1px solid var(--line); }
+.reciter-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.reciter-row > div { display: grid; gap: 5px; }
+.reciter-row small, .recitation-status { color: var(--muted); font-size: 11px; }
+.reciter-row strong { color: var(--gold); font-size: 14px; }
+.recitation-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 9px; }
+.recitation-controls button { min-height: 42px; padding-inline: 15px; font-size: 12px; }
+.recitation-status { min-height: 20px; margin: 0; text-align: center; }
+@media (max-width: 620px) {
+  .recitation-controls { justify-content: stretch; }
+  .recitation-controls button { flex: 1 1 42%; }
+  .reciter-row { align-items: flex-start; }
+}

@@ -4,7 +4,8 @@
   const REPOSITORY = "anasgdxj/Eternal-Light-";
   const RELEASES_URL = `https://github.com/${REPOSITORY}/releases`;
   const WORKFLOW_URL = `https://github.com/${REPOSITORY}/actions/workflows/android-release.yml`;
-  const FALLBACK_RUN_URL = "https://github.com/anasgdxj/Eternal-Light-/actions/runs/47661006011";
+  const RELEASE_APK_URL = "https://github.com/anasgdxj/Eternal-Light-/releases/download/v1.0-1/app-release.apk";
+  const FALLBACK_RUN_URL = RELEASE_APK_URL;
   const API_ROOT = `https://api.github.com/repos/${REPOSITORY}`;
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -156,10 +157,10 @@
   }
 
   setDownloadLinks(
-    FALLBACK_RUN_URL,
-    "فتح صفحة تنزيل APK",
-    "الإصدار 1.0 · آخر بناء موقّع معروف. اختر ملف noor-al-abad-release-apk من قسم Artifacts.",
-    "نسخة Android"
+    RELEASE_APK_URL,
+    "تنزيل APK مباشرة",
+    "الإصدار الرسمي v1.0-1 · تنزيل مباشر وآمن من GitHub Releases.",
+    "إصدار منشور"
   );
   loadOfficialDownload();
 })();

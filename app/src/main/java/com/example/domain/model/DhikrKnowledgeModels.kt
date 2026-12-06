@@ -2,6 +2,8 @@ package com.example.domain.model
 
 enum class DhikrCategory(val titleArabic: String) {
     TASBIH("التسبيح والتهليل"),
+    MORNING("أذكار الصباح"),
+    EVENING("أذكار المساء"),
     MORNING_EVENING("أذكار الصباح والمساء"),
     ISTIGHFAR("الاستغفار والصلاة على النبي")
 }

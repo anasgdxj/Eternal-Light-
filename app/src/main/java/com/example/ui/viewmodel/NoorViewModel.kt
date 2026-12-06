@@ -63,6 +63,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val quranTafsirDao = database.quranTafsirDao()
     private val quranTafsirRepository = QuranEncTafsirRepository(quranTafsirDao)
     private var tafsirLoadJob: Job? = null
+    private var tafsirLoadGeneration: Long = 0L
 
     private val audioController = QuranAudioController(application, viewModelScope)
     private val ambientSoundEngine = AmbientSoundEngine(viewModelScope)
@@ -238,6 +239,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeSurahReader() {
         _selectedSurahId.value = null
+        tafsirLoadGeneration += 1L
         tafsirLoadJob?.cancel()
         _isTafsirLoading.value = false
     }
@@ -248,13 +250,17 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun loadTafsirForSurah(surahId: Int) {
         val surah = _quranSurahs.value.firstOrNull { it.id == surahId } ?: return
+        val generation = ++tafsirLoadGeneration
         tafsirLoadJob?.cancel()
         tafsirLoadJob = viewModelScope.launch {
+            if (generation != tafsirLoadGeneration) return@launch
             _isTafsirLoading.value = true
             _tafsirLoadError.value = null
             try {
                 val cached = quranTafsirDao.getSurahTafsir(surahId)
                     .sortedBy { it.ayahNumber }
+                if (generation != tafsirLoadGeneration) return@launch
+
                 val completeCache = cached.takeIf { rows ->
                     rows.size == surah.ayahCount &&
                         rows.map { it.ayahNumber } == (1..surah.ayahCount).toList()
@@ -272,24 +278,31 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
                         surahId = surahId,
                         expectedAyahCount = surah.ayahCount
                     )
+                    if (generation != tafsirLoadGeneration) return@launch
                     applyTafsirRows(surahId, refreshed)
                     _tafsirLoadError.value = null
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    _tafsirLoadError.value = if (completeCache != null) {
-                        "تعذر تحديث التفسير من QuranEnc حالياً؛ تعرض النسخة المحفوظة على جهازك."
-                    } else {
-                        "تعذر تحميل التفسير. تحقق من اتصال الإنترنت ثم أعد المحاولة."
+                    if (generation == tafsirLoadGeneration) {
+                        _tafsirLoadError.value = if (completeCache != null) {
+                            "تعذر تحديث التفسير من QuranEnc حالياً؛ تعرض النسخة المحفوظة على جهازك."
+                        } else {
+                            "تعذر تحميل التفسير. تحقق من اتصال الإنترنت ثم أعد المحاولة."
+                        }
                     }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                _tafsirLoadError.value =
-                    "تعذر قراءة بيانات التفسير المحفوظة. يمكنك إعادة المحاولة."
+                if (generation == tafsirLoadGeneration) {
+                    _tafsirLoadError.value =
+                        "تعذر قراءة بيانات التفسير المحفوظة. يمكنك إعادة المحاولة."
+                }
             } finally {
-                _isTafsirLoading.value = false
+                if (generation == tafsirLoadGeneration) {
+                    _isTafsirLoading.value = false
+                }
             }
         }
     }

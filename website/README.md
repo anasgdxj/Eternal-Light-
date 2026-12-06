@@ -16,7 +16,9 @@
 1. افتح إعدادات المستودع في GitHub.
 2. انتقل إلى **Pages**.
 3. في **Build and deployment** اختر **GitHub Actions** كمصدر.
-4. سيقوم الملف `.github/workflows/website-pages.yml` بنشر محتويات هذا المجلد تلقائياً عند تحديثه.
+4. افتح **Actions → Website Pages → Run workflow** وشغّل سير النشر مرة واحدة.
+
+سيتحقق سير العمل من الموقع تلقائياً. إذا لم تكن Pages مفعّلة بعد، سيتجاوز النشر دون اعتبار الفحص فاشلاً.
 
 العنوان الافتراضي المتوقع للموقع:
 `https://anasgdxj.github.io/Eternal-Light-/`

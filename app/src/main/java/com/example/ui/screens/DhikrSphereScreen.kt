@@ -398,7 +398,7 @@ fun DhikrSphereScreen(
                         )
                     }
                     items(
-                        listOf(DhikrCategory.MORNING, DhikrCategory.EVENING, DhikrCategory.TASBIH, DhikrCategory.ISTIGHFAR),
+                        listOf(DhikrCategory.MORNING, DhikrCategory.EVENING, DhikrCategory.TASBIH, DhikrCategory.ISTIGHFAR, DhikrCategory.DUA),
                         key = { it.name }
                     ) { category ->
                         FilterChip(

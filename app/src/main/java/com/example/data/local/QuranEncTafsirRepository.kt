@@ -1,6 +1,5 @@
 package com.example.data.local
 
-import android.content.Context
 import com.example.data.local.QuranTafsirCacheEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -12,7 +11,6 @@ import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
 
 class QuranEncTafsirRepository(
-    private val context: Context,
     private val dao: QuranTafsirDao
 ) {
     suspend fun getCachedSurah(surahId: Int): List<QuranTafsirCacheEntity> =

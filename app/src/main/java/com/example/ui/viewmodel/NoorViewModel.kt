@@ -361,6 +361,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
             activeState.status == com.example.domain.model.AudioPlaybackStatus.ERROR
         ) {
             val surah = _quranSurahs.value.firstOrNull { it.id == activeState.surahId } ?: return
+            ambientSoundEngine.stopForBackground()
             audioController.playAyah(surah, activeState.ayahNumber, reciter)
         }
     }
@@ -383,6 +384,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playNextAyah(surah: Surah) {
+        ambientSoundEngine.stopForBackground()
         val reciter = activeReciter()
         audioController.playNextAyah(surah, reciter)
         val nextNum = recitationState.value.ayahNumber
@@ -390,6 +392,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playPreviousAyah(surah: Surah) {
+        ambientSoundEngine.stopForBackground()
         val reciter = activeReciter()
         audioController.playPreviousAyah(surah, reciter)
         val prevNum = recitationState.value.ayahNumber
@@ -401,6 +404,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playOrToggleAyah(surah: Surah, ayahNumber: Int) {
+        ambientSoundEngine.stopForBackground()
         val reciter = activeReciter()
         val current = recitationState.value
         if (current.surahId == surah.id && current.ayahNumber == ayahNumber &&
@@ -415,6 +419,24 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun stopRecitation() {
         audioController.stop()
+    }
+
+    /**
+     * The app does not provide background media playback. Stop both local audio engines as
+     * soon as its Activity leaves the foreground, even if Android retains this ViewModel.
+     */
+    fun stopAudioForBackground() {
+        audioController.stop()
+        ambientSoundEngine.stopForBackground()
+    }
+
+    private fun stopRecitationBeforeAmbientPlayback() {
+        when (recitationState.value.status) {
+            com.example.domain.model.AudioPlaybackStatus.LOADING,
+            com.example.domain.model.AudioPlaybackStatus.PLAYING,
+            com.example.domain.model.AudioPlaybackStatus.PAUSED -> audioController.stop()
+            else -> Unit
+        }
     }
 
     private fun activeReciter(): Reciter {
@@ -539,14 +561,19 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleAmbientMute() {
+        if (ambientSoundEngine.state.value.isMuted) {
+            stopRecitationBeforeAmbientPlayback()
+        }
         ambientSoundEngine.toggleMute()
     }
 
     fun cycleAmbientSoundscape() {
+        stopRecitationBeforeAmbientPlayback()
         ambientSoundEngine.cycleSoundscape()
     }
 
     fun selectAmbientSoundscape(soundscape: AmbientSoundscape) {
+        stopRecitationBeforeAmbientPlayback()
         ambientSoundEngine.setSoundscape(soundscape)
     }
 

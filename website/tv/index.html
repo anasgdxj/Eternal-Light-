@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10251b">
+  <meta name="description" content="نسخة نور الأبد للشاشات الذكية: المصحف العثماني والأذكار بواجهة أفقية تدعم جهاز التحكم.">
+  <title>نُور الأَبَد — نسخة الشاشة</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./tv.css">
+  <script defer src="./tv.js"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="tv-header">
+    <a class="brand" href="../" aria-label="العودة إلى موقع نور الأبد">
+      <img src="../assets/mark.svg" alt="">
+      <span><strong>نُور الأَبَد</strong><small>نسخة الشاشة الكبيرة</small></span>
+    </a>
+    <div class="header-meta"><span class="online-dot"></span><span id="storage-status">تجربة التلفاز</span></div>
+  </header>
+
+  <main>
+    <section class="screen-view home-view" id="home-view">
+      <div class="home-copy">
+        <span class="eyebrow">السكينة على الشاشة الكبيرة</span>
+        <h1>مساحة هادئة<br><em>للقرآن والذِّكر.</em></h1>
+        <p>اختر ما تقرأه أو تتدبّره، وتنقّل باستخدام أزرار الاتجاهات والاختيار في جهاز التحكم.</p>
+        <div class="remote-hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>للتنقل</span><kbd>OK</kbd><span>للاختيار</span><kbd>Back</kbd><span>للرجوع</span></div>
+      </div>
+      <div class="home-tiles">
+        <button class="home-tile tile-quran" data-open="quran">
+          <span class="tile-symbol">۞</span><strong>المصحف الشريف</strong><small>قراءة القرآن الكريم كاملاً</small>
+          <span class="tile-arrow">ابدأ القراءة ←</span>
+        </button>
+        <button class="home-tile tile-adhkar" data-open="adhkar">
+          <span class="tile-symbol">☾</span><strong>أذكار الصباح والمساء</strong><small>أذكار مختارة مع بيان المصدر</small>
+          <span class="tile-arrow">ابدأ الذكر ←</span>
+        </button>
+      </div>
+      <div class="home-footnote">يُحمّل نص المصحف من مشروع تنزيل، ويُحفظ محلياً بعد أول تشغيل عندما يدعم المتصفح ذلك.</div>
+    </section>
+
+    <section class="screen-view reader-view" id="quran-view" hidden>
+      <div class="view-toolbar">
+        <button class="soft-button" data-home>⌂ الرئيسية</button>
+        <div class="view-title"><span>المصحف الشريف</span><small id="quran-progress">جاري تهيئة النص...</small></div>
+        <div class="toolbar-actions">
+          <button class="soft-button" id="font-smaller" aria-label="تصغير الخط">A−</button>
+          <button class="soft-button" id="font-larger" aria-label="تكبير الخط">A+</button>
+        </div>
+      </div>
+      <div class="quran-layout">
+        <aside class="surah-panel">
+          <h2>السور</h2>
+          <div class="surah-list" id="surah-list" aria-label="قائمة السور"></div>
+        </aside>
+        <article class="mushaf-panel">
+          <div class="surah-heading"><small id="surah-meta">مصحف عثماني</small><h2 id="surah-name">سورة الفاتحة</h2></div>
+          <p id="bismillah" class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+          <div id="ayah-list" class="ayah-list" aria-live="polite"><p>جارٍ تحميل نص المصحف...</p></div>
+          <div class="reader-footer">
+            <button class="soft-button" id="surah-previous">السورة السابقة</button>
+            <button class="soft-button" id="surah-next">السورة التالية</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="screen-view adhkar-view" id="adhkar-view" hidden>
+      <div class="view-toolbar">
+        <button class="soft-button" data-home>⌂ الرئيسية</button>
+        <div class="view-title"><span>أذكار الصباح والمساء</span><small>النصوص مع المراجع الواردة في مصدر التطبيق</small></div>
+        <div class="toolbar-actions">
+          <button class="filter-button active" data-period="morning">الصباح</button>
+          <button class="filter-button" data-period="evening">المساء</button>
+        </div>
+      </div>
+      <div class="adhkar-stage">
+        <div class="dhikr-count" id="dhikr-count">الذكر ١ من ١</div>
+        <article class="dhikr-card">
+          <h2 id="dhikr-title">أذكار الصباح</h2>
+          <p class="dhikr-text" id="dhikr-text"></p>
+          <p class="dhikr-source" id="dhikr-source"></p>
+          <p class="dhikr-repeat" id="dhikr-repeat"></p>
+        </article>
+        <div class="dhikr-controls">
+          <button class="soft-button" id="dhikr-previous">السابق</button>
+          <button class="primary-button" id="dhikr-next">الذكر التالي</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tv-footer">
+    <span>نُور الأَبَد · محتوى المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> وفق شروط النشر.</span>
+    <button id="return-site" class="footer-link">موقع التطبيق ↗</button>
+  </footer>
+</body>
+</html>

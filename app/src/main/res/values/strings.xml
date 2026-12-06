@@ -10,7 +10,7 @@
     <string name="theme_sacred_night">الليل القدسي</string>
     <string name="theme_morning_light">النور الصباحي</string>
     <string name="enter_sanctuary">الدخول إلى السكينة</string>
-    <string name="scholarly_integrity_notice">ميثاق التثبت العلمي: جميع الآيات مضبوطة بالرسم الواضح مع ذكر مصدر التفسير، وجميع الأحاديث منقولة بالراوي والمصدر ودرجة الصحة من الكتب المعتمدة، ولا يُنشئ التطبيق فتاوى شرعية آلياً.</string>
+    <string name="scholarly_integrity_notice">ميثاق التثبت العلمي: نص المصحف العثماني من مشروع تنزيل (Tanzil) مع حفظ نصه الأصلي وذكر مصدره. لا يُعرض تفسير للآية إلا عند توفر نص موثق ومصدر محدد. الأحاديث تُعرض بمراجعها ودرجاتها كما أُدرجت في قاعدة المحتوى، ولا يُنشئ التطبيق فتاوى شرعية آلياً.</string>
     <string name="notification_channel_name">تذكيرات الصلاة والأذكار</string>
     <string name="notification_channel_desc">تنبيهات يومية لمواقيت الصلاة وأذكار الصباح والمساء والورد اليومي</string>
     <string name="overlay_service_channel_name">الجزيرة العائمة للأذكار</string>

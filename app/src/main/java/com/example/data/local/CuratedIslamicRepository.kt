@@ -290,15 +290,21 @@ object CuratedIslamicRepository {
         )
     )
 
-    const val FLOATING_OVERLAY_MAX_TEXT_CHARACTERS = 85
+    const val FLOATING_OVERLAY_MAX_VISIBLE_CHARACTERS = 48
+
+    private val floatingOverlayExcludedIds = setOf("hasbunallah", "hasbi_allah_7")
 
     /**
-     * Short, single-line remembrances only. Long morning/evening passages stay in their
-     * dedicated reading screens and are never rotated through the floating island.
+     * Short, single-line remembrances only. Arabic diacritics and spaces do not inflate the
+     * visible character count. Long morning/evening passages remain in their reading screens.
      */
     val floatingOverlayDhikrPresets: List<DhikrPreset> = dhikrPresets.filter { preset ->
-        preset.id != "hasbunallah" &&
-            preset.textArabic.length <= FLOATING_OVERLAY_MAX_TEXT_CHARACTERS &&
+        val visibleText = preset.textArabic
+            .replace(Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]"), "")
+            .filterNot { it.isWhitespace() }
+
+        preset.id !in floatingOverlayExcludedIds &&
+            visibleText.codePointCount(0, visibleText.length) <= FLOATING_OVERLAY_MAX_VISIBLE_CHARACTERS &&
             '\n' !in preset.textArabic &&
             '\r' !in preset.textArabic
     }

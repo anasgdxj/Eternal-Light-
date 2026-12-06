@@ -3,6 +3,7 @@ package com.example.domain.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import com.example.data.local.PreferencesManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,12 @@ class BootRescheduleReceiver : BroadcastReceiver() {
                 val prefs = prefsManager.preferencesFlow.first()
                 val reminders = prefsManager.reminderSettingsFlow.first()
                 ReminderScheduler.rescheduleAll(context.applicationContext, prefs, reminders)
+            } catch (exception: Exception) {
+                Log.e(
+                    "NoorReminder",
+                    "Failed to reschedule reminders after ${intent.action}",
+                    exception
+                )
             } finally {
                 pendingResult.finish()
             }

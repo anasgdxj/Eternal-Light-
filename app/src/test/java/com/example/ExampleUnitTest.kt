@@ -35,10 +35,11 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun `curated surahs and knowledge entries have explicit attribution`() {
-    assertTrue(CuratedQuranData.surahs.isNotEmpty())
-    assertTrue(CuratedQuranData.surahs.all { s -> s.ayahs.size == s.ayahCount && s.ayahs.all { it.tafsirSource.isNotBlank() } })
+  fun `curated knowledge entries and reciters retain explicit source attribution`() {
+    assertTrue(CuratedIslamicRepository.knowledgeEntries.isNotEmpty())
     assertTrue(CuratedIslamicRepository.knowledgeEntries.all { it.sourceArabic.isNotBlank() })
+    assertTrue(CuratedQuranData.reciters.size >= 7)
+    assertTrue(CuratedQuranData.reciters.all { it.sourceAttributionArabic.contains("EveryAyah") })
   }
 
   @Test

@@ -255,8 +255,52 @@ object CuratedIslamicRepository {
             sourceArabic = "صحيح مسلم (٤٠٨)",
             defaultTarget = 100,
             category = DhikrCategory.ISTIGHFAR
+        ),
+        DhikrPreset(
+            id = "rabbi_ighfir_li_wa_tub_alayya",
+            textArabic = "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ",
+            virtueArabic = "كان الصحابة يعدّون هذا الدعاء مائة مرة في المجلس الواحد.",
+            sourceArabic = "سنن أبي داود (١٥١٦)؛ صحيح الألباني",
+            defaultTarget = 100,
+            category = DhikrCategory.ISTIGHFAR
+        ),
+        DhikrPreset(
+            id = "allahumma_ainni_ala_dhikrika",
+            textArabic = "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+            virtueArabic = "وصية نبوية تُقال دبر كل صلاة.",
+            sourceArabic = "سنن أبي داود (١٥٢٢)؛ صحيح الألباني",
+            defaultTarget = 1,
+            category = DhikrCategory.DUA
+        ),
+        DhikrPreset(
+            id = "allahumma_inni_asaluka_alhuda",
+            textArabic = "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى",
+            virtueArabic = "من دعاء النبي ﷺ الجامع.",
+            sourceArabic = "صحيح مسلم (٢٧٢١)",
+            defaultTarget = 1,
+            category = DhikrCategory.DUA
+        ),
+        DhikrPreset(
+            id = "dua_dhun_nun",
+            textArabic = "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+            virtueArabic = "دعوة ذي النون، وجاء في الحديث فضل الدعاء بها.",
+            sourceArabic = "جامع الترمذي (٣٥٠٥)؛ صحيح",
+            defaultTarget = 1,
+            category = DhikrCategory.DUA
         )
     )
+
+    const val FLOATING_OVERLAY_MAX_TEXT_CHARACTERS = 85
+
+    /**
+     * Short, single-line remembrances only. Long morning/evening passages stay in their
+     * dedicated reading screens and are never rotated through the floating island.
+     */
+    val floatingOverlayDhikrPresets: List<DhikrPreset> = dhikrPresets.filter { preset ->
+        preset.textArabic.length <= FLOATING_OVERLAY_MAX_TEXT_CHARACTERS &&
+            '\n' !in preset.textArabic &&
+            '\r' !in preset.textArabic
+    }
 
     fun dhikrPresetsForCategory(category: DhikrCategory?): List<DhikrPreset> {
         if (category == null) return dhikrPresets

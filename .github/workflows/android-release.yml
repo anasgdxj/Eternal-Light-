@@ -85,6 +85,34 @@ jobs:
           KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
         run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
 
+      - name: Validate APK structure, package metadata and 16 KB alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          ZIPALIGN="$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          test -s "$APK"
+          unzip -t "$APK"
+          "$ZIPALIGN" -c -P 16 -v 4 "$APK"
+          "$AAPT" dump badging "$APK" | tee /tmp/noor-apk-badging.txt
+          grep -q "package: name='com.aistudio.nooralabad.qmrkzt' versionCode='8' versionName='1.1.4'" /tmp/noor-apk-badging.txt
+          grep -q "sdkVersion:'24'" /tmp/noor-apk-badging.txt
+          grep -q "targetSdkVersion:'36'" /tmp/noor-apk-badging.txt
+          mkdir -p release-output
+          cp "$APK" "release-output/Noor-Al-Abad-1.1.4.apk"
+
+      - name: Install APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb install -r release-output/Noor-Al-Abad-1.1.4.apk
+            adb shell monkey -p com.aistudio.nooralabad.qmrkzt 1
+
       - name: Verify release APK signature
         shell: bash
         run: |
@@ -122,12 +150,12 @@ jobs:
           make_latest: true
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: app/build/outputs/apk/release/app-release.apk
+          files: release-output/Noor-Al-Abad-1.1.4.apk
 
       - name: Upload signed release APK as CI artifact
         uses: actions/upload-artifact@v4
         with:
           name: noor-al-abad-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: release-output/Noor-Al-Abad-1.1.4.apk
           if-no-files-found: error
           retention-days: 14

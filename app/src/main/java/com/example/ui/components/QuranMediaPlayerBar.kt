@@ -1,7 +1,6 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -27,7 +26,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RecordVoiceOver
@@ -37,18 +40,21 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -66,9 +72,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.model.AudioPlaybackStatus
+import com.example.domain.model.QuranAudioDownloadState
 import com.example.domain.model.RecitationRepeatMode
 import com.example.domain.model.RecitationState
-import com.example.domain.model.QuranAudioDownloadState
 import com.example.domain.model.Reciter
 import com.example.domain.model.Surah
 import com.example.ui.theme.LocalNoorColors
@@ -182,7 +188,6 @@ fun QuranIndexMiniMediaPlayer(
                 )
             }
 
-            // Inline speed toggle chip
             Surface(
                 shape = CircleShape,
                 color = if (showSpeedRow) noorColors.goldPrimary.copy(alpha = 0.2f) else noorColors.subtleDivider,
@@ -271,9 +276,9 @@ fun QuranIndexMiniMediaPlayer(
 }
 
 /**
- * Full interactive Quran media player dock hosted directly inside the Surah Reader view
- * with animated waveform visualizer, Play/Pause/Stop transport, ayah navigation, seek bar,
- * speed presets (0.5x..2.0x), and external CDN reciter switcher.
+ * Collapsible, uncluttered Quran media player dock hosted inside the Surah Reader view
+ * with animated harmonic visualizer, Play/Pause/Next/Previous transport, speed presets,
+ * Hifz memorization loop & hide-words test, and offline Surah audio download management.
  */
 @Composable
 fun QuranInteractiveMediaPlayerDock(
@@ -281,6 +286,9 @@ fun QuranInteractiveMediaPlayerDock(
     activeReciter: Reciter,
     recitationState: RecitationState,
     playbackSpeed: Float,
+    hideWordsForHifzTest: Boolean,
+    onToggleHideWordsForHifzTest: () -> Unit,
+    onUpdateHifzLoop: (enabled: Boolean, startAyah: Int, endAyah: Int, repeatPerAyah: Int) -> Unit,
     onPlayOrToggleAyah: (Int) -> Unit,
     onPlayNextAyah: () -> Unit,
     onPlayPreviousAyah: () -> Unit,
@@ -296,337 +304,561 @@ fun QuranInteractiveMediaPlayerDock(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    var isExpanded by remember { mutableStateOf(false) }
     var showSpeedStrip by remember { mutableStateOf(false) }
+    var showHifzStrip by remember { mutableStateOf(false) }
 
+    val hifz = recitationState.hifzLoop
     val isCurrentSurah = recitationState.surahId == surah.id &&
         recitationState.status != AudioPlaybackStatus.IDLE
     val currentAyahNum = if (isCurrentSurah) recitationState.ayahNumber else 1
     val isPlaying = isCurrentSurah && recitationState.status == AudioPlaybackStatus.PLAYING
     val isLoading = isCurrentSurah && recitationState.status == AudioPlaybackStatus.LOADING
 
+    val downloadMatchesCurrent = audioDownloadState.surahId == surah.id &&
+        audioDownloadState.reciterId == activeReciter.id
+    val downloadedAyahs = if (downloadMatchesCurrent) audioDownloadState.downloadedAyahs else 0
+    val isDownloadingThisSurah = downloadMatchesCurrent && audioDownloadState.isDownloading
+    val isDownloadingAnotherSurah = audioDownloadState.isDownloading && !downloadMatchesCurrent
+    val isDownloaded = downloadMatchesCurrent && audioDownloadState.isComplete
+
     Surface(
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.99f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
         border = BorderStroke(
-            1.2.dp,
-            if (isCurrentSurah) noorColors.goldPrimary.copy(alpha = 0.65f) else noorColors.glassBorder
+            1.1.dp,
+            if (isCurrentSurah || hifz.enabled) noorColors.goldPrimary.copy(alpha = 0.65f) else noorColors.glassBorder
         ),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(24.dp),
         shadowElevation = 10.dp,
         modifier = modifier
             .fillMaxWidth()
             .testTag("advanced_audio_player_dock")
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Header: Waveform + Status + Reciter Quick Button + Ayah Pill
+            // Compact Primary Row (always visible)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.weight(1f)
+                Surface(
+                    shape = CircleShape,
+                    color = noorColors.goldPrimary,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable { onPlayOrToggleAyah(currentAyahNum) }
+                        .testTag("player_toggle_button")
                 ) {
-                    AudioHarmonicVisualizer(
-                        isPlaying = isPlaying,
-                        speed = playbackSpeed,
-                        modifier = Modifier.size(width = 28.dp, height = 22.dp)
-                    )
-                    Column {
+                    Box(contentAlignment = Alignment.Center) {
+                        if (isLoading) {
+                            CircularProgressIndicator(
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                strokeWidth = 2.2.dp,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل التلاوة",
+                                tint = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { isExpanded = !isExpanded }
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AudioHarmonicVisualizer(
+                            isPlaying = isPlaying,
+                            speed = playbackSpeed,
+                            modifier = Modifier.size(width = 22.dp, height = 16.dp)
+                        )
                         Text(
                             text = if (isCurrentSurah) {
-                                recitationState.statusMessage ?: recitationState.status.labelArabic
+                                "آية $currentAyahNum من ${surah.ayahCount}"
                             } else {
-                                "مشغّل التلاوة • ${surah.nameArabic}"
+                                "تلاوة ${surah.nameArabic}"
                             },
                             style = MaterialTheme.typography.labelLarge,
                             color = noorColors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            text = "${activeReciter.nameArabic} • مصدر خارجي مباشر",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = noorColors.emeraldAccent,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.clickable(onClick = onOpenReciterPicker)
-                        )
-                    }
-                }
-
-                LuminousPillBadge(text = "$currentAyahNum/${surah.ayahCount}")
-            }
-
-            // Seek Slider + Live Timestamps
-            if (isCurrentSurah) {
-                Column {
-                    Slider(
-                        value = recitationState.progressFraction.coerceIn(0f, 1f),
-                        onValueChange = onSeek,
-                        colors = SliderDefaults.colors(
-                            thumbColor = noorColors.goldPrimary,
-                            activeTrackColor = noorColors.goldPrimary,
-                            inactiveTrackColor = noorColors.subtleDivider
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(22.dp)
-                            .testTag("player_seek_slider")
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = formatDurationMmSs(recitationState.positionMs),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = noorColors.textSecondary
-                        )
-                        Text(
-                            text = formatDurationMmSs(recitationState.durationMs),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = noorColors.textSecondary
-                        )
-                    }
-                }
-            }
-
-            // Expandable Playback Speed Presets
-            AnimatedVisibility(visible = showSpeedStrip) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                    contentPadding = PaddingValues(vertical = 2.dp)
-                ) {
-                    items(QuranPlaybackSpeedOptions) { preset ->
-                        val isSelected = abs(playbackSpeed - preset) < 0.05f
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { onSetSpeed(preset) },
-                            label = {
-                                Text(
-                                    text = formatQuranSpeedLabel(preset),
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
-                                selectedLabelColor = noorColors.goldPrimary
-                            ),
-                            modifier = Modifier.testTag("speed_preset_$preset")
-                        )
-                    }
-                }
-            }
-
-            // Transport & Contextual Controls
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = if (showSpeedStrip) noorColors.goldPrimary.copy(alpha = 0.2f) else noorColors.subtleDivider,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .clip(CircleShape)
-                        .clickable { showSpeedStrip = !showSpeedStrip }
-                        .testTag("player_speed_toggle")
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Speed,
-                            contentDescription = "سرعة التلاوة",
-                            tint = noorColors.goldPrimary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = formatQuranSpeedLabel(playbackSpeed),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = noorColors.goldPrimary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    IconButton(
-                        onClick = onPlayPreviousAyah,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("player_previous_ayah")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.SkipNext,
-                            contentDescription = "الآية السابقة",
-                            tint = noorColors.textPrimary
-                        )
-                    }
-
-                    Surface(
-                        shape = CircleShape,
-                        color = noorColors.goldPrimary,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .clickable { onPlayOrToggleAyah(currentAyahNum) }
-                            .testTag("player_toggle_button")
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (isLoading) {
-                                CircularProgressIndicator(
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    strokeWidth = 2.2.dp,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل التلاوة",
-                                    tint = MaterialTheme.colorScheme.onPrimary
-                                )
-                            }
+                        if (hifz.enabled) {
+                            LuminousPillBadge(text = "حفظ ${hifz.currentRepeatIndex}/${hifz.repeatPerAyah}")
                         }
                     }
-
-                    IconButton(
-                        onClick = onPlayNextAyah,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("player_next_ayah")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.SkipPrevious,
-                            contentDescription = "الآية التالية",
-                            tint = noorColors.textPrimary
-                        )
-                    }
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onCycleRepeatMode,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("player_repeat_button")
-                    ) {
-                        val repeatIcon = if (recitationState.repeatMode == RecitationRepeatMode.REPEAT_AYAH) {
-                            Icons.Rounded.RepeatOne
+                    Text(
+                        text = if (isCurrentSurah && !recitationState.statusMessage.isNullOrBlank()) {
+                            recitationState.statusMessage
                         } else {
-                            Icons.Rounded.Repeat
-                        }
-                        val repeatTint = if (recitationState.repeatMode == RecitationRepeatMode.NONE) {
-                            noorColors.textSecondary
+                            "${activeReciter.nameArabic} • ${formatQuranSpeedLabel(playbackSpeed)}"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isCurrentSurah && recitationState.status == AudioPlaybackStatus.ERROR) {
+                            MaterialTheme.colorScheme.error
                         } else {
                             noorColors.emeraldAccent
-                        }
-                        Icon(
-                            imageVector = repeatIcon,
-                            contentDescription = recitationState.repeatMode.labelArabic,
-                            tint = repeatTint
-                        )
-                    }
-                    IconButton(
-                        onClick = onStop,
-                        enabled = isCurrentSurah,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("player_stop_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Stop,
-                            contentDescription = "إيقاف التلاوة",
-                            tint = if (isCurrentSurah) noorColors.textPrimary else noorColors.textSecondary.copy(alpha = 0.4f)
-                        )
-                    }
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
 
-                val downloadMatchesCurrent = audioDownloadState.surahId == surah.id &&
-                    audioDownloadState.reciterId == activeReciter.id
-                val downloadedAyahs = if (downloadMatchesCurrent) {
-                    audioDownloadState.downloadedAyahs
-                } else {
-                    0
-                }
-                val isDownloadingThisSurah = downloadMatchesCurrent &&
-                    audioDownloadState.isDownloading
-                val isDownloadingAnotherSurah = audioDownloadState.isDownloading &&
-                    !downloadMatchesCurrent
-                val isDownloaded = downloadMatchesCurrent && audioDownloadState.isComplete
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                IconButton(
+                    onClick = onPlayPreviousAyah,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("player_previous_ayah")
                 ) {
+                    Icon(
+                        imageVector = Icons.Rounded.SkipNext,
+                        contentDescription = "الآية السابقة",
+                        tint = noorColors.textPrimary
+                    )
+                }
+
+                IconButton(
+                    onClick = onPlayNextAyah,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("player_next_ayah")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.SkipPrevious,
+                        contentDescription = "الآية التالية",
+                        tint = noorColors.textPrimary
+                    )
+                }
+
+                IconButton(
+                    onClick = { isExpanded = !isExpanded },
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("player_expand_toggle")
+                ) {
+                    Icon(
+                        imageVector = if (isExpanded) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
+                        contentDescription = if (isExpanded) "طيّ أدوات المشغل" else "توسيع أدوات المشغل",
+                        tint = noorColors.goldPrimary
+                    )
+                }
+            }
+
+            if (isCurrentSurah && !isExpanded) {
+                LinearProgressIndicator(
+                    progress = { recitationState.progressFraction.coerceIn(0f, 1f) },
+                    color = noorColors.goldPrimary,
+                    trackColor = noorColors.subtleDivider,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(CircleShape)
+                )
+            }
+
+            // Expanded Controls Sheet
+            AnimatedVisibility(visible = isExpanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (isCurrentSurah) {
+                        Column {
+                            Slider(
+                                value = recitationState.progressFraction.coerceIn(0f, 1f),
+                                onValueChange = onSeek,
+                                colors = SliderDefaults.colors(
+                                    thumbColor = noorColors.goldPrimary,
+                                    activeTrackColor = noorColors.goldPrimary,
+                                    inactiveTrackColor = noorColors.subtleDivider
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(24.dp)
+                                    .testTag("player_seek_slider")
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = formatDurationMmSs(recitationState.positionMs),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = noorColors.textSecondary
+                                )
+                                Text(
+                                    text = formatDurationMmSs(recitationState.durationMs),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = noorColors.textSecondary
+                                )
+                            }
+                        }
+                    }
+
+                    // Contextual Utility Controls Row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "حفظ التلاوة دون إنترنت",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = noorColors.textPrimary
-                            )
-                            Text(
-                                text = if (isDownloadingAnotherSurah) {
-                                    "هناك تنزيل آخر قيد التنفيذ"
-                                } else {
-                                    "$downloadedAyahs / ${surah.ayahCount} آية محفوظة"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = noorColors.textSecondary
+                        Surface(
+                            shape = CircleShape,
+                            color = if (showSpeedStrip) noorColors.goldPrimary.copy(alpha = 0.2f) else noorColors.subtleDivider,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(CircleShape)
+                                .clickable {
+                                    showSpeedStrip = !showSpeedStrip
+                                    if (showSpeedStrip) showHifzStrip = false
+                                }
+                                .testTag("player_speed_toggle")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Speed,
+                                    contentDescription = "سرعة التلاوة",
+                                    tint = noorColors.goldPrimary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = formatQuranSpeedLabel(playbackSpeed),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = noorColors.goldPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = if (hifz.enabled || showHifzStrip) {
+                                noorColors.emeraldAccent.copy(alpha = 0.2f)
+                            } else {
+                                noorColors.subtleDivider
+                            },
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(CircleShape)
+                                .clickable {
+                                    showHifzStrip = !showHifzStrip
+                                    if (showHifzStrip) showSpeedStrip = false
+                                }
+                                .testTag("player_hifz_toggle")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoStories,
+                                    contentDescription = "حلقة الحفظ",
+                                    tint = noorColors.emeraldAccent,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = if (hifz.enabled) "حفظ ${hifz.currentRepeatIndex}/${hifz.repeatPerAyah}" else "حلقة الحفظ",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = noorColors.emeraldAccent,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        IconButton(
+                            onClick = onOpenReciterPicker,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("player_reciter_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.RecordVoiceOver,
+                                contentDescription = "اختيار القارئ",
+                                tint = noorColors.goldPrimary
                             )
                         }
-                        TextButton(
-                            onClick = when {
-                                isDownloadingThisSurah || isDownloadingAnotherSurah ->
-                                    onCancelSurahAudioDownload
-                                isDownloaded -> onDeleteSurahAudio
-                                else -> onDownloadSurahAudio
-                            }
+
+                        IconButton(
+                            onClick = onCycleRepeatMode,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("player_repeat_button")
                         ) {
-                            Text(
-                                text = when {
-                                    isDownloadingThisSurah || isDownloadingAnotherSurah -> "إلغاء التنزيل"
-                                    isDownloaded -> "حذف"
-                                    downloadedAyahs > 0 -> "استكمال التنزيل"
-                                    else -> "تنزيل السورة"
-                                }
+                            val repeatIcon = if (recitationState.repeatMode == RecitationRepeatMode.REPEAT_AYAH) {
+                                Icons.Rounded.RepeatOne
+                            } else {
+                                Icons.Rounded.Repeat
+                            }
+                            val repeatTint = if (recitationState.repeatMode == RecitationRepeatMode.NONE) {
+                                noorColors.textSecondary
+                            } else {
+                                noorColors.emeraldAccent
+                            }
+                            Icon(
+                                imageVector = repeatIcon,
+                                contentDescription = recitationState.repeatMode.labelArabic,
+                                tint = repeatTint
+                            )
+                        }
+
+                        IconButton(
+                            onClick = onStop,
+                            enabled = isCurrentSurah,
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .testTag("player_stop_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Stop,
+                                contentDescription = "إيقاف التلاوة",
+                                tint = if (isCurrentSurah) noorColors.textPrimary else noorColors.textSecondary.copy(alpha = 0.4f)
                             )
                         }
                     }
 
-                    if (isDownloadingThisSurah || downloadedAyahs > 0) {
-                        LinearProgressIndicator(
-                            progress = if (isDownloadingThisSurah || downloadMatchesCurrent) {
-                                audioDownloadState.progressFraction
-                            } else {
-                                0f
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                    // Playback Speed Presets
+                    AnimatedVisibility(visible = showSpeedStrip) {
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+                        ) {
+                            items(QuranPlaybackSpeedOptions) { preset ->
+                                val isSelected = abs(playbackSpeed - preset) < 0.05f
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { onSetSpeed(preset) },
+                                    label = {
+                                        Text(
+                                            text = formatQuranSpeedLabel(preset),
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                                        selectedLabelColor = noorColors.goldPrimary
+                                    ),
+                                    modifier = Modifier.testTag("speed_preset_$preset")
+                                )
+                            }
+                        }
                     }
-                    if (downloadMatchesCurrent && !audioDownloadState.errorMessage.isNullOrBlank()) {
-                        Text(
-                            text = audioDownloadState.errorMessage.orEmpty(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
+
+                    // Hifz Memorization Loop & Word-Hide Test Strip
+                    AnimatedVisibility(visible = showHifzStrip) {
+                        val safeStart = hifz.startAyah.coerceIn(1, surah.ayahCount)
+                        val safeEnd = hifz.endAyah.coerceIn(safeStart, surah.ayahCount)
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                FilterChip(
+                                    selected = hifz.enabled,
+                                    onClick = {
+                                        onUpdateHifzLoop(!hifz.enabled, safeStart, safeEnd, hifz.repeatPerAyah)
+                                    },
+                                    label = {
+                                        Text(
+                                            text = if (hifz.enabled) "تكرار الحفظ مفعّل" else "تفعيل حلقة الحفظ",
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = noorColors.emeraldAccent.copy(alpha = 0.22f),
+                                        selectedLabelColor = noorColors.emeraldAccent
+                                    ),
+                                    modifier = Modifier.testTag("hifz_enable_chip")
+                                )
+
+                                FilterChip(
+                                    selected = hideWordsForHifzTest,
+                                    onClick = onToggleHideWordsForHifzTest,
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = if (hideWordsForHifzTest) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = if (hideWordsForHifzTest) "إظهار الآيات" else "اختبار الحفظ",
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                                        selectedLabelColor = noorColors.goldPrimary
+                                    ),
+                                    modifier = Modifier.testTag("hifz_hide_words_chip")
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = "النطاق: $safeStart ← $safeEnd",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = noorColors.textSecondary
+                                    )
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = noorColors.subtleDivider,
+                                        modifier = Modifier
+                                            .clip(CircleShape)
+                                            .clickable {
+                                                val nextEnd = if (safeEnd < surah.ayahCount) safeEnd + 1 else safeStart
+                                                onUpdateHifzLoop(hifz.enabled, safeStart, nextEnd, hifz.repeatPerAyah)
+                                            }
+                                            .testTag("hifz_expand_range")
+                                    ) {
+                                        Text(
+                                            text = "تمديد+",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = noorColors.goldPrimary,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    listOf(1, 3, 5, 10).forEach { reps ->
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = if (hifz.repeatPerAyah == reps) {
+                                                noorColors.goldPrimary.copy(alpha = 0.25f)
+                                            } else {
+                                                noorColors.subtleDivider
+                                            },
+                                            modifier = Modifier
+                                                .clip(CircleShape)
+                                                .clickable {
+                                                    onUpdateHifzLoop(true, safeStart, safeEnd, reps)
+                                                }
+                                                .testTag("hifz_repeat_$reps")
+                                        ) {
+                                            Text(
+                                                text = "${reps}×",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (hifz.repeatPerAyah == reps) noorColors.goldPrimary else noorColors.textSecondary,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = noorColors.subtleDivider)
+
+                    // Dedicated Full-Width Offline Audio Download Section (never squeezed inside transport row)
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isDownloaded) Icons.Rounded.CloudDone else Icons.Rounded.CloudDownload,
+                                    contentDescription = null,
+                                    tint = if (isDownloaded) noorColors.emeraldAccent else noorColors.goldPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Column {
+                                    Text(
+                                        text = "حفظ التلاوة دون إنترنت",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = noorColors.textPrimary
+                                    )
+                                    Text(
+                                        text = if (isDownloadingAnotherSurah) {
+                                            "هناك تنزيل آخر قيد التنفيذ"
+                                        } else {
+                                            "$downloadedAyahs / ${surah.ayahCount} آية محفوظة"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = noorColors.textSecondary
+                                    )
+                                }
+                            }
+                            TextButton(
+                                onClick = when {
+                                    isDownloadingThisSurah || isDownloadingAnotherSurah -> onCancelSurahAudioDownload
+                                    isDownloaded -> onDeleteSurahAudio
+                                    else -> onDownloadSurahAudio
+                                },
+                                modifier = Modifier.testTag("surah_offline_download_button")
+                            ) {
+                                Text(
+                                    text = when {
+                                        isDownloadingThisSurah || isDownloadingAnotherSurah -> "إلغاء التنزيل"
+                                        isDownloaded -> "حذف"
+                                        downloadedAyahs > 0 -> "استكمال التنزيل"
+                                        else -> "تنزيل السورة"
+                                    }
+                                )
+                            }
+                        }
+
+                        if (isDownloadingThisSurah || downloadedAyahs > 0) {
+                            LinearProgressIndicator(
+                                progress = {
+                                    if (isDownloadingThisSurah || downloadMatchesCurrent) {
+                                        audioDownloadState.progressFraction
+                                    } else {
+                                        0f
+                                    }
+                                },
+                                color = noorColors.emeraldAccent,
+                                trackColor = noorColors.subtleDivider,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(4.dp)
+                                    .clip(CircleShape)
+                            )
+                        }
+                        if (downloadMatchesCurrent && !audioDownloadState.errorMessage.isNullOrBlank()) {
+                            Text(
+                                text = audioDownloadState.errorMessage.orEmpty(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
             }

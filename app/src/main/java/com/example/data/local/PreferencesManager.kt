@@ -34,13 +34,20 @@ data class UserPreferencesState(
     val lastReadSurahId: Int = 1,
     val lastReadAyahNumber: Int = 1,
     val quranFontSizeSp: Float = 24f,
+    val quranContinuousMushafMode: Boolean = false,
+    val bookmarkedAyahKeys: Set<String> = emptySet(),
+    val favoriteSurahIds: Set<Int> = emptySet(),
     val selectedReciterId: String = "alafasy",
     val favoriteReciterIds: Set<String> = setOf("alafasy"),
     val quranPlaybackSpeed: Float = 1.0f,
     val selectedDhikrId: String = "subhanallah",
     val dhikrCurrentCount: Int = 0,
     val dhikrTargetCount: Int = 33,
-    val dhikrLifetimeCount: Int = 0
+    val dhikrLifetimeCount: Int = 0,
+    val smartHapticsEnabled: Boolean = true,
+    val khatmahTargetDays: Int = 30,
+    val completedKhatmahJuz: Set<Int> = emptySet(),
+    val favoriteAsmaIds: Set<Int> = emptySet()
 )
 
 class PreferencesManager(private val context: Context) {
@@ -55,6 +62,9 @@ class PreferencesManager(private val context: Context) {
         val LAST_SURAH_ID = intPreferencesKey("last_surah_id")
         val LAST_AYAH_NUM = intPreferencesKey("last_ayah_num")
         val QURAN_FONT_SP = floatPreferencesKey("quran_font_sp")
+        val QURAN_CONTINUOUS_MUSHAF = booleanPreferencesKey("quran_continuous_mushaf")
+        val QURAN_BOOKMARKED_AYAHS = stringSetPreferencesKey("quran_bookmarked_ayahs")
+        val QURAN_FAVORITE_SURAHS = stringSetPreferencesKey("quran_favorite_surahs")
         val RECITER_ID = stringPreferencesKey("reciter_id")
         val FAVORITE_RECITERS = stringSetPreferencesKey("favorite_reciters")
         val QURAN_PLAYBACK_SPEED = floatPreferencesKey("quran_playback_speed")
@@ -62,6 +72,10 @@ class PreferencesManager(private val context: Context) {
         val DHIKR_CURRENT = intPreferencesKey("dhikr_current")
         val DHIKR_TARGET = intPreferencesKey("dhikr_target")
         val DHIKR_LIFETIME = intPreferencesKey("dhikr_lifetime")
+        val DHIKR_SMART_HAPTICS = booleanPreferencesKey("dhikr_smart_haptics")
+        val KHATMAH_TARGET_DAYS = intPreferencesKey("khatmah_target_days")
+        val KHATMAH_COMPLETED_JUZ = stringSetPreferencesKey("khatmah_completed_juz")
+        val FAVORITE_ASMA_IDS = stringSetPreferencesKey("favorite_asma_ids")
         val REM_CUSTOM_PRAYER_ENABLED = booleanPreferencesKey("rem_custom_prayer_enabled")
         val REM_CUSTOM_PRAYER_HOUR = intPreferencesKey("rem_custom_prayer_hour")
         val REM_CUSTOM_PRAYER_MIN = intPreferencesKey("rem_custom_prayer_min")
@@ -93,6 +107,21 @@ class PreferencesManager(private val context: Context) {
             PrayerCalculationMethod.entries.firstOrNull { it.id == raw }
         } ?: PrayerCalculationMethod.UMM_AL_QURA
 
+        val completedJuz = (prefs[Keys.KHATMAH_COMPLETED_JUZ] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .filter { it in 1..30 }
+            .toSet()
+
+        val favAsma = (prefs[Keys.FAVORITE_ASMA_IDS] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .filter { it in 1..99 }
+            .toSet()
+
+        val favSurahs = (prefs[Keys.QURAN_FAVORITE_SURAHS] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .filter { it in 1..114 }
+            .toSet()
+
         UserPreferencesState(
             lightingMode = mode,
             selectedCityId = prefs[Keys.SELECTED_CITY_ID] ?: "makkah",
@@ -103,13 +132,20 @@ class PreferencesManager(private val context: Context) {
             lastReadSurahId = prefs[Keys.LAST_SURAH_ID] ?: 1,
             lastReadAyahNumber = prefs[Keys.LAST_AYAH_NUM] ?: 1,
             quranFontSizeSp = prefs[Keys.QURAN_FONT_SP] ?: 24f,
+            quranContinuousMushafMode = prefs[Keys.QURAN_CONTINUOUS_MUSHAF] ?: false,
+            bookmarkedAyahKeys = prefs[Keys.QURAN_BOOKMARKED_AYAHS] ?: emptySet(),
+            favoriteSurahIds = favSurahs,
             selectedReciterId = prefs[Keys.RECITER_ID] ?: "alafasy",
             favoriteReciterIds = prefs[Keys.FAVORITE_RECITERS] ?: setOf("alafasy"),
             quranPlaybackSpeed = prefs[Keys.QURAN_PLAYBACK_SPEED] ?: 1.0f,
             selectedDhikrId = prefs[Keys.DHIKR_ID] ?: "subhanallah",
             dhikrCurrentCount = prefs[Keys.DHIKR_CURRENT] ?: 0,
             dhikrTargetCount = prefs[Keys.DHIKR_TARGET] ?: 33,
-            dhikrLifetimeCount = prefs[Keys.DHIKR_LIFETIME] ?: 0
+            dhikrLifetimeCount = prefs[Keys.DHIKR_LIFETIME] ?: 0,
+            smartHapticsEnabled = prefs[Keys.DHIKR_SMART_HAPTICS] ?: true,
+            khatmahTargetDays = (prefs[Keys.KHATMAH_TARGET_DAYS] ?: 30).coerceIn(7, 90),
+            completedKhatmahJuz = completedJuz,
+            favoriteAsmaIds = favAsma
         )
     }
 
@@ -147,6 +183,28 @@ class PreferencesManager(private val context: Context) {
         context.noorDataStore.edit { it[Keys.QURAN_FONT_SP] = sizeSp.coerceIn(18f, 36f) }
     }
 
+    suspend fun setQuranContinuousMushafMode(enabled: Boolean) {
+        context.noorDataStore.edit { it[Keys.QURAN_CONTINUOUS_MUSHAF] = enabled }
+    }
+
+    suspend fun toggleBookmarkedAyah(surahId: Int, ayahNumber: Int) {
+        if (surahId !in 1..114 || ayahNumber < 1) return
+        val key = "$surahId:$ayahNumber"
+        context.noorDataStore.edit { prefs ->
+            val current = prefs[Keys.QURAN_BOOKMARKED_AYAHS] ?: emptySet()
+            prefs[Keys.QURAN_BOOKMARKED_AYAHS] = if (current.contains(key)) current - key else current + key
+        }
+    }
+
+    suspend fun toggleFavoriteSurah(surahId: Int) {
+        if (surahId !in 1..114) return
+        val key = surahId.toString()
+        context.noorDataStore.edit { prefs ->
+            val current = prefs[Keys.QURAN_FAVORITE_SURAHS] ?: emptySet()
+            prefs[Keys.QURAN_FAVORITE_SURAHS] = if (current.contains(key)) current - key else current + key
+        }
+    }
+
     suspend fun setSelectedReciter(reciterId: String) {
         context.noorDataStore.edit { it[Keys.RECITER_ID] = reciterId }
     }
@@ -181,6 +239,36 @@ class PreferencesManager(private val context: Context) {
             if (incrementLifetimeBy > 0) {
                 prefs[Keys.DHIKR_LIFETIME] = (prefs[Keys.DHIKR_LIFETIME] ?: 0) + incrementLifetimeBy
             }
+        }
+    }
+
+    suspend fun setSmartHapticsEnabled(enabled: Boolean) {
+        context.noorDataStore.edit { it[Keys.DHIKR_SMART_HAPTICS] = enabled }
+    }
+
+    suspend fun setKhatmahTargetDays(days: Int) {
+        context.noorDataStore.edit { it[Keys.KHATMAH_TARGET_DAYS] = days.coerceIn(7, 90) }
+    }
+
+    suspend fun toggleKhatmahJuz(juzNumber: Int) {
+        if (juzNumber !in 1..30) return
+        context.noorDataStore.edit { prefs ->
+            val key = juzNumber.toString()
+            val current = prefs[Keys.KHATMAH_COMPLETED_JUZ] ?: emptySet()
+            prefs[Keys.KHATMAH_COMPLETED_JUZ] = if (current.contains(key)) current - key else current + key
+        }
+    }
+
+    suspend fun resetKhatmahProgress() {
+        context.noorDataStore.edit { it[Keys.KHATMAH_COMPLETED_JUZ] = emptySet() }
+    }
+
+    suspend fun toggleFavoriteAsma(asmaId: Int) {
+        if (asmaId !in 1..99) return
+        context.noorDataStore.edit { prefs ->
+            val key = asmaId.toString()
+            val current = prefs[Keys.FAVORITE_ASMA_IDS] ?: emptySet()
+            prefs[Keys.FAVORITE_ASMA_IDS] = if (current.contains(key)) current - key else current + key
         }
     }
 

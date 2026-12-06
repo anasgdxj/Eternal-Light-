@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -9,9 +10,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,10 +37,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -47,11 +54,13 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +73,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -74,11 +84,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CuratedIslamicRepository
 import com.example.domain.engine.AmbientSoundState
-import com.example.domain.model.DhikrPreset
 import com.example.domain.model.DhikrCategory
+import com.example.domain.model.DhikrPreset
+import com.example.domain.model.OverlayCustomizationSettings
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.ArabicSectionHeader
 import com.example.ui.components.LuminousPillBadge
+import com.example.ui.components.NoorSegmentedTabs
 import com.example.ui.components.RemindersBadgeButton
 import com.example.ui.components.SanctuaryCard
 import com.example.ui.theme.AmiriFontFamily
@@ -95,12 +107,138 @@ fun DhikrSphereScreen(
     activeRemindersCount: Int,
     ambientSoundState: AmbientSoundState,
     onToggleAmbientMute: () -> Unit,
+    onCycleAmbientSoundscape: () -> Unit,
+    onAutoMuteWhenTimerEnds: () -> Unit,
     onOpenReminders: () -> Unit,
-    onOpenFloatingAthkar: () -> Unit,
     onTapDhikr: () -> Boolean,
     onReset: () -> Unit,
     onSelectPreset: (DhikrPreset) -> Unit,
-    onSelectTarget: (Int) -> Unit
+    onSelectTarget: (Int) -> Unit,
+    overlaySettings: OverlayCustomizationSettings,
+    onSelectOverlayStyle: (Int) -> Unit,
+    onSetOverlayOpacity: (Float) -> Unit,
+    onSetOverlayFontSize: (Float) -> Unit,
+    onSetOverlayDuration: (Int) -> Unit,
+    onSetOverlayRepeatInterval: (Int) -> Unit,
+    onSetOverlayHaptic: (Boolean) -> Unit,
+    onLaunchLiveOverlay: () -> Unit,
+    onStopLiveOverlay: () -> Unit,
+    initialTab: Int = 0
+) {
+    var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 3)) }
+    LaunchedEffect(initialTab) {
+        selectedTab = initialTab.coerceIn(0, 3)
+    }
+
+    val tabs = remember {
+        listOf(
+            "مسبحة النور" to Icons.Rounded.RadioButtonChecked,
+            "الأذكار المأثورة" to Icons.Rounded.AutoAwesome,
+            "الجزيرة العائمة" to Icons.Rounded.Layers,
+            "محراب الخشوع" to Icons.Rounded.SelfImprovement
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 760.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(top = 14.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ArabicSectionHeader(
+                title = "عَالَمُ الذِّكْر",
+                subtitle = "التسبيح الحيّ، الأذكار، الجزيرة العائمة والمحراب • المجموع: $lifetimeCount",
+                trailing = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AmbientSoundControlPill(
+                            soundState = ambientSoundState,
+                            onToggleMute = onToggleAmbientMute,
+                            onCycleSoundscape = onCycleAmbientSoundscape,
+                            compact = true
+                        )
+                        RemindersBadgeButton(
+                            activeCount = activeRemindersCount,
+                            onClick = onOpenReminders
+                        )
+                    }
+                }
+            )
+
+            NoorSegmentedTabs(
+                tabs = tabs,
+                selectedIndex = selectedTab,
+                onSelectTab = { selectedTab = it },
+                testTagPrefix = "dhikr_hub_tab"
+            )
+        }
+
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            AnimatedContent(
+                targetState = selectedTab,
+                transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(180)) },
+                label = "dhikr_hub_content"
+            ) { tab ->
+                when (tab) {
+                    0 -> TasbihSphereContent(
+                        selectedDhikrId = selectedDhikrId,
+                        currentCount = currentCount,
+                        targetCount = targetCount,
+                        onTapDhikr = onTapDhikr,
+                        onReset = onReset,
+                        onSelectPreset = onSelectPreset,
+                        onSelectTarget = onSelectTarget,
+                        onJumpToFloatingAthkar = { selectedTab = 2 }
+                    )
+
+                    1 -> MorningEveningAdhkarScreen(showHeader = false)
+
+                    2 -> FloatingAthkarScreen(
+                        settings = overlaySettings,
+                        onSelectStyle = onSelectOverlayStyle,
+                        onSetOpacity = onSetOverlayOpacity,
+                        onSetFontSize = onSetOverlayFontSize,
+                        onSetDuration = onSetOverlayDuration,
+                        onSetRepeatInterval = onSetOverlayRepeatInterval,
+                        onSetHaptic = onSetOverlayHaptic,
+                        onLaunchLiveOverlay = onLaunchLiveOverlay,
+                        onStopLiveOverlay = onStopLiveOverlay,
+                        showHeader = false
+                    )
+
+                    else -> MihrabKhushuScreen(
+                        ambientSoundState = ambientSoundState,
+                        onToggleAmbientMute = onToggleAmbientMute,
+                        onCycleAmbientSoundscape = onCycleAmbientSoundscape,
+                        onAutoMuteWhenTimerEnds = onAutoMuteWhenTimerEnds,
+                        showHeader = false
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TasbihSphereContent(
+    selectedDhikrId: String,
+    currentCount: Int,
+    targetCount: Int,
+    onTapDhikr: () -> Boolean,
+    onReset: () -> Unit,
+    onSelectPreset: (DhikrPreset) -> Unit,
+    onSelectTarget: (Int) -> Unit,
+    onJumpToFloatingAthkar: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
     val haptic = LocalHapticFeedback.current
@@ -124,7 +262,7 @@ fun DhikrSphereScreen(
 
     val tapScale = remember { Animatable(1f) }
     val activeRipples = remember { mutableStateListOf<Animatable<Float, *>>() }
-    var framePulse by remember { mutableLongStateOf(0L) }
+    var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
     val infinite = rememberInfiniteTransition(label = "sphere_breath")
     val ambientBreath by infinite.animateFloat(
@@ -137,41 +275,45 @@ fun DhikrSphereScreen(
         label = "ambient_breath"
     )
 
+    fun switchPresetByStep(step: Int) {
+        val all = if (visiblePresets.isNotEmpty()) visiblePresets else CuratedIslamicRepository.dhikrPresets
+        val idx = all.indexOfFirst { it.id == activePreset.id }.coerceAtLeast(0)
+        val nextIdx = (idx + step + all.size) % all.size
+        onSelectPreset(all[nextIdx])
+    }
+
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier
                 .widthIn(max = 720.dp)
-                .fillMaxSize()
-                .statusBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Airy Floating Active Dhikr Header (swipeable horizontally to switch presets)
             item {
-                ArabicSectionHeader(
-                    title = "وَاحَةُ الذِّكْر",
-                    subtitle = "تسبيح حيّ بموجات نورانية • المجموع: $lifetimeCount",
-                    trailing = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AmbientSoundControlPill(
-                                soundState = ambientSoundState,
-                                onToggleMute = onToggleAmbientMute,
-                                compact = true
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .pointerInput(visiblePresets, activePreset.id) {
+                            detectHorizontalDragGestures(
+                                onHorizontalDrag = { _, dragAmount ->
+                                    dragAccumulator += dragAmount
+                                },
+                                onDragEnd = {
+                                    if (dragAccumulator > 70f) {
+                                        switchPresetByStep(-1)
+                                    } else if (dragAccumulator < -70f) {
+                                        switchPresetByStep(1)
+                                    }
+                                    dragAccumulator = 0f
+                                },
+                                onDragCancel = { dragAccumulator = 0f }
                             )
-                            RemindersBadgeButton(
-                                activeCount = activeRemindersCount,
-                                onClick = onOpenReminders
-                            )
-                        }
-                    }
-                )
-            }
-
-            // Active Dhikr Text & Source
-            item {
-                SanctuaryCard(highlighted = true, modifier = Modifier.fillMaxWidth()) {
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
                         text = activePreset.textArabic,
                         style = MaterialTheme.typography.headlineLarge.copy(fontFamily = AmiriFontFamily),
@@ -179,7 +321,7 @@ fun DhikrSphereScreen(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = activePreset.virtueArabic,
                         style = MaterialTheme.typography.bodyMedium,
@@ -188,17 +330,24 @@ fun DhikrSphereScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "المصدر: ${activePreset.sourceArabic}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = noorColors.emeraldAccent,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        LuminousPillBadge(
+                            text = activePreset.sourceArabic,
+                            containerColor = noorColors.emeraldSoftContainer.copy(alpha = 0.7f),
+                            contentColor = noorColors.emeraldAccent
+                        )
+                        LuminousPillBadge(
+                            text = "اسحب للتبديل",
+                            icon = Icons.Rounded.Swipe
+                        )
+                    }
                 }
             }
 
-            // Interactive Luminous Contemplation Sphere
+            // Large Centered Interactive Luminous Contemplation Sphere
             item {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -206,7 +355,7 @@ fun DhikrSphereScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(260.dp)
+                            .size(284.dp)
                             .graphicsLayer {
                                 scaleX = tapScale.value
                                 scaleY = tapScale.value
@@ -225,7 +374,6 @@ fun DhikrSphereScreen(
                                     if (completedCycle) HapticFeedbackType.LongPress
                                     else HapticFeedbackType.TextHandleMove
                                 )
-                                framePulse++
                                 scope.launch {
                                     tapScale.snapTo(0.92f)
                                     tapScale.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 360f))
@@ -253,11 +401,10 @@ fun DhikrSphereScreen(
                             val minDim = size.minDimension
                             val outerRadius = minDim * 0.42f
 
-                            // Ambient halo
                             drawCircle(
                                 brush = Brush.radialGradient(
                                     colors = listOf(
-                                        gold.copy(alpha = 0.28f),
+                                        gold.copy(alpha = 0.30f),
                                         Color.Transparent
                                     ),
                                     center = center,
@@ -266,10 +413,9 @@ fun DhikrSphereScreen(
                                 radius = minDim * 0.5f * ambientBreath
                             )
 
-                            // Multi-ripple expanding light waves on every touch
                             rippleSnapshot.forEach { progress ->
-                                val alpha = (1f - progress) * 0.55f
-                                val r = outerRadius * (0.70f + progress * 0.52f)
+                                val alpha = (1f - progress) * 0.58f
+                                val r = outerRadius * (0.72f + progress * 0.52f)
                                 drawCircle(
                                     color = goldSoft.copy(alpha = alpha),
                                     radius = r,
@@ -277,14 +423,12 @@ fun DhikrSphereScreen(
                                 )
                             }
 
-                            // Track ring
                             drawCircle(
                                 color = trackColor,
                                 radius = outerRadius,
                                 style = Stroke(width = 10.dp.toPx())
                             )
 
-                            // Progress arc
                             val arcTopLeft = Offset(center.x - outerRadius, center.y - outerRadius)
                             drawArc(
                                 brush = Brush.sweepGradient(listOf(gold, emerald, goldSoft, gold)),
@@ -296,13 +440,12 @@ fun DhikrSphereScreen(
                                 style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round)
                             )
 
-                            // Inner luminous sphere
                             val innerR = outerRadius * 0.80f
                             drawCircle(
                                 brush = Brush.radialGradient(
                                     colors = listOf(
                                         gold.copy(alpha = 0.24f),
-                                        surfaceBg.copy(alpha = 0.95f)
+                                        surfaceBg.copy(alpha = 0.94f)
                                     ),
                                     center = Offset(center.x, center.y - innerR * 0.22f),
                                     radius = innerR * 1.25f
@@ -310,7 +453,7 @@ fun DhikrSphereScreen(
                                 radius = innerR
                             )
                             drawCircle(
-                                color = gold.copy(alpha = 0.4f),
+                                color = gold.copy(alpha = 0.42f),
                                 radius = innerR,
                                 style = Stroke(width = 1.2.dp.toPx())
                             )
@@ -332,14 +475,13 @@ fun DhikrSphereScreen(
                             Text(
                                 text = "اضغط للتسبيح",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = noorColors.textSecondary.copy(alpha = 0.8f)
+                                color = noorColors.textSecondary.copy(alpha = 0.82f)
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                    // Target Chips + Reset
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -378,10 +520,10 @@ fun DhikrSphereScreen(
                 }
             }
 
-            // Preset Adhkar Selector
+            // Category Chips & Horizontal Presets
             item {
                 Text(
-                    text = "الأذكار المأثورة",
+                    text = "تبديل الذكر",
                     style = MaterialTheme.typography.titleLarge,
                     color = noorColors.textPrimary
                 )
@@ -398,7 +540,13 @@ fun DhikrSphereScreen(
                         )
                     }
                     items(
-                        listOf(DhikrCategory.MORNING, DhikrCategory.EVENING, DhikrCategory.TASBIH, DhikrCategory.ISTIGHFAR, DhikrCategory.DUA),
+                        listOf(
+                            DhikrCategory.MORNING,
+                            DhikrCategory.EVENING,
+                            DhikrCategory.TASBIH,
+                            DhikrCategory.ISTIGHFAR,
+                            DhikrCategory.DUA
+                        ),
                         key = { it.name }
                     ) { category ->
                         FilterChip(
@@ -442,11 +590,11 @@ fun DhikrSphereScreen(
                 }
             }
 
-            // Shortcut to Floating Overlay Athkar (30 Dynamic Island Styles)
+            // Quick switch card into Floating Island tab
             item {
                 SanctuaryCard(
-                    highlighted = true,
-                    onClick = onOpenFloatingAthkar,
+                    highlighted = false,
+                    onClick = onJumpToFloatingAthkar,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("dhikr_open_floating_athkar_card")
@@ -459,14 +607,14 @@ fun DhikrSphereScreen(
                         Surface(
                             shape = CircleShape,
                             color = noorColors.goldPrimary.copy(alpha = 0.16f),
-                            modifier = Modifier.size(44.dp)
+                            modifier = Modifier.size(42.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.Layers,
                                     contentDescription = null,
                                     tint = noorColors.goldPrimary,
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
@@ -478,19 +626,13 @@ fun DhikrSphereScreen(
                                 color = noorColors.textPrimary
                             )
                             Text(
-                                text = "أذكار مرنة تظهر فوق التطبيقات بأسلوب ديناميكي غير مزعج",
+                                text = "جرّب الجزيرة التفاعلية فوق التطبيقات مباشرة",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = noorColors.textSecondary
                             )
                         }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                            contentDescription = "فتح واحة الأذكار العائمة",
-                            tint = noorColors.goldPrimary
-                        )
                     }
                 }
-                Spacer(modifier = Modifier.height(104.dp))
             }
         }
     }

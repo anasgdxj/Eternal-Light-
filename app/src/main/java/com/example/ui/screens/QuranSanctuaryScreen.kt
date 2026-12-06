@@ -3,9 +3,7 @@ package com.example.ui.screens
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,23 +24,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Bookmarks
+import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -60,6 +51,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -78,24 +70,35 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CuratedQuranData
 import com.example.domain.engine.AmbientSoundState
+import com.example.domain.engine.QuranSearchHelper
 import com.example.domain.model.AudioPlaybackStatus
 import com.example.domain.model.Ayah
-import com.example.domain.model.RecitationState
 import com.example.domain.model.QuranAudioDownloadState
+import com.example.domain.model.RecitationState
 import com.example.domain.model.Reciter
 import com.example.domain.model.Surah
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.ArabicSectionHeader
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.QuranIndexMiniMediaPlayer
-import com.example.ui.components.QuranInteractiveMediaPlayerDock
 import com.example.ui.components.SanctuaryCard
-import com.example.ui.components.ThemeModeToggleChip
-import com.example.ui.components.formatQuranSpeedLabel
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
-import com.example.ui.theme.quranVerseTextStyle
+
+private enum class QuranFilterMode(val labelArabic: String) {
+    ALL("الكل"),
+    FAVORITES("المفضلة"),
+    MECCAN("مكية"),
+    MEDINAN("مدنية"),
+    VIRTUES("الأوراد المأثورة"),
+    BY_JUZ("الأجزاء")
+}
+
+private data class AyahSearchMatch(
+    val surah: Surah,
+    val ayah: Ayah
+)
 
 @Composable
 fun QuranSanctuaryScreen(
@@ -105,11 +108,16 @@ fun QuranSanctuaryScreen(
     quranLoadError: String?,
     isTafsirLoading: Boolean,
     tafsirLoadError: String?,
+    requestedAyahScroll: Int?,
+    onConsumeRequestedAyahScroll: () -> Unit,
     onRetryTafsir: () -> Unit,
     searchQuery: String,
     lastReadSurahId: Int,
     lastReadAyahNumber: Int,
     quranFontSizeSp: Float,
+    continuousMushafMode: Boolean,
+    bookmarkedAyahKeys: Set<String>,
+    favoriteSurahIds: Set<Int>,
     selectedReciterId: String,
     favoriteReciterIds: Set<String>,
     playbackSpeed: Float,
@@ -119,14 +127,20 @@ fun QuranSanctuaryScreen(
     ambientSoundState: AmbientSoundState,
     onCycleLightingMode: () -> Unit,
     onToggleAmbientMute: () -> Unit,
+    onToggleReadingMode: () -> Unit,
+    onToggleBookmarkAyah: (Int, Int) -> Unit,
+    onToggleFavoriteSurah: (Int) -> Unit,
+    onSaveAyahReflection: (String, Int, String, String) -> Unit,
+    onMarkAyahRead: (Int, Int) -> Unit,
     onSearchChange: (String) -> Unit,
-    onOpenSurah: (Int) -> Unit,
+    onOpenSurah: (Int, Int?) -> Unit,
     onCloseSurah: () -> Unit,
     onAdjustFontSize: (Float) -> Unit,
     onSelectReciter: (Reciter) -> Unit,
     onToggleFavoriteReciter: (String) -> Unit,
     onSetPlaybackSpeed: (Float) -> Unit,
     onCycleRepeatMode: () -> Unit,
+    onUpdateHifzLoop: (Boolean, Int, Int, Int, Int) -> Unit,
     onPlayNextAyah: (Surah) -> Unit,
     onPlayPreviousAyah: (Surah) -> Unit,
     onSeekRecitation: (Float) -> Unit,
@@ -139,7 +153,9 @@ fun QuranSanctuaryScreen(
 ) {
     if (surahs.isEmpty()) {
         Box(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -177,25 +193,36 @@ fun QuranSanctuaryScreen(
         BackHandler { onCloseSurah() }
         SurahReaderView(
             surah = activeSurah,
+            allSurahs = surahs,
             activeReciter = activeReciter,
             quranFontSizeSp = quranFontSizeSp,
+            continuousMushafMode = continuousMushafMode,
+            bookmarkedAyahKeys = bookmarkedAyahKeys,
             favoriteReciterIds = favoriteReciterIds,
             playbackSpeed = playbackSpeed,
             recitationState = recitationState,
             quranAudioDownloadState = quranAudioDownloadState,
             isTafsirLoading = isTafsirLoading,
             tafsirLoadError = tafsirLoadError,
+            requestedAyahScroll = requestedAyahScroll,
+            onConsumeRequestedAyahScroll = onConsumeRequestedAyahScroll,
             onRetryTafsir = onRetryTafsir,
             lightingMode = lightingMode,
             ambientSoundState = ambientSoundState,
             onCycleLightingMode = onCycleLightingMode,
             onToggleAmbientMute = onToggleAmbientMute,
+            onToggleReadingMode = onToggleReadingMode,
+            onToggleBookmarkAyah = { ayahNum -> onToggleBookmarkAyah(activeSurah.id, ayahNum) },
+            onSaveAyahReflection = onSaveAyahReflection,
             onBack = onCloseSurah,
+            onOpenSurah = onOpenSurah,
+            onMarkAyahRead = { ayahNum -> onMarkAyahRead(activeSurah.id, ayahNum) },
             onAdjustFontSize = onAdjustFontSize,
             onSelectReciter = onSelectReciter,
             onOpenReciterPicker = { showReciterSheet = true },
             onSetPlaybackSpeed = onSetPlaybackSpeed,
             onCycleRepeatMode = onCycleRepeatMode,
+            onUpdateHifzLoop = onUpdateHifzLoop,
             onPlayNextAyah = { onPlayNextAyah(activeSurah) },
             onPlayPreviousAyah = { onPlayPreviousAyah(activeSurah) },
             onSeekRecitation = onSeekRecitation,
@@ -211,11 +238,15 @@ fun QuranSanctuaryScreen(
             searchQuery = searchQuery,
             lastReadSurahId = lastReadSurahId,
             lastReadAyahNumber = lastReadAyahNumber,
+            bookmarkedAyahKeys = bookmarkedAyahKeys,
+            favoriteSurahIds = favoriteSurahIds,
             activeReciter = activeReciter,
             playbackSpeed = playbackSpeed,
             recitationState = recitationState,
             ambientSoundState = ambientSoundState,
             onToggleAmbientMute = onToggleAmbientMute,
+            onToggleBookmarkAyah = onToggleBookmarkAyah,
+            onToggleFavoriteSurah = onToggleFavoriteSurah,
             onSearchChange = onSearchChange,
             onOpenSurah = onOpenSurah,
             onPlayOrToggleAyah = onPlayOrToggleAyah,
@@ -245,13 +276,17 @@ private fun SurahIndexView(
     searchQuery: String,
     lastReadSurahId: Int,
     lastReadAyahNumber: Int,
+    bookmarkedAyahKeys: Set<String>,
+    favoriteSurahIds: Set<Int>,
     activeReciter: Reciter,
     playbackSpeed: Float,
     recitationState: RecitationState,
     ambientSoundState: AmbientSoundState,
     onToggleAmbientMute: () -> Unit,
+    onToggleBookmarkAyah: (Int, Int) -> Unit,
+    onToggleFavoriteSurah: (Int) -> Unit,
     onSearchChange: (String) -> Unit,
-    onOpenSurah: (Int) -> Unit,
+    onOpenSurah: (Int, Int?) -> Unit,
     onPlayOrToggleAyah: (Surah, Int) -> Unit,
     onStopRecitation: () -> Unit,
     onSetPlaybackSpeed: (Float) -> Unit,
@@ -259,17 +294,76 @@ private fun SurahIndexView(
 ) {
     val noorColors = LocalNoorColors.current
     val context = LocalContext.current
-    val filteredSurahs = remember(searchQuery, surahs) {
-        if (searchQuery.isBlank()) surahs
-        else {
-            val query = searchQuery.trim()
-            surahs.filter { surah ->
-                surah.nameArabic.contains(query) ||
-                    surah.subtitleArabic.contains(query) ||
-                    surah.ayahs.any { ayah -> ayah.arabicText.contains(query) }
+
+    var activeFilter by remember { mutableStateOf(QuranFilterMode.ALL) }
+    var selectedJuz by remember { mutableIntStateOf(1) }
+    var showBookmarksSheet by remember { mutableStateOf(false) }
+
+    val normalizedSurahHeaders = remember(surahs) {
+        surahs.associate { surah ->
+            surah.id to (
+                QuranSearchHelper.normalizeArabicForSearch(surah.nameArabic) + " " +
+                    QuranSearchHelper.normalizeArabicForSearch(surah.subtitleArabic)
+                )
+        }
+    }
+
+    val normalizedQuery = remember(searchQuery) {
+        QuranSearchHelper.normalizeArabicForSearch(searchQuery)
+    }
+
+    val matchingAyahs = remember(normalizedQuery, surahs) {
+        if (normalizedQuery.length < 2) {
+            emptyList()
+        } else {
+            buildList {
+                outer@ for (surah in surahs) {
+                    for (ayah in surah.ayahs) {
+                        if (QuranSearchHelper.matchesArabicQuery(ayah.arabicText, normalizedQuery)) {
+                            add(AyahSearchMatch(surah = surah, ayah = ayah))
+                            if (size >= 20) break@outer
+                        }
+                    }
+                }
             }
         }
     }
+
+    val filteredSurahs = remember(
+        normalizedQuery,
+        surahs,
+        activeFilter,
+        selectedJuz,
+        favoriteSurahIds,
+        normalizedSurahHeaders,
+        matchingAyahs
+    ) {
+        val base = when (activeFilter) {
+            QuranFilterMode.ALL -> surahs
+            QuranFilterMode.FAVORITES -> surahs.filter { favoriteSurahIds.contains(it.id) }
+            QuranFilterMode.MECCAN -> surahs.filter { it.revelationTypeArabic.contains("مكية") }
+            QuranFilterMode.MEDINAN -> surahs.filter { it.revelationTypeArabic.contains("مدنية") }
+            QuranFilterMode.VIRTUES -> surahs.filter { QuranSearchHelper.virtueSurahIds.contains(it.id) }
+            QuranFilterMode.BY_JUZ -> {
+                val range = QuranSearchHelper.surahRangeForJuz(selectedJuz)
+                surahs.filter { it.id in range }
+            }
+        }
+
+        if (normalizedQuery.isEmpty()) {
+            base
+        } else {
+            val trimmedRaw = searchQuery.trim()
+            val matchedSurahIdsFromAyahs = matchingAyahs.map { it.surah.id }.toSet()
+            base.filter { surah ->
+                val header = normalizedSurahHeaders[surah.id].orEmpty()
+                header.contains(normalizedQuery) ||
+                    surah.id.toString() == trimmedRaw ||
+                    matchedSurahIdsFromAyahs.contains(surah.id)
+            }
+        }
+    }
+
     val lastSurah = remember(lastReadSurahId, surahs) {
         surahs.firstOrNull { it.id == lastReadSurahId } ?: surahs.first()
     }
@@ -295,11 +389,44 @@ private fun SurahIndexView(
                     title = "المُصْحَفُ وَالتَّدَبُّر",
                     subtitle = "المصحف الشريف كاملاً، تلاوة خاشعة، وحفظ موضع القراءة",
                     trailing = {
-                        AmbientSoundControlPill(
-                            soundState = ambientSoundState,
-                            onToggleMute = onToggleAmbientMute,
-                            compact = true
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = noorColors.glassSurface,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .clip(CircleShape)
+                                    .clickable { showBookmarksSheet = true }
+                                    .testTag("index_bookmarks_button")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Bookmarks,
+                                        contentDescription = "الآيات المحفوظة",
+                                        tint = noorColors.goldPrimary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = "${bookmarkedAyahKeys.size}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = noorColors.goldPrimary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            AmbientSoundControlPill(
+                                soundState = ambientSoundState,
+                                onToggleMute = onToggleAmbientMute,
+                                compact = true
+                            )
+                        }
                     }
                 )
             }
@@ -338,14 +465,14 @@ private fun SurahIndexView(
                     onStop = onStopRecitation,
                     onSetSpeed = onSetPlaybackSpeed,
                     onOpenReciterPicker = onOpenReciterPicker,
-                    onOpenSurah = { onOpenSurah(playerSurah.id) }
+                    onOpenSurah = { onOpenSurah(playerSurah.id, targetAyah) }
                 )
             }
 
             item {
                 SanctuaryCard(
                     highlighted = true,
-                    onClick = { onOpenSurah(lastSurah.id) },
+                    onClick = { onOpenSurah(lastSurah.id, lastReadAyahNumber) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("resume_last_surah_card")
@@ -367,7 +494,7 @@ private fun SurahIndexView(
                                 color = noorColors.textPrimary
                             )
                             Text(
-                                text = "توقفت عند الآية $lastReadAyahNumber • ${lastSurah.subtitleArabic}",
+                                text = "توقفت عند الآية $lastReadAyahNumber • الجزء ${QuranSearchHelper.lookupJuzForAyah(lastSurah.id, lastReadAyahNumber)}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = noorColors.textSecondary
                             )
@@ -382,6 +509,52 @@ private fun SurahIndexView(
                 }
             }
 
+            if (favoriteSurahIds.isNotEmpty() && searchQuery.isBlank()) {
+                val favSurahs = surahs.filter { favoriteSurahIds.contains(it.id) }
+                if (favSurahs.isNotEmpty()) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "سورك المفضلة",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = noorColors.goldPrimary,
+                                fontWeight = FontWeight.Bold
+                            )
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(favSurahs, key = { "quick_fav_${it.id}" }) { favSurah ->
+                                    FilterChip(
+                                        selected = true,
+                                        onClick = {
+                                            val resume = if (favSurah.id == lastReadSurahId) lastReadAyahNumber else null
+                                            onOpenSurah(favSurah.id, resume)
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Star,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = favSurah.nameArabic,
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
+                                            selectedLabelColor = noorColors.goldPrimary,
+                                            selectedLeadingIconColor = noorColors.goldPrimary
+                                        ),
+                                        modifier = Modifier.testTag("quick_fav_surah_${favSurah.id}")
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 OutlinedTextField(
                     value = searchQuery,
@@ -390,10 +563,23 @@ private fun SurahIndexView(
                         .fillMaxWidth()
                         .testTag("quran_search_field"),
                     placeholder = {
-                        Text("ابحث باسم السورة أو نص الآية...", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "ابحث باسم السورة، رقمها، أو أي كلمة من الآيات...",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     },
                     leadingIcon = {
                         Icon(Icons.Rounded.Search, contentDescription = "بحث")
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = { onSearchChange("") },
+                                modifier = Modifier.minimumInteractiveComponentSize()
+                            ) {
+                                Icon(Icons.Rounded.Clear, contentDescription = "مسح البحث")
+                            }
+                        }
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
@@ -406,39 +592,163 @@ private fun SurahIndexView(
                 )
             }
 
-            items(filteredSurahs, key = { it.id }) { surah ->
-                SanctuaryCard(
-                    onClick = { onOpenSurah(surah.id) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("surah_card_${surah.id}")
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        SurahNumberMedallion(number = surah.id)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = surah.nameArabic,
-                                style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
-                                color = noorColors.textPrimary
-                            )
-                            Text(
-                                text = surah.subtitleArabic,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = noorColors.textSecondary
+            // Discovery Filter Chips
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(QuranFilterMode.entries, key = { it.name }) { mode ->
+                            val selected = activeFilter == mode
+                            val label = if (mode == QuranFilterMode.FAVORITES && favoriteSurahIds.isNotEmpty()) {
+                                "${mode.labelArabic} (${favoriteSurahIds.size})"
+                            } else {
+                                mode.labelArabic
+                            }
+                            FilterChip(
+                                selected = selected,
+                                onClick = { activeFilter = mode },
+                                label = {
+                                    Text(text = label, style = MaterialTheme.typography.labelMedium)
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                                    selectedLabelColor = noorColors.goldPrimary
+                                ),
+                                modifier = Modifier.testTag("quran_filter_${mode.name.lowercase()}")
                             )
                         }
-                        Column(horizontalAlignment = Alignment.End) {
-                            LuminousPillBadge(text = surah.revelationTypeArabic)
-                            Spacer(modifier = Modifier.height(4.dp))
+                    }
+
+                    AnimatedVisibility(visible = activeFilter == QuranFilterMode.BY_JUZ) {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items((1..30).toList(), key = { it }) { juz ->
+                                val selected = selectedJuz == juz
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { selectedJuz = juz },
+                                    label = {
+                                        Text(
+                                            text = "الجزء ${QuranSearchHelper.toArabicIndicDigits(juz)}",
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = noorColors.emeraldAccent.copy(alpha = 0.22f),
+                                        selectedLabelColor = noorColors.emeraldAccent
+                                    ),
+                                    modifier = Modifier.testTag("juz_chip_$juz")
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Direct Matching Ayah Jump Results when searching by verse text
+            if (matchingAyahs.isNotEmpty()) {
+                item {
+                    LuminousPillBadge(
+                        text = "نتائج الآيات المطابقة (${matchingAyahs.size})",
+                        icon = Icons.Rounded.Search
+                    )
+                }
+                items(matchingAyahs, key = { "match_${it.surah.id}_${it.ayah.numberInSurah}" }) { match ->
+                    SanctuaryCard(
+                        onClick = { onOpenSurah(match.surah.id, match.ayah.numberInSurah) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("search_ayah_match_${match.surah.id}_${match.ayah.numberInSurah}")
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "${surah.ayahCount} آيات",
+                                text = "${match.surah.nameArabic} • الآية ${match.ayah.numberInSurah}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = noorColors.textSecondary
+                                color = noorColors.goldPrimary
                             )
+                            Text(
+                                text = match.ayah.arabicText,
+                                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = AmiriFontFamily),
+                                color = noorColors.textPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (filteredSurahs.isEmpty()) {
+                item {
+                    SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            text = if (activeFilter == QuranFilterMode.FAVORITES) {
+                                "لم تضف سوراً للمفضلة بعد. اضغط على نجمة أي سورة لإضافتها هنا."
+                            } else {
+                                "لم يُعثر على سورة مطابقة لبحثك."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = noorColors.textSecondary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            } else {
+                items(filteredSurahs, key = { it.id }) { surah ->
+                    val isFavoriteSurah = favoriteSurahIds.contains(surah.id)
+                    val surahStartJuz = remember(surah.id) {
+                        QuranSearchHelper.lookupJuzForAyah(surah.id, 1)
+                    }
+                    SanctuaryCard(
+                        highlighted = isFavoriteSurah,
+                        onClick = {
+                            val resumeAyah = if (surah.id == lastReadSurahId) lastReadAyahNumber else null
+                            onOpenSurah(surah.id, resumeAyah)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("surah_card_${surah.id}")
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            SurahNumberMedallion(number = surah.id)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = surah.nameArabic,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
+                                    color = noorColors.textPrimary
+                                )
+                                Text(
+                                    text = "الجزء $surahStartJuz • ${surah.subtitleArabic}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = noorColors.textSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                LuminousPillBadge(text = surah.revelationTypeArabic)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "${surah.ayahCount} آية",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = noorColors.textSecondary
+                                )
+                            }
+                            IconButton(
+                                onClick = { onToggleFavoriteSurah(surah.id) },
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("favorite_surah_${surah.id}")
+                            ) {
+                                Icon(
+                                    imageVector = if (isFavoriteSurah) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                    contentDescription = if (isFavoriteSurah) "إزالة السورة من المفضلة" else "إضافة السورة للمفضلة",
+                                    tint = if (isFavoriteSurah) noorColors.goldPrimary else noorColors.textSecondary
+                                )
+                            }
                         }
                     }
                 }
@@ -446,6 +756,16 @@ private fun SurahIndexView(
 
             item { Spacer(modifier = Modifier.height(104.dp)) }
         }
+    }
+
+    if (showBookmarksSheet) {
+        BookmarkedAyahsBottomSheet(
+            surahs = surahs,
+            bookmarkedAyahKeys = bookmarkedAyahKeys,
+            onSelectBookmark = { sId, aNum -> onOpenSurah(sId, aNum) },
+            onRemoveBookmark = onToggleBookmarkAyah,
+            onDismiss = { showBookmarksSheet = false }
+        )
     }
 }
 
@@ -477,511 +797,11 @@ private fun SurahNumberMedallion(number: Int) {
             }
         }
         Text(
-            text = number.toString(),
+            text = QuranSearchHelper.toArabicIndicDigits(number),
             style = MaterialTheme.typography.labelLarge,
             color = noorColors.goldPrimary,
             fontWeight = FontWeight.Bold
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SurahReaderView(
-    surah: Surah,
-    activeReciter: Reciter,
-    quranFontSizeSp: Float,
-    favoriteReciterIds: Set<String>,
-    playbackSpeed: Float,
-    recitationState: RecitationState,
-    quranAudioDownloadState: QuranAudioDownloadState,
-    isTafsirLoading: Boolean,
-    tafsirLoadError: String?,
-    onRetryTafsir: () -> Unit,
-    lightingMode: NoorLightingMode,
-    ambientSoundState: AmbientSoundState,
-    onCycleLightingMode: () -> Unit,
-    onToggleAmbientMute: () -> Unit,
-    onBack: () -> Unit,
-    onAdjustFontSize: (Float) -> Unit,
-    onSelectReciter: (Reciter) -> Unit,
-    onOpenReciterPicker: () -> Unit,
-    onSetPlaybackSpeed: (Float) -> Unit,
-    onCycleRepeatMode: () -> Unit,
-    onPlayNextAyah: () -> Unit,
-    onPlayPreviousAyah: () -> Unit,
-    onSeekRecitation: (Float) -> Unit,
-    onPlayOrToggleAyah: (Surah, Int) -> Unit,
-    onStopRecitation: () -> Unit,
-    onDownloadSurahAudio: () -> Unit,
-    onCancelSurahAudioDownload: () -> Unit,
-    onDeleteSurahAudio: () -> Unit
-) {
-    val noorColors = LocalNoorColors.current
-    val context = LocalContext.current
-    var selectedTafsirAyahNumber by remember(surah.id) { mutableStateOf<Int?>(null) }
-    val tafsirAyah = selectedTafsirAyahNumber?.let { number ->
-        surah.ayahs.firstOrNull { it.numberInSurah == number }
-    }
-
-    val listState = rememberLazyListState()
-
-    val favoriteReciters = remember(favoriteReciterIds) {
-        CuratedQuranData.reciters.filter { favoriteReciterIds.contains(it.id) }
-    }
-
-    // Smooth auto-scroll to active Ayah whenever recitation advances or navigates
-    LaunchedEffect(recitationState.surahId, recitationState.ayahNumber, recitationState.status) {
-        if (recitationState.surahId == surah.id && recitationState.status != AudioPlaybackStatus.IDLE) {
-            val headerOffset = if (surah.hasBismillah) 2 else 1
-            val targetIdx = (headerOffset + recitationState.ayahNumber - 1).coerceIn(0, surah.ayahs.size + headerOffset)
-            listState.animateScrollToItem(index = targetIdx)
-        }
-    }
-
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 720.dp)
-                .fillMaxSize()
-                .statusBarsPadding()
-        ) {
-            // Reader Top Bar
-            Surface(
-                color = noorColors.glassSurface,
-                border = BorderStroke(0.75.dp, noorColors.glassBorder)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .testTag("surah_back_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "العودة لقائمة السور",
-                                tint = noorColors.textPrimary
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = surah.nameArabic,
-                                style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
-                                color = noorColors.goldPrimary
-                            )
-                            Text(
-                                text = "${surah.revelationTypeArabic} • ${surah.ayahCount} آيات",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = noorColors.textSecondary
-                            )
-                        }
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        AmbientSoundControlPill(
-                            soundState = ambientSoundState,
-                            onToggleMute = onToggleAmbientMute,
-                            compact = true
-                        )
-                        IconButton(
-                            onClick = { onAdjustFontSize(-2f) },
-                            modifier = Modifier.testTag("quran_font_decrease")
-                        ) {
-                            Icon(Icons.Rounded.Remove, contentDescription = "تصغير الخط", tint = noorColors.textPrimary)
-                        }
-                        IconButton(
-                            onClick = { onAdjustFontSize(2f) },
-                            modifier = Modifier.testTag("quran_font_increase")
-                        ) {
-                            Icon(Icons.Rounded.Add, contentDescription = "تكبير الخط", tint = noorColors.textPrimary)
-                        }
-                        IconButton(
-                            onClick = onOpenReciterPicker,
-                            modifier = Modifier.testTag("reciter_picker_button")
-                        ) {
-                            Icon(
-                                Icons.Rounded.RecordVoiceOver,
-                                contentDescription = "اختيار القارئ والمفضلة",
-                                tint = noorColors.goldPrimary
-                            )
-                        }
-                    }
-                }
-
-                // Inline Reading Mood Strip directly on the canvas
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "حجم الخط: ${quranFontSizeSp.toInt()}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = noorColors.textSecondary
-                    )
-                    ThemeModeToggleChip(
-                        lightingMode = lightingMode,
-                        onCycleMode = onCycleLightingMode
-                    )
-                }
-            }
-
-            // Verses List with Audio Quick Strip
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .testTag("quran_ayah_list"),
-                contentPadding = PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Quick Audio Launch & Favorite Reciters Bar
-                item {
-                    SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "المشغل الصوتي • ${activeReciter.nameArabic}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = noorColors.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "السرعة ${formatQuranSpeedLabel(playbackSpeed)} • ${activeReciter.sourceAttributionArabic}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = noorColors.textSecondary
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Button(
-                                onClick = {
-                                    val targetAyah = if (recitationState.surahId == surah.id &&
-                                        recitationState.status != AudioPlaybackStatus.IDLE
-                                    ) {
-                                        recitationState.ayahNumber
-                                    } else {
-                                        1
-                                    }
-                                    onPlayOrToggleAyah(surah, targetAyah)
-                                },
-                                shape = CircleShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = noorColors.goldPrimary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("play_full_surah_button")
-                            ) {
-                                val isPlayingSurah = recitationState.surahId == surah.id &&
-                                    recitationState.status == AudioPlaybackStatus.PLAYING
-                                Icon(
-                                    imageVector = if (isPlayingSurah) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = if (isPlayingSurah) "إيقاف" else "تلاوة السورة",
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                            }
-                        }
-
-                        if (favoriteReciters.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(10.dp))
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(favoriteReciters, key = { it.id }) { fav ->
-                                    val selected = fav.id == activeReciter.id
-                                    FilterChip(
-                                        selected = selected,
-                                        onClick = { onSelectReciter(fav) },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Star,
-                                                contentDescription = null,
-                                                tint = noorColors.goldPrimary,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                        },
-                                        label = {
-                                            Text(
-                                                text = fav.nameArabic.removePrefix("الشيخ "),
-                                                style = MaterialTheme.typography.labelMedium
-                                            )
-                                        },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.2f),
-                                            selectedLabelColor = noorColors.goldPrimary
-                                        ),
-                                        modifier = Modifier.testTag("fav_reciter_chip_${fav.id}")
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (surah.ayahs.isEmpty()) {
-                    item {
-                        Text(
-                            text = "تعذر عرض آيات هذه السورة حالياً. أغلق المصحف ثم افتحه مجدداً.",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("quran_empty_ayahs"),
-                            textAlign = TextAlign.Center,
-                            color = noorColors.textSecondary,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                }
-
-                if (surah.hasBismillah) {
-                    item {
-                        SanctuaryCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            highlighted = true
-                        ) {
-                            Text(
-                                text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                                style = quranVerseTextStyle(quranFontSizeSp + 2f),
-                                color = noorColors.goldPrimary,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
-                }
-
-                items(surah.ayahs, key = { it.numberInSurah }) { ayah ->
-                    val isPlayingThis = recitationState.surahId == surah.id &&
-                        recitationState.ayahNumber == ayah.numberInSurah &&
-                        recitationState.status != AudioPlaybackStatus.IDLE
-
-                    SanctuaryCard(
-                        highlighted = isPlayingThis,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("ayah_card_${surah.id}_${ayah.numberInSurah}")
-                    ) {
-                        val textColor by animateColorAsState(
-                            targetValue = if (isPlayingThis) noorColors.goldSoft else noorColors.textPrimary,
-                            animationSpec = tween(250),
-                            label = "ayah_highlight_color"
-                        )
-                        Text(
-                            text = "${ayah.arabicText} ﴿${ayah.numberInSurah}﴾",
-                            style = quranVerseTextStyle(quranFontSizeSp),
-                            color = textColor,
-                            textAlign = TextAlign.Start,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("quran_ayah_text_${surah.id}_${ayah.numberInSurah}")
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            TextButton(
-                                onClick = { selectedTafsirAyahNumber = ayah.numberInSurah },
-                                modifier = Modifier.testTag("tafsir_button_${ayah.numberInSurah}")
-                            ) {
-                                Text(
-                                    text = when {
-                                        !ayah.tafsirText.isNullOrBlank() -> "التفسير الميسر"
-                                        isTafsirLoading -> "جارٍ تحميل التفسير"
-                                        else -> "عرض التفسير"
-                                    },
-                                    color = noorColors.emeraldAccent,
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                            }
-
-                            Surface(
-                                shape = CircleShape,
-                                color = if (isPlayingThis) noorColors.goldPrimary else noorColors.goldPrimary.copy(alpha = 0.14f),
-                                modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .clip(CircleShape)
-                                    .clickable { onPlayOrToggleAyah(surah, ayah.numberInSurah) }
-                                    .testTag("play_ayah_${ayah.numberInSurah}")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    val icon = if (isPlayingThis && recitationState.status == AudioPlaybackStatus.PLAYING) {
-                                        Icons.Rounded.Pause
-                                    } else {
-                                        Icons.Rounded.PlayArrow
-                                    }
-                                    Icon(
-                                        imageVector = icon,
-                                        contentDescription = "تلاوة الآية",
-                                        tint = if (isPlayingThis) MaterialTheme.colorScheme.onPrimary else noorColors.goldPrimary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = if (isPlayingThis && recitationState.status == AudioPlaybackStatus.PLAYING) "إيقاف" else "تلاوة",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (isPlayingThis) MaterialTheme.colorScheme.onPrimary else noorColors.goldPrimary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                item { Spacer(modifier = Modifier.height(16.dp)) }
-            }
-
-
-        // Keep the player in the reader's vertical layout so it reserves space instead of covering verses.
-        // Always-visible Interactive Media Player Dock (positioned cleanly above floating portal orb)
-                    QuranInteractiveMediaPlayerDock(
-                        surah = surah,
-                        activeReciter = activeReciter,
-                        recitationState = recitationState,
-                        playbackSpeed = playbackSpeed,
-                        onPlayOrToggleAyah = { ayahNum -> onPlayOrToggleAyah(surah, ayahNum) },
-                        onPlayNextAyah = onPlayNextAyah,
-                        onPlayPreviousAyah = onPlayPreviousAyah,
-                        onSeek = onSeekRecitation,
-                        onSetSpeed = onSetPlaybackSpeed,
-                        onCycleRepeatMode = onCycleRepeatMode,
-                        onStop = onStopRecitation,
-                        onOpenReciterPicker = onOpenReciterPicker,
-                        audioDownloadState = quranAudioDownloadState,
-                        onDownloadSurahAudio = onDownloadSurahAudio,
-                        onCancelSurahAudioDownload = onCancelSurahAudioDownload,
-                        onDeleteSurahAudio = onDeleteSurahAudio,
-                        modifier = Modifier
-                            .padding(start = 12.dp, end = 12.dp, bottom = 92.dp)
-                    )
-        }
-    }
-
-    // Verified Tafsir Bottom Sheet
-    if (tafsirAyah != null) {
-        val ayah = tafsirAyah
-        ModalBottomSheet(
-            onDismissRequest = { selectedTafsirAyahNumber = null },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-            ) {
-                LuminousPillBadge(text = "${surah.nameArabic} • الآية ${ayah.numberInSurah}")
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = ayah.arabicText,
-                    style = quranVerseTextStyle(22f),
-                    color = noorColors.goldPrimary
-                )
-                Spacer(modifier = Modifier.height(14.dp))
-
-                if (!ayah.tafsirText.isNullOrBlank()) {
-                    Text(
-                        text = ayah.tafsirText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = noorColors.textPrimary
-                    )
-                } else if (isTafsirLoading) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                        Text("جارٍ تحميل التفسير الميسر من المصدر الرسمي...")
-                    }
-                } else {
-                    Text(
-                        text = tafsirLoadError
-                            ?: "لم يتم تحميل تفسير هذه السورة بعد. يلزم الاتصال بالإنترنت للتنزيل الأول.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = noorColors.textSecondary
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Button(
-                        onClick = onRetryTafsir,
-                        enabled = !isTafsirLoading,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("إعادة تحميل التفسير")
-                    }
-                }
-
-                ayah.tafsirFootnotes?.takeIf { it.isNotBlank() }?.let { footnotes ->
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "الحواشي: $footnotes",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = noorColors.textSecondary
-                    )
-                }
-
-                ayah.tafsirSource?.takeIf { it.isNotBlank() }?.let { source ->
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "المصدر: $source",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = noorColors.emeraldAccent
-                    )
-                }
-
-                if (!ayah.tafsirText.isNullOrBlank() && !tafsirLoadError.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = tafsirLoadError,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = noorColors.textSecondary
-                    )
-                }
-
-                TextButton(
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse("https://quranenc.com/ar/browse/arabic_moyassar")
-                                )
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("عرض المصدر الرسمي وشروط إعادة النشر — QuranEnc.com")
-                }
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-        }
     }
 }
 

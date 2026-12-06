@@ -47,6 +47,14 @@ enum class RecitationRepeatMode(val labelArabic: String) {
     REPEAT_SURAH("تكرار السورة")
 }
 
+data class HifzLoopConfig(
+    val enabled: Boolean = false,
+    val startAyah: Int = 1,
+    val endAyah: Int = 3,
+    val repeatPerAyah: Int = 3,
+    val currentRepeatIndex: Int = 1
+)
+
 data class RecitationState(
     val surahId: Int = 1,
     val ayahNumber: Int = 1,
@@ -57,5 +65,6 @@ data class RecitationState(
     val repeatMode: RecitationRepeatMode = RecitationRepeatMode.NONE,
     val durationMs: Int = 0,
     val positionMs: Int = 0,
-    val statusMessage: String? = null
+    val statusMessage: String? = null,
+    val hifzLoop: HifzLoopConfig = HifzLoopConfig()
 )

@@ -163,6 +163,9 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedSurahId = MutableStateFlow<Int?>(null)
     val selectedSurahId: StateFlow<Int?> = _selectedSurahId.asStateFlow()
 
+    private val _requestedAyahScroll = MutableStateFlow<Int?>(null)
+    val requestedAyahScroll: StateFlow<Int?> = _requestedAyahScroll.asStateFlow()
+
     private val _quranSearchQuery = MutableStateFlow("")
     val quranSearchQuery: StateFlow<String> = _quranSearchQuery.asStateFlow()
 
@@ -248,16 +251,28 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---- Quran Actions ----
-    fun openSurah(surahId: Int) {
+    fun openSurah(surahId: Int, targetAyahNumber: Int? = null) {
         _selectedSurahId.value = surahId
+        val resolvedAyah = targetAyahNumber?.coerceAtLeast(1)
+            ?: if (preferences.value.lastReadSurahId == surahId) {
+                preferences.value.lastReadAyahNumber.coerceAtLeast(1)
+            } else {
+                1
+            }
+        _requestedAyahScroll.value = resolvedAyah
         viewModelScope.launch {
-            prefsManager.setLastRead(surahId, 1)
+            prefsManager.setLastRead(surahId, resolvedAyah)
         }
         loadTafsirForSurah(surahId)
     }
 
+    fun consumeRequestedAyahScroll() {
+        _requestedAyahScroll.value = null
+    }
+
     fun closeSurahReader() {
         _selectedSurahId.value = null
+        _requestedAyahScroll.value = null
         tafsirLoadGeneration += 1L
         tafsirLoadJob?.cancel()
         _isTafsirLoading.value = false
@@ -364,6 +379,46 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { prefsManager.setQuranFontSize(next) }
     }
 
+    fun toggleQuranReadingMode() {
+        viewModelScope.launch {
+            prefsManager.setQuranContinuousMushafMode(!preferences.value.quranContinuousMushafMode)
+        }
+    }
+
+    fun toggleBookmarkedAyah(surahId: Int, ayahNumber: Int) {
+        viewModelScope.launch {
+            prefsManager.toggleBookmarkedAyah(surahId, ayahNumber)
+        }
+    }
+
+    fun toggleFavoriteSurah(surahId: Int) {
+        viewModelScope.launch {
+            prefsManager.toggleFavoriteSurah(surahId)
+        }
+    }
+
+    fun saveAyahReflectionToJournal(
+        surahNameArabic: String,
+        ayahNumber: Int,
+        ayahText: String,
+        noteBody: String
+    ) {
+        val cleanNote = noteBody.trim()
+        if (cleanNote.isEmpty()) return
+        val hijri = PrayerTimeCalculator.formatHijriDateArabic()
+        val fullBody = "﴿$ayahText﴾\n[$surahNameArabic • آية $ayahNumber]\n\n$cleanNote"
+        viewModelScope.launch {
+            journalDao.insertEntry(
+                JournalEntryEntity(
+                    title = "تدبر من $surahNameArabic (آية $ayahNumber)",
+                    body = fullBody,
+                    moodKey = ReflectionMood.CONTEMPLATION.name,
+                    hijriDate = hijri
+                )
+            )
+        }
+    }
+
     fun markAyahRead(surahId: Int, ayahNumber: Int) {
         viewModelScope.launch {
             prefsManager.setLastRead(surahId, ayahNumber)
@@ -400,6 +455,22 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun cycleQuranRepeatMode() {
         audioController.cycleRepeatMode()
+    }
+
+    fun updateQuranHifzLoop(
+        enabled: Boolean,
+        startAyah: Int,
+        endAyah: Int,
+        repeatPerAyah: Int,
+        maxAyahInSurah: Int
+    ) {
+        audioController.updateHifzLoop(
+            enabled = enabled,
+            startAyah = startAyah,
+            endAyah = endAyah,
+            repeatPerAyah = repeatPerAyah,
+            maxAyahInSurah = maxAyahInSurah
+        )
     }
 
     fun playNextAyah(surah: Surah) {
@@ -853,6 +924,31 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteJournalEntry(id: Long) {
         viewModelScope.launch {
             journalDao.deleteById(id)
+        }
+    }
+
+    // ---- Khatmah Orbit & Asma Allah Actions ----
+    fun selectKhatmahTargetDays(days: Int) {
+        viewModelScope.launch {
+            prefsManager.setKhatmahTargetDays(days)
+        }
+    }
+
+    fun toggleKhatmahJuz(juzNumber: Int) {
+        viewModelScope.launch {
+            prefsManager.toggleKhatmahJuz(juzNumber)
+        }
+    }
+
+    fun resetKhatmahProgress() {
+        viewModelScope.launch {
+            prefsManager.resetKhatmahProgress()
+        }
+    }
+
+    fun toggleFavoriteAsma(asmaId: Int) {
+        viewModelScope.launch {
+            prefsManager.toggleFavoriteAsma(asmaId)
         }
     }
 

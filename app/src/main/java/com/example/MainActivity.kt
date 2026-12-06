@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,10 +43,10 @@ import com.example.ui.components.LivingRealmCanvas
 import com.example.ui.components.LuminousRealmDestination
 import com.example.ui.components.RemindersBottomSheet
 import com.example.ui.screens.DhikrSphereScreen
-import com.example.ui.screens.MorningEveningAdhkarScreen
 import com.example.ui.screens.FloatingAthkarScreen
 import com.example.ui.screens.JournalWirdScreen
 import com.example.ui.screens.KnowledgeHubScreen
+import com.example.ui.screens.MorningEveningAdhkarScreen
 import com.example.ui.screens.PrayerQiblaScreen
 import com.example.ui.screens.QuranSanctuaryScreen
 import com.example.ui.screens.SanctuaryIntentRoute
@@ -94,6 +95,11 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     var splashCompleted by rememberSaveable { mutableStateOf(false) }
     var showRemindersSheet by rememberSaveable { mutableStateOf(false) }
 
+    var prayerInitialTab by rememberSaveable { mutableIntStateOf(0) }
+    var dhikrInitialTab by rememberSaveable { mutableIntStateOf(0) }
+    var knowledgeInitialTab by rememberSaveable { mutableIntStateOf(0) }
+    var journalInitialTab by rememberSaveable { mutableIntStateOf(0) }
+
     val realmDestinations = remember {
         listOf(
             LuminousRealmDestination(ROUTE_PORTAL, "البوابة", Icons.Rounded.Home),
@@ -120,6 +126,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     val quranLoadError by viewModel.quranLoadError.collectAsStateWithLifecycle()
     val isTafsirLoading by viewModel.isTafsirLoading.collectAsStateWithLifecycle()
     val tafsirLoadError by viewModel.tafsirLoadError.collectAsStateWithLifecycle()
+    val requestedAyahScroll by viewModel.requestedAyahScroll.collectAsStateWithLifecycle()
     val quranSearchQuery by viewModel.quranSearchQuery.collectAsStateWithLifecycle()
     val knowledgeCategory by viewModel.knowledgeCategory.collectAsStateWithLifecycle()
     val knowledgeSearchQuery by viewModel.knowledgeSearchQuery.collectAsStateWithLifecycle()
@@ -149,6 +156,52 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
             }
             launchSingleTop = true
             restoreState = true
+        }
+    }
+
+    fun handlePortalIntent(intent: SanctuaryIntentRoute) {
+        when (intent) {
+            SanctuaryIntentRoute.QURAN -> navigateToRoute(ROUTE_QURAN)
+            SanctuaryIntentRoute.PRAYER -> {
+                prayerInitialTab = 0
+                navigateToRoute(ROUTE_PRAYER)
+            }
+            SanctuaryIntentRoute.LUNAR -> {
+                prayerInitialTab = 1
+                navigateToRoute(ROUTE_PRAYER)
+            }
+            SanctuaryIntentRoute.DHIKR -> {
+                dhikrInitialTab = 0
+                navigateToRoute(ROUTE_DHIKR)
+            }
+            SanctuaryIntentRoute.ADHKAR -> {
+                dhikrInitialTab = 1
+                navigateToRoute(ROUTE_DHIKR)
+            }
+            SanctuaryIntentRoute.FLOATING_ATHKAR -> {
+                dhikrInitialTab = 2
+                navigateToRoute(ROUTE_DHIKR)
+            }
+            SanctuaryIntentRoute.MIHRAB -> {
+                dhikrInitialTab = 3
+                navigateToRoute(ROUTE_DHIKR)
+            }
+            SanctuaryIntentRoute.KNOWLEDGE -> {
+                knowledgeInitialTab = 0
+                navigateToRoute(ROUTE_KNOWLEDGE)
+            }
+            SanctuaryIntentRoute.ASMA -> {
+                knowledgeInitialTab = 1
+                navigateToRoute(ROUTE_KNOWLEDGE)
+            }
+            SanctuaryIntentRoute.JOURNAL -> {
+                journalInitialTab = 0
+                navigateToRoute(ROUTE_JOURNAL)
+            }
+            SanctuaryIntentRoute.KHATMAH -> {
+                journalInitialTab = 1
+                navigateToRoute(ROUTE_JOURNAL)
+            }
         }
     }
 
@@ -182,19 +235,14 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         lastReadAyahNumber = prefs.lastReadAyahNumber,
                         completedWirdCount = completedWirdIds.size,
                         totalWirdCount = CuratedIslamicRepository.dailyWirdTemplates.size,
+                        dhikrCurrentCount = prefs.dhikrCurrentCount,
+                        dhikrTargetCount = prefs.dhikrTargetCount,
+                        khatmahCompletedCount = prefs.completedKhatmahJuz.size,
                         activeRemindersCount = reminderSettings.activeCount,
                         onOpenReminders = { showRemindersSheet = true },
-                        onSelectIntent = { intent: SanctuaryIntentRoute ->
-                            if (intent == SanctuaryIntentRoute.FLOATING_ATHKAR) {
-                                navController.navigate(ROUTE_FLOATING_ATHKAR) {
-                                    launchSingleTop = true
-                                }
-                            } else {
-                                navigateToRoute(intent.route)
-                            }
-                        },
+                        onSelectIntent = ::handlePortalIntent,
                         onContinueLastRead = { surahId ->
-                            viewModel.openSurah(surahId)
+                            viewModel.openSurah(surahId, prefs.lastReadAyahNumber)
                             navigateToRoute(ROUTE_QURAN)
                         }
                     )
@@ -208,11 +256,16 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         quranLoadError = quranLoadError,
                         isTafsirLoading = isTafsirLoading,
                         tafsirLoadError = tafsirLoadError,
+                        requestedAyahScroll = requestedAyahScroll,
+                        onConsumeRequestedAyahScroll = viewModel::consumeRequestedAyahScroll,
                         onRetryTafsir = viewModel::retryTafsir,
                         searchQuery = quranSearchQuery,
                         lastReadSurahId = prefs.lastReadSurahId,
                         lastReadAyahNumber = prefs.lastReadAyahNumber,
                         quranFontSizeSp = prefs.quranFontSizeSp,
+                        continuousMushafMode = prefs.quranContinuousMushafMode,
+                        bookmarkedAyahKeys = prefs.bookmarkedAyahKeys,
+                        favoriteSurahIds = prefs.favoriteSurahIds,
                         selectedReciterId = prefs.selectedReciterId,
                         favoriteReciterIds = prefs.favoriteReciterIds,
                         playbackSpeed = prefs.quranPlaybackSpeed,
@@ -222,6 +275,11 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         ambientSoundState = ambientSoundState,
                         onCycleLightingMode = viewModel::cycleLightingMode,
                         onToggleAmbientMute = viewModel::toggleAmbientMute,
+                        onToggleReadingMode = viewModel::toggleQuranReadingMode,
+                        onToggleBookmarkAyah = viewModel::toggleBookmarkedAyah,
+                        onToggleFavoriteSurah = viewModel::toggleFavoriteSurah,
+                        onSaveAyahReflection = viewModel::saveAyahReflectionToJournal,
+                        onMarkAyahRead = viewModel::markAyahRead,
                         onSearchChange = viewModel::updateQuranSearch,
                         onOpenSurah = viewModel::openSurah,
                         onCloseSurah = viewModel::closeSurahReader,
@@ -230,6 +288,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         onToggleFavoriteReciter = viewModel::toggleFavoriteReciter,
                         onSetPlaybackSpeed = viewModel::setQuranPlaybackSpeed,
                         onCycleRepeatMode = viewModel::cycleQuranRepeatMode,
+                        onUpdateHifzLoop = viewModel::updateQuranHifzLoop,
                         onPlayNextAyah = viewModel::playNextAyah,
                         onPlayPreviousAyah = viewModel::playPreviousAyah,
                         onSeekRecitation = viewModel::seekRecitation,
@@ -250,13 +309,16 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         hasCompassHardware = viewModel.hasCompassHardware,
                         locationFeedback = locationFeedback,
                         activeRemindersCount = reminderSettings.activeCount,
+                        ambientSoundState = ambientSoundState,
+                        onToggleAmbientMute = viewModel::toggleAmbientMute,
                         onOpenReminders = { showRemindersSheet = true },
                         onStartCompass = viewModel::startCompass,
                         onStopCompass = viewModel::stopCompass,
                         onFetchLocation = viewModel::fetchCoarseLocation,
                         onLocationDenied = viewModel::setLocationDeniedFeedback,
                         onSelectCity = viewModel::selectCity,
-                        onSelectMethod = viewModel::selectCalculationMethod
+                        onSelectMethod = viewModel::selectCalculationMethod,
+                        initialTab = prayerInitialTab
                     )
                 }
 
@@ -269,21 +331,32 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         activeRemindersCount = reminderSettings.activeCount,
                         ambientSoundState = ambientSoundState,
                         onToggleAmbientMute = viewModel::toggleAmbientMute,
-                        onOpenReminders = { showRemindersSheet = true },
-                        onOpenFloatingAthkar = {
-                            navController.navigate(ROUTE_FLOATING_ATHKAR) {
-                                launchSingleTop = true
+                        onCycleAmbientSoundscape = viewModel::cycleAmbientSoundscape,
+                        onAutoMuteWhenTimerEnds = {
+                            if (!ambientSoundState.isMuted) {
+                                viewModel.toggleAmbientMute()
                             }
                         },
+                        onOpenReminders = { showRemindersSheet = true },
                         onTapDhikr = viewModel::incrementDhikr,
                         onReset = viewModel::resetDhikrCount,
                         onSelectPreset = viewModel::selectDhikrPreset,
-                        onSelectTarget = viewModel::setDhikrTarget
+                        onSelectTarget = viewModel::setDhikrTarget,
+                        overlaySettings = overlaySettings,
+                        onSelectOverlayStyle = viewModel::selectOverlayStyle,
+                        onSetOverlayOpacity = viewModel::setOverlayOpacity,
+                        onSetOverlayFontSize = viewModel::setOverlayFontSize,
+                        onSetOverlayDuration = viewModel::setOverlayDuration,
+                        onSetOverlayRepeatInterval = viewModel::setOverlayRepeatInterval,
+                        onSetOverlayHaptic = viewModel::setOverlayHaptic,
+                        onLaunchLiveOverlay = viewModel::launchLiveOverlayTest,
+                        onStopLiveOverlay = viewModel::stopLiveOverlay,
+                        initialTab = dhikrInitialTab
                     )
                 }
 
                 composable(ROUTE_ADHKAR) {
-                    MorningEveningAdhkarScreen()
+                    MorningEveningAdhkarScreen(showHeader = true)
                 }
 
                 composable(ROUTE_FLOATING_ATHKAR) {
@@ -297,7 +370,8 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         onSetHaptic = viewModel::setOverlayHaptic,
                         onLaunchLiveOverlay = viewModel::launchLiveOverlayTest,
                         onStopLiveOverlay = viewModel::stopLiveOverlay,
-                        onNavigateBack = { navController.popBackStack() }
+                        onNavigateBack = { navController.popBackStack() },
+                        showHeader = true
                     )
                 }
 
@@ -307,10 +381,15 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         searchQuery = knowledgeSearchQuery,
                         showOnlyBookmarked = showOnlyBookmarked,
                         bookmarkedIds = bookmarkedIds,
+                        favoriteAsmaIds = prefs.favoriteAsmaIds,
+                        ambientSoundState = ambientSoundState,
+                        onToggleAmbientMute = viewModel::toggleAmbientMute,
                         onSelectCategory = viewModel::setKnowledgeCategory,
                         onSearchChange = viewModel::setKnowledgeSearch,
                         onToggleBookmarkedFilter = viewModel::toggleBookmarkedFilter,
-                        onToggleBookmark = viewModel::toggleBookmark
+                        onToggleBookmark = viewModel::toggleBookmark,
+                        onToggleFavoriteAsma = viewModel::toggleFavoriteAsma,
+                        initialTab = knowledgeInitialTab
                     )
                 }
 
@@ -319,18 +398,33 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         completedWirdIds = completedWirdIds,
                         activeDaysCount = activeWirdDays,
                         journalEntries = journalEntries,
+                        khatmahTargetDays = prefs.khatmahTargetDays,
+                        completedKhatmahJuz = prefs.completedKhatmahJuz,
+                        ambientSoundState = ambientSoundState,
+                        onToggleAmbientMute = viewModel::toggleAmbientMute,
                         onToggleWirdHabit = viewModel::toggleWirdHabit,
                         onAddJournalReflection = viewModel::addJournalReflection,
-                        onDeleteJournalEntry = viewModel::deleteJournalEntry
+                        onDeleteJournalEntry = viewModel::deleteJournalEntry,
+                        onSelectKhatmahTargetDays = viewModel::selectKhatmahTargetDays,
+                        onToggleKhatmahJuz = viewModel::toggleKhatmahJuz,
+                        onResetKhatmah = viewModel::resetKhatmahProgress,
+                        onOpenQuranSurah = { surahId ->
+                            viewModel.openSurah(surahId, 1)
+                            navigateToRoute(ROUTE_QURAN)
+                        },
+                        initialTab = journalInitialTab
                     )
                 }
             }
 
-            // Sleek Floating Luminous Portal/Orb Switcher (replaces Bottom Nav Bar & Navigation Rail)
+            // Sleek Floating Luminous Portal/Orb Switcher
             if (splashCompleted) {
                 FloatingLuminousOrbDock(
                     destinations = realmDestinations,
-                    currentRoute = if (currentRoute == ROUTE_FLOATING_ATHKAR) ROUTE_DHIKR else currentRoute,
+                    currentRoute = when (currentRoute) {
+                        ROUTE_FLOATING_ATHKAR, ROUTE_ADHKAR -> ROUTE_DHIKR
+                        else -> currentRoute
+                    },
                     onNavigateRoute = { route -> navigateToRoute(route) },
                     modifier = Modifier.align(Alignment.BottomCenter)
                 )

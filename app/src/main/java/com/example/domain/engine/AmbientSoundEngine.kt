@@ -72,6 +72,13 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
         }
     }
 
+    fun mute() {
+        if (!_state.value.isMuted) {
+            _state.update { it.copy(isMuted = true) }
+            stopStreamSmoothly()
+        }
+    }
+
     fun setSoundscape(soundscape: AmbientSoundscape) {
         currentSoundscape = soundscape
         _state.update { it.copy(soundscape = soundscape) }

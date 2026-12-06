@@ -17,4 +17,6 @@
     <string name="overlay_service_channel_desc">خدمة إظهار الأذكار العائمة بهدوء فوق التطبيقات</string>
     <string name="overlay_service_notif_title">الجزيرة العائمة للأذكار نشطة</string>
     <string name="overlay_service_notif_body">اضغط لإظهار ذكر جديد فوق التطبيقات أو إيقاف الخدمة</string>
+    <string name="widget_name">نُور الأَبَد • المواقيت والذكر</string>
+    <string name="widget_description">يعرض موعد الصلاة القادمة، العد التنازلي، وذكراً متجدداً على الشاشة الرئيسية</string>
 </resources>

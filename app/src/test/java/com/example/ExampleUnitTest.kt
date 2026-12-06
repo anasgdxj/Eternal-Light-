@@ -2,9 +2,13 @@ package com.example
 
 import androidx.compose.ui.geometry.Offset
 import com.example.data.local.AthkarOverlayStylesCatalog
+import com.example.data.local.CuratedAsmaAllahCatalog
 import com.example.data.local.CuratedIslamicRepository
+import com.example.data.local.CuratedKhatmahCatalog
 import com.example.data.local.CuratedQuranData
+import com.example.domain.engine.HijriLunarEngine
 import com.example.domain.engine.PrayerTimeCalculator
+import com.example.domain.engine.QuranSearchHelper
 import com.example.domain.model.OverlayCategory
 import com.example.domain.model.PrayerCalculationMethod
 import com.example.domain.model.PrayerKey
@@ -115,5 +119,51 @@ class ExampleUnitTest {
     assertEquals(listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f), com.example.ui.components.QuranPlaybackSpeedOptions)
     assertEquals("٠.٥×", com.example.ui.components.formatQuranSpeedLabel(0.5f))
     assertEquals("٢.٠×", com.example.ui.components.formatQuranSpeedLabel(2.0f))
+  }
+
+  @Test
+  fun `khatmah catalog covers 30 ajza and computes daily pages accurately`() {
+    val ajza = CuratedKhatmahCatalog.ajza
+    assertEquals(30, ajza.size)
+    assertEquals((1..30).toList(), ajza.map { it.number })
+    assertTrue(ajza.all { it.titleArabic.isNotBlank() && it.startSurahArabic.isNotBlank() })
+    assertEquals(20, CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuzCount = 0, targetDays = 30))
+    assertEquals(0, CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuzCount = 30, targetDays = 30))
+  }
+
+  @Test
+  fun `hijri lunar engine computes valid phase illumination and highlights white days`() {
+    val snapshot = HijriLunarEngine.computeSnapshot()
+    assertTrue(snapshot.phaseFraction in 0f..1f)
+    assertTrue(snapshot.illuminationPercent in 0..100)
+    assertEquals(30, snapshot.monthGrid.size)
+    val whiteDays = snapshot.monthGrid.filter { it.isWhiteDay }.map { it.hijriDay }
+    assertEquals(listOf(13, 14, 15), whiteDays)
+  }
+
+  @Test
+  fun `asma allah catalog contains 99 distinct authentic arabic names`() {
+    val names = CuratedAsmaAllahCatalog.allNames
+    assertEquals(99, names.size)
+    assertEquals((1..99).toList(), names.map { it.id })
+    assertTrue(names.all { it.nameArabic.isNotBlank() && it.meaningArabic.isNotBlank() && it.evidenceArabic.isNotBlank() && it.duaArabic.isNotBlank() })
+  }
+
+  @Test
+  fun `quran search helper normalizes uthmani tashkeel, resolves juz, and formats arabic digits`() {
+    val uthmaniFatiha = "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ"
+    val normalizedQuery = QuranSearchHelper.normalizeArabicForSearch("الحمد لله رب العالمين")
+    assertTrue(QuranSearchHelper.matchesArabicQuery(uthmaniFatiha, normalizedQuery))
+    assertTrue(QuranSearchHelper.matchesArabicQuery("ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ", QuranSearchHelper.normalizeArabicForSearch("الرحمن")))
+    assertTrue(QuranSearchHelper.matchesArabicQuery("ذَٰلِكَ ٱلْكِتَـٰبُ", QuranSearchHelper.normalizeArabicForSearch("ذلك الكتاب")))
+    assertTrue(QuranSearchHelper.matchesArabicQuery("وَيُقِيمُونَ ٱلصَّلَوٰةَ", QuranSearchHelper.normalizeArabicForSearch("الصلاة")))
+    assertTrue(QuranSearchHelper.matchesArabicQuery("عَلَىٰ هُدًى", QuranSearchHelper.normalizeArabicForSearch("على هدى")))
+    assertTrue(QuranSearchHelper.normalizeArabicForSearch("إِنَّا أَعْطَيْنَاكَ").contains("انا اعطيناك"))
+
+    assertEquals("٢٨٦", QuranSearchHelper.toArabicIndicDigits(286))
+    assertEquals(1, QuranSearchHelper.lookupJuzForAyah(surahId = 2, ayahNumber = 141))
+    assertEquals(2, QuranSearchHelper.lookupJuzForAyah(surahId = 2, ayahNumber = 142))
+    assertEquals(30, QuranSearchHelper.lookupJuzForAyah(surahId = 78, ayahNumber = 1))
+    assertEquals(78..114, QuranSearchHelper.surahRangeForJuz(30))
   }
 }

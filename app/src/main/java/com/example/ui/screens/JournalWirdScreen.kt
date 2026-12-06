@@ -1,14 +1,23 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,11 +27,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EditNote
@@ -35,7 +45,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -44,21 +53,29 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CuratedIslamicRepository
 import com.example.data.local.JournalEntryEntity
+import com.example.domain.engine.AmbientSoundState
 import com.example.domain.engine.PrayerTimeCalculator
 import com.example.domain.model.ReflectionMood
+import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.ArabicSectionHeader
 import com.example.ui.components.LuminousPillBadge
+import com.example.ui.components.NoorCircularProgressRing
+import com.example.ui.components.NoorSegmentedTabs
 import com.example.ui.components.SanctuaryCard
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
@@ -69,15 +86,129 @@ fun JournalWirdScreen(
     completedWirdIds: Set<String>,
     activeDaysCount: Int,
     journalEntries: List<JournalEntryEntity>,
+    khatmahTargetDays: Int = 30,
+    completedKhatmahJuz: Set<Int> = emptySet(),
+    ambientSoundState: AmbientSoundState,
+    onToggleAmbientMute: () -> Unit = {},
     onToggleWirdHabit: (String) -> Unit,
     onAddJournalReflection: (title: String, body: String, mood: ReflectionMood) -> Unit,
-    onDeleteJournalEntry: (Long) -> Unit
+    onDeleteJournalEntry: (Long) -> Unit,
+    onSelectKhatmahTargetDays: (Int) -> Unit = {},
+    onToggleKhatmahJuz: (Int) -> Unit = {},
+    onResetKhatmah: () -> Unit = {},
+    onOpenQuranSurah: (Int) -> Unit = {},
+    initialTab: Int = 0
+) {
+    val noorColors = LocalNoorColors.current
+    val hijriToday = remember { PrayerTimeCalculator.formatHijriDateArabic() }
+    var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
+    LaunchedEffect(initialTab) {
+        selectedTab = initialTab.coerceIn(0, 1)
+    }
+
+    val tabs = remember {
+        listOf(
+            "الأثر والورد" to Icons.Rounded.EditNote,
+            "مدار الختمة" to Icons.Rounded.AutoAwesome
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 720.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(top = 14.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ArabicSectionHeader(
+                title = "دَفْتَرُ الأَثَرِ وَالْخَتْمَة",
+                subtitle = "$hijriToday • وردك اليومي ومدار الختمة",
+                trailing = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AmbientSoundControlPill(
+                            soundState = ambientSoundState,
+                            onToggleMute = onToggleAmbientMute,
+                            compact = true
+                        )
+                        LuminousPillBadge(
+                            text = "$activeDaysCount يوم",
+                            icon = Icons.Rounded.LocalFireDepartment
+                        )
+                    }
+                }
+            )
+
+            NoorSegmentedTabs(
+                tabs = tabs,
+                selectedIndex = selectedTab,
+                onSelectTab = { selectedTab = it },
+                testTagPrefix = "journal_hub_tab"
+            )
+        }
+
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            AnimatedContent(
+                targetState = selectedTab,
+                transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(180)) },
+                label = "journal_hub_content"
+            ) { tab ->
+                if (tab == 0) {
+                    JournalAndWirdContent(
+                        completedWirdIds = completedWirdIds,
+                        activeDaysCount = activeDaysCount,
+                        completedKhatmahCount = completedKhatmahJuz.size,
+                        journalEntries = journalEntries,
+                        onToggleWirdHabit = onToggleWirdHabit,
+                        onAddJournalReflection = onAddJournalReflection,
+                        onDeleteJournalEntry = onDeleteJournalEntry,
+                        onOpenKhatmahTab = { selectedTab = 1 }
+                    )
+                } else {
+                    KhatmahOrbitScreen(
+                        targetDays = khatmahTargetDays,
+                        completedJuz = completedKhatmahJuz,
+                        ambientSoundState = ambientSoundState,
+                        onToggleAmbientMute = onToggleAmbientMute,
+                        onSelectTargetDays = onSelectKhatmahTargetDays,
+                        onToggleJuz = onToggleKhatmahJuz,
+                        onResetKhatmah = onResetKhatmah,
+                        onOpenQuranSurah = onOpenQuranSurah,
+                        showHeader = false
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun JournalAndWirdContent(
+    completedWirdIds: Set<String>,
+    activeDaysCount: Int,
+    completedKhatmahCount: Int,
+    journalEntries: List<JournalEntryEntity>,
+    onToggleWirdHabit: (String) -> Unit,
+    onAddJournalReflection: (title: String, body: String, mood: ReflectionMood) -> Unit,
+    onDeleteJournalEntry: (Long) -> Unit,
+    onOpenKhatmahTab: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
     val templates = CuratedIslamicRepository.dailyWirdTemplates
     val completedCount = templates.count { completedWirdIds.contains(it.id) }
-    val progress = if (templates.isNotEmpty()) completedCount.toFloat() / templates.size.toFloat() else 0f
-    val hijriToday = remember { PrayerTimeCalculator.formatHijriDateArabic() }
+    val wirdProgress = if (templates.isNotEmpty()) completedCount.toFloat() / templates.size.toFloat() else 0f
+    val streakProgress = (activeDaysCount.toFloat() / 30f).coerceIn(0.08f, 1f)
+    val khatmahProgress = (completedKhatmahCount.toFloat() / 30f).coerceIn(0f, 1f)
 
     var showNewEntrySheet by remember { mutableStateOf(false) }
 
@@ -85,50 +216,94 @@ fun JournalWirdScreen(
         LazyColumn(
             modifier = Modifier
                 .widthIn(max = 720.dp)
-                .fillMaxSize()
-                .statusBarsPadding(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
-                ArabicSectionHeader(
-                    title = "دَفْتَرُ الأَثَرِ وَالوِرْد",
-                    subtitle = "$hijriToday • محفوظ محلياً على جهازك",
-                    trailing = {
-                        LuminousPillBadge(
-                            text = "أيام المواظبة: $activeDaysCount",
-                            icon = Icons.Rounded.LocalFireDepartment
-                        )
-                    }
-                )
-            }
-
-            // Daily Wird Progress Summary Card
+            // 3-Ring Progress Trio Summary Card
             item {
                 SanctuaryCard(highlighted = true, modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "وردك اليومي",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = noorColors.textPrimary
-                        )
-                        LuminousPillBadge(
-                            text = "$completedCount / ${templates.size} مكتمل",
-                            containerColor = noorColors.emeraldAccent.copy(alpha = 0.16f),
-                            contentColor = noorColors.emeraldAccent
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            NoorCircularProgressRing(
+                                progress = wirdProgress,
+                                size = 78.dp,
+                                strokeWidth = 6.dp,
+                                accentColor = noorColors.emeraldAccent,
+                                secondaryColor = noorColors.goldPrimary
+                            ) {
+                                Text(
+                                    text = "$completedCount/${templates.size}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = noorColors.emeraldAccent
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "ورد اليوم",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = noorColors.textSecondary
+                            )
+                        }
+
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            NoorCircularProgressRing(
+                                progress = streakProgress,
+                                size = 78.dp,
+                                strokeWidth = 6.dp,
+                                accentColor = noorColors.goldPrimary,
+                                secondaryColor = noorColors.goldSoft
+                            ) {
+                                Text(
+                                    text = "$activeDaysCount",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = noorColors.goldPrimary
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "أيام المواظبة",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = noorColors.textSecondary
+                            )
+                        }
+
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(onClick = onOpenKhatmahTab)
+                                .padding(4.dp)
+                        ) {
+                            NoorCircularProgressRing(
+                                progress = khatmahProgress,
+                                size = 78.dp,
+                                strokeWidth = 6.dp,
+                                accentColor = noorColors.goldSoft,
+                                secondaryColor = noorColors.emeraldAccent
+                            ) {
+                                Text(
+                                    text = "$completedKhatmahCount/30",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = noorColors.textPrimary
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "مدار الختمة",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = noorColors.goldPrimary
+                            )
+                        }
                     }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = noorColors.emeraldAccent,
-                        trackColor = noorColors.subtleDivider
-                    )
+
                     Spacer(modifier = Modifier.height(14.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         templates.forEach { habit ->
@@ -137,9 +312,9 @@ fun JournalWirdScreen(
                                 onClick = { onToggleWirdHabit(habit.id) },
                                 shape = RoundedCornerShape(16.dp),
                                 color = if (done) noorColors.emeraldSoftContainer.copy(alpha = 0.55f)
-                                else MaterialTheme.colorScheme.background.copy(alpha = 0.4f),
+                                else MaterialTheme.colorScheme.background.copy(alpha = 0.35f),
                                 border = BorderStroke(
-                                    width = 0.85.dp,
+                                    width = 0.8.dp,
                                     color = if (done) noorColors.emeraldAccent.copy(alpha = 0.5f)
                                     else noorColors.subtleDivider
                                 ),
@@ -149,7 +324,7 @@ fun JournalWirdScreen(
                                     .testTag("wird_habit_${habit.id}")
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
@@ -186,7 +361,7 @@ fun JournalWirdScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "خواطر التدبر والمحاسبة",
+                        text = "خطّ الأثر والخواطر",
                         style = MaterialTheme.typography.titleLarge,
                         color = noorColors.textPrimary
                     )
@@ -239,60 +414,91 @@ fun JournalWirdScreen(
                     }
                 }
             } else {
-                items(journalEntries, key = { it.id }) { entry ->
+                itemsIndexed(journalEntries, key = { _, e -> e.id }) { idx, entry ->
                     val mood = ReflectionMood.entries.firstOrNull { it.name == entry.moodKey }
                         ?: ReflectionMood.CONTEMPLATION
-                    SanctuaryCard(
+
+                    // Vertical Hijri Timeline Entry Row
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag("journal_entry_${entry.id}")
+                            .height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        // Timeline node & line
+                        Column(
+                            modifier = Modifier.fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                LuminousPillBadge(text = mood.labelArabic)
-                                Text(
-                                    text = entry.hijriDate,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = noorColors.textSecondary
-                                )
-                            }
-                            IconButton(
-                                onClick = { onDeleteJournalEntry(entry.id) },
+                            Spacer(modifier = Modifier.height(18.dp))
+                            Box(
                                 modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .testTag("delete_journal_${entry.id}")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.DeleteOutline,
-                                    contentDescription = "حذف الخاطرة",
-                                    tint = noorColors.textSecondary
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(noorColors.goldPrimary)
+                            )
+                            if (idx < journalEntries.lastIndex) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(1.5.dp)
+                                        .weight(1f)
+                                        .padding(vertical = 4.dp)
+                                        .background(noorColors.subtleDivider)
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = entry.title,
-                            style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
-                            color = noorColors.goldPrimary
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = entry.body,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = noorColors.textPrimary
-                        )
+
+                        SanctuaryCard(
+                            cornerRadius = 22.dp,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("journal_entry_${entry.id}")
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    LuminousPillBadge(text = mood.labelArabic)
+                                    Text(
+                                        text = entry.hijriDate,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = noorColors.textSecondary
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onDeleteJournalEntry(entry.id) },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("delete_journal_${entry.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.DeleteOutline,
+                                        contentDescription = "حذف الخاطرة",
+                                        tint = noorColors.textSecondary
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = entry.title,
+                                style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
+                                color = noorColors.goldPrimary
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = entry.body,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = noorColors.textPrimary
+                            )
+                        }
                     }
                 }
             }
-
-            item { Spacer(modifier = Modifier.height(104.dp)) }
         }
     }
 

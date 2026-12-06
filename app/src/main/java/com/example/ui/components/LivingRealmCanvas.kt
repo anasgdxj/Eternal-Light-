@@ -57,8 +57,9 @@ fun LivingRealmCanvas(
     content: @Composable () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
-    val bgTop = MaterialTheme.colorScheme.background
+    val bgTop = noorColors.skyTop
     val bgMid = MaterialTheme.colorScheme.surfaceContainer
+    val bgHorizon = noorColors.skyHorizon
     val gold = noorColors.goldPrimary
     val goldSoft = noorColors.goldSoft
     val emerald = noorColors.emeraldAccent
@@ -116,7 +117,7 @@ fun LivingRealmCanvas(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(bgTop, bgMid, bgTop)
+                    colors = listOf(bgTop, bgMid, bgHorizon)
                 )
             )
             // Non-blocking Initial pass pointer observation for particle swirl, sparks & parallax

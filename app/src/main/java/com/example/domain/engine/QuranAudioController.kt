@@ -6,6 +6,7 @@ import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.example.domain.model.AudioPlaybackStatus
+import com.example.domain.model.HifzLoopConfig
 import com.example.domain.model.RecitationRepeatMode
 import com.example.domain.model.RecitationState
 import com.example.data.local.QuranAudioDownloadRepository
@@ -32,6 +33,7 @@ class QuranAudioController(
 
     private var currentSpeed: Float = 1.0f
     private var currentRepeatMode: RecitationRepeatMode = RecitationRepeatMode.NONE
+    private var hifzConfig: HifzLoopConfig = HifzLoopConfig()
 
     fun setPlaybackSpeed(speed: Float) {
         val clamped = speed.coerceIn(0.5f, 2.0f)
@@ -59,8 +61,38 @@ class QuranAudioController(
         return currentRepeatMode
     }
 
-    fun playAyah(surah: Surah, ayahNumber: Int, reciter: Reciter) {
+    fun updateHifzLoop(
+        enabled: Boolean,
+        startAyah: Int,
+        endAyah: Int,
+        repeatPerAyah: Int,
+        maxAyahInSurah: Int
+    ) {
+        val safeMax = maxAyahInSurah.coerceAtLeast(1)
+        val safeStart = startAyah.coerceIn(1, safeMax)
+        val safeEnd = endAyah.coerceIn(safeStart, safeMax)
+        val safeRepeat = repeatPerAyah.coerceIn(1, 10)
+        hifzConfig = HifzLoopConfig(
+            enabled = enabled,
+            startAyah = safeStart,
+            endAyah = safeEnd,
+            repeatPerAyah = safeRepeat,
+            currentRepeatIndex = 1
+        )
+        _state.value = _state.value.copy(hifzLoop = hifzConfig)
+    }
+
+    fun playAyah(surah: Surah, ayahNumber: Int, reciter: Reciter, resetHifzRepeat: Boolean = true) {
         val clampedAyah = ayahNumber.coerceIn(1, surah.ayahCount)
+        if (resetHifzRepeat) {
+            val safeStart = hifzConfig.startAyah.coerceIn(1, surah.ayahCount)
+            val safeEnd = hifzConfig.endAyah.coerceIn(safeStart, surah.ayahCount)
+            hifzConfig = hifzConfig.copy(
+                startAyah = safeStart,
+                endAyah = safeEnd,
+                currentRepeatIndex = 1
+            )
+        }
         stopInternal(resetIdle = false)
         val requestGeneration = playbackGeneration
 
@@ -74,7 +106,8 @@ class QuranAudioController(
             repeatMode = currentRepeatMode,
             durationMs = 0,
             positionMs = 0,
-            statusMessage = "جارٍ تهيئة تلاوة ${reciter.nameArabic}"
+            statusMessage = "جارٍ تهيئة تلاوة ${reciter.nameArabic}",
+            hifzLoop = hifzConfig
         )
 
         val cachedAudioFile = audioDownloadRepository.findCachedAyahFile(
@@ -259,7 +292,14 @@ class QuranAudioController(
 
             current.status == AudioPlaybackStatus.LOADING && current.surahId == surah.id -> Unit
 
-            else -> playAyah(surah, currentAyah, reciter)
+            else -> {
+                val targetAyah = if (hifzConfig.enabled) {
+                    hifzConfig.startAyah.coerceIn(1, surah.ayahCount)
+                } else {
+                    currentAyah
+                }
+                playAyah(surah, targetAyah, reciter)
+            }
         }
     }
 
@@ -274,12 +314,14 @@ class QuranAudioController(
         releasePlayer()
 
         if (resetIdle) {
+            hifzConfig = hifzConfig.copy(currentRepeatIndex = 1)
             _state.value = _state.value.copy(
                 status = AudioPlaybackStatus.IDLE,
                 progressFraction = 0f,
                 durationMs = 0,
                 positionMs = 0,
-                statusMessage = null
+                statusMessage = null,
+                hifzLoop = hifzConfig
             )
         }
     }
@@ -323,6 +365,19 @@ class QuranAudioController(
         }
     }
 
+    private fun nextHifzStep(surah: Surah, currentAyah: Int): Int? {
+        if (!hifzConfig.enabled) return null
+        val start = hifzConfig.startAyah.coerceIn(1, surah.ayahCount)
+        val end = hifzConfig.endAyah.coerceIn(start, surah.ayahCount)
+        return if (hifzConfig.currentRepeatIndex < hifzConfig.repeatPerAyah) {
+            hifzConfig = hifzConfig.copy(currentRepeatIndex = hifzConfig.currentRepeatIndex + 1)
+            currentAyah.coerceIn(start, end)
+        } else {
+            hifzConfig = hifzConfig.copy(currentRepeatIndex = 1)
+            if (currentAyah in start until end) currentAyah + 1 else start
+        }
+    }
+
     private fun handleAyahCompleted(
         surah: Surah,
         currentAyah: Int,
@@ -330,6 +385,11 @@ class QuranAudioController(
         completedGeneration: Long
     ) {
         if (completedGeneration != playbackGeneration) return
+        val hifzNext = nextHifzStep(surah, currentAyah)
+        if (hifzNext != null) {
+            playAyah(surah, hifzNext, reciter, resetHifzRepeat = false)
+            return
+        }
         when (currentRepeatMode) {
             RecitationRepeatMode.REPEAT_AYAH -> playAyah(surah, currentAyah, reciter)
             RecitationRepeatMode.REPEAT_SURAH -> {

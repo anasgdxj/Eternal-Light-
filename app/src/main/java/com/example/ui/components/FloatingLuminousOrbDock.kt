@@ -225,7 +225,7 @@ fun FloatingLuminousOrbDock(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "عَوَالِمُ السَّكِينَة",
+                                text = "عَوَالِمُ نُورِ الأَبَد",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = noorColors.goldPrimary,
                                 fontWeight = FontWeight.Bold
@@ -233,7 +233,7 @@ fun FloatingLuminousOrbDock(
                             IconButton(
                                 onClick = { expanded = false },
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .minimumInteractiveComponentSize()
                                     .testTag("close_portal_orb_menu")
                             ) {
                                 Icon(

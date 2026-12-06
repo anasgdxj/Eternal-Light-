@@ -152,6 +152,11 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action != ACTION_STOP_OVERLAY && !Settings.canDrawOverlays(this)) {
+            hideAndStopService()
+            return START_NOT_STICKY
+        }
+
         when (intent?.action) {
             ACTION_STOP_OVERLAY -> {
                 hideAndStopService()

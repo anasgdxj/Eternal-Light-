@@ -97,6 +97,7 @@ enum class SanctuaryIntentRoute(
 ) {
     QURAN("quran", "قراءة وتدبر", "القرآن الكريم والتفسير والتلاوة", Icons.AutoMirrored.Rounded.MenuBook),
     DHIKR("dhikr", "أذكار وورد", "مسبحة النور والذكر الهادئ", Icons.Rounded.RadioButtonChecked),
+    ADHKAR("adhkar", "أذكار الصباح والمساء", "الأذكار المأثورة للقراءة اليومية", Icons.Rounded.AutoAwesome),
     FLOATING_ATHKAR("floating_athkar", "الجزيرة العائمة", "٣٠ نمطاً للأذكار العائمة فوق التطبيقات", Icons.Rounded.Layers),
     PRAYER("prayer", "مواقيت وقبلة", "أوقات الصلاة والعد التنازلي والقبلة", Icons.Rounded.Explore),
     KNOWLEDGE("knowledge", "علم ومعرفة", "الأحاديث الموثقة والآداب النبوية", Icons.Rounded.AutoAwesome),

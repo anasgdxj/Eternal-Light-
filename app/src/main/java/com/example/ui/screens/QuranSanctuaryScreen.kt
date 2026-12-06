@@ -81,6 +81,7 @@ import com.example.domain.engine.AmbientSoundState
 import com.example.domain.model.AudioPlaybackStatus
 import com.example.domain.model.Ayah
 import com.example.domain.model.RecitationState
+import com.example.domain.model.QuranAudioDownloadState
 import com.example.domain.model.Reciter
 import com.example.domain.model.Surah
 import com.example.ui.components.AmbientSoundControlPill
@@ -113,6 +114,7 @@ fun QuranSanctuaryScreen(
     favoriteReciterIds: Set<String>,
     playbackSpeed: Float,
     recitationState: RecitationState,
+    quranAudioDownloadState: QuranAudioDownloadState,
     lightingMode: NoorLightingMode,
     ambientSoundState: AmbientSoundState,
     onCycleLightingMode: () -> Unit,
@@ -129,7 +131,11 @@ fun QuranSanctuaryScreen(
     onPlayPreviousAyah: (Surah) -> Unit,
     onSeekRecitation: (Float) -> Unit,
     onPlayOrToggleAyah: (Surah, Int) -> Unit,
-    onStopRecitation: () -> Unit
+    onStopRecitation: () -> Unit,
+    onRefreshQuranAudioDownload: (Surah, Reciter) -> Unit,
+    onDownloadQuranSurahAudio: (Surah, Reciter) -> Unit,
+    onCancelQuranSurahAudioDownload: (Surah, Reciter) -> Unit,
+    onDeleteQuranSurahAudio: (Surah, Reciter) -> Unit
 ) {
     if (surahs.isEmpty()) {
         Box(
@@ -165,6 +171,9 @@ fun QuranSanctuaryScreen(
     var showReciterSheet by remember { mutableStateOf(false) }
 
     if (activeSurah != null) {
+        LaunchedEffect(activeSurah.id, activeReciter.id) {
+            onRefreshQuranAudioDownload(activeSurah, activeReciter)
+        }
         BackHandler { onCloseSurah() }
         SurahReaderView(
             surah = activeSurah,
@@ -173,6 +182,7 @@ fun QuranSanctuaryScreen(
             favoriteReciterIds = favoriteReciterIds,
             playbackSpeed = playbackSpeed,
             recitationState = recitationState,
+            quranAudioDownloadState = quranAudioDownloadState,
             isTafsirLoading = isTafsirLoading,
             tafsirLoadError = tafsirLoadError,
             onRetryTafsir = onRetryTafsir,
@@ -190,7 +200,10 @@ fun QuranSanctuaryScreen(
             onPlayPreviousAyah = { onPlayPreviousAyah(activeSurah) },
             onSeekRecitation = onSeekRecitation,
             onPlayOrToggleAyah = onPlayOrToggleAyah,
-            onStopRecitation = onStopRecitation
+            onStopRecitation = onStopRecitation,
+            onDownloadSurahAudio = { onDownloadQuranSurahAudio(activeSurah, activeReciter) },
+            onCancelSurahAudioDownload = { onCancelQuranSurahAudioDownload(activeSurah, activeReciter) },
+            onDeleteSurahAudio = { onDeleteQuranSurahAudio(activeSurah, activeReciter) }
         )
     } else {
         SurahIndexView(
@@ -481,6 +494,7 @@ private fun SurahReaderView(
     favoriteReciterIds: Set<String>,
     playbackSpeed: Float,
     recitationState: RecitationState,
+    quranAudioDownloadState: QuranAudioDownloadState,
     isTafsirLoading: Boolean,
     tafsirLoadError: String?,
     onRetryTafsir: () -> Unit,
@@ -498,7 +512,10 @@ private fun SurahReaderView(
     onPlayPreviousAyah: () -> Unit,
     onSeekRecitation: (Float) -> Unit,
     onPlayOrToggleAyah: (Surah, Int) -> Unit,
-    onStopRecitation: () -> Unit
+    onStopRecitation: () -> Unit,
+    onDownloadSurahAudio: () -> Unit,
+    onCancelSurahAudioDownload: () -> Unit,
+    onDeleteSurahAudio: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
     val context = LocalContext.current
@@ -836,6 +853,10 @@ private fun SurahReaderView(
                 onCycleRepeatMode = onCycleRepeatMode,
                 onStop = onStopRecitation,
                 onOpenReciterPicker = onOpenReciterPicker,
+                audioDownloadState = quranAudioDownloadState,
+                onDownloadSurahAudio = onDownloadSurahAudio,
+                onCancelSurahAudioDownload = onCancelSurahAudioDownload,
+                onDeleteSurahAudio = onDeleteSurahAudio,
                 modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 92.dp)
             )
         }

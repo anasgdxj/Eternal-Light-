@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import com.example.domain.model.AudioPlaybackStatus
 import com.example.domain.model.RecitationRepeatMode
 import com.example.domain.model.RecitationState
+import com.example.data.local.QuranAudioDownloadRepository
 import com.example.domain.model.Reciter
 import com.example.domain.model.Surah
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,7 @@ class QuranAudioController(
     private val context: Context,
     private val scope: CoroutineScope
 ) {
+    private val audioDownloadRepository = QuranAudioDownloadRepository(context)
     private var mediaPlayer: MediaPlayer? = null
     private var progressJob: Job? = null
     private var playbackGeneration: Long = 0L
@@ -75,10 +77,15 @@ class QuranAudioController(
             statusMessage = "جارٍ تهيئة تلاوة ${reciter.nameArabic}"
         )
 
-        if (!isNetworkAvailable()) {
+        val cachedAudioFile = audioDownloadRepository.findCachedAyahFile(
+            reciter = reciter,
+            surahId = surah.id,
+            ayahNumber = clampedAyah
+        )
+        if (cachedAudioFile == null && !isNetworkAvailable()) {
             failPlayback(
                 requestGeneration,
-                "لا يتوفر اتصال إنترنت صالح لتشغيل التلاوة. يمكنك إعادة المحاولة عند عودة الاتصال."
+                "لا توجد نسخة محفوظة لهذه الآية ولا يتوفر اتصال إنترنت. نزّل السورة مسبقاً للاستماع دون اتصال."
             )
             return
         }
@@ -146,7 +153,11 @@ class QuranAudioController(
         }
 
         try {
-            player.setDataSource(reciter.ayahAudioUrl(surah.id, clampedAyah))
+            if (cachedAudioFile != null) {
+                player.setDataSource(cachedAudioFile.absolutePath)
+            } else {
+                player.setDataSource(reciter.ayahAudioUrl(surah.id, clampedAyah))
+            }
             player.prepareAsync()
         } catch (_: Exception) {
             failPlayback(

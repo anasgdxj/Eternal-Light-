@@ -13,6 +13,7 @@ import com.example.data.local.NoorDatabase
 import com.example.data.local.PreferencesManager
 import com.example.data.local.QuranEncTafsirRepository
 import com.example.data.local.QuranTextRepository
+import com.example.data.local.QuranAudioDownloadRepository
 import com.example.data.local.UserPreferencesState
 import com.example.data.local.DailyWirdCompletionEntity
 import com.example.domain.engine.AmbientSoundEngine
@@ -31,6 +32,7 @@ import com.example.domain.model.PrayerKey
 import com.example.domain.model.PrayerReminderOffset
 import com.example.domain.model.PrayerSchedule
 import com.example.domain.model.RecitationState
+import com.example.domain.model.QuranAudioDownloadState
 import com.example.domain.model.Reciter
 import com.example.domain.model.ReflectionMood
 import com.example.domain.model.ReminderKind
@@ -45,6 +47,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,6 +73,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private var tafsirLoadJob: Job? = null
     private var tafsirLoadGeneration: Long = 0L
 
+    private val quranAudioDownloadRepository = QuranAudioDownloadRepository(application)
     private val audioController = QuranAudioController(application, viewModelScope)
     private val ambientSoundEngine = AmbientSoundEngine(viewModelScope)
     private val compassManager = CompassSensorManager(application)
@@ -90,6 +94,12 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, OverlayCustomizationSettings())
 
     val recitationState: StateFlow<RecitationState> = audioController.state
+
+    private val _quranAudioDownloadState = MutableStateFlow(QuranAudioDownloadState())
+    val quranAudioDownloadState: StateFlow<QuranAudioDownloadState> =
+        _quranAudioDownloadState.asStateFlow()
+    private var quranAudioDownloadJob: Job? = null
+    private var quranAudioDownloadStateGeneration: Long = 0L
     val ambientSoundState: StateFlow<AmbientSoundState> = ambientSoundEngine.state
 
     val compassAzimuth: StateFlow<Float?> = compassManager.azimuthDegrees
@@ -430,6 +440,136 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         audioController.stop()
     }
 
+    fun refreshQuranAudioDownload(surah: Surah, reciter: Reciter) {
+        if (quranAudioDownloadJob?.isActive == true) return
+        val generation = ++quranAudioDownloadStateGeneration
+        _quranAudioDownloadState.value = QuranAudioDownloadState(
+            reciterId = reciter.id,
+            surahId = surah.id,
+            totalAyahs = surah.ayahCount
+        )
+
+        viewModelScope.launch {
+            try {
+                val progress = quranAudioDownloadRepository.getSurahProgress(reciter, surah)
+                if (generation == quranAudioDownloadStateGeneration &&
+                    quranAudioDownloadJob?.isActive != true
+                ) {
+                    _quranAudioDownloadState.value = progress.toUiState(reciter, surah)
+                }
+            } catch (exception: Exception) {
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = QuranAudioDownloadState(
+                        reciterId = reciter.id,
+                        surahId = surah.id,
+                        totalAyahs = surah.ayahCount,
+                        errorMessage = exception.message
+                            ?: "تعذر قراءة حالة ملفات التلاوة المحفوظة."
+                    )
+                }
+            }
+        }
+    }
+
+    fun downloadQuranSurahAudio(surah: Surah, reciter: Reciter) {
+        if (quranAudioDownloadJob?.isActive == true) return
+        val generation = ++quranAudioDownloadStateGeneration
+
+        _quranAudioDownloadState.value = QuranAudioDownloadState(
+            reciterId = reciter.id,
+            surahId = surah.id,
+            totalAyahs = surah.ayahCount,
+            isDownloading = true
+        )
+
+        quranAudioDownloadJob = viewModelScope.launch {
+            try {
+                val progress = quranAudioDownloadRepository.downloadSurah(
+                    reciter = reciter,
+                    surah = surah,
+                    onProgress = { currentProgress ->
+                        if (generation == quranAudioDownloadStateGeneration) {
+                            _quranAudioDownloadState.value =
+                                currentProgress.toUiState(reciter, surah, isDownloading = true)
+                        }
+                    }
+                )
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = progress.toUiState(reciter, surah)
+                }
+            } catch (cancelled: CancellationException) {
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
+                        isDownloading = false,
+                        errorMessage = "تم إيقاف التنزيل؛ الآيات المكتملة محفوظة ويمكن استكمال الباقي لاحقاً."
+                    )
+                }
+                throw cancelled
+            } catch (exception: Exception) {
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
+                        isDownloading = false,
+                        errorMessage = exception.message
+                            ?: "تعذر إكمال تنزيل التلاوة. تحقق من الاتصال ثم أعد المحاولة."
+                    )
+                }
+            } finally {
+                quranAudioDownloadJob = null
+            }
+        }
+    }
+
+    fun cancelQuranSurahAudioDownload(surah: Surah, reciter: Reciter) {
+        val activeJob = quranAudioDownloadJob
+        if (activeJob == null) {
+            refreshQuranAudioDownload(surah, reciter)
+            return
+        }
+
+        activeJob.cancel()
+        viewModelScope.launch {
+            activeJob.join()
+            refreshQuranAudioDownload(surah, reciter)
+        }
+    }
+
+    fun deleteQuranSurahAudio(surah: Surah, reciter: Reciter) {
+        if (quranAudioDownloadJob?.isActive == true) return
+        val generation = ++quranAudioDownloadStateGeneration
+        viewModelScope.launch {
+            try {
+                quranAudioDownloadRepository.deleteSurah(reciter, surah.id)
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = QuranAudioDownloadState(
+                        reciterId = reciter.id,
+                        surahId = surah.id,
+                        totalAyahs = surah.ayahCount
+                    )
+                }
+            } catch (exception: Exception) {
+                if (generation == quranAudioDownloadStateGeneration) {
+                    _quranAudioDownloadState.value = quranAudioDownloadState.value.copy(
+                        errorMessage = exception.message ?: "تعذر حذف ملفات التلاوة."
+                    )
+                }
+            }
+        }
+    }
+
+    private fun com.example.data.local.QuranAudioDownloadProgress.toUiState(
+        reciter: Reciter,
+        surah: Surah,
+        isDownloading: Boolean = false
+    ): QuranAudioDownloadState = QuranAudioDownloadState(
+        reciterId = reciter.id,
+        surahId = surah.id,
+        downloadedAyahs = downloadedAyahs,
+        totalAyahs = totalAyahs,
+        downloadedBytes = downloadedBytes,
+        isDownloading = isDownloading,
+        errorMessage = null
+    )
+
     /**
      * The app does not provide background media playback. Stop both local audio engines as
      * soon as its Activity leaves the foreground, even if Android retains this ViewModel.
@@ -760,6 +900,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        quranAudioDownloadJob?.cancel()
         audioController.release()
         ambientSoundEngine.release()
         compassManager.stop()

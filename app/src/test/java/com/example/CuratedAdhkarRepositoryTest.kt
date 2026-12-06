@@ -53,4 +53,43 @@ class CuratedAdhkarRepositoryTest {
         assertTrue(categories.contains(DhikrCategory.EVENING))
         assertTrue(categories.contains(DhikrCategory.ISTIGHFAR))
     }
+
+    @Test
+    fun `floating island rotates only short single line adhkar`() {
+        val presets = CuratedIslamicRepository.floatingOverlayDhikrPresets
+
+        assertTrue("Floating island should have a useful variety of short adhkar", presets.size >= 18)
+        assertTrue(
+            presets.all {
+                it.textArabic.length <= CuratedIslamicRepository.FLOATING_OVERLAY_MAX_TEXT_CHARACTERS &&
+                    '\n' !in it.textArabic &&
+                    '\r' !in it.textArabic
+            }
+        )
+        assertFalse(presets.any { it.id == "sayyid_al_istighfar" })
+        assertFalse(presets.any { it.id == "asbahna_wa_asbahal_mulku" })
+        assertFalse(presets.any { it.id == "amsayna_wa_amsal_mulku" })
+        assertFalse(presets.any { it.id == "three_quls_morning_evening" })
+        assertTrue(presets.any { it.category == DhikrCategory.TASBIH })
+        assertTrue(presets.any { it.category == DhikrCategory.MORNING_EVENING })
+        assertTrue(presets.any { it.category == DhikrCategory.EVENING })
+        assertTrue(presets.any { it.category == DhikrCategory.ISTIGHFAR })
+        assertTrue(presets.any { it.category == DhikrCategory.DUA })
+        assertEquals(presets.size, presets.map { it.id }.distinct().size)
+    }
+
+    @Test
+    fun `new short supplications retain their hadith references and occasions`() {
+        val presets = CuratedIslamicRepository.dhikrPresets.associateBy { it.id }
+
+        assertEquals("سنن أبي داود (١٥٢٢)؛ صحيح الألباني", presets["allahumma_ainni_ala_dhikrika"]?.sourceArabic)
+        assertTrue(presets["allahumma_ainni_ala_dhikrika"]?.virtueArabic?.contains("دبر كل صلاة") == true)
+        assertEquals("صحيح مسلم (٢٧٢١)", presets["allahumma_inni_asaluka_alhuda"]?.sourceArabic)
+        assertEquals("جامع الترمذي (٣٥٠٥)؛ صحيح", presets["dua_dhun_nun"]?.sourceArabic)
+        assertEquals("سنن أبي داود (١٥١٦)؛ صحيح الألباني", presets["rabbi_ighfir_li_wa_tub_alayya"]?.sourceArabic)
+        assertTrue(presets["allahumma_ainni_ala_dhikrika"]?.category == DhikrCategory.DUA)
+        assertTrue(presets["allahumma_inni_asaluka_alhuda"]?.category == DhikrCategory.DUA)
+        assertTrue(presets["dua_dhun_nun"]?.category == DhikrCategory.DUA)
+    }
+
 }

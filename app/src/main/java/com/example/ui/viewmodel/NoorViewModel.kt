@@ -248,7 +248,8 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         }
         val activeState = recitationState.value
         if (activeState.status == com.example.domain.model.AudioPlaybackStatus.PLAYING ||
-            activeState.status == com.example.domain.model.AudioPlaybackStatus.OFFLINE_FALLBACK
+            activeState.status == com.example.domain.model.AudioPlaybackStatus.PAUSED ||
+            activeState.status == com.example.domain.model.AudioPlaybackStatus.ERROR
         ) {
             val surah = _quranSurahs.value.firstOrNull { it.id == activeState.surahId } ?: return
             audioController.playAyah(surah, activeState.ayahNumber, reciter)

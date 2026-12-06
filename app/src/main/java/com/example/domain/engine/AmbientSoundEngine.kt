@@ -158,7 +158,7 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
 
             var track: AudioTrack? = null
             try {
-                track = AudioTrack.Builder()
+                val createdTrack = AudioTrack.Builder()
                     .setAudioAttributes(
                         AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -175,13 +175,14 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
                     .setBufferSizeInBytes(minBuf)
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .build()
+                track = createdTrack
                 if (!isActive || generation != streamGeneration) {
-                    runCatching { track.release() }
+                    runCatching { createdTrack.release() }
                     track = null
                     return@launch
                 }
-                activeStreamTrack = track
-                track.play()
+                activeStreamTrack = createdTrack
+                createdTrack.play()
 
                 val chunkSamples = minBuf / 2
                 val pcm = ShortArray(chunkSamples)
@@ -246,7 +247,7 @@ class AmbientSoundEngine(private val scope: CoroutineScope) {
                         val scaled = (rawSample * gainEnvelope * 0.28f * Short.MAX_VALUE).toInt()
                         pcm[i] = scaled.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
                     }
-                    val writeResult = track.write(pcm, 0, pcm.size)
+                    val writeResult = createdTrack.write(pcm, 0, pcm.size)
                     if (writeResult < 0) break
                 }
             } catch (_: Throwable) {

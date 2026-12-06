@@ -18,6 +18,7 @@ import com.example.domain.model.PrayerReminderOffset
 import com.example.domain.model.ReminderKind
 import com.example.domain.model.ReminderSettingsState
 import com.example.ui.theme.NoorLightingMode
+import com.example.ui.theme.NoorUiFont
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -26,6 +27,7 @@ private val Context.noorDataStore: DataStore<Preferences> by preferencesDataStor
 
 data class UserPreferencesState(
     val lightingMode: NoorLightingMode = NoorLightingMode.SACRED_NIGHT,
+    val uiFontId: String = NoorUiFont.defaultFont.id,
     val selectedCityId: String = "makkah",
     val gpsLatitude: Double? = null,
     val gpsLongitude: Double? = null,
@@ -54,6 +56,7 @@ class PreferencesManager(private val context: Context) {
 
     private object Keys {
         val LIGHTING_MODE = stringPreferencesKey("lighting_mode")
+        val UI_FONT_ID = stringPreferencesKey("ui_font_id")
         val SELECTED_CITY_ID = stringPreferencesKey("selected_city_id")
         val GPS_LAT = doublePreferencesKey("gps_lat")
         val GPS_LON = doublePreferencesKey("gps_lon")
@@ -124,6 +127,7 @@ class PreferencesManager(private val context: Context) {
 
         UserPreferencesState(
             lightingMode = mode,
+            uiFontId = NoorUiFont.fromId(prefs[Keys.UI_FONT_ID]).id,
             selectedCityId = prefs[Keys.SELECTED_CITY_ID] ?: "makkah",
             gpsLatitude = prefs[Keys.GPS_LAT],
             gpsLongitude = prefs[Keys.GPS_LON],
@@ -151,6 +155,11 @@ class PreferencesManager(private val context: Context) {
 
     suspend fun setLightingMode(mode: NoorLightingMode) {
         context.noorDataStore.edit { it[Keys.LIGHTING_MODE] = mode.name }
+    }
+
+    suspend fun setUiFontId(fontId: String) {
+        val safeFontId = NoorUiFont.fromId(fontId).id
+        context.noorDataStore.edit { it[Keys.UI_FONT_ID] = safeFontId }
     }
 
     suspend fun selectCity(cityId: String) {

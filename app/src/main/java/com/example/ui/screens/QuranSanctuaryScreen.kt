@@ -290,7 +290,7 @@ private fun SurahIndexView(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
+            item(key = QuranLazyItemKeys.indexHeader) {
                 ArabicSectionHeader(
                     title = "المُصْحَفُ وَالتَّدَبُّر",
                     subtitle = "المصحف الشريف كاملاً، تلاوة خاشعة، وحفظ موضع القراءة",
@@ -304,7 +304,7 @@ private fun SurahIndexView(
                 )
             }
 
-            item {
+            item(key = QuranLazyItemKeys.indexSource) {
                 TextButton(
                     onClick = {
                         runCatching {
@@ -322,7 +322,7 @@ private fun SurahIndexView(
                 }
             }
 
-            item {
+            item(key = QuranLazyItemKeys.indexPlayer) {
                 val targetAyah = when {
                     recitationState.status != AudioPlaybackStatus.IDLE &&
                         recitationState.surahId == playerSurah.id -> recitationState.ayahNumber
@@ -342,7 +342,7 @@ private fun SurahIndexView(
                 )
             }
 
-            item {
+            item(key = QuranLazyItemKeys.indexResume) {
                 SanctuaryCard(
                     highlighted = true,
                     onClick = { onOpenSurah(lastSurah.id) },
@@ -382,7 +382,7 @@ private fun SurahIndexView(
                 }
             }
 
-            item {
+            item(key = QuranLazyItemKeys.indexSearch) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchChange,
@@ -406,7 +406,7 @@ private fun SurahIndexView(
                 )
             }
 
-            items(filteredSurahs, key = { it.id }) { surah ->
+            items(filteredSurahs, key = { QuranLazyItemKeys.surah(it.id) }) { surah ->
                 SanctuaryCard(
                     onClick = { onOpenSurah(surah.id) },
                     modifier = Modifier
@@ -444,7 +444,7 @@ private fun SurahIndexView(
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(104.dp)) }
+            item(key = QuranLazyItemKeys.indexBottomSpacer) { Spacer(modifier = Modifier.height(104.dp)) }
         }
     }
 }
@@ -650,7 +650,7 @@ private fun SurahReaderView(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Quick Audio Launch & Favorite Reciters Bar
-                item {
+                item(key = QuranLazyItemKeys.readerAudioControls) {
                     SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -711,7 +711,7 @@ private fun SurahReaderView(
                         if (favoriteReciters.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(10.dp))
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(favoriteReciters, key = { it.id }) { fav ->
+                                items(favoriteReciters, key = { QuranLazyItemKeys.favoriteReciter(it.id) }) { fav ->
                                     val selected = fav.id == activeReciter.id
                                     FilterChip(
                                         selected = selected,
@@ -743,7 +743,7 @@ private fun SurahReaderView(
                 }
 
                 if (surah.ayahs.isEmpty()) {
-                    item {
+                    item(key = QuranLazyItemKeys.readerEmptyAyahMessage) {
                         Text(
                             text = "تعذر عرض آيات هذه السورة حالياً. أغلق المصحف ثم افتحه مجدداً.",
                             modifier = Modifier
@@ -757,7 +757,7 @@ private fun SurahReaderView(
                 }
 
                 if (surah.hasBismillah) {
-                    item {
+                    item(key = QuranLazyItemKeys.readerBismillah) {
                         SanctuaryCard(
                             modifier = Modifier.fillMaxWidth(),
                             highlighted = true
@@ -773,7 +773,7 @@ private fun SurahReaderView(
                     }
                 }
 
-                items(surah.ayahs, key = { it.numberInSurah }) { ayah ->
+                items(surah.ayahs, key = { QuranLazyItemKeys.ayah(surah.id, it.numberInSurah) }) { ayah ->
                     val isPlayingThis = recitationState.surahId == surah.id &&
                         recitationState.ayahNumber == ayah.numberInSurah &&
                         recitationState.status != AudioPlaybackStatus.IDLE
@@ -855,7 +855,7 @@ private fun SurahReaderView(
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(16.dp)) }
+                item(key = QuranLazyItemKeys.readerBottomSpacer) { Spacer(modifier = Modifier.height(16.dp)) }
             }
 
             // Always-visible Interactive Media Player Dock (positioned cleanly above floating portal orb)
@@ -1022,7 +1022,7 @@ private fun ReciterSelectionSheet(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 20.dp)
             ) {
-                items(sortedReciters, key = { it.id }) { reciter ->
+                items(sortedReciters, key = { QuranLazyItemKeys.reciter(it.id) }) { reciter ->
                     val isSelected = reciter.id == activeReciterId
                     val isFavorite = favoriteReciterIds.contains(reciter.id)
                     SanctuaryCard(

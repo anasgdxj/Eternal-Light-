@@ -166,6 +166,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         onToggleAmbientMute = viewModel::toggleAmbientMute,
                         onCycleAmbientSoundscape = viewModel::cycleAmbientSoundscape,
                         prayerSchedule = prayerSchedule,
+                        surahs = quranSurahs,
                         lastReadSurahId = prefs.lastReadSurahId,
                         lastReadAyahNumber = prefs.lastReadAyahNumber,
                         completedWirdCount = completedWirdIds.size,

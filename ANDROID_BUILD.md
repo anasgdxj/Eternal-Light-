@@ -73,7 +73,7 @@ Never paste a keystore or its passwords into issues, pull requests, source files
 
 ## GitHub Actions
 
-The workflow at `.github/workflows/android-ci.yml` runs unit tests and builds a debug APK on pushes, pull requests, or manual dispatch. Download the artifact named `noor-al-abad-debug-apk` from the completed workflow run.
+The workflow at `.github/workflows/android-ci.yml` runs unit tests and builds a debug APK on pushes, pull requests, or manual dispatch. Download the artifact named `noor-al-abad-debug-apk` from the completed workflow run. It also builds a release-variant smoke APK using a randomly generated, one-run CI-only signing key and verifies its signature. That temporary release APK/key is not uploaded or used for distribution; only the debug APK artifact is published by this workflow.
 
 A successful debug build does not mean that release signing, Play policy compliance, runtime behavior, or the religious content audit has passed.
 

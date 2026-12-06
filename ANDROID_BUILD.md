@@ -57,6 +57,20 @@ Then run:
 
 The current Gradle release signing configuration uses alias `upload`. Do not lose the key: future APK updates must be signed with the same key.
 
+### Protected GitHub Actions release build
+
+The workflow `.github/workflows/android-release.yml` is manual-only. It never uses a debug key as a release key and fails closed when signing secrets are missing.
+
+1. Keep the original upload keystore if this package has ever been distributed. Do not generate a replacement key for an app that must update installations signed by the original key.
+2. Encode the keystore file as one Base64 line. On Linux: `base64 -w 0 noor-upload-key.jks`. On macOS: `base64 < noor-upload-key.jks | tr -d '\\n'`.
+3. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `NOOR_KEYSTORE_BASE64`: the one-line Base64 keystore content
+   - `NOOR_STORE_PASSWORD`: the keystore password
+   - `NOOR_KEY_PASSWORD`: the password for alias `upload`
+4. Open **Actions → Android Release → Run workflow**. The workflow runs unit tests, builds `assembleRelease`, verifies the APK signature with `apksigner`, and uploads `noor-al-abad-release-apk`.
+
+Never paste a keystore or its passwords into issues, pull requests, source files or chat. Keep an encrypted offline backup of the exact keystore used for the first public release.
+
 ## GitHub Actions
 
 The workflow at `.github/workflows/android-ci.yml` runs unit tests and builds a debug APK on pushes, pull requests, or manual dispatch. Download the artifact named `noor-al-abad-debug-apk` from the completed workflow run.

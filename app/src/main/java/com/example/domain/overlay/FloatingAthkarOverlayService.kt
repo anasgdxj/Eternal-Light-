@@ -70,7 +70,7 @@ import kotlin.math.roundToInt
 private data class OverlayServiceState(
     val visible: Boolean = false,
     val style: AthkarOverlayStyle = AthkarOverlayStylesCatalog.byId(1),
-    val dhikr: DhikrPreset = CuratedIslamicRepository.dhikrPresets.first(),
+    val dhikr: DhikrPreset = CuratedIslamicRepository.floatingOverlayDhikrPresets.first(),
     val opacity: Float = 0.92f,
     val fontSizeSp: Float = 15f,
     val autoDismissSeconds: Int = 6,
@@ -286,7 +286,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
             val settings = prefsManager.overlaySettingsFlow.first()
             val styleId = explicitStyleId ?: settings.selectedStyleId
             val style = AthkarOverlayStylesCatalog.byId(styleId)
-            val presets = CuratedIslamicRepository.dhikrPresets
+            val presets = CuratedIslamicRepository.floatingOverlayDhikrPresets
             val nextDhikr = presets[dhikrCursor % presets.size]
             dhikrCursor++
 

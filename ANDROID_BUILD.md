@@ -102,10 +102,10 @@ The app requests approximate location at runtime. The overlay feature requires t
 
 ## Before public release
 
-1. Import and validate a complete Quran dataset with explicit source/license attribution.
-2. Validate all adhkar, hadith references, grades, and tafsir content with trusted references.
-3. Implement robust audio state handling, downloads/cache, retry and offline UX.
-4. Verify location permission handling, timezone/DST behavior and prayer calculation methods.
+1. Perform a final visual comparison of the bundled Quran against an authoritative printed Mushaf, including Basmala placement, verse boundaries and Uthmani script rendering on physical devices.
+2. Validate all adhkar, hadith references and grades with trusted references; keep every source attribution visible.
+3. Add optional offline download/retention management for EveryAyah recitations and test background audio lifecycle.
+4. Verify location permission handling, timezone/DST behavior, high-latitude prayer calculation behavior and compass calibration.
 5. Test reminder delivery under Doze, reboot, permission denial and battery restrictions.
-6. Run unit, instrumentation and physical-device tests on multiple screen sizes.
-7. Configure a protected release signing secret and verify the APK signature.
+6. Run unit, instrumentation and physical-device tests on multiple Android versions and screen sizes.
+7. Configure a protected release signing secret, verify the APK signature and test update installation with the same signing key.

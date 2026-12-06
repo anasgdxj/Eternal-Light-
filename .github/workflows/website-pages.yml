@@ -43,7 +43,7 @@ jobs:
           node-version: 22
 
       - name: Check JavaScript syntax
-        run: node --check website/script.js
+        run: node --check website/script.js && node --check website/tv/tv.js
 
       - name: Validate HTML, local links, SVG and CSS
         shell: bash
@@ -110,6 +110,58 @@ jobs:
 
           ET.parse(svg_path)
           print("Website validation passed: HTML anchors/assets, RTL metadata, CSS braces and SVG.")
+          PY
+
+
+      - name: Validate Smart TV page and Quran source data
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          tv = Path("website/tv")
+          required = [
+              tv / "index.html",
+              tv / "tv.css",
+              tv / "tv.js",
+              tv / "manifest.webmanifest",
+              tv / "service-worker.js",
+              tv / "data" / "quran-uthmani.txt",
+              tv / "data" / "quran-metadata.xml",
+              tv / "data" / "TANZIL_NOTICE.txt",
+          ]
+          missing = [str(path) for path in required if not path.is_file()]
+          if missing:
+              raise SystemExit(f"Missing Smart TV files: {missing}")
+
+          page = (tv / "index.html").read_text(encoding="utf-8")
+          for marker in ('lang="ar"', 'dir="rtl"', 'id="quran-view"', 'id="adhkar-view"', 'id="recitation-audio"', 'id="recitation-play"', 'manifest.webmanifest'):
+              if marker not in page:
+                  raise SystemExit(f"Smart TV page is missing {marker}")
+
+          quran_lines = [
+              line for line in (tv / "data" / "quran-uthmani.txt").read_text(encoding="utf-8").splitlines()
+              if line and not line.startswith("#") and line.count("|") >= 2
+          ]
+          if len(quran_lines) != 6236:
+              raise SystemExit(f"Expected 6236 Quran ayah records, found {len(quran_lines)}")
+
+          root = ET.parse(tv / "data" / "quran-metadata.xml").getroot()
+          suras = root.findall("./suras/sura")
+          if len(suras) != 114:
+              raise SystemExit(f"Expected 114 surahs, found {len(suras)}")
+
+          player = (tv / "tv.js").read_text(encoding="utf-8")
+          for recitation_marker in ("everyayah.com/data/", "playCurrentAyah", "recitation-audio"):
+              if recitation_marker not in player:
+                  raise SystemExit(f"TV Quran player is missing {recitation_marker}")
+
+          notice = (tv / "data" / "TANZIL_NOTICE.txt").read_text(encoding="utf-8")
+          if "Tanzil" not in notice or "Creative Commons Attribution 3.0" not in notice or "https://tanzil.net" not in notice:
+              raise SystemExit("Tanzil attribution and license notice must accompany the Quran text.")
+
+          print("Smart TV page, Quran records, 114 surahs and Tanzil attribution validated.")
           PY
 
       - name: Check whitespace errors

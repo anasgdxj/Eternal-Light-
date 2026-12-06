@@ -226,6 +226,18 @@ object CuratedIslamicRepository {
         )
     )
 
+    fun dhikrPresetsForCategory(category: DhikrCategory?): List<DhikrPreset> {
+        if (category == null) return dhikrPresets
+
+        val includeSharedMorningEvening = category == DhikrCategory.MORNING ||
+            category == DhikrCategory.EVENING
+
+        return dhikrPresets.filter { preset ->
+            preset.category == category ||
+                (includeSharedMorningEvening && preset.category == DhikrCategory.MORNING_EVENING)
+        }
+    }
+
     val knowledgeEntries: List<KnowledgeEntry> = listOf(
         KnowledgeEntry(
             id = "h_niyyah",

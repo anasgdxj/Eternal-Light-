@@ -107,11 +107,7 @@ fun DhikrSphereScreen(
     val scope = rememberCoroutineScope()
     var selectedCategory by remember { mutableStateOf<DhikrCategory?>(null) }
     val visiblePresets = remember(selectedCategory) {
-        selectedCategory?.let { category ->
-            CuratedIslamicRepository.dhikrPresets.filter { preset ->
-                preset.category == category || preset.category == DhikrCategory.MORNING_EVENING
-            }
-        } ?: CuratedIslamicRepository.dhikrPresets
+        CuratedIslamicRepository.dhikrPresetsForCategory(selectedCategory)
     }
 
     val activePreset = remember(selectedDhikrId) {

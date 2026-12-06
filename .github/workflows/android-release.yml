@@ -103,9 +103,9 @@ jobs:
           gradle = Path("app/build.gradle.kts").read_text(encoding="utf-8")
           badging = Path("/tmp/noor-apk-badging.txt").read_text(encoding="utf-8")
           expected = {
-              "name": re.search(r'applicationId\\s*=\\s*"([^"]+)"', gradle),
-              "versionCode": re.search(r'versionCode\\s*=\\s*(\\d+)', gradle),
-              "versionName": re.search(r'versionName\\s*=\\s*"([^"]+)"', gradle),
+              "name": re.search(r'applicationId\s*=\s*"([^"]+)"', gradle),
+              "versionCode": re.search(r'versionCode\s*=\s*(\\d+)', gradle),
+              "versionName": re.search(r'versionName\s*=\s*"([^"]+)"', gradle),
           }
           package_line = next((line for line in badging.splitlines() if line.startswith("package:")), "")
           if not package_line:

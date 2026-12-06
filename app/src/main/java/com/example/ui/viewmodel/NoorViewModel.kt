@@ -188,6 +188,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
             _quranLoadError.value = null
             try {
                 _quranSurahs.value = QuranTextRepository(getApplication()).loadSurahs()
+                _selectedSurahId.value?.let(::loadTafsirForSurah)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

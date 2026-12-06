@@ -642,7 +642,10 @@ private fun SurahReaderView(
             // Verses List with Audio Quick Strip
             LazyColumn(
                 state = listState,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .testTag("quran_ayah_list"),
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -739,6 +742,20 @@ private fun SurahReaderView(
                     }
                 }
 
+                if (surah.ayahs.isEmpty()) {
+                    item {
+                        Text(
+                            text = "تعذر عرض آيات هذه السورة حالياً. أغلق المصحف ثم افتحه مجدداً.",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("quran_empty_ayahs"),
+                            textAlign = TextAlign.Center,
+                            color = noorColors.textSecondary,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+
                 if (surah.hasBismillah) {
                     item {
                         SanctuaryCard(
@@ -777,7 +794,9 @@ private fun SurahReaderView(
                             style = quranVerseTextStyle(quranFontSizeSp),
                             color = textColor,
                             textAlign = TextAlign.Start,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("quran_ayah_text_${surah.id}_${ayah.numberInSurah}")
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(

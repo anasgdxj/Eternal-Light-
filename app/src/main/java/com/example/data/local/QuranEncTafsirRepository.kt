@@ -1,6 +1,5 @@
 package com.example.data.local
 
-import com.example.data.local.QuranTafsirCacheEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -123,6 +122,9 @@ internal object QuranEncTafsirResponseParser {
                 .takeUnless { it == "null" } ?: ""
             val footnotes = item.optString("footnotes", "")
                 .takeUnless { it == "null" } ?: ""
+            require(translation.isNotBlank()) {
+                "QuranEnc returned an empty tafsir text for surah $requestedSurahId ayah $ayahNumber"
+            }
 
             QuranTafsirCacheEntity(
                 surahId = requestedSurahId,

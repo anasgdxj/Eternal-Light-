@@ -2,7 +2,7 @@
   "use strict";
 
   const REPOSITORY = "anasgdxj/Eternal-Light-";
-  const RELEASE_APK_URL = "https://github.com/anasgdxj/Eternal-Light-/releases/download/v1.0-1/app-release.apk";
+  const LATEST_APK_URL = "https://github.com/anasgdxj/Eternal-Light-/releases/latest/download/app-release.apk";
   const RELEASES_API = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -46,17 +46,12 @@
       menuButton.setAttribute("aria-expanded", String(!open));
       mobileNav.hidden = open;
     });
-
     $$("a", mobileNav).forEach(link => link.addEventListener("click", closeMobileMenu));
-
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") closeMobileMenu();
     });
-
     document.addEventListener("click", event => {
-      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuButton.contains(event.target)) {
-        closeMobileMenu();
-      }
+      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuButton.contains(event.target)) closeMobileMenu();
     });
   }
 
@@ -67,15 +62,11 @@
   try {
     const savedTheme = localStorage.getItem("noor-site-theme");
     if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
-  } catch (_) {
-    // The page remains usable when browser storage is unavailable.
-  }
+  } catch (_) {}
 
   const updateThemeMeta = () => {
-    if (!themeMeta) return;
-    themeMeta.setAttribute("content", root.dataset.theme === "dark" ? "#101713" : "#f7f5ef");
+    if (themeMeta) themeMeta.setAttribute("content", root.dataset.theme === "dark" ? "#101713" : "#f7f5ef");
   };
-
   updateThemeMeta();
 
   if (themeButton) {
@@ -85,17 +76,12 @@
       themeButton.setAttribute("aria-label", nextTheme === "dark" ? "تفعيل المظهر الفاتح" : "تفعيل المظهر الداكن");
       themeButton.setAttribute("aria-pressed", String(nextTheme === "dark"));
       updateThemeMeta();
-      try {
-        localStorage.setItem("noor-site-theme", nextTheme);
-      } catch (_) {
-        // Theme switching still works for the current page session.
-      }
+      try { localStorage.setItem("noor-site-theme", nextTheme); } catch (_) {}
     });
   }
 
   const revealElements = $$("[data-reveal]");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   if ("IntersectionObserver" in window && !reduceMotion) {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -104,88 +90,65 @@
         observer.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
-
     revealElements.forEach(element => observer.observe(element));
   } else {
     revealElements.forEach(element => element.classList.add("is-visible"));
   }
 
-  const setDownloadLinks = (url, label, detail, status) => {
-    $$("[data-download-link]").forEach(link => {
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-    });
-
-    $$("[data-download-label]").forEach(node => {
-      node.textContent = label;
-    });
-
-    const headerLabel = $(".header-download span:first-child");
-    if (headerLabel) headerLabel.textContent = "تنزيل التطبيق";
-
+  const setReleaseInfo = (detail, status) => {
     const detailNode = $("#download-detail");
-    if (detailNode) detailNode.textContent = detail;
-
     const statusNode = $("#build-status");
+    if (detailNode) detailNode.textContent = detail;
     if (statusNode) statusNode.textContent = status;
   };
 
+  // Stable GitHub endpoint: always resolves to the APK attached to the latest
+  // published release. It remains functional even if the releases API is down.
+  $$("[data-download-link]").forEach(link => {
+    link.href = LATEST_APK_URL;
+    link.removeAttribute("target");
+    link.removeAttribute("rel");
+  });
+  setReleaseInfo("تنزيل مباشر لأحدث إصدار Android منشور على GitHub.", "أحدث إصدار منشور");
+
   const formatArabicDate = value => {
     if (!value) return "";
-    try {
-      return new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(value));
-    } catch (_) {
-      return "";
-    }
+    try { return new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(value)); }
+    catch (_) { return ""; }
   };
 
-  // Keep a known working APK link immediately available; update it only after
-  // GitHub confirms a newer published release containing an APK asset.
-  setDownloadLinks(
-    RELEASE_APK_URL,
-    "تنزيل APK مباشرة",
-    "الإصدار المنشور v1.0-1 · تنزيل مباشر من GitHub Releases.",
-    "إصدار منشور"
-  );
-
   async function loadLatestRelease() {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 7000);
     try {
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 5000);
-      let response;
-
-      try {
-        response = await fetch(RELEASES_API, {
-          headers: { Accept: "application/vnd.github+json" },
-          signal: controller.signal
-        });
-      } finally {
-        window.clearTimeout(timeoutId);
-      }
-
-      if (!response.ok) return;
+      const response = await fetch(RELEASES_API, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store",
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`GitHub Releases API returned ${response.status}`);
 
       const release = await response.json();
-      const assets = Array.isArray(release.assets) ? release.assets : [];
-      const apk = assets.find(asset =>
-        typeof asset.name === "string" &&
-        asset.name.toLowerCase().endsWith(".apk") &&
-        typeof asset.browser_download_url === "string"
-      );
+      const apk = Array.isArray(release.assets)
+        ? release.assets.find(asset => asset.name === "app-release.apk" && asset.state === "uploaded")
+        : null;
 
-      if (!apk) return;
+      if (!apk) {
+        setReleaseInfo("رابط التنزيل جاهز، ويجري التحقق من ملف APK للإصدار المنشور.", "بانتظار ملف APK");
+        return;
+      }
 
       const version = release.tag_name || release.name || "الأحدث";
       const date = formatArabicDate(release.published_at);
-      setDownloadLinks(
-        apk.browser_download_url,
-        "تنزيل APK مباشرة",
-        `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · ملف APK من الإصدار الرسمي.`,
+      setReleaseInfo(
+        `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · تنزيل مباشر لملف APK الرسمي.`,
         "أحدث إصدار منشور"
       );
     } catch (_) {
-      // Keep the verified release URL above if the API is unavailable.
+      // Do not replace the working latest/download endpoint when metadata fails.
+      setReleaseInfo("تنزيل مباشر لأحدث إصدار منشور على GitHub.", "رابط التنزيل المباشر");
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   }
 

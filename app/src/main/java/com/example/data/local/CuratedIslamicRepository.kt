@@ -35,9 +35,9 @@ object CuratedIslamicRepository {
         DhikrPreset(
             id = "subhanallah",
             textArabic = "سُبْحَانَ اللَّهِ",
-            virtueArabic = "تنزيه الله عن كل نقص، وتُكتب بها ألف حسنة أو يُحطّ ألف خطيئة لمن سبّح مائة تسبيحة.",
-            sourceArabic = "رواه مسلم (٢٦٩٨)",
-            defaultTarget = 33,
+            virtueArabic = "تُكتب بها ألف حسنة عند قولها مائة مرة.",
+            sourceArabic = "صحيح مسلم (٢٦٩٨)",
+            defaultTarget = 100,
             category = DhikrCategory.TASBIH
         ),
         DhikrPreset(
@@ -51,8 +51,8 @@ object CuratedIslamicRepository {
         DhikrPreset(
             id = "allahuakbar",
             textArabic = "اللَّهُ أَكْبَرُ",
-            virtueArabic = "تعظيم الخالق فوق كل همٍّ وشأن دنيوي.",
-            sourceArabic = "متفق عليه في التسبيح دبر الصلوات",
+            virtueArabic = "من أذكار دبر الصلاة ثلاثاً وثلاثين مع التسبيح والتحميد.",
+            sourceArabic = "صحيح مسلم (٥٩٧)",
             defaultTarget = 33,
             category = DhikrCategory.TASBIH
         ),
@@ -66,7 +66,7 @@ object CuratedIslamicRepository {
         ),
         DhikrPreset(
             id = "subhanallah_wabihamdihi",
-            textArabic = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+            textArabic = "سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
             virtueArabic = "كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن.",
             sourceArabic = "متفق عليه: البخاري (٦٤٠٦) ومسلم (٢٦٩٤)",
             defaultTarget = 33,
@@ -74,9 +74,9 @@ object CuratedIslamicRepository {
         ),
         DhikrPreset(
             id = "istighfar",
-            textArabic = "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
-            virtueArabic = "طهارة للقلب ومفتاح للفرج والسكينة.",
-            sourceArabic = "ثابت في هدي النبي ﷺ في الاستغفار (البخاري ٦٣٠٧)",
+            textArabic = "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+            virtueArabic = "ورد عنه ﷺ أنه يستغفر الله ويتوب إليه أكثر من سبعين مرة في اليوم.",
+            sourceArabic = "صحيح البخاري (٦٣٠٧)",
             defaultTarget = 100,
             category = DhikrCategory.ISTIGHFAR
         ),
@@ -146,17 +146,17 @@ object CuratedIslamicRepository {
         ),
         DhikrPreset(
             id = "allahumma_inni_asaluka_alafiyah",
-            textArabic = "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
-            virtueArabic = "دعاء جامع للعفو والعافية.",
-            sourceArabic = "سنن أبي داود (٥٠٧٤) وابن ماجه (٣٨٧١)",
+            textArabic = "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+            virtueArabic = "كان النبي ﷺ لا يدع هذا الدعاء حين يصبح وحين يمسي.",
+            sourceArabic = "سنن أبي داود (٥٠٧٤)؛ صحيح الألباني",
             defaultTarget = 1,
             category = DhikrCategory.MORNING_EVENING
         ),
         DhikrPreset(
             id = "audhu_bikalimatillah",
             textArabic = "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
-            virtueArabic = "يقال في المساء ثلاث مرات.",
-            sourceArabic = "أحمد والنسائي في عمل اليوم والليلة والترمذي؛ وردت ثلاثاً في المساء",
+            virtueArabic = "تعوّذٌ من شر ما خلق، ويقال عند المساء.",
+            sourceArabic = "صحيح مسلم (٢٧٠٩)؛ ثلاثاً في صحيح ابن حبان (١٠٢٢)",
             defaultTarget = 3,
             category = DhikrCategory.EVENING
         ),
@@ -219,8 +219,8 @@ object CuratedIslamicRepository {
         DhikrPreset(
             id = "tahlil",
             textArabic = "لَا إِلَهَ إِلَّا اللَّهُ",
-            virtueArabic = "كلمة التوحيد.",
-            sourceArabic = "صحيح البخاري (٦٤٠٤) وصحيح مسلم (٢٦٩٣)",
+            virtueArabic = "أفضل الذكر.",
+            sourceArabic = "جامع الترمذي (٣٣٨٣)؛ حسن",
             defaultTarget = 100,
             category = DhikrCategory.TASBIH
         ),
@@ -235,8 +235,8 @@ object CuratedIslamicRepository {
         DhikrPreset(
             id = "subhanallah_wa_alhamdulillah",
             textArabic = "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ",
-            virtueArabic = "من أحب الكلام إلى الله.",
-            sourceArabic = "صحيح مسلم (٢٦٩٥)",
+            virtueArabic = "يملآن ما بين السماوات والأرض.",
+            sourceArabic = "صحيح مسلم (٢٢٣)",
             defaultTarget = 33,
             category = DhikrCategory.TASBIH
         ),
@@ -297,7 +297,8 @@ object CuratedIslamicRepository {
      * dedicated reading screens and are never rotated through the floating island.
      */
     val floatingOverlayDhikrPresets: List<DhikrPreset> = dhikrPresets.filter { preset ->
-        preset.textArabic.length <= FLOATING_OVERLAY_MAX_TEXT_CHARACTERS &&
+        preset.id != "hasbunallah" &&
+            preset.textArabic.length <= FLOATING_OVERLAY_MAX_TEXT_CHARACTERS &&
             '\n' !in preset.textArabic &&
             '\r' !in preset.textArabic
     }

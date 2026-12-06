@@ -82,10 +82,18 @@ The app requests approximate location at runtime. The overlay feature requires t
 - `QuranTextRepository` loads the assets off the main thread and rejects incomplete or out-of-order data unless the 114-surah / 6,236-ayah checks pass.
 - The asset text itself must not be modified, normalized, stripped of diacritics or rewritten. The in-app Quran source link points to https://tanzil.net.
 
+## Tafsir source and redistribution terms
+
+- Edition: Arabic At-Tafsir Al-Muyassar, key `arabic_moyassar`, verified version `V1.0.1` dated `09/11/2026`.
+- Publisher: King Fahd Complex for the Printing of the Holy Quran in Madinah.
+- Digital source/API: QuranEnc.com. API pattern: `https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{surah_number}`.
+- The source permits download and republication subject to its published conditions: do not modify/add/delete content; clearly attribute publisher and QuranEnc.com; show the version; preserve edition metadata; report observations; update to newer editions; and do not place inappropriate ads with the tafsir.
+- `app/src/main/assets/QURANENC_NOTICE.txt` preserves the source notice and the conditions used by this integration.
+
 ## Current known product limitations
 
 - The full Tanzil Uthmani Quran text is now bundled locally: 114 surahs and 6,236 ayahs. The original text asset is retained verbatim with its attribution notice; do not normalize or edit its Arabic text.
-- A complete tafsir is not bundled. The UI must not label paraphrases or missing explanations as "التفسير الميسر"; add only a separately licensed, clearly attributed tafsir edition after validation.
+- Tafsir al-Muyassar is fetched per surah from the official QuranEnc API under the publisher's published redistribution conditions. The verified source edition is V1.0.1 (09/11/2026), published by the King Fahd Complex. Full surah responses are checked for verse count and order before being cached in Room; downloaded surahs remain available offline. Source text and footnotes are stored without paraphrasing.
 - Quran recitation uses remote EveryAyah MP3 URLs; there is no verified offline recitation cache yet. When the network or stream fails, the player now reports an error and offers retry rather than simulating playback progress.
 - Prayer times are calculated locally; they are not fetched from a prayer-times API.
 - Qibla uses a local bearing calculation and device compass sensors; compass calibration and device sensor behavior must be tested on physical devices.

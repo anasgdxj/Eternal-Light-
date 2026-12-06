@@ -37,7 +37,7 @@ enum class AudioPlaybackStatus(val labelArabic: String) {
     LOADING("جارٍ تهيئة التلاوة..."),
     PLAYING("يتلو الآن"),
     PAUSED("متوقف مؤقتاً"),
-    OFFLINE_FALLBACK("وضع القراءة الهادئة (بدون اتصال صوتي)")
+    ERROR("تعذر تشغيل التلاوة")
 }
 
 enum class RecitationRepeatMode(val labelArabic: String) {

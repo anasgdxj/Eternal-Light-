@@ -8,7 +8,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.charset.StandardCharsets
-import java.util.concurrent.TimeUnit
 
 class QuranEncTafsirRepository(
     private val dao: QuranTafsirDao
@@ -42,7 +41,7 @@ class QuranEncTafsirRepository(
             requestMethod = "GET"
             connectTimeout = CONNECT_TIMEOUT_MILLIS
             readTimeout = READ_TIMEOUT_MILLIS
-            useCaches = true
+            useCaches = false
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/json")
             setRequestProperty("User-Agent", "NoorAlAbad-Android/1.0")

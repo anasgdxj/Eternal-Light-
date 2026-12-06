@@ -14,6 +14,10 @@ class CuratedAdhkarRepositoryTest {
         val presets = CuratedIslamicRepository.dhikrPresets
 
         assertTrue("The collection should contain more than twenty curated adhkar", presets.size > 20)
+        assertTrue("Morning and evening sections should each contain a useful reading list", CuratedIslamicRepository.dhikrPresetsForCategory(DhikrCategory.MORNING).size >= 12)
+        assertTrue(CuratedIslamicRepository.dhikrPresetsForCategory(DhikrCategory.EVENING).size >= 12)
+        assertTrue(presets.any { it.id == "three_quls_morning_evening" && it.defaultTarget == 3 })
+        assertTrue(presets.any { it.id == "allahumma_afini_fi_badani" && it.sourceArabic.contains("٥٠٩٠") })
         assertTrue(presets.any { it.category == DhikrCategory.MORNING })
         assertTrue(presets.any { it.category == DhikrCategory.EVENING })
         assertTrue(presets.any { it.id == "sayyid_al_istighfar" && it.sourceArabic.contains("٦٣٠٦") })

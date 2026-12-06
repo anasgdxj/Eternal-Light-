@@ -48,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.local.CuratedIslamicRepository
 import com.example.domain.engine.AmbientSoundState
 import com.example.domain.model.DhikrPreset
+import com.example.domain.model.DhikrCategory
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.ArabicSectionHeader
 import com.example.ui.components.LuminousPillBadge
@@ -103,6 +105,14 @@ fun DhikrSphereScreen(
     val noorColors = LocalNoorColors.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    var selectedCategory by remember { mutableStateOf<DhikrCategory?>(null) }
+    val visiblePresets = remember(selectedCategory) {
+        selectedCategory?.let { category ->
+            CuratedIslamicRepository.dhikrPresets.filter { preset ->
+                preset.category == category || (category == DhikrCategory.MORNING_EVENING && preset.category in listOf(DhikrCategory.MORNING, DhikrCategory.EVENING))
+            }
+        } ?: CuratedIslamicRepository.dhikrPresets
+    }
 
     val activePreset = remember(selectedDhikrId) {
         CuratedIslamicRepository.dhikrPresets.firstOrNull { it.id == selectedDhikrId }
@@ -381,10 +391,33 @@ fun DhikrSphereScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(vertical = 2.dp)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = selectedCategory == null,
+                            onClick = { selectedCategory = null },
+                            label = { Text("الكل") }
+                        )
+                    }
+                    items(
+                        listOf(DhikrCategory.MORNING, DhikrCategory.EVENING, DhikrCategory.TASBIH, DhikrCategory.ISTIGHFAR),
+                        key = { it.name }
+                    ) { category ->
+                        FilterChip(
+                            selected = selectedCategory == category,
+                            onClick = { selectedCategory = category },
+                            label = { Text(category.titleArabic) }
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(vertical = 2.dp)
                 ) {
-                    items(CuratedIslamicRepository.dhikrPresets, key = { it.id }) { preset ->
+                    items(visiblePresets, key = { it.id }) { preset ->
                         val isSelected = preset.id == activePreset.id
                         SanctuaryCard(
                             highlighted = isSelected,

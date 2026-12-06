@@ -213,7 +213,7 @@ class QuranAudioDownloadRepository(context: Context) {
         const val BUFFER_SIZE = 64 * 1024
         const val MINIMUM_MP3_BYTES = 1_024L
         const val MAX_AYAH_BYTES = 32L * 1024L * 1024L
-        const val MINIMUM_FREE_SPACE_BYTES = 50L * 1024L * 1024L
+        const val MINIMUM_FREE_SPACE_BYTES = 128L * 1024L * 1024L
         const val MAX_SURAH_BYTES = 512L * 1024L * 1024L
     }
 }

@@ -11,6 +11,7 @@ import com.example.data.local.JournalEntryEntity
 import com.example.data.local.KnowledgeBookmarkEntity
 import com.example.data.local.NoorDatabase
 import com.example.data.local.PreferencesManager
+import com.example.data.local.QuranEncTafsirRepository
 import com.example.data.local.QuranTextRepository
 import com.example.data.local.UserPreferencesState
 import com.example.data.local.DailyWirdCompletionEntity
@@ -35,6 +36,7 @@ import com.example.domain.model.ReflectionMood
 import com.example.domain.model.ReminderKind
 import com.example.domain.model.ReminderSettingsState
 import com.example.domain.model.Surah
+import kotlinx.coroutines.Job
 import com.example.domain.notifications.NoorNotificationHelper
 import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
@@ -58,6 +60,9 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val journalDao = database.journalDao()
     private val wirdDao = database.wirdDao()
     private val bookmarkDao = database.bookmarkDao()
+    private val quranTafsirDao = database.quranTafsirDao()
+    private val quranTafsirRepository = QuranEncTafsirRepository(quranTafsirDao)
+    private var tafsirLoadJob: Job? = null
 
     private val audioController = QuranAudioController(application, viewModelScope)
     private val ambientSoundEngine = AmbientSoundEngine(viewModelScope)
@@ -152,6 +157,12 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val _quranLoadError = MutableStateFlow<String?>(null)
     val quranLoadError: StateFlow<String?> = _quranLoadError.asStateFlow()
 
+    private val _isTafsirLoading = MutableStateFlow(false)
+    val isTafsirLoading: StateFlow<Boolean> = _isTafsirLoading.asStateFlow()
+
+    private val _tafsirLoadError = MutableStateFlow<String?>(null)
+    val tafsirLoadError: StateFlow<String?> = _tafsirLoadError.asStateFlow()
+
     // Knowledge filter state
     private val _knowledgeCategory = MutableStateFlow(KnowledgeCategory.ALL)
     val knowledgeCategory: StateFlow<KnowledgeCategory> = _knowledgeCategory.asStateFlow()
@@ -221,10 +232,94 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             prefsManager.setLastRead(surahId, 1)
         }
+        loadTafsirForSurah(surahId)
     }
 
     fun closeSurahReader() {
         _selectedSurahId.value = null
+        tafsirLoadJob?.cancel()
+        _isTafsirLoading.value = false
+    }
+
+    fun retryTafsir() {
+        _selectedSurahId.value?.let(::loadTafsirForSurah)
+    }
+
+    private fun loadTafsirForSurah(surahId: Int) {
+        val surah = _quranSurahs.value.firstOrNull { it.id == surahId } ?: return
+        tafsirLoadJob?.cancel()
+        tafsirLoadJob = viewModelScope.launch {
+            _isTafsirLoading.value = true
+            _tafsirLoadError.value = null
+            try {
+                val cached = quranTafsirDao.getSurahTafsir(surahId)
+                    .sortedBy { it.ayahNumber }
+                val completeCache = cached.takeIf { rows ->
+                    rows.size == surah.ayahCount &&
+                        rows.map { it.ayahNumber } == (1..surah.ayahCount).toList()
+                }
+
+                if (completeCache != null) {
+                    applyTafsirRows(surahId, completeCache)
+                    if (quranTafsirRepository.isCacheFresh(completeCache, surah.ayahCount)) {
+                        return@launch
+                    }
+                }
+
+                try {
+                    val refreshed = quranTafsirRepository.refreshSurah(
+                        surahId = surahId,
+                        expectedAyahCount = surah.ayahCount
+                    )
+                    applyTafsirRows(surahId, refreshed)
+                    _tafsirLoadError.value = null
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    _tafsirLoadError.value = if (completeCache != null) {
+                        "تعذر تحديث التفسير من QuranEnc حالياً؛ تعرض النسخة المحفوظة على جهازك."
+                    } else {
+                        "تعذر تحميل التفسير. تحقق من اتصال الإنترنت ثم أعد المحاولة."
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _tafsirLoadError.value =
+                    "تعذر قراءة بيانات التفسير المحفوظة. يمكنك إعادة المحاولة."
+            } finally {
+                _isTafsirLoading.value = false
+            }
+        }
+    }
+
+    private fun applyTafsirRows(
+        surahId: Int,
+        rows: List<com.example.data.local.QuranTafsirCacheEntity>
+    ) {
+        val byAyahNumber = rows.associateBy { it.ayahNumber }
+        val source = "${QuranEncTafsirRepository.SOURCE_NAME} — ${QuranEncTafsirRepository.SOURCE_SITE}، الإصدار ${rows.firstOrNull()?.sourceVersion ?: QuranEncTafsirRepository.SOURCE_VERSION}"
+
+        _quranSurahs.value = _quranSurahs.value.map { surah ->
+            if (surah.id != surahId) {
+                surah
+            } else {
+                surah.copy(
+                    ayahs = surah.ayahs.map { ayah ->
+                        val tafsir = byAyahNumber[ayah.numberInSurah]
+                        if (tafsir == null) {
+                            ayah
+                        } else {
+                            ayah.copy(
+                                tafsirText = tafsir.tafsirText,
+                                tafsirFootnotes = tafsir.footnotes,
+                                tafsirSource = source
+                            )
+                        }
+                    }
+                )
+            }
+        }
     }
 
     fun updateQuranSearch(query: String) {

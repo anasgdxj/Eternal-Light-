@@ -136,7 +136,7 @@ jobs:
               raise SystemExit(f"Missing Smart TV files: {missing}")
 
           page = (tv / "index.html").read_text(encoding="utf-8")
-          for marker in ('lang="ar"', 'dir="rtl"', 'id="quran-view"', 'id="adhkar-view"', 'manifest.webmanifest'):
+          for marker in ('lang="ar"', 'dir="rtl"', 'id="quran-view"', 'id="adhkar-view"', 'id="recitation-audio"', 'id="recitation-play"', 'manifest.webmanifest'):
               if marker not in page:
                   raise SystemExit(f"Smart TV page is missing {marker}")
 
@@ -151,6 +151,11 @@ jobs:
           suras = root.findall("./suras/sura")
           if len(suras) != 114:
               raise SystemExit(f"Expected 114 surahs, found {len(suras)}")
+
+          player = (tv / "tv.js").read_text(encoding="utf-8")
+          for recitation_marker in ("everyayah.com/data/", "playCurrentAyah", "recitation-audio"):
+              if recitation_marker not in player:
+                  raise SystemExit(f"TV Quran player is missing {recitation_marker}")
 
           notice = (tv / "data" / "TANZIL_NOTICE.txt").read_text(encoding="utf-8")
           if "Tanzil" not in notice or "Creative Commons Attribution 3.0" not in notice or "https://tanzil.net" not in notice:

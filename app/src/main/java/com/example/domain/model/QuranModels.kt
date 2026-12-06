@@ -5,6 +5,7 @@ data class Ayah(
     val globalNumber: Int,
     val arabicText: String,
     val tafsirText: String? = null,
+    val tafsirFootnotes: String? = null,
     val tafsirSource: String? = null
 )
 

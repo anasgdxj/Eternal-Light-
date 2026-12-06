@@ -38,6 +38,8 @@ import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -66,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.model.AudioPlaybackStatus
 import com.example.domain.model.RecitationRepeatMode
 import com.example.domain.model.RecitationState
+import com.example.domain.model.QuranAudioDownloadState
 import com.example.domain.model.Reciter
 import com.example.domain.model.Surah
 import com.example.ui.theme.LocalNoorColors
@@ -286,6 +289,10 @@ fun QuranInteractiveMediaPlayerDock(
     onCycleRepeatMode: () -> Unit,
     onStop: () -> Unit,
     onOpenReciterPicker: () -> Unit,
+    audioDownloadState: QuranAudioDownloadState,
+    onDownloadSurahAudio: () -> Unit,
+    onCancelSurahAudioDownload: () -> Unit,
+    onDeleteSurahAudio: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
@@ -543,6 +550,82 @@ fun QuranInteractiveMediaPlayerDock(
                             imageVector = Icons.Rounded.Stop,
                             contentDescription = "إيقاف التلاوة",
                             tint = if (isCurrentSurah) noorColors.textPrimary else noorColors.textSecondary.copy(alpha = 0.4f)
+                        )
+                    }
+                }
+
+                val downloadMatchesCurrent = audioDownloadState.surahId == surah.id &&
+                    audioDownloadState.reciterId == activeReciter.id
+                val downloadedAyahs = if (downloadMatchesCurrent) {
+                    audioDownloadState.downloadedAyahs
+                } else {
+                    0
+                }
+                val isDownloadingThisSurah = downloadMatchesCurrent &&
+                    audioDownloadState.isDownloading
+                val isDownloadingAnotherSurah = audioDownloadState.isDownloading &&
+                    !downloadMatchesCurrent
+                val isDownloaded = downloadMatchesCurrent && audioDownloadState.isComplete
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "حفظ التلاوة دون إنترنت",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = noorColors.textPrimary
+                            )
+                            Text(
+                                text = if (isDownloadingAnotherSurah) {
+                                    "هناك تنزيل آخر قيد التنفيذ"
+                                } else {
+                                    "$downloadedAyahs / ${surah.ayahCount} آية محفوظة"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = noorColors.textSecondary
+                            )
+                        }
+                        TextButton(
+                            onClick = when {
+                                isDownloadingThisSurah -> onCancelSurahAudioDownload
+                                isDownloaded -> onDeleteSurahAudio
+                                else -> onDownloadSurahAudio
+                            },
+                            enabled = !isDownloadingAnotherSurah
+                        ) {
+                            Text(
+                                text = when {
+                                    isDownloadingThisSurah -> "إلغاء"
+                                    isDownloaded -> "حذف"
+                                    downloadedAyahs > 0 -> "استكمال التنزيل"
+                                    else -> "تنزيل السورة"
+                                }
+                            )
+                        }
+                    }
+
+                    if (isDownloadingThisSurah || downloadedAyahs > 0) {
+                        LinearProgressIndicator(
+                            progress = if (isDownloadingThisSurah || downloadMatchesCurrent) {
+                                audioDownloadState.progressFraction
+                            } else {
+                                0f
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if (downloadMatchesCurrent && !audioDownloadState.errorMessage.isNullOrBlank()) {
+                        Text(
+                            text = audioDownloadState.errorMessage.orEmpty(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
                 }

@@ -67,7 +67,7 @@ The workflow `.github/workflows/android-release.yml` is manual-only. It never us
    - `NOOR_KEYSTORE_BASE64`: the one-line Base64 keystore content
    - `NOOR_STORE_PASSWORD`: the keystore password
    - `NOOR_KEY_PASSWORD`: the password for alias `upload`
-4. Open **Actions → Android Release → Run workflow**. The workflow runs unit tests, builds `assembleRelease`, verifies the APK signature with `apksigner`, and uploads `noor-al-abad-release-apk`.
+4. After merging this PR into the default `main` branch, open **Actions → Android Release → Run workflow**. The workflow runs unit tests, builds `assembleRelease`, verifies the APK signature with `apksigner`, and uploads `noor-al-abad-release-apk`.
 
 Never paste a keystore or its passwords into issues, pull requests, source files or chat. Keep an encrypted offline backup of the exact keystore used for the first public release.
 

@@ -185,6 +185,30 @@ object CuratedIslamicRepository {
             category = DhikrCategory.MORNING_EVENING
         ),
         DhikrPreset(
+            id = "three_quls_morning_evening",
+            textArabic = "قُلْ هُوَ اللَّهُ أَحَدٌ، اللَّهُ الصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ.\n\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ، مِنْ شَرِّ مَا خَلَقَ، وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ، وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ.\n\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ، مَلِكِ النَّاسِ، إِلَٰهِ النَّاسِ، مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ، الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ، مِنَ الْجِنَّةِ وَالنَّاسِ",
+            virtueArabic = "تُقرأ السور الثلاث ثلاث مرات حين تصبح وحين تمسي.",
+            sourceArabic = "سنن أبي داود (٥٠٨٢)، وجامع الترمذي (٣٥٧٥)؛ حديث حسن صحيح",
+            defaultTarget = 3,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "allahumma_afini_fi_badani",
+            textArabic = "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ",
+            virtueArabic = "دعاء بالعافية في البدن والسمع والبصر، يقال ثلاث مرات صباحاً وثلاث مرات مساءً.",
+            sourceArabic = "سنن أبي داود (٥٠٩٠)؛ إسناده حسن",
+            defaultTarget = 3,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
+            id = "allahumma_ma_asbaha_bi_min_ni mah",
+            textArabic = "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ، أَوْ بِأَحَدٍ مِنْ خَلْقِكَ، فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+            virtueArabic = "من قاله حين يصبح فقد أدى شكر يومه، ويقال في المساء بلفظ: ما أمسى بي.",
+            sourceArabic = "سنن أبي داود (٥٠٧٣)",
+            defaultTarget = 1,
+            category = DhikrCategory.MORNING_EVENING
+        ),
+        DhikrPreset(
             id = "tahlil",
             textArabic = "لَا إِلَهَ إِلَّا اللَّهُ",
             virtueArabic = "كلمة التوحيد.",

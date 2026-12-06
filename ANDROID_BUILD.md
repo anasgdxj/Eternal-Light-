@@ -6,7 +6,7 @@ This repository is a native Android application built with Kotlin, Jetpack Compo
 
 ## Requirements
 
-- JDK 17
+- JDK 21 (required by Robolectric when running Android SDK 36 unit tests)
 - Android SDK Platform 36 (the Android Gradle Plugin is configured for API 36.1)
 - Android SDK Build Tools installed by Android Studio or the CI runner
 - Internet access for the first Gradle dependency download

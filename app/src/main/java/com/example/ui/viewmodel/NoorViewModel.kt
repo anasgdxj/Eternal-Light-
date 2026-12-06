@@ -20,6 +20,7 @@ import com.example.domain.engine.AmbientSoundEngine
 import com.example.domain.engine.AmbientSoundState
 import com.example.domain.engine.AmbientSoundscape
 import com.example.domain.engine.CompassSensorManager
+import com.example.domain.engine.LocationFixPolicy
 import com.example.domain.engine.PrayerTimeCalculator
 import com.example.domain.engine.QuranAudioController
 import com.example.domain.model.CityLocation
@@ -43,6 +44,8 @@ import com.example.domain.notifications.NoorNotificationHelper
 import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
 import com.example.ui.theme.NoorLightingMode
+import com.google.android.gms.location.CurrentLocationRequest
+import com.google.android.gms.location.Granularity
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -197,6 +200,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     // Location permission status message
     private val _locationFeedback = MutableStateFlow<String?>(null)
     val locationFeedback: StateFlow<String?> = _locationFeedback.asStateFlow()
+    private var locationRequestCancellation: CancellationTokenSource? = null
 
     init {
         viewModelScope.launch {
@@ -248,6 +252,10 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setLightingMode(mode: NoorLightingMode) {
         viewModelScope.launch { prefsManager.setLightingMode(mode) }
+    }
+
+    fun selectUiFont(fontId: String) {
+        viewModelScope.launch { prefsManager.setUiFontId(fontId) }
     }
 
     // ---- Quran Actions ----
@@ -685,59 +693,105 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun fetchCoarseLocation() {
         val app = getApplication<Application>()
         val client = LocationServices.getFusedLocationProviderClient(app)
-        _locationFeedback.value = "جارٍ تحديد موقعك لتحديث المواقيت والقبلة..."
 
-        fun acceptLocation(location: Location?) {
-            if (location == null ||
-                location.latitude !in -90.0..90.0 ||
-                location.longitude !in -180.0..180.0
-            ) {
-                _locationFeedback.value =
-                    "تعذر الحصول على موقع حديث؛ يمكنك اختيار المدينة يدوياً."
+        locationRequestCancellation?.cancel()
+        val cancellation = CancellationTokenSource()
+        locationRequestCancellation = cancellation
+        _locationFeedback.value = "جارٍ طلب قراءة حديثة لموقعك لتحديث المواقيت والقبلة..."
+
+        fun finishRequest() {
+            if (locationRequestCancellation === cancellation) {
+                locationRequestCancellation = null
+            }
+            cancellation.cancel()
+        }
+
+        fun showNoFreshLocation() {
+            _locationFeedback.value =
+                "لم تصل قراءة حديثة من الجهاز. فعّل خدمات الموقع ثم أعد المحاولة، أو اختر المدينة يدوياً."
+            finishRequest()
+        }
+
+        fun acceptLocation(location: Location?, maxAgeMillis: Long) {
+            val now = System.currentTimeMillis()
+            val acceptable = location != null && LocationFixPolicy.isAcceptable(
+                latitude = location.latitude,
+                longitude = location.longitude,
+                fixTimeMillis = location.time,
+                nowMillis = now,
+                maxAgeMillis = maxAgeMillis
+            )
+
+            if (!acceptable || location == null) {
+                showNoFreshLocation()
                 return
             }
 
             viewModelScope.launch {
-                prefsManager.setGpsLocation(location.latitude, location.longitude)
-                rescheduleRemindersInternal()
-                _locationFeedback.value =
-                    "تم تحديث المواقيت واتجاه القبلة حسب موقعك الجغرافي."
+                try {
+                    prefsManager.setGpsLocation(location.latitude, location.longitude)
+                    rescheduleRemindersInternal()
+                    _locationFeedback.value =
+                        "تم تحديد موقع حديث وتحديث المواقيت واتجاه القبلة."
+                } catch (_: Exception) {
+                    _locationFeedback.value =
+                        "وصل الموقع، لكن تعذر حفظه. أعد المحاولة أو اختر المدينة يدوياً."
+                } finally {
+                    finishRequest()
+                }
             }
         }
 
-        fun useLastKnownLocation() {
+        fun useRecentCachedLocation() {
             try {
                 client.lastLocation
-                    .addOnSuccessListener { lastLocation -> acceptLocation(lastLocation) }
+                    .addOnSuccessListener { lastLocation ->
+                        acceptLocation(
+                            location = lastLocation,
+                            maxAgeMillis = LocationFixPolicy.MAX_CACHED_LOCATION_AGE_MILLIS
+                        )
+                    }
                     .addOnFailureListener {
-                        _locationFeedback.value =
-                            "تعذر الوصول للموقع؛ يُعتمد التوقيت حسب المدينة المختارة."
+                        showNoFreshLocation()
                     }
             } catch (_: SecurityException) {
-                _locationFeedback.value = "تم رفض إذن الموقع؛ اختر المدينة يدوياً."
+                _locationFeedback.value =
+                    "إذن الموقع غير متاح. اسمح بالموقع التقريبي من إعدادات التطبيق أو اختر المدينة يدوياً."
+                finishRequest()
             }
         }
 
         try {
-            val cancellation = CancellationTokenSource()
-            client.getCurrentLocation(
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-                cancellation.token
-            ).addOnSuccessListener { currentLocation ->
-                if (currentLocation != null) acceptLocation(currentLocation)
-                else useLastKnownLocation()
-            }.addOnFailureListener {
-                useLastKnownLocation()
-            }.addOnCompleteListener {
-                cancellation.cancel()
-            }
+            val request = CurrentLocationRequest.Builder()
+                .setPriority(Priority.PRIORITY_HIGH_ACCURACY)
+                .setGranularity(Granularity.GRANULARITY_PERMISSION_LEVEL)
+                .setMaxUpdateAgeMillis(0L)
+                .setDurationMillis(25_000L)
+                .build()
+
+            client.getCurrentLocation(request, cancellation.token)
+                .addOnSuccessListener { currentLocation ->
+                    if (currentLocation != null) {
+                        acceptLocation(currentLocation, maxAgeMillis = 60_000L)
+                    } else {
+                        useRecentCachedLocation()
+                    }
+                }
+                .addOnFailureListener {
+                    useRecentCachedLocation()
+                }
         } catch (_: SecurityException) {
-            _locationFeedback.value = "تم رفض إذن الموقع؛ اختر المدينة يدوياً."
+            _locationFeedback.value =
+                "إذن الموقع غير متاح. اسمح بالموقع التقريبي من إعدادات التطبيق أو اختر المدينة يدوياً."
+            finishRequest()
+        } catch (_: IllegalStateException) {
+            showNoFreshLocation()
         }
     }
 
     fun setLocationDeniedFeedback() {
-        _locationFeedback.value = "تم الإبقاء على الاختيار اليدوي للمدينة لحساب المواقيت والقبلة"
+        _locationFeedback.value =
+            "لم يتم منح إذن الموقع. يمكنك تفعيل الموقع التقريبي من إعدادات التطبيق أو اختيار المدينة يدوياً."
     }
 
     // ---- Scheduled Reminder Actions ----

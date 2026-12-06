@@ -646,7 +646,7 @@ private fun SurahReaderView(
                     .fillMaxWidth()
                     .weight(1f)
                     .testTag("quran_ayah_list"),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
+                contentPadding = PaddingValues(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 300.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Quick Audio Launch & Favorite Reciters Bar

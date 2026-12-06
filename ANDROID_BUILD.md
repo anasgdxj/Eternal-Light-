@@ -86,7 +86,7 @@ The app requests approximate location at runtime. The overlay feature requires t
 
 - The full Tanzil Uthmani Quran text is now bundled locally: 114 surahs and 6,236 ayahs. The original text asset is retained verbatim with its attribution notice; do not normalize or edit its Arabic text.
 - A complete tafsir is not bundled. The UI must not label paraphrases or missing explanations as "التفسير الميسر"; add only a separately licensed, clearly attributed tafsir edition after validation.
-- Quran recitation uses remote EveryAyah MP3 URLs; there is no verified offline recitation cache yet.
+- Quran recitation uses remote EveryAyah MP3 URLs; there is no verified offline recitation cache yet. When the network or stream fails, the player now reports an error and offers retry rather than simulating playback progress.
 - Prayer times are calculated locally; they are not fetched from a prayer-times API.
 - Qibla uses a local bearing calculation and device compass sensors; compass calibration and device sensor behavior must be tested on physical devices.
 - Reminder scheduling uses `setAndAllowWhileIdle`, which is inexact. Exact-time reminders require a separate design, permission/policy review and fallback behavior.

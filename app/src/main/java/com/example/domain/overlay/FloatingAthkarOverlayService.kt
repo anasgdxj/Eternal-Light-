@@ -540,6 +540,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
 
     private fun hideAndStopService() {
         autoDismissJob?.cancel()
+        repeatJob?.cancel()
         uiState.update { it.copy(visible = false) }
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()

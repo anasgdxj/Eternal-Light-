@@ -66,8 +66,8 @@ class CuratedAdhkarRepositoryTest {
                     .filterNot { it.isWhitespace() }
                 visibleText.codePointCount(0, visibleText.length) <=
                     CuratedIslamicRepository.FLOATING_OVERLAY_MAX_VISIBLE_CHARACTERS &&
-                    '\\n' !in preset.textArabic &&
-                    '\\r' !in preset.textArabic
+                    '\n' !in preset.textArabic &&
+                    '\r' !in preset.textArabic
             }
         )
         assertFalse(presets.any { it.id == "sayyid_al_istighfar" })

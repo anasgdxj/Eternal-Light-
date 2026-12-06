@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: noor-android-release
@@ -83,7 +83,36 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
 
-      - name: Upload signed release APK
+      - name: Read Android version
+        id: app_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import re
+          from pathlib import Path
+
+          source = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          version_code = re.search(r'versionCode\\s*=\\s*(\\d+)', source)
+          version_name = re.search(r'versionName\\s*=\\s*"([^"]+)"', source)
+          if not version_code or not version_name:
+              raise SystemExit("Could not determine Android versionCode/versionName.")
+          print(f"code={version_code.group(1)}")
+          print(f"name={version_name.group(1)}")
+          PY
+
+      - name: Publish permanent GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.app_version.outputs.name }}-${{ steps.app_version.outputs.code }}
+          name: نُور الأَبَد ${{ steps.app_version.outputs.name }} (${{ steps.app_version.outputs.code }})
+          generate_release_notes: true
+          make_latest: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload signed release APK as CI artifact
         uses: actions/upload-artifact@v4
         with:
           name: noor-al-abad-release-apk

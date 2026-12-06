@@ -11,6 +11,7 @@ import com.example.data.local.JournalEntryEntity
 import com.example.data.local.KnowledgeBookmarkEntity
 import com.example.data.local.NoorDatabase
 import com.example.data.local.PreferencesManager
+import com.example.data.local.QuranTextRepository
 import com.example.data.local.UserPreferencesState
 import com.example.data.local.DailyWirdCompletionEntity
 import com.example.domain.engine.AmbientSoundEngine
@@ -39,6 +40,7 @@ import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
 import com.example.ui.theme.NoorLightingMode
 import com.google.android.gms.location.LocationServices
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -141,6 +143,15 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val _quranSearchQuery = MutableStateFlow("")
     val quranSearchQuery: StateFlow<String> = _quranSearchQuery.asStateFlow()
 
+    private val _quranSurahs = MutableStateFlow<List<Surah>>(emptyList())
+    val quranSurahs: StateFlow<List<Surah>> = _quranSurahs.asStateFlow()
+
+    private val _isQuranLoading = MutableStateFlow(true)
+    val isQuranLoading: StateFlow<Boolean> = _isQuranLoading.asStateFlow()
+
+    private val _quranLoadError = MutableStateFlow<String?>(null)
+    val quranLoadError: StateFlow<String?> = _quranLoadError.asStateFlow()
+
     // Knowledge filter state
     private val _knowledgeCategory = MutableStateFlow(KnowledgeCategory.ALL)
     val knowledgeCategory: StateFlow<KnowledgeCategory> = _knowledgeCategory.asStateFlow()
@@ -159,6 +170,19 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             preferences.collect { prefs ->
                 audioController.setPlaybackSpeed(prefs.quranPlaybackSpeed)
+            }
+        }
+        viewModelScope.launch {
+            _isQuranLoading.value = true
+            _quranLoadError.value = null
+            try {
+                _quranSurahs.value = QuranTextRepository(getApplication()).loadSurahs()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _quranLoadError.value = "تعذر تحميل بيانات المصحف المحلي. تحقق من ملفات بيانات القرآن داخل التطبيق."
+            } finally {
+                _isQuranLoading.value = false
             }
         }
         viewModelScope.launch {
@@ -226,7 +250,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         if (activeState.status == com.example.domain.model.AudioPlaybackStatus.PLAYING ||
             activeState.status == com.example.domain.model.AudioPlaybackStatus.OFFLINE_FALLBACK
         ) {
-            val surah = CuratedQuranData.surahs.firstOrNull { it.id == activeState.surahId } ?: return
+            val surah = _quranSurahs.value.firstOrNull { it.id == activeState.surahId } ?: return
             audioController.playAyah(surah, activeState.ayahNumber, reciter)
         }
     }

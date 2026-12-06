@@ -128,6 +128,9 @@ class QuranContentRepository(context: Context) {
             require(surahNumber == surahIndex + 1) { "Unexpected Surah order" }
 
             val expectedAyahCount = sourceSurah.getInt("numberOfAyahs")
+            require(expectedAyahCount in 1..286) {
+                "Invalid Ayah count for Surah $surahNumber"
+            }
             val sourceAyahs = sourceSurah.getJSONArray("ayahs")
             require(sourceAyahs.length() == expectedAyahCount) {
                 "Incomplete Ayah list for Surah $surahNumber"
@@ -140,13 +143,21 @@ class QuranContentRepository(context: Context) {
                 require(globalNumber == expectedGlobalNumber) {
                     "Quran Ayah sequence is incomplete or out of order"
                 }
+                val numberInSurah = sourceAyah.getInt("numberInSurah")
+                require(numberInSurah == ayahIndex + 1) {
+                    "Ayah numbering is incomplete or out of order in Surah $surahNumber"
+                }
+                val arabicText = sourceAyah.getString("text")
+                require(arabicText.isNotBlank()) {
+                    "Missing Arabic text for Ayah $globalNumber"
+                }
                 expectedGlobalNumber++
 
                 val curated = curatedTafsir[globalNumber]
                 ayahs += Ayah(
-                    numberInSurah = sourceAyah.getInt("numberInSurah"),
+                    numberInSurah = numberInSurah,
                     globalNumber = globalNumber,
-                    arabicText = sourceAyah.getString("text"),
+                    arabicText = arabicText,
                     tafsirText = curated?.tafsirText
                         ?: "لم يُربط تفسير موثّق لهذه الآية في التطبيق بعد.",
                     tafsirSource = curated?.tafsirSource ?: "التفسير غير متاح حالياً"

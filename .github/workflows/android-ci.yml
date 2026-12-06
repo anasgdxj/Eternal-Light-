@@ -73,6 +73,8 @@ jobs:
 
       - name: Run unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
 
       - name: Build debug APK and release-signing smoke APK
         run: ./gradlew --no-daemon assembleDebug assembleRelease

@@ -42,13 +42,18 @@ import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
 import com.example.ui.theme.NoorLightingMode
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.TimeZone
@@ -69,7 +74,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val ambientSoundEngine = AmbientSoundEngine(viewModelScope)
     private val compassManager = CompassSensorManager(application)
 
-    private val todayKey = PrayerTimeCalculator.currentDateKey()
+    private val _todayKey = MutableStateFlow(PrayerTimeCalculator.currentDateKey())
 
     val preferences: StateFlow<UserPreferencesState> = prefsManager.preferencesFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, UserPreferencesState())
@@ -131,8 +136,10 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     val journalEntries: StateFlow<List<JournalEntryEntity>> = journalDao.observeEntries()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val completedWirdIds: StateFlow<Set<String>> = wirdDao.observeCompletedHabitIds(todayKey)
-        .combine(MutableStateFlow(Unit)) { list, _ -> list.toSet() }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val completedWirdIds: StateFlow<Set<String>> = _todayKey
+        .flatMapLatest { dateKey -> wirdDao.observeCompletedHabitIds(dateKey) }
+        .map { completedIds -> completedIds.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
     val activeWirdDaysCount: StateFlow<Int> = wirdDao.observeActiveDaysCount()
@@ -201,7 +208,9 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             while (true) {
                 delay(1000L)
-                _tickerMillis.value = System.currentTimeMillis()
+                val now = System.currentTimeMillis()
+                _tickerMillis.value = now
+                _todayKey.value = PrayerTimeCalculator.currentDateKey()
             }
         }
     }
@@ -466,21 +475,54 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         val app = getApplication<Application>()
         val client = LocationServices.getFusedLocationProviderClient(app)
         _locationFeedback.value = "جارٍ تحديد موقعك لتحديث المواقيت والقبلة..."
-        client.lastLocation
-            .addOnSuccessListener { location: Location? ->
-                if (location != null) {
-                    viewModelScope.launch {
-                        prefsManager.setGpsLocation(location.latitude, location.longitude)
-                        rescheduleRemindersInternal()
+
+        fun acceptLocation(location: Location?) {
+            if (location == null ||
+                location.latitude !in -90.0..90.0 ||
+                location.longitude !in -180.0..180.0
+            ) {
+                _locationFeedback.value =
+                    "تعذر الحصول على موقع حديث؛ يمكنك اختيار المدينة يدوياً."
+                return
+            }
+
+            viewModelScope.launch {
+                prefsManager.setGpsLocation(location.latitude, location.longitude)
+                rescheduleRemindersInternal()
+                _locationFeedback.value =
+                    "تم تحديث المواقيت واتجاه القبلة حسب موقعك الجغرافي."
+            }
+        }
+
+        fun useLastKnownLocation() {
+            try {
+                client.lastLocation
+                    .addOnSuccessListener { lastLocation -> acceptLocation(lastLocation) }
+                    .addOnFailureListener {
+                        _locationFeedback.value =
+                            "تعذر الوصول للموقع؛ يُعتمد التوقيت حسب المدينة المختارة."
                     }
-                    _locationFeedback.value = "تم تحديث المواقيت واتجاه القبلة حسب موقعك الجغرافي"
-                } else {
-                    _locationFeedback.value = "تعذر الحصول على إحداثيات حالية؛ يمكنك اختيار المدينة يدوياً"
-                }
+            } catch (_: SecurityException) {
+                _locationFeedback.value = "تم رفض إذن الموقع؛ اختر المدينة يدوياً."
             }
-            .addOnFailureListener {
-                _locationFeedback.value = "تعذر الوصول للموقع؛ يُعتمد التوقيت حسب المدينة المختارة"
+        }
+
+        try {
+            val cancellation = CancellationTokenSource()
+            client.getCurrentLocation(
+                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                cancellation.token
+            ).addOnSuccessListener { currentLocation ->
+                if (currentLocation != null) acceptLocation(currentLocation)
+                else useLastKnownLocation()
+            }.addOnFailureListener {
+                useLastKnownLocation()
+            }.addOnCompleteListener {
+                cancellation.cancel()
             }
+        } catch (_: SecurityException) {
+            _locationFeedback.value = "تم رفض إذن الموقع؛ اختر المدينة يدوياً."
+        }
     }
 
     fun setLocationDeniedFeedback() {
@@ -641,10 +683,11 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Journal & Daily Wird Actions ----
     fun toggleWirdHabit(habitId: String) {
         viewModelScope.launch {
+            val dateKey = _todayKey.value
             if (completedWirdIds.value.contains(habitId)) {
-                wirdDao.unmarkCompleted(todayKey, habitId)
+                wirdDao.unmarkCompleted(dateKey, habitId)
             } else {
-                wirdDao.markCompleted(DailyWirdCompletionEntity(dateKey = todayKey, habitId = habitId))
+                wirdDao.markCompleted(DailyWirdCompletionEntity(dateKey = dateKey, habitId = habitId))
             }
         }
     }

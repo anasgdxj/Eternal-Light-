@@ -97,6 +97,7 @@ fun FloatingAthkarScreen(
     onSetOpacity: (Float) -> Unit,
     onSetFontSize: (Float) -> Unit,
     onSetDuration: (Int) -> Unit,
+    onSetRepeatInterval: (Int) -> Unit,
     onSetHaptic: (Boolean) -> Unit,
     onLaunchLiveOverlay: () -> Unit,
     onStopLiveOverlay: () -> Unit,
@@ -426,13 +427,25 @@ fun FloatingAthkarScreen(
 
                     // Auto-Dismiss Duration Slider
                     SliderControlRow(
-                        label = "مدة الإخفاء التلقائي",
+                        label = "مدة ظهور الذكر",
                         valueLabel = "${settings.autoDismissSeconds} ثوانٍ",
                         value = settings.autoDismissSeconds.toFloat(),
                         valueRange = 4f..10f,
                         steps = 5,
                         onValueChange = { onSetDuration(it.roundToInt()) },
                         tag = "overlay_duration_slider"
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    SliderControlRow(
+                        label = "الفاصل بين الأذكار المتتابعة",
+                        valueLabel = "${settings.repeatIntervalSeconds} ثانية",
+                        value = settings.repeatIntervalSeconds.toFloat(),
+                        valueRange = 15f..120f,
+                        steps = 6,
+                        onValueChange = { onSetRepeatInterval(it.roundToInt()) },
+                        tag = "overlay_repeat_interval_slider"
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))

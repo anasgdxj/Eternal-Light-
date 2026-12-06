@@ -4,8 +4,8 @@ data class Ayah(
     val numberInSurah: Int,
     val globalNumber: Int,
     val arabicText: String,
-    val tafsirText: String,
-    val tafsirSource: String
+    val tafsirText: String? = null,
+    val tafsirSource: String? = null
 )
 
 data class Surah(

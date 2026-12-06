@@ -32,6 +32,7 @@ object NoorNotificationHelper {
     }
 
     fun canShowHeadsUp(context: Context): Boolean {
+        ensureChannel(context)
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager

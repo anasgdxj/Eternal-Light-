@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -325,7 +326,18 @@ fun PrayerQiblaScreen(
 
             // Interactive Qibla Compass Card
             item {
-                val activeHeading = compassAzimuth ?: manualPreviewHeading
+                val magneticDeclination = remember(schedule.city.latitude, schedule.city.longitude) {
+                    GeomagneticField(
+                        schedule.city.latitude.toFloat(),
+                        schedule.city.longitude.toFloat(),
+                        0f,
+                        System.currentTimeMillis()
+                    ).declination
+                }
+                // Sensor azimuth is referenced to magnetic north; the Qibla bearing is true-north based.
+                val activeHeading = compassAzimuth?.let {
+                    (it + magneticDeclination + 360f) % 360f
+                } ?: manualPreviewHeading
                 val qiblaDeg = schedule.qiblaBearingDegrees.toFloat()
                 val relativeQibla = (qiblaDeg - activeHeading + 360f) % 360f
                 val isAligned = abs(((relativeQibla + 540f) % 360f) - 180f) < 6f

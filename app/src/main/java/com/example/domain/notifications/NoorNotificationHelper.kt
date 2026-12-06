@@ -71,7 +71,7 @@ object NoorNotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher_round)
+            .setSmallIcon(R.drawable.ic_stat_noor)
             .setContentTitle(titleArabic)
             .setContentText(bodyArabic)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bodyArabic))

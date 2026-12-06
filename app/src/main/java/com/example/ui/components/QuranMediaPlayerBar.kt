@@ -305,7 +305,7 @@ fun QuranInteractiveMediaPlayerDock(
     val isLoading = isCurrentSurah && recitationState.status == AudioPlaybackStatus.LOADING
 
     Surface(
-        color = noorColors.glassSurface.copy(alpha = 0.96f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.99f),
         border = BorderStroke(
             1.2.dp,
             if (isCurrentSurah) noorColors.goldPrimary.copy(alpha = 0.65f) else noorColors.glassBorder

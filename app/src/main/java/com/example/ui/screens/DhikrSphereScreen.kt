@@ -109,7 +109,7 @@ fun DhikrSphereScreen(
     val visiblePresets = remember(selectedCategory) {
         selectedCategory?.let { category ->
             CuratedIslamicRepository.dhikrPresets.filter { preset ->
-                preset.category == category || (category == DhikrCategory.MORNING_EVENING && preset.category in listOf(DhikrCategory.MORNING, DhikrCategory.EVENING))
+                preset.category == category || preset.category == DhikrCategory.MORNING_EVENING
             }
         } ?: CuratedIslamicRepository.dhikrPresets
     }

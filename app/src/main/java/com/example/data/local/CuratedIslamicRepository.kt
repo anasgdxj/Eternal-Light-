@@ -203,10 +203,18 @@ object CuratedIslamicRepository {
         DhikrPreset(
             id = "allahumma_ma_asbaha_bi_min_ni mah",
             textArabic = "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ، أَوْ بِأَحَدٍ مِنْ خَلْقِكَ، فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
-            virtueArabic = "من قاله حين يصبح فقد أدى شكر يومه، ويقال في المساء بلفظ: ما أمسى بي.",
+            virtueArabic = "من قاله حين يصبح فقد أدى شكر يومه.",
             sourceArabic = "سنن أبي داود (٥٠٧٣)",
             defaultTarget = 1,
-            category = DhikrCategory.MORNING_EVENING
+            category = DhikrCategory.MORNING
+        ),
+        DhikrPreset(
+            id = "allahumma_ma_amsa_bi_min_ni mah",
+            textArabic = "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ، أَوْ بِأَحَدٍ مِنْ خَلْقِكَ، فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+            virtueArabic = "من قاله حين يمسي فقد أدى شكر ليلته.",
+            sourceArabic = "سنن أبي داود (٥٠٧٣)",
+            defaultTarget = 1,
+            category = DhikrCategory.EVENING
         ),
         DhikrPreset(
             id = "tahlil",

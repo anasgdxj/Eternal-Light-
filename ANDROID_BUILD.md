@@ -81,6 +81,7 @@ The app requests approximate location at runtime. The overlay feature requires t
 - `app/src/main/assets/TANZIL_NOTICE.txt`: required source and license attribution.
 - `QuranTextRepository` loads the assets off the main thread and rejects incomplete or out-of-order data unless the 114-surah / 6,236-ayah checks pass.
 - The asset text itself must not be modified, normalized, stripped of diacritics or rewritten. The in-app Quran source link points to https://tanzil.net.
+- Basmala presentation follows the surah convention: Al-Fatiha includes it as ayah 1, other surahs show the separate opening Basmala except At-Tawbah (surah 9).
 
 ## Tafsir source and redistribution terms
 

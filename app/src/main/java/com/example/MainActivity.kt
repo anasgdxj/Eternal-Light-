@@ -107,6 +107,8 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     val quranSurahs by viewModel.quranSurahs.collectAsStateWithLifecycle()
     val isQuranLoading by viewModel.isQuranLoading.collectAsStateWithLifecycle()
     val quranLoadError by viewModel.quranLoadError.collectAsStateWithLifecycle()
+    val isTafsirLoading by viewModel.isTafsirLoading.collectAsStateWithLifecycle()
+    val tafsirLoadError by viewModel.tafsirLoadError.collectAsStateWithLifecycle()
     val quranSearchQuery by viewModel.quranSearchQuery.collectAsStateWithLifecycle()
     val knowledgeCategory by viewModel.knowledgeCategory.collectAsStateWithLifecycle()
     val knowledgeSearchQuery by viewModel.knowledgeSearchQuery.collectAsStateWithLifecycle()
@@ -192,6 +194,9 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         surahs = quranSurahs,
                         isQuranLoading = isQuranLoading,
                         quranLoadError = quranLoadError,
+                        isTafsirLoading = isTafsirLoading,
+                        tafsirLoadError = tafsirLoadError,
+                        onRetryTafsir = viewModel::retryTafsir,
                         searchQuery = quranSearchQuery,
                         lastReadSurahId = prefs.lastReadSurahId,
                         lastReadAyahNumber = prefs.lastReadAyahNumber,

@@ -93,8 +93,8 @@ jobs:
           from pathlib import Path
 
           source = Path("app/build.gradle.kts").read_text(encoding="utf-8")
-          version_code = re.search(r'versionCode\\s*=\\s*(\\d+)', source)
-          version_name = re.search(r'versionName\\s*=\\s*"([^"]+)"', source)
+          version_code = re.search(r'versionCode\s*=\s*(\d+)', source)
+          version_name = re.search(r'versionName\s*=\s*"([^"]+)"', source)
           if not version_code or not version_name:
               raise SystemExit("Could not determine Android versionCode/versionName.")
           print(f"code={version_code.group(1)}")

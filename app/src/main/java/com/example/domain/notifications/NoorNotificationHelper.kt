@@ -54,7 +54,8 @@ object NoorNotificationHelper {
                 putExtra("app_package", context.packageName)
                 putExtra("app_uid", context.applicationInfo.uid)
             }
-        }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         runCatching { context.startActivity(intent) }.onFailure {
             val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {

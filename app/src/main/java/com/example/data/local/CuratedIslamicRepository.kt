@@ -106,7 +106,7 @@ object CuratedIslamicRepository {
         ),
         DhikrPreset(
             id = "asbahna_wa_asbahal_mulku",
-            textArabic = "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+            textArabic = "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ…",
             virtueArabic = "من أذكار الصباح المأثورة.",
             sourceArabic = "صحيح مسلم (٢٧٢٣)",
             defaultTarget = 1,
@@ -114,7 +114,7 @@ object CuratedIslamicRepository {
         ),
         DhikrPreset(
             id = "amsayna_wa_amsal_mulku",
-            textArabic = "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+            textArabic = "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ…",
             virtueArabic = "من أذكار المساء المأثورة.",
             sourceArabic = "صحيح مسلم (٢٧٢٣)",
             defaultTarget = 1,
@@ -156,7 +156,7 @@ object CuratedIslamicRepository {
             id = "audhu_bikalimatillah",
             textArabic = "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
             virtueArabic = "يقال في المساء ثلاث مرات.",
-            sourceArabic = "صحيح مسلم (٢٧٠٨)؛ وورد التقييد بالمساء في روايات السنن",
+            sourceArabic = "أحمد والنسائي في عمل اليوم والليلة والترمذي؛ وردت ثلاثاً في المساء",
             defaultTarget = 3,
             category = DhikrCategory.EVENING
         ),

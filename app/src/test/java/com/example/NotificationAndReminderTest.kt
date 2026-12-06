@@ -74,6 +74,7 @@ class NotificationAndReminderTest {
 
         assertNotNull(channel)
         assertEquals(NotificationManager.IMPORTANCE_HIGH, channel?.importance)
+        assertEquals(true, NoorNotificationHelper.canShowHeadsUp(context))
     }
 
     @Test

@@ -75,7 +75,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.local.CuratedQuranData
 import com.example.domain.engine.AmbientSoundState
 import com.example.domain.model.PrayerSchedule
 import com.example.domain.model.Surah
@@ -523,7 +522,7 @@ private fun PortalGatewayContent(
                 val extraBadge = when (intent) {
                     SanctuaryIntentRoute.JOURNAL -> "$completedWirdCount / $totalWirdCount من ورد اليوم"
                     SanctuaryIntentRoute.PRAYER -> prayerSchedule.city.nameArabic
-                    SanctuaryIntentRoute.QURAN -> "${CuratedQuranData.surahs.size} سورة مع التفسير"
+                    SanctuaryIntentRoute.QURAN -> "${surahs.size} سورة مع التفسير"
                     else -> null
                 }
                 SanctuaryCard(

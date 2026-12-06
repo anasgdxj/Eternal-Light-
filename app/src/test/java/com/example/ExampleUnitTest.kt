@@ -127,8 +127,11 @@ class ExampleUnitTest {
     assertEquals(30, ajza.size)
     assertEquals((1..30).toList(), ajza.map { it.number })
     assertTrue(ajza.all { it.titleArabic.isNotBlank() && it.startSurahArabic.isNotBlank() })
-    assertEquals(20, CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuzCount = 0, targetDays = 30))
-    assertEquals(0, CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuzCount = 30, targetDays = 30))
+    assertEquals(604, ajza.sumOf { it.pageCount })
+    assertEquals(21, CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuzNumbers = emptySet(), targetDays = 30))
+    assertEquals(19, CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuzNumbers = setOf(1, 30), targetDays = 30))
+    assertEquals(0, CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuzNumbers = (1..30).toSet(), targetDays = 30))
+    assertEquals(21, CuratedKhatmahCatalog.calculateDailyPagesRequired(completedJuzNumbers = setOf(0, 31), targetDays = 30))
   }
 
   @Test

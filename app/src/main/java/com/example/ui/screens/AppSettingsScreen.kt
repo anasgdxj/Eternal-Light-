@@ -40,9 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.theme.NoorUiFont
 import com.example.ui.theme.resolveNoorUiFontFamily
 
-private const val NOOR_WEBSITE_URL = "https://anasgdxj.github.io/Eternal-Light-/"
-private const val NOOR_DOWNLOAD_URL = "https://github.com/anasgdxj/Eternal-Light-/releases/latest/download/app-release.apk"
-private const val NOOR_REPOSITORY_URL = "https://github.com/anasgdxj/Eternal-Light-"
+private const val NOOR_WEBSITE_URL = "https://noor-alabad.pages.dev/"
+private const val NOOR_DOWNLOAD_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk"
 
 @Composable
 fun AppSettingsScreen(

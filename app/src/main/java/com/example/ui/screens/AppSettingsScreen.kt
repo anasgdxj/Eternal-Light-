@@ -31,13 +31,23 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
+import com.example.data.update.AppUpdateChecker
+import com.example.data.update.UpdateCheckResult
 import com.example.ui.theme.NoorUiFont
 import com.example.ui.theme.resolveNoorUiFontFamily
+import kotlinx.coroutines.launch
 
 private const val NOOR_WEBSITE_URL = "https://noor-alabad.pages.dev/"
 private const val NOOR_DOWNLOAD_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk"
@@ -49,7 +59,26 @@ fun AppSettingsScreen(
     onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    var updateCheckResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
+    var isCheckingUpdate by remember { mutableStateOf(false) }
     BackHandler(onBack = onNavigateBack)
+
+    fun checkForUpdates() {
+        if (isCheckingUpdate) return
+        coroutineScope.launch {
+            isCheckingUpdate = true
+            updateCheckResult = AppUpdateChecker.check(
+                currentVersionName = BuildConfig.VERSION_NAME,
+                currentVersionCode = BuildConfig.VERSION_CODE
+            )
+            isCheckingUpdate = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        checkForUpdates()
+    }
 
     fun openExternalUrl(url: String) {
         runCatching {
@@ -117,6 +146,85 @@ fun AppSettingsScreen(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = colors.surfaceContainer,
+                    border = BorderStroke(1.dp, colors.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "تحديثات التطبيق",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "الإصدار المثبّت: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        when (val result = updateCheckResult) {
+                            null -> Text(
+                                text = if (isCheckingUpdate) "يجري التحقق من وجود تحديث…" else "اضغط للتحقق من أحدث إصدار.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
+                            UpdateCheckResult.Failed -> Text(
+                                text = "تعذر الاتصال بخادم التحديثات. تحقق من الإنترنت ثم أعد المحاولة.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.error
+                            )
+                            is UpdateCheckResult.UpToDate -> Text(
+                                text = "أنت تستخدم أحدث إصدار متاح.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.secondary
+                            )
+                            is UpdateCheckResult.Available -> {
+                                Text(
+                                    text = "يتوفر إصدار جديد: ${result.versionName} (${result.versionCode})",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.secondary
+                                )
+                                if (result.releaseNotes.isNotBlank()) {
+                                    Text(
+                                        text = result.releaseNotes,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                }
+                                if (result.forceUpdate) {
+                                    Text(
+                                        text = "هذا التحديث مطلوب للاستمرار في استخدام التطبيق.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.error
+                                    )
+                                }
+                                Button(
+                                    onClick = { openExternalUrl(result.downloadUrl) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = CircleShape
+                                ) {
+                                    Text("تنزيل التحديث")
+                                }
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = ::checkForUpdates,
+                            enabled = !isCheckingUpdate,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = CircleShape
+                        ) {
+                            Text(if (isCheckingUpdate) "جارٍ التحقق…" else "التحقق من وجود تحديث")
+                        }
+                    }
+                }
+            }
+
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),

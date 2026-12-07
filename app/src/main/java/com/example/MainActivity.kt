@@ -98,6 +98,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        NoorTelemetry.refreshHeartbeat()
+    }
+
     override fun onStop() {
         noorViewModel?.stopAudioForBackground()
         super.onStop()

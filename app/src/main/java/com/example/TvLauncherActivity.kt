@@ -34,11 +34,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.analytics.NoorTelemetry
 import com.example.domain.notifications.NoorNotificationHelper
 
 class TvLauncherActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NoorTelemetry.initialize(applicationContext)
+        NoorTelemetry.logAction("tv_launcher_opened", "smart_tv")
         setContent {
             TvLauncherScreen { route ->
                 startActivity(Intent(this, MainActivity::class.java).apply {

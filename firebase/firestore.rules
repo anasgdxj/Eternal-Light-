@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if signedIn() && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /installations/{installId} {
+      allow create: if signedIn()
+        && request.auth.uid == installId
+        && request.resource.data.installId == installId
+        && request.resource.data.platform == "android"
+        && request.resource.data.keys().hasOnly([
+          "installId", "firstSeenAt", "lastSeenAt", "appVersionName",
+          "appVersionCode", "androidSdk", "deviceModel", "manufacturer",
+          "platform", "status"
+        ]);
+      allow update: if signedIn()
+        && request.auth.uid == installId
+        && request.resource.data.installId == resource.data.installId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "lastSeenAt", "appVersionName", "appVersionCode", "androidSdk",
+          "deviceModel", "manufacturer", "status"
+        ]);
+      allow read: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /usage_events/{eventId} {
+      allow create: if signedIn()
+        && request.resource.data.installId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          "installId", "eventName", "feature", "createdAt"
+        ])
+        && request.resource.data.eventName is string
+        && request.resource.data.eventName.size() <= 40
+        && request.resource.data.feature is string
+        && request.resource.data.feature.size() <= 40;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

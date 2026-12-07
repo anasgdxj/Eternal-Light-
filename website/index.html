@@ -19,6 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./script.js"></script>
+  <script type="module" src="./site-analytics.js"></script>
 </head>
 <body>
   <div class="page-grain" aria-hidden="true"></div>
@@ -40,6 +41,7 @@
         <a href="#quran">القرآن</a>
         <a href="#screens">الشاشات</a>
         <a href="#privacy">الخصوصية</a>
+        <a href="./admin/">لوحة الإدارة</a>
       </nav>
 
       <div class="header-actions">
@@ -61,6 +63,7 @@
       <a href="#screens">الشاشات الذكية</a>
       <a href="#privacy">الخصوصية</a>
       <a href="#download">التنزيل</a>
+      <a href="./admin/">دخول الإدارة</a>
     </nav>
   </header>
 
@@ -306,8 +309,9 @@
         <article class="privacy-item" data-reveal><span class="privacy-symbol">♧</span><div><h3>الإشعارات</h3><p>تُستخدم لتذكيرات الصلاة والأذكار والورد اليومي، وتحتاج إلى موافقتك على إذن الإشعارات في Android 13 وما بعده.</p></div></article>
         <article class="privacy-item" data-reveal><span class="privacy-symbol">◌</span><div><h3>الظهور فوق التطبيقات</h3><p>إذن مستقل لتشغيل الجزيرة العائمة للأذكار فقط. يمكنك رفضه والاستمرار في استخدام بقية أقسام التطبيق.</p></div></article>
         <article class="privacy-item" data-reveal><span class="privacy-symbol">⌁</span><div><h3>الاتصال بالإنترنت</h3><p>يُستخدم لجلب التفسير أو بث التلاوة وتنزيلها. نص القرآن مضمن محلياً، والتلاوات التي تحفظها تبقى متاحة دون اتصال.</p></div></article>
+        <article class="privacy-item" data-reveal><span class="privacy-symbol">◍</span><div><h3>إحصائيات مجهولة وتشخيص الأعطال</h3><p>عند تفعيل خدمات القياس، يُسجل التطبيق معرّف تثبيت عشوائياً، وإصدار التطبيق ونظام Android وطراز الجهاز، وآخر نشاط وأسماء الأقسام المفتوحة، إضافة إلى تقارير الأعطال. لا نرسل الاسم أو البريد أو رقم الهاتف أو الموقع الدقيق أو نصوص القراءة واليوميات.</p></div></article>
       </div>
-      <p class="privacy-note">وفق بنية المستودع الحالية، لا توجد خدمة حسابات أو مزامنة بيانات مع خادم مهيّأة في المشروع. هذا وصف للإصدار البرمجي الحالي، وليس وعداً بعدم تغيّر ممارسات البيانات في إصدارات لاحقة.</p>
+      <p class="privacy-note">تُستخدم بيانات القياس والتشخيص لتحسين الاستقرار ومعرفة الأقسام الأكثر استخداماً. لا تُستخدم هذه البيانات للتعرّف على هوية الشخص، ويُعرض نشاط التثبيت بمعرّف مجهول. راجع سياسة الخصوصية المحدثة قبل تفعيل خدمات Firebase في الإصدار المنشور.</p>
     </section>
 
     <section class="section faq-section wrap">

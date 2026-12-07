@@ -55,6 +55,9 @@ import java.io.File
 
 private const val NOOR_WEBSITE_URL = "https://noor-alabad.pages.dev/"
 private const val NOOR_DOWNLOAD_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk"
+private const val DEVELOPER_INSTAGRAM_URL = "https://www.instagram.com/anasgdxj/"
+private const val DEVELOPER_YOUTUBE_URL = "https://www.youtube.com/@anasgdxj"
+private const val DEVELOPER_TELEGRAM_URL = "https://t.me/Lightforever0"
 
 @Composable
 fun AppSettingsScreen(
@@ -486,6 +489,37 @@ fun AppSettingsScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant
                         )
+                        Text(
+                            text = "تابع حسابات المطوّر الرسمية لمعرفة جديد التطبيق ومحتواه.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = { openExternalUrl(DEVELOPER_INSTAGRAM_URL) },
+                                modifier = Modifier.weight(1f),
+                                shape = CircleShape
+                            ) {
+                                Text("◎ إنستغرام")
+                            }
+                            OutlinedButton(
+                                onClick = { openExternalUrl(DEVELOPER_YOUTUBE_URL) },
+                                modifier = Modifier.weight(1f),
+                                shape = CircleShape
+                            ) {
+                                Text("▶ يوتيوب")
+                            }
+                            OutlinedButton(
+                                onClick = { openExternalUrl(DEVELOPER_TELEGRAM_URL) },
+                                modifier = Modifier.weight(1f),
+                                shape = CircleShape
+                            ) {
+                                Text("➤ تيليغرام")
+                            }
+                        }
                     }
                 }
             }

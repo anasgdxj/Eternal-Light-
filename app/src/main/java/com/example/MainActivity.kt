@@ -10,6 +10,19 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
+import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -96,6 +109,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
 
     var splashCompleted by rememberSaveable { mutableStateOf(false) }
     var showRemindersSheet by rememberSaveable { mutableStateOf(false) }
+    var showDeveloperDua by rememberSaveable { mutableStateOf(false) }
 
     var prayerInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var dhikrInitialTab by rememberSaveable { mutableIntStateOf(0) }
@@ -138,7 +152,41 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     val activeWirdDays by viewModel.activeWirdDaysCount.collectAsStateWithLifecycle()
     val journalEntries by viewModel.journalEntries.collectAsStateWithLifecycle()
 
-    val activity = LocalContext.current as? android.app.Activity
+    val context = LocalContext.current
+    val activity = context as? android.app.Activity
+
+    LaunchedEffect(splashCompleted, currentRoute) {
+        if (!splashCompleted || currentRoute != ROUTE_PORTAL) {
+            showDeveloperDua = false
+            return@LaunchedEffect
+        }
+
+        val bannerPreferences = context.getSharedPreferences(
+            "noor_developer_dua",
+            android.content.Context.MODE_PRIVATE
+        )
+        val intervalMillis = 4L * 60L * 60L * 1000L
+        val visibleDurationMillis = 15_000L
+
+        while (true) {
+            val lastShownAt = bannerPreferences.getLong("last_shown_at", 0L)
+            val remainingMillis = if (lastShownAt == 0L) {
+                30_000L
+            } else {
+                (intervalMillis - (System.currentTimeMillis() - lastShownAt)).coerceAtLeast(0L)
+            }
+            if (remainingMillis > 0L) delay(remainingMillis)
+
+            showDeveloperDua = true
+            bannerPreferences.edit()
+                .putLong("last_shown_at", System.currentTimeMillis())
+                .apply()
+
+            delay(visibleDurationMillis)
+            showDeveloperDua = false
+            delay((intervalMillis - visibleDurationMillis).coerceAtLeast(0L))
+        }
+    }
     LaunchedEffect(Unit) {
         val targetRoute = activity?.intent?.getStringExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
         val validRoutes = realmDestinations.map { it.route } + listOf(ROUTE_FLOATING_ATHKAR, ROUTE_ADHKAR)
@@ -428,6 +476,15 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                 }
             }
 
+            if (showDeveloperDua && currentRoute == ROUTE_PORTAL) {
+                DeveloperDuaTicker(
+                    onDismiss = { showDeveloperDua = false },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 56.dp, start = 16.dp, end = 16.dp)
+                )
+            }
+
             // Sleek Floating Luminous Portal/Orb Switcher
             if (splashCompleted && currentRoute != ROUTE_SETTINGS) {
                 FloatingLuminousOrbDock(
@@ -450,6 +507,46 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                     onToggleAutoPrayer = viewModel::toggleAutoPrayerReminder,
                     onSelectPrayerOffset = viewModel::setPrayerReminderOffset,
                     onSendTestNotification = viewModel::sendTestReminderNotification
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeveloperDuaTicker(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = RoundedCornerShape(18.dp),
+        tonalElevation = 4.dp,
+        shadowElevation = 4.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "🤍 لا تنسوا أنس الشيخ من دعائكم • اللهم اجعل هذا العمل صدقةً جاريةً عنه، وبارك له، واكتب له أجر كل من انتفع بهذا التطبيق",
+                modifier = Modifier
+                    .weight(1f)
+                    .basicMarquee(iterations = Int.MAX_VALUE),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
+            IconButton(onClick = onDismiss) {
+                Text(
+                    text = "×",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Normal
                 )
             }
         }

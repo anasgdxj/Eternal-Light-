@@ -318,6 +318,11 @@ h1 em, h2 em { color: var(--green); font-style: normal; }
 .footer-brand { display: flex; align-items: center; gap: 12px; }
 .footer-brand .brand-mark { width: 40px; height: 40px; }
 .footer-main > p { max-width: 420px; margin: 0; color: var(--muted); font-family: var(--font-display); font-size: 18px; }
+.footer-social { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.footer-social-label { margin-inline-end: 4px; color: var(--muted); font-size: 10px; }
+.footer-social a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); font-size: 10px; transition: border-color .2s ease, transform .2s ease, background .2s ease; }
+.footer-social a:hover { border-color: var(--green); background: var(--surface-soft); transform: translateY(-2px); }
+.footer-social-symbol { color: var(--green); font-size: 15px; line-height: 1; }
 .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 18px; color: var(--muted); font-size: 9px; }
 .footer-bottom div { display: flex; flex-wrap: wrap; gap: 22px; }
 .footer-bottom a:hover { color: var(--green); }

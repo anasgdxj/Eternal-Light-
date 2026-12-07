@@ -135,6 +135,7 @@ jobs:
           wrangler pages deploy website --project-name noor-alabad --branch main --commit-dirty=true
 
       - name: Verify Telegram channel target
+        if: github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: '@Lightforever0'
@@ -162,6 +163,7 @@ jobs:
           PY
 
       - name: Send the signed APK and release details to Telegram
+        if: github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: '@Lightforever0'

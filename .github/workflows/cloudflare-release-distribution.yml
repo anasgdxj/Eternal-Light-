@@ -132,8 +132,12 @@ jobs:
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
         run: |
           set -euo pipefail
+          if [[ -z "\${TELEGRAM_BOT_TOKEN:-}" || -z "\${TELEGRAM_CHANNEL_ID:-}" ]]; then
+            echo "::warning::Telegram secrets are not configured; announcement skipped."
+            exit 0
+          fi
           python - <<'PY'
-          import json, os, re
+          import json
           from pathlib import Path
           manifest = json.loads(Path("website/update.json").read_text(encoding="utf-8"))
           message = (

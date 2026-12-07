@@ -193,12 +193,16 @@ jobs:
           if len(caption) > 1024:
               caption = caption[:1021] + "..."
           Path("/tmp/noor-telegram-caption.txt").write_text(caption, encoding="utf-8")
+          Path("/tmp/noor-apk-filename.txt").write_text(
+              f"noor-alabad-{manifest['versionName']}.apk", encoding="utf-8"
+          )
           PY
+          APK_FILENAME="$(cat /tmp/noor-apk-filename.txt)"
           HTTP_CODE="$(curl --silent --show-error --output /tmp/telegram-document-result.json --write-out "%{http_code}" \
             --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
             --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" \
-            --form "document=@website/downloads/app-release.apk;type=application/vnd.android.package-archive;filename=noor-alabad-${GITHUB_RUN_NUMBER}.apk" \
-            --form "caption</tmp/noor-telegram-caption.txt")"
+            --form "document=@website/downloads/app-release.apk;type=application/vnd.android.package-archive;filename=${APK_FILENAME}" \
+            --form "caption=</tmp/noor-telegram-caption.txt")"
           export HTTP_CODE
           python - <<'PY'
           import json

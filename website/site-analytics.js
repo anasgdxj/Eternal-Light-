@@ -7,7 +7,7 @@ if (firebaseConfigured) {
     if (await isSupported()) {
       const app = initializeApp(firebaseConfig, "noor-public-site");
       const analytics = getAnalytics(app);
-      document.querySelectorAll("[data-download-link]").forEach(link => {
+      document.querySelectorAll('[data-download-link], a[href*="/downloads/app-release.apk"]').forEach(link => {
         link.addEventListener("click", () => {
           logEvent(analytics, "apk_download_click", {
             source: "noor_public_website",

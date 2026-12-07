@@ -56,4 +56,4 @@ Uninstall cannot be confirmed immediately from a sideloaded APK. A missing heart
 
 ## Privacy
 
-The app sends a random anonymous installation identifier, coarse device/app version metadata, timestamps, and feature names. It does not send names, emails, phone numbers, precise location, contacts, Quran text, searches, or personal journal content. Add this processing to the public privacy policy before enabling collection for production users.
+The app sends a random anonymous installation identifier, coarse device/app version metadata, timestamps, and feature names. Update the public privacy policy to disclose these categories and provide a user-facing analytics preference if required by the distribution region or applicable law. It does not send names, emails, phone numbers, precise location, contacts, Quran text, searches, or personal journal content. Add this processing to the public privacy policy before enabling collection for production users.

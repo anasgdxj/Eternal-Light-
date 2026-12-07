@@ -143,12 +143,12 @@ jobs:
           from pathlib import Path
           manifest = json.loads(Path("website/update.json").read_text(encoding="utf-8"))
           message = (
-              "🌙 نور الأبد — تحديث رسمي جديد\\n\\n"
-              f"الإصدار: {manifest['versionName']} ({manifest['versionCode']})\\n"
-              "يتضمن هذا الإصدار أحدث التحسينات والإصلاحات المعتمدة.\\n\\n"
-              "⬇️ تنزيل التطبيق مباشرة:\\n"
-              f"{manifest['downloadUrl']}\\n\\n"
-              "🌐 الموقع الرسمي:\\nhttps://noor-alabad.pages.dev\\n\\n"
+              "🌙 نور الأبد — تحديث رسمي جديد\n\n"
+              f"الإصدار: {manifest['versionName']} ({manifest['versionCode']})\n"
+              "يتضمن هذا الإصدار أحدث التحسينات والإصلاحات المعتمدة.\n\n"
+              "⬇️ تنزيل التطبيق مباشرة:\n"
+              f"{manifest['downloadUrl']}\n\n"
+              "🌐 الموقع الرسمي:\nhttps://noor-alabad.pages.dev\n\n"
               "المطوّر: anasgdxj"
           )
           Path("/tmp/noor-telegram-message.txt").write_text(message, encoding="utf-8")

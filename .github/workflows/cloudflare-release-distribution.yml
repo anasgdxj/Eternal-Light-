@@ -64,6 +64,8 @@ jobs:
           apk = Path("website/downloads/app-release.apk")
           if not code or not name or not apk.is_file() or apk.stat().st_size == 0:
               raise SystemExit("Cannot publish update metadata: version or APK is missing.")
+          if apk.stat().st_size > 25 * 1024 * 1024:
+              raise SystemExit("APK exceeds Cloudflare Pages 25 MiB per-file limit; move APK delivery to R2.")
           expected_tag = f"v{name.group(1)}-{code.group(1)}"
           if release.get("tagName") != expected_tag:
               raise SystemExit(

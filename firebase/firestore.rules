@@ -35,7 +35,11 @@ service cloud.firestore {
           "lastSeenAt", "appVersionName", "appVersionCode", "androidSdk",
           "deviceModel", "manufacturer", "status"
         ]);
-      allow read: if isAdmin();
+      // An installation may read only its own document so the Android client can
+      // decide whether to create the first-seen timestamp or update its heartbeat.
+      // Administrators may list and read all installation documents.
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == installId);
+      allow list: if isAdmin();
       allow delete: if false;
     }
 

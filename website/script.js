@@ -1,9 +1,8 @@
 (() => {
   "use strict";
 
-  const REPOSITORY = "anasgdxj/Eternal-Light-";
-  const LATEST_APK_URL = "https://github.com/anasgdxj/Eternal-Light-/releases/latest/download/app-release.apk";
-  const RELEASES_API = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
+  const LATEST_APK_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk";
+  const RELEASES_API = "https://noor-alabad.pages.dev/update.json";
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -109,7 +108,7 @@
     link.removeAttribute("target");
     link.removeAttribute("rel");
   });
-  setReleaseInfo("تنزيل مباشر لأحدث إصدار Android منشور على GitHub.", "أحدث إصدار منشور");
+  setReleaseInfo("تنزيل مباشر لأحدث إصدار Android من الموقع الرسمي.", "أحدث إصدار منشور");
 
   const shareSiteButton = $("#share-site");
   if (shareSiteButton) {
@@ -156,35 +155,41 @@
     const timeoutId = window.setTimeout(() => controller.abort(), 7000);
     try {
       const response = await fetch(RELEASES_API, {
-        headers: { Accept: "application/vnd.github+json" },
+        headers: { Accept: "application/json" },
         cache: "no-store",
         signal: controller.signal
       });
-      if (!response.ok) throw new Error(`GitHub Releases API returned ${response.status}`);
+      if (!response.ok) throw new Error(`Update manifest returned ${response.status}`);
 
       const release = await response.json();
-      const apk = Array.isArray(release.assets)
-        ? release.assets.find(asset => asset.name === "app-release.apk" && asset.state === "uploaded")
-        : null;
-
-      if (!apk) {
-        setReleaseInfo("رابط التنزيل جاهز، ويجري التحقق من ملف APK للإصدار المنشور.", "بانتظار ملف APK");
-        return;
+      if (!Number.isInteger(release.versionCode) || typeof release.versionName !== "string" ||
+          typeof release.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(release.sha256) ||
+          typeof release.downloadUrl !== "string") {
+        throw new Error("Update manifest failed validation.");
       }
 
-      const version = release.tag_name || release.name || "الأحدث";
+      const downloadUrl = new URL(release.downloadUrl, window.location.origin);
+      if (downloadUrl.origin !== window.location.origin) {
+        throw new Error("Update URL must use the official website origin.");
+      }
+      $("[data-download-link]").forEach(link => {
+        link.href = downloadUrl.href;
+        link.setAttribute("download", "noor-alabad.apk");
+      });
+
+      const version = `${release.versionName} (${release.versionCode})`;
       const versionNode = $("#seal-version");
       if (versionNode) versionNode.textContent = `الإصدار ${version}`;
-      const date = formatArabicDate(release.published_at);
+      const date = formatArabicDate(release.publishedAt);
       setReleaseInfo(
-        `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · تنزيل مباشر لملف APK الرسمي.`,
+        `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · تنزيل مباشر وآمن من الموقع الرسمي.`,
         "أحدث إصدار منشور"
       );
     } catch (_) {
       // Do not replace the working latest/download endpoint when metadata fails.
       const versionNode = $("#seal-version");
       if (versionNode) versionNode.textContent = "الإصدار الأحدث";
-      setReleaseInfo("تنزيل مباشر لأحدث إصدار منشور على GitHub.", "رابط التنزيل المباشر");
+      setReleaseInfo("رابط التنزيل المباشر من الموقع الرسمي.", "رابط التنزيل المباشر");
     } finally {
       window.clearTimeout(timeoutId);
     }

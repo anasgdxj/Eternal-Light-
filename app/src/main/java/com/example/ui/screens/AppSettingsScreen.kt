@@ -2,7 +2,10 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.core.content.FileProvider
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
@@ -32,17 +34,27 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
+import com.example.data.update.AppUpdateChecker
+import com.example.data.update.UpdateCheckResult
 import com.example.ui.theme.NoorUiFont
 import com.example.ui.theme.resolveNoorUiFontFamily
+import kotlinx.coroutines.launch
+import java.io.File
 
-private const val NOOR_WEBSITE_URL = "https://anasgdxj.github.io/Eternal-Light-/"
-private const val NOOR_DOWNLOAD_URL = "https://github.com/anasgdxj/Eternal-Light-/releases/latest/download/app-release.apk"
-private const val NOOR_REPOSITORY_URL = "https://github.com/anasgdxj/Eternal-Light-"
+private const val NOOR_WEBSITE_URL = "https://noor-alabad.pages.dev/"
+private const val NOOR_DOWNLOAD_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk"
 
 @Composable
 fun AppSettingsScreen(
@@ -51,11 +63,70 @@ fun AppSettingsScreen(
     onNavigateBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    var updateCheckResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
+    var isCheckingUpdate by remember { mutableStateOf(false) }
+    var downloadedUpdateFile by remember { mutableStateOf<File?>(null) }
+    var isDownloadingUpdate by remember { mutableStateOf(false) }
+    var updateDownloadFailed by remember { mutableStateOf(false) }
+    var requiresInstallPermission by remember { mutableStateOf(false) }
+    var installLaunchFailed by remember { mutableStateOf(false) }
     BackHandler(onBack = onNavigateBack)
+
+    fun checkForUpdates() {
+        if (isCheckingUpdate) return
+        downloadedUpdateFile = null
+        updateDownloadFailed = false
+        installLaunchFailed = false
+        coroutineScope.launch {
+            isCheckingUpdate = true
+            updateCheckResult = AppUpdateChecker.check(
+                currentVersionName = BuildConfig.VERSION_NAME,
+                currentVersionCode = BuildConfig.VERSION_CODE
+            )
+            isCheckingUpdate = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        checkForUpdates()
+    }
 
     fun openExternalUrl(url: String) {
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
+    }
+
+    fun installDownloadedUpdate(apkFile: File) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                !context.packageManager.canRequestPackageInstalls()
+            ) {
+                requiresInstallPermission = true
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${context.packageName}")
+                    )
+                )
+                return
+            }
+
+            requiresInstallPermission = false
+            val apkUri = FileProvider.getUriForFile(
+                context,
+                "${BuildConfig.APPLICATION_ID}.fileprovider",
+                apkFile
+            )
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(installIntent)
+            installLaunchFailed = false
+        } catch (_: Exception) {
+            installLaunchFailed = true
         }
     }
 
@@ -119,6 +190,137 @@ fun AppSettingsScreen(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = colors.surfaceContainer,
+                    border = BorderStroke(1.dp, colors.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "تحديثات التطبيق",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "الإصدار المثبّت: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        when (val result = updateCheckResult) {
+                            null -> Text(
+                                text = if (isCheckingUpdate) "يجري التحقق من وجود تحديث…" else "اضغط للتحقق من أحدث إصدار.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
+                            )
+                            UpdateCheckResult.Failed -> Text(
+                                text = "تعذر الاتصال بخادم التحديثات. تحقق من الإنترنت ثم أعد المحاولة.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.error
+                            )
+                            is UpdateCheckResult.UpToDate -> Text(
+                                text = "أنت تستخدم أحدث إصدار متاح.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.secondary
+                            )
+                            is UpdateCheckResult.Available -> {
+                                Text(
+                                    text = "يتوفر إصدار جديد: ${result.versionName} (${result.versionCode})",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.secondary
+                                )
+                                if (result.releaseNotes.isNotBlank()) {
+                                    Text(
+                                        text = result.releaseNotes,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                }
+                                if (result.forceUpdate) {
+                                    Text(
+                                        text = "هذا التحديث مطلوب للاستمرار في استخدام التطبيق.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.error
+                                    )
+                                }
+                                if (downloadedUpdateFile == null) {
+                                    Button(
+                                        onClick = {
+                                            if (!isDownloadingUpdate) {
+                                                coroutineScope.launch {
+                                                    isDownloadingUpdate = true
+                                                    updateDownloadFailed = false
+                                                    try {
+                                                        downloadedUpdateFile = AppUpdateChecker.downloadAndVerify(
+                                                            update = result,
+                                                            cacheDir = context.cacheDir
+                                                        )
+                                                    } catch (_: Exception) {
+                                                        updateDownloadFailed = true
+                                                    } finally {
+                                                        isDownloadingUpdate = false
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        enabled = !isDownloadingUpdate,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = CircleShape
+                                    ) {
+                                        Text(
+                                            if (isDownloadingUpdate) "جارٍ تنزيل التحديث والتحقق منه…"
+                                            else "تنزيل التحديث والتحقق من سلامته"
+                                        )
+                                    }
+                                } else {
+                                    Button(
+                                        onClick = { installDownloadedUpdate(downloadedUpdateFile!!) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = CircleShape
+                                    ) {
+                                        Text("تثبيت التحديث")
+                                    }
+                                }
+                                if (updateDownloadFailed) {
+                                    Text(
+                                        text = "فشل تنزيل الملف أو لم تتطابق بصمته. أعد المحاولة لاحقاً.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.error
+                                    )
+                                }
+                                if (requiresInstallPermission) {
+                                    Text(
+                                        text = "فعّل السماح بتثبيت التطبيقات من هذا المصدر، ثم ارجع واضغط «تثبيت التحديث».",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                }
+                                if (installLaunchFailed) {
+                                    Text(
+                                        text = "تعذر فتح مثبت Android. تحقق من إعدادات تثبيت التطبيقات ثم أعد المحاولة.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.error
+                                    )
+                                }
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = ::checkForUpdates,
+                            enabled = !isCheckingUpdate,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = CircleShape
+                        ) {
+                            Text(if (isCheckingUpdate) "جارٍ التحقق…" else "التحقق من وجود تحديث")
+                        }
+                    }
+                }
+            }
+
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -284,15 +486,6 @@ fun AppSettingsScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant
                         )
-                        OutlinedButton(
-                            onClick = { openExternalUrl(NOOR_REPOSITORY_URL) },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = CircleShape
-                        ) {
-                            Icon(Icons.Rounded.Code, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("المستودع ومصدر التطبيق")
-                        }
                     }
                 }
             }

@@ -176,27 +176,24 @@ jobs:
           from pathlib import Path
 
           manifest = json.loads(Path("website/update.json").read_text(encoding="utf-8"))
-          notes = " ".join((manifest.get("releaseNotes") or "").split())
-          if not notes:
-              notes = "تحسينات وإصلاحات في هذا الإصدار."
-          notes = notes[:650]
+          version_name = manifest["versionName"]
+          version_code = manifest["versionCode"]
+          download_url = manifest["downloadUrl"]
           caption = (
-              "🌙 نور الأبد — إصدار رسمي جديد\\n"
-              f"الإصدار: {manifest['versionName']} ({manifest['versionCode']})\\n\\n"
-              "📋 التغييرات:\\n"
-              f"{notes}\\n\\n"
-              "⬇️ تنزيل مباشر وتحديثات التطبيق: "
-              f"{manifest['downloadUrl']}\\n"
-              "🌐 الموقع الرسمي: https://noor-alabad.pages.dev\\n"
+              "🌙 نور الأبد | تحديث رسمي جديد\n"
+              f"الإصدار: {version_name} ({version_code})\n\n"
+              "✨ تحسينات نظام التحديث والتنزيل وربط الموقع الرسمي.\n\n"
+              "⬇️ تنزيل التطبيق: "
+              f"{download_url}\n"
+              "🌐 الموقع الرسمي: https://noor-alabad.pages.dev\n"
               "المطوّر: anasgdxj"
           )
-          if len(caption) > 1024:
-              caption = caption[:1021] + "..."
           Path("/tmp/noor-telegram-caption.txt").write_text(caption, encoding="utf-8")
           Path("/tmp/noor-apk-filename.txt").write_text(
-              f"noor-alabad-{manifest['versionName']}.apk", encoding="utf-8"
+              f"noor-alabad-{version_name}.apk", encoding="utf-8"
           )
           PY
+
           APK_FILENAME="$(cat /tmp/noor-apk-filename.txt)"
           HTTP_CODE="$(curl --silent --show-error --output /tmp/telegram-document-result.json --write-out "%{http_code}" \
             --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \

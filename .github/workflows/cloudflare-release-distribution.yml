@@ -1,6 +1,12 @@
 name: Cloudflare Release Distribution
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "website/**"
+      - ".github/workflows/cloudflare-release-distribution.yml"
   workflow_run:
     workflows:
       - Android Release
@@ -128,6 +134,33 @@ jobs:
           npm install --global wrangler@4
           wrangler pages deploy website --project-name noor-alabad --branch main --commit-dirty=true
 
+      - name: Verify Telegram channel target
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${TELEGRAM_CHANNEL_ID:-}" ]]; then
+            echo "::warning::Telegram secrets are not configured; announcement skipped."
+            exit 0
+          fi
+          HTTP_CODE="$(curl --silent --show-error --output /tmp/telegram-chat.json --write-out "%{http_code}" \
+            --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getChat" \
+            --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}")"
+          export HTTP_CODE
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          result = json.loads(Path("/tmp/telegram-chat.json").read_text(encoding="utf-8"))
+          if not result.get("ok"):
+              print(f"Telegram getChat rejected the channel (HTTP {os.environ['HTTP_CODE']}, error {result.get('error_code')}): {result.get('description', 'Unknown Telegram API error')}")
+              raise SystemExit(1)
+          chat = result.get("result", {})
+          username = chat.get("username")
+          print(f"Telegram target verified: type={chat.get('type', 'unknown')}, username={('@' + username) if username else 'private channel'}")
+          PY
+
       - name: Announce the release in Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -153,18 +186,20 @@ jobs:
           )
           Path("/tmp/noor-telegram-message.txt").write_text(message, encoding="utf-8")
           PY
-          curl --fail --silent --show-error --request POST \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+          HTTP_CODE="$(curl --silent --show-error --output /tmp/telegram-result.json --write-out "%{http_code}" \
+            --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
             --data-urlencode "text@/tmp/noor-telegram-message.txt" \
-            --data-urlencode "disable_web_page_preview=false" \
-            --output /tmp/telegram-result.json
+            --data-urlencode "disable_web_page_preview=false")"
+          export HTTP_CODE
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
           result = json.loads(Path("/tmp/telegram-result.json").read_text(encoding="utf-8"))
           if not result.get("ok"):
-              raise SystemExit(f"Telegram rejected the announcement: {result}")
+              print(f"Telegram sendMessage rejected the announcement (HTTP {os.environ['HTTP_CODE']}, error {result.get('error_code')}): {result.get('description', 'Unknown Telegram API error')}")
+              raise SystemExit(1)
           print("Telegram announcement published.")
           PY
 

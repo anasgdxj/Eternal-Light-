@@ -172,7 +172,7 @@ object AppUpdateChecker {
                     throw IOException("APK download is incomplete.")
                 }
 
-                val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
+                val actualSha256 = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
                 if (!actualSha256.equals(update.sha256, ignoreCase = true)) {
                     throw SecurityException("APK SHA-256 verification failed.")
                 }

@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
@@ -283,15 +282,6 @@ fun AppSettingsScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant
                         )
-                        OutlinedButton(
-                            onClick = { openExternalUrl(NOOR_REPOSITORY_URL) },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = CircleShape
-                        ) {
-                            Icon(Icons.Rounded.Code, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("المستودع ومصدر التطبيق")
-                        }
                     }
                 }
             }

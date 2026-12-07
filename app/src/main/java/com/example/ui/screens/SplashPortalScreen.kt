@@ -145,7 +145,8 @@ fun SplashAndPortalScreen(
     onOpenSettings: () -> Unit,
     dhikrCurrentCount: Int = 0,
     dhikrTargetCount: Int = 33,
-    khatmahCompletedCount: Int = 0
+    khatmahCompletedCount: Int = 0,
+    hasAvailableUpdate: Boolean = false
 ) {
     var showingSplash by remember(showSplashInitially) { mutableStateOf(showSplashInitially) }
 
@@ -189,7 +190,8 @@ fun SplashAndPortalScreen(
                 onOpenReminders = onOpenReminders,
                 onSelectIntent = onSelectIntent,
                 onContinueLastRead = onContinueLastRead,
-                onOpenSettings = onOpenSettings
+                onOpenSettings = onOpenSettings,
+                hasAvailableUpdate = hasAvailableUpdate
             )
         }
     }
@@ -349,7 +351,8 @@ private fun PortalGatewayContent(
     onOpenReminders: () -> Unit,
     onSelectIntent: (SanctuaryIntentRoute) -> Unit,
     onContinueLastRead: (Int) -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    hasAvailableUpdate: Boolean = false
 ) {
     val noorColors = LocalNoorColors.current
     val greeting = remember { timeOfDayGreetingArabic() }
@@ -406,14 +409,29 @@ private fun PortalGatewayContent(
                             IconButton(
                                 onClick = onOpenSettings,
                                 modifier = Modifier
-                                    .size(44.dp)
+                                    .minimumInteractiveComponentSize()
                                     .testTag("portal_settings_button")
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Settings,
-                                    contentDescription = "الإعدادات والخطوط",
-                                    tint = noorColors.goldPrimary
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Settings,
+                                        contentDescription = if (hasAvailableUpdate) {
+                                            "الإعدادات — يتوفر تحديث جديد"
+                                        } else {
+                                            "الإعدادات وعن التطبيق"
+                                        },
+                                        tint = noorColors.goldPrimary
+                                    )
+                                    if (hasAvailableUpdate) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .size(9.dp)
+                                                .clip(CircleShape)
+                                                .background(noorColors.emeraldAccent)
+                                        )
+                                    }
+                                }
                             }
                             ThemeModeToggleChip(
                                 lightingMode = lightingMode,

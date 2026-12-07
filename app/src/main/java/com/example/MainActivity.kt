@@ -50,6 +50,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.local.CuratedIslamicRepository
+import com.example.data.update.UpdateCheckResult
 import com.example.domain.notifications.NoorNotificationHelper
 import com.example.ui.components.FloatingLuminousOrbDock
 import com.example.ui.components.LivingRealmCanvas
@@ -130,6 +131,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
     val reminderSettings by viewModel.reminderSettings.collectAsStateWithLifecycle()
     val overlaySettings by viewModel.overlaySettings.collectAsStateWithLifecycle()
+    val appUpdateState by viewModel.appUpdateState.collectAsStateWithLifecycle()
     val prayerSchedule by viewModel.prayerSchedule.collectAsStateWithLifecycle()
     val recitationState by viewModel.recitationState.collectAsStateWithLifecycle()
     val quranAudioDownloadState by viewModel.quranAudioDownloadState.collectAsStateWithLifecycle()
@@ -289,6 +291,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         dhikrTargetCount = prefs.dhikrTargetCount,
                         khatmahCompletedCount = prefs.completedKhatmahJuz.size,
                         activeRemindersCount = reminderSettings.activeCount,
+                        hasAvailableUpdate = appUpdateState.checkResult is UpdateCheckResult.Available,
                         onOpenReminders = { showRemindersSheet = true },
                         onOpenSettings = { navigateToRoute(ROUTE_SETTINGS) },
                         onSelectIntent = ::handlePortalIntent,
@@ -303,7 +306,23 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                     AppSettingsScreen(
                         selectedFontId = prefs.uiFontId,
                         onSelectFont = viewModel::selectUiFont,
-                        onNavigateBack = { navController.popBackStack() }
+                        onNavigateBack = { navController.popBackStack() },
+                        updateState = appUpdateState,
+                        onCheckUpdates = { viewModel.checkForAppUpdates(silent = false) },
+                        onDownloadUpdate = viewModel::downloadVerifiedAppUpdate,
+                        lightingMode = prefs.lightingMode,
+                        onSelectLightingMode = viewModel::setLightingMode,
+                        quranFontSizeSp = prefs.quranFontSizeSp,
+                        onAdjustQuranFontSize = viewModel::adjustQuranFontSize,
+                        continuousMushafMode = prefs.quranContinuousMushafMode,
+                        onToggleContinuousMushaf = viewModel::toggleQuranReadingMode,
+                        smartHapticsEnabled = prefs.smartHapticsEnabled,
+                        onSetSmartHapticsEnabled = viewModel::setSmartHapticsEnabled,
+                        ambientSoundState = ambientSoundState,
+                        onToggleAmbientMute = viewModel::toggleAmbientMute,
+                        onCycleAmbientSoundscape = viewModel::cycleAmbientSoundscape,
+                        activeRemindersCount = reminderSettings.activeCount,
+                        onOpenReminders = { showRemindersSheet = true }
                     )
                 }
 
@@ -410,7 +429,8 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                         onSetOverlayHaptic = viewModel::setOverlayHaptic,
                         onLaunchLiveOverlay = viewModel::launchLiveOverlayTest,
                         onStopLiveOverlay = viewModel::stopLiveOverlay,
-                        initialTab = dhikrInitialTab
+                        initialTab = dhikrInitialTab,
+                        smartHapticsEnabled = prefs.smartHapticsEnabled
                     )
                 }
 

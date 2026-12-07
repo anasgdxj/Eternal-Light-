@@ -15,11 +15,19 @@ import com.example.domain.model.PrayerCalculationMethod
 import com.example.domain.model.PrayerKey
 import com.example.domain.model.ReminderSettingsState
 import com.example.domain.notifications.ReminderScheduler
+import com.example.data.update.AppUpdateChecker
+import com.example.data.update.UpdateCheckResult
 import com.example.ui.components.SacredParticlePhysics
 import com.example.ui.components.TouchSparkParticle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.nio.file.Files
+import java.security.MessageDigest
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -222,6 +230,102 @@ class ExampleUnitTest {
         nowMillis = now
       )
     )
+  }
+
+  @Test
+  fun `app update parser detects newer release, enforces minimumVersionCode, and rejects untrusted manifests`() {
+    val validSha = "a".repeat(64)
+    val newerManifest = """
+      {
+        "appName": "نور الأبد",
+        "packageName": "com.aistudio.nooralabad.qmrkzt",
+        "versionName": "1.2.0",
+        "versionCode": 14,
+        "releaseTag": "v1.2.0-14",
+        "publishedAt": "2026-12-07T00:00:00Z",
+        "releaseNotes": "تحسينات الإعدادات\nونظام التحديث",
+        "downloadUrl": "https://noor-alabad.pages.dev/downloads/app-release.apk",
+        "sha256": "$validSha",
+        "sizeBytes": 12345678,
+        "minimumVersionCode": 13,
+        "forceUpdate": false
+      }
+    """.trimIndent()
+
+    val available = AppUpdateChecker.parseManifestJson(
+      jsonText = newerManifest,
+      currentVersionName = "1.1.8",
+      currentVersionCode = 12
+    ) as UpdateCheckResult.Available
+    assertEquals("1.2.0", available.versionName)
+    assertEquals(14, available.versionCode)
+    assertEquals(13, available.minimumVersionCode)
+    assertTrue(available.forceUpdate)
+    assertEquals("v1.2.0-14", available.releaseTag)
+    assertTrue(available.releaseNotes.contains("تحسينات الإعدادات"))
+
+    val upToDate = AppUpdateChecker.parseManifestJson(
+      jsonText = newerManifest,
+      currentVersionName = "1.2.0",
+      currentVersionCode = 14
+    )
+    assertTrue(upToDate is UpdateCheckResult.UpToDate)
+
+    val optionalManifest = newerManifest.replace("\"minimumVersionCode\": 13", "\"minimumVersionCode\": 10")
+    val optionalAvailable = AppUpdateChecker.parseManifestJson(
+      jsonText = optionalManifest,
+      currentVersionName = "1.1.8",
+      currentVersionCode = 12
+    ) as UpdateCheckResult.Available
+    assertFalse(optionalAvailable.forceUpdate)
+
+    val wrongHostManifest = newerManifest.replace("noor-alabad.pages.dev", "evil.example.com")
+    assertThrows(IllegalArgumentException::class.java) {
+      AppUpdateChecker.parseManifestJson(wrongHostManifest, "1.1.8", 12)
+    }
+
+    val wrongPackageManifest = newerManifest.replace("com.aistudio.nooralabad.qmrkzt", "com.other.app")
+    assertThrows(IllegalArgumentException::class.java) {
+      AppUpdateChecker.parseManifestJson(wrongPackageManifest, "1.1.8", 12)
+    }
+  }
+
+  @Test
+  fun `app update cache reuses sha256 verified apk and cleans stale update artifacts`() {
+    val cacheRoot = Files.createTempDirectory("noor_update_test").toFile()
+    try {
+      val updatesDir = File(cacheRoot, "updates").apply { mkdirs() }
+      val payload = "signed-apk-bytes-v14".toByteArray()
+      val sha256 = MessageDigest.getInstance("SHA-256")
+        .digest(payload)
+        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+      val validApk = File(updatesDir, "noor-alabad-14.apk").apply { writeBytes(payload) }
+      val oldApk = File(updatesDir, "noor-alabad-13.apk").apply { writeText("stale") }
+      val stalePart = File(updatesDir, "noor-alabad-14.apk.part").apply { writeText("partial") }
+
+      val update = UpdateCheckResult.Available(
+        versionName = "1.2.0",
+        versionCode = 14,
+        downloadUrl = "https://noor-alabad.pages.dev/downloads/app-release.apk",
+        releaseNotes = "تحديث",
+        sha256 = sha256,
+        sizeBytes = payload.size.toLong(),
+        forceUpdate = false
+      )
+
+      val found = AppUpdateChecker.findCachedVerifiedApk(update, cacheRoot)
+      assertEquals(validApk.absolutePath, found?.absolutePath)
+      assertFalse(oldApk.exists())
+      assertFalse(stalePart.exists())
+
+      // Corrupt the cached APK and confirm verification rejects and deletes it
+      validApk.writeText("tampered-apk-bytes!!")
+      assertNull(AppUpdateChecker.findCachedVerifiedApk(update, cacheRoot))
+      assertFalse(validApk.exists())
+    } finally {
+      cacheRoot.deleteRecursively()
+    }
   }
 
 }

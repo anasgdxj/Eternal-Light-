@@ -40,6 +40,10 @@ import com.example.domain.model.ReminderKind
 import com.example.domain.model.ReminderSettingsState
 import com.example.domain.model.Surah
 import kotlinx.coroutines.Job
+import com.example.BuildConfig
+import com.example.data.update.AppUpdateChecker
+import com.example.data.update.AppUpdateUiState
+import com.example.data.update.UpdateCheckResult
 import com.example.domain.notifications.NoorNotificationHelper
 import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
@@ -61,7 +65,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.TimeZone
 
 class NoorViewModel(application: Application) : AndroidViewModel(application) {
@@ -202,6 +208,12 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     val locationFeedback: StateFlow<String?> = _locationFeedback.asStateFlow()
     private var locationRequestCancellation: CancellationTokenSource? = null
 
+    // App update state preserved across navigation
+    private val _appUpdateState = MutableStateFlow(AppUpdateUiState())
+    val appUpdateState: StateFlow<AppUpdateUiState> = _appUpdateState.asStateFlow()
+    private var appUpdateCheckJob: Job? = null
+    private var appUpdateDownloadJob: Job? = null
+
     init {
         viewModelScope.launch {
             preferences.collect { prefs ->
@@ -230,6 +242,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
                 _todayKey.value = PrayerTimeCalculator.currentDateKey()
             }
         }
+        checkForAppUpdates(silent = true)
     }
 
     fun startCompass() {
@@ -256,6 +269,121 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectUiFont(fontId: String) {
         viewModelScope.launch { prefsManager.setUiFontId(fontId) }
+    }
+
+    fun setSmartHapticsEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefsManager.setSmartHapticsEnabled(enabled) }
+    }
+
+    // ---- In-App Update Actions ----
+    fun checkForAppUpdates(silent: Boolean = false) {
+        if (appUpdateCheckJob?.isActive == true || _appUpdateState.value.isDownloading) return
+
+        appUpdateCheckJob = viewModelScope.launch {
+            if (!silent) {
+                _appUpdateState.update {
+                    it.copy(
+                        isChecking = true,
+                        downloadErrorArabic = null
+                    )
+                }
+            }
+            val result = AppUpdateChecker.check(
+                currentVersionName = BuildConfig.VERSION_NAME,
+                currentVersionCode = BuildConfig.VERSION_CODE,
+                expectedPackage = BuildConfig.APPLICATION_ID
+            )
+
+            val cachedApk = if (result is UpdateCheckResult.Available) {
+                withContext(Dispatchers.IO) {
+                    AppUpdateChecker.findCachedVerifiedApk(result, getApplication<Application>().cacheDir)
+                }
+            } else {
+                null
+            }
+
+            _appUpdateState.update { current ->
+                if (silent && result is UpdateCheckResult.Failed && current.checkResult == null) {
+                    current.copy(isChecking = false)
+                } else {
+                    current.copy(
+                        checkResult = result,
+                        isChecking = false,
+                        verifiedApkFile = cachedApk,
+                        totalBytes = (result as? UpdateCheckResult.Available)?.sizeBytes ?: 0L,
+                        downloadedBytes = if (cachedApk != null && result is UpdateCheckResult.Available) {
+                            result.sizeBytes
+                        } else {
+                            0L
+                        },
+                        checkedAtMillis = System.currentTimeMillis()
+                    )
+                }
+            }
+        }
+    }
+
+    fun downloadVerifiedAppUpdate() {
+        val available = _appUpdateState.value.checkResult as? UpdateCheckResult.Available ?: return
+        if (appUpdateDownloadJob?.isActive == true || _appUpdateState.value.isDownloading) return
+
+        appUpdateDownloadJob = viewModelScope.launch {
+            _appUpdateState.update {
+                it.copy(
+                    isDownloading = true,
+                    downloadedBytes = 0L,
+                    totalBytes = available.sizeBytes,
+                    downloadErrorArabic = null
+                )
+            }
+            try {
+                val verifiedFile = AppUpdateChecker.downloadAndVerify(
+                    update = available,
+                    cacheDir = getApplication<Application>().cacheDir,
+                    onProgress = { downloaded, total ->
+                        _appUpdateState.update { state ->
+                            state.copy(
+                                downloadedBytes = downloaded,
+                                totalBytes = total
+                            )
+                        }
+                    }
+                )
+                _appUpdateState.update {
+                    it.copy(
+                        isDownloading = false,
+                        downloadedBytes = available.sizeBytes,
+                        totalBytes = available.sizeBytes,
+                        verifiedApkFile = verifiedFile,
+                        downloadErrorArabic = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                _appUpdateState.update {
+                    it.copy(isDownloading = false)
+                }
+                throw cancelled
+            } catch (_: SecurityException) {
+                _appUpdateState.update {
+                    it.copy(
+                        isDownloading = false,
+                        verifiedApkFile = null,
+                        downloadErrorArabic = "تعذر مطابقة التوقيع الرقمي (SHA-256) للملف. يمكنك التنزيل من الموقع الرسمي أو إعادة المحاولة."
+                    )
+                }
+            } catch (_: Exception) {
+                _appUpdateState.update {
+                    it.copy(
+                        isDownloading = false,
+                        downloadErrorArabic = "تعذر إكمال تنزيل ملف التحديث. تحقق من اتصالك بالإنترنت ثم أعد المحاولة."
+                    )
+                }
+            }
+        }
+    }
+
+    fun clearAppUpdateDownloadError() {
+        _appUpdateState.update { it.copy(downloadErrorArabic = null) }
     }
 
     // ---- Quran Actions ----
@@ -1056,6 +1184,8 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        appUpdateCheckJob?.cancel()
+        appUpdateDownloadJob?.cancel()
         quranAudioDownloadJob?.cancel()
         audioController.release()
         ambientSoundEngine.release()

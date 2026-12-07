@@ -123,7 +123,8 @@ fun DhikrSphereScreen(
     onSetOverlayHaptic: (Boolean) -> Unit,
     onLaunchLiveOverlay: () -> Unit,
     onStopLiveOverlay: () -> Unit,
-    initialTab: Int = 0
+    initialTab: Int = 0,
+    smartHapticsEnabled: Boolean = true
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 3)) }
     LaunchedEffect(initialTab) {
@@ -194,6 +195,7 @@ fun DhikrSphereScreen(
                         selectedDhikrId = selectedDhikrId,
                         currentCount = currentCount,
                         targetCount = targetCount,
+                        smartHapticsEnabled = smartHapticsEnabled,
                         onTapDhikr = onTapDhikr,
                         onReset = onReset,
                         onSelectPreset = onSelectPreset,
@@ -234,6 +236,7 @@ private fun TasbihSphereContent(
     selectedDhikrId: String,
     currentCount: Int,
     targetCount: Int,
+    smartHapticsEnabled: Boolean,
     onTapDhikr: () -> Boolean,
     onReset: () -> Unit,
     onSelectPreset: (DhikrPreset) -> Unit,
@@ -370,10 +373,12 @@ private fun TasbihSphereContent(
                                 role = Role.Button
                             ) {
                                 val completedCycle = onTapDhikr()
-                                haptic.performHapticFeedback(
-                                    if (completedCycle) HapticFeedbackType.LongPress
-                                    else HapticFeedbackType.TextHandleMove
-                                )
+                                if (smartHapticsEnabled) {
+                                    haptic.performHapticFeedback(
+                                        if (completedCycle) HapticFeedbackType.LongPress
+                                        else HapticFeedbackType.TextHandleMove
+                                    )
+                                }
                                 scope.launch {
                                     tapScale.snapTo(0.92f)
                                     tapScale.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 360f))

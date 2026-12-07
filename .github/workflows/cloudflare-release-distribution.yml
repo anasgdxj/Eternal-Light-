@@ -1,12 +1,6 @@
 name: Cloudflare Release Distribution
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "website/**"
-      - ".github/workflows/cloudflare-release-distribution.yml"
   workflow_run:
     workflows:
       - Android Release

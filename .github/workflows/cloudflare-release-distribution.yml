@@ -1,0 +1,170 @@
+name: Cloudflare Release Distribution
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "website/**"
+      - ".github/workflows/cloudflare-release-distribution.yml"
+  workflow_run:
+    workflows:
+      - Android Release
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noor-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish website, APK and update manifest
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout production source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download the latest signed GitHub Release APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p website/downloads
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern "app-release.apk" --dir website/downloads --clobber
+          test -s website/downloads/app-release.apk
+          sha256sum website/downloads/app-release.apk
+
+      - name: Generate public update manifest
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release view --repo "$REPOSITORY" --json tagName,name,publishedAt,body > /tmp/noor-release.json
+          python - <<'PY'
+          import hashlib
+          import json
+          import re
+          from pathlib import Path
+
+          gradle = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          release = json.loads(Path("/tmp/noor-release.json").read_text(encoding="utf-8"))
+          code = re.search(r'versionCode\\s*=\\s*(\\d+)', gradle)
+          name = re.search(r'versionName\\s*=\\s*"([^"]+)"', gradle)
+          apk = Path("website/downloads/app-release.apk")
+          if not code or not name or not apk.is_file() or apk.stat().st_size == 0:
+              raise SystemExit("Cannot publish update metadata: version or APK is missing.")
+          digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+          manifest = {
+              "appName": "نور الأبد",
+              "packageName": "com.aistudio.nooralabad.qmrkzt",
+              "versionName": name.group(1),
+              "versionCode": int(code.group(1)),
+              "releaseTag": release.get("tagName", ""),
+              "releaseName": release.get("name", ""),
+              "publishedAt": release.get("publishedAt", ""),
+              "releaseNotes": release.get("body", ""),
+              "downloadUrl": "https://noor-alabad.pages.dev/downloads/app-release.apk",
+              "sha256": digest,
+              "sizeBytes": apk.stat().st_size,
+              "minimumVersionCode": 1,
+              "forceUpdate": False
+          }
+          Path("website/update.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8"
+          )
+          print(f"Prepared {manifest['versionName']} ({manifest['versionCode']}) SHA-256 {digest}")
+          PY
+
+      - name: Validate published assets
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from html.parser import HTMLParser
+
+          root = Path("website")
+          manifest = json.loads((root / "update.json").read_text(encoding="utf-8"))
+          apk = root / "downloads" / "app-release.apk"
+          if not apk.is_file() or apk.stat().st_size != manifest["sizeBytes"]:
+              raise SystemExit("APK and update manifest size do not match.")
+          if len(manifest["sha256"]) != 64:
+              raise SystemExit("Invalid APK SHA-256.")
+          for required in ("index.html", "styles.css", "script.js", "tv/index.html"):
+              if not (root / required).is_file():
+                  raise SystemExit(f"Missing website asset: {required}")
+          print("Website and public APK manifest validated.")
+          PY
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets before deployment."
+            exit 1
+          fi
+          npm install --global wrangler@4
+          wrangler pages deploy website --project-name noor-alabad --branch main --commit-dirty=true
+
+      - name: Announce the release in Telegram
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHANNEL_ID != '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          manifest = json.loads(Path("website/update.json").read_text(encoding="utf-8"))
+          message = (
+              "🌙 نور الأبد — تحديث رسمي جديد\\n\\n"
+              f"الإصدار: {manifest['versionName']} ({manifest['versionCode']})\\n"
+              "يتضمن هذا الإصدار أحدث التحسينات والإصلاحات المعتمدة.\\n\\n"
+              "⬇️ تنزيل التطبيق مباشرة:\\n"
+              f"{manifest['downloadUrl']}\\n\\n"
+              "🌐 الموقع الرسمي:\\nhttps://noor-alabad.pages.dev\\n\\n"
+              "المطوّر: anasgdxj"
+          )
+          Path("/tmp/noor-telegram-message.txt").write_text(message, encoding="utf-8")
+          PY
+          curl --fail --silent --show-error --request POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
+            --data-urlencode "text@/tmp/noor-telegram-message.txt" \
+            --data-urlencode "disable_web_page_preview=false" \
+            --output /tmp/telegram-result.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("/tmp/telegram-result.json").read_text(encoding="utf-8"))
+          if not result.get("ok"):
+              raise SystemExit(f"Telegram rejected the announcement: {result}")
+          print("Telegram announcement published.")
+          PY
+
+      - name: Report Telegram configuration status
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN == '' || secrets.TELEGRAM_CHANNEL_ID == '' }}
+        run: echo "::warning::Cloudflare deployment succeeded, but Telegram announcement was skipped because TELEGRAM_BOT_TOKEN or TELEGRAM_CHANNEL_ID is missing."

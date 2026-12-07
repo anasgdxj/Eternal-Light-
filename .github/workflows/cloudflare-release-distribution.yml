@@ -64,8 +64,8 @@ jobs:
 
           gradle = Path("app/build.gradle.kts").read_text(encoding="utf-8")
           release = json.loads(Path("/tmp/noor-release.json").read_text(encoding="utf-8"))
-          code = re.search(r'versionCode\\s*=\\s*(\\d+)', gradle)
-          name = re.search(r'versionName\\s*=\\s*"([^"]+)"', gradle)
+          code = re.search(r'versionCode\s*=\s*(\d+)', gradle)
+          name = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
           apk = Path("website/downloads/app-release.apk")
           if not code or not name or not apk.is_file() or apk.stat().st_size == 0:
               raise SystemExit("Cannot publish update metadata: version or APK is missing.")
@@ -86,7 +86,7 @@ jobs:
               "forceUpdate": False
           }
           Path("website/update.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8"
           )
           print(f"Prepared {manifest['versionName']} ({manifest['versionCode']}) SHA-256 {digest}")
@@ -127,12 +127,9 @@ jobs:
           wrangler pages deploy website --project-name noor-alabad --branch main --commit-dirty=true
 
       - name: Announce the release in Telegram
-        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHANNEL_ID != '' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          VERSION_NAME: ${{ steps.version.outputs.name }}
-          VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -166,5 +163,11 @@ jobs:
           PY
 
       - name: Report Telegram configuration status
-        if: ${{ secrets.TELEGRAM_BOT_TOKEN == '' || secrets.TELEGRAM_CHANNEL_ID == '' }}
-        run: echo "::warning::Cloudflare deployment succeeded, but Telegram announcement was skipped because TELEGRAM_BOT_TOKEN or TELEGRAM_CHANNEL_ID is missing."
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: |
+          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${TELEGRAM_CHANNEL_ID:-}" ]]; then
+            echo "::warning::Telegram announcement requires TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID secrets."
+          fi

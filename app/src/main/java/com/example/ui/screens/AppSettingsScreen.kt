@@ -2,7 +2,10 @@ package com.example.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.core.content.FileProvider
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +51,7 @@ import com.example.data.update.UpdateCheckResult
 import com.example.ui.theme.NoorUiFont
 import com.example.ui.theme.resolveNoorUiFontFamily
 import kotlinx.coroutines.launch
+import java.io.File
 
 private const val NOOR_WEBSITE_URL = "https://noor-alabad.pages.dev/"
 private const val NOOR_DOWNLOAD_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk"
@@ -62,10 +66,18 @@ fun AppSettingsScreen(
     val coroutineScope = rememberCoroutineScope()
     var updateCheckResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
     var isCheckingUpdate by remember { mutableStateOf(false) }
+    var downloadedUpdateFile by remember { mutableStateOf<File?>(null) }
+    var isDownloadingUpdate by remember { mutableStateOf(false) }
+    var updateDownloadFailed by remember { mutableStateOf(false) }
+    var requiresInstallPermission by remember { mutableStateOf(false) }
+    var installLaunchFailed by remember { mutableStateOf(false) }
     BackHandler(onBack = onNavigateBack)
 
     fun checkForUpdates() {
         if (isCheckingUpdate) return
+        downloadedUpdateFile = null
+        updateDownloadFailed = false
+        installLaunchFailed = false
         coroutineScope.launch {
             isCheckingUpdate = true
             updateCheckResult = AppUpdateChecker.check(
@@ -83,6 +95,38 @@ fun AppSettingsScreen(
     fun openExternalUrl(url: String) {
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
+    }
+
+    fun installDownloadedUpdate(apkFile: File) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                !context.packageManager.canRequestPackageInstalls()
+            ) {
+                requiresInstallPermission = true
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${context.packageName}")
+                    )
+                )
+                return
+            }
+
+            requiresInstallPermission = false
+            val apkUri = FileProvider.getUriForFile(
+                context,
+                "${BuildConfig.APPLICATION_ID}.fileprovider",
+                apkFile
+            )
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(installIntent)
+            installLaunchFailed = false
+        } catch (_: Exception) {
+            installLaunchFailed = true
         }
     }
 
@@ -204,12 +248,64 @@ fun AppSettingsScreen(
                                         color = colors.error
                                     )
                                 }
-                                Button(
-                                    onClick = { openExternalUrl(result.downloadUrl) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = CircleShape
-                                ) {
-                                    Text("تنزيل التحديث")
+                                if (downloadedUpdateFile == null) {
+                                    Button(
+                                        onClick = {
+                                            if (!isDownloadingUpdate) {
+                                                coroutineScope.launch {
+                                                    isDownloadingUpdate = true
+                                                    updateDownloadFailed = false
+                                                    try {
+                                                        downloadedUpdateFile = AppUpdateChecker.downloadAndVerify(
+                                                            update = result,
+                                                            cacheDir = context.cacheDir
+                                                        )
+                                                    } catch (_: Exception) {
+                                                        updateDownloadFailed = true
+                                                    } finally {
+                                                        isDownloadingUpdate = false
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        enabled = !isDownloadingUpdate,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = CircleShape
+                                    ) {
+                                        Text(
+                                            if (isDownloadingUpdate) "جارٍ تنزيل التحديث والتحقق منه…"
+                                            else "تنزيل التحديث والتحقق من سلامته"
+                                        )
+                                    }
+                                } else {
+                                    Button(
+                                        onClick = { installDownloadedUpdate(downloadedUpdateFile!!) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = CircleShape
+                                    ) {
+                                        Text("تثبيت التحديث")
+                                    }
+                                }
+                                if (updateDownloadFailed) {
+                                    Text(
+                                        text = "فشل تنزيل الملف أو لم تتطابق بصمته. أعد المحاولة لاحقاً.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.error
+                                    )
+                                }
+                                if (requiresInstallPermission) {
+                                    Text(
+                                        text = "فعّل السماح بتثبيت التطبيقات من هذا المصدر، ثم ارجع واضغط «تثبيت التحديث».",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                }
+                                if (installLaunchFailed) {
+                                    Text(
+                                        text = "تعذر فتح مثبت Android. تحقق من إعدادات تثبيت التطبيقات ثم أعد المحاولة.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.error
+                                    )
                                 }
                             }
                         }

@@ -77,7 +77,6 @@ object NoorTelemetry {
         val feature = routeToFeature(route)
         val parameters = Bundle().apply {
             putString("feature_name", feature)
-            putString("screen_route", route.take(40))
         }
         safely {
             analytics?.logEvent("feature_opened", parameters)

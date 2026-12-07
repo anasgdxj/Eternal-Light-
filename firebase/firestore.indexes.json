@@ -1,19 +1,4 @@
 {
-  "indexes": [
-    {
-      "collectionGroup": "usage_events",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "createdAt", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "installations",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "lastSeenAt", "order": "DESCENDING" }
-      ]
-    }
-  ],
+  "indexes": [],
   "fieldOverrides": []
 }

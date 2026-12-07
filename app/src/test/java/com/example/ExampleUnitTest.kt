@@ -288,6 +288,30 @@ class ExampleUnitTest {
     assertThrows(IllegalArgumentException::class.java) {
       AppUpdateChecker.parseManifestJson(wrongPackageManifest, "1.1.8", 12)
     }
+
+    val unsafePortManifest = newerManifest.replace(
+      "https://noor-alabad.pages.dev/downloads/app-release.apk",
+      "https://noor-alabad.pages.dev:8443/downloads/app-release.apk"
+    )
+    assertThrows(IllegalArgumentException::class.java) {
+      AppUpdateChecker.parseManifestJson(unsafePortManifest, "1.1.8", 12)
+    }
+
+    val userInfoManifest = newerManifest.replace(
+      "https://noor-alabad.pages.dev/",
+      "https://attacker@noor-alabad.pages.dev/"
+    )
+    assertThrows(IllegalArgumentException::class.java) {
+      AppUpdateChecker.parseManifestJson(userInfoManifest, "1.1.8", 12)
+    }
+
+    val overflowVersionManifest = newerManifest.replace(
+      "\"versionCode\": 14",
+      "\"versionCode\": 2147483648"
+    )
+    assertThrows(IllegalArgumentException::class.java) {
+      AppUpdateChecker.parseManifestJson(overflowVersionManifest, "1.1.8", 12)
+    }
   }
 
   @Test

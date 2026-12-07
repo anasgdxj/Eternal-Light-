@@ -91,7 +91,12 @@ jobs:
               "releaseTag": release.get("tagName", ""),
               "releaseName": release.get("name", ""),
               "publishedAt": release.get("publishedAt", ""),
-              "releaseNotes": release.get("body", ""),
+              "releaseNotes": (
+                  "فحص التحديثات من داخل التطبيق.\n"
+                  "تنزيل APK مع التحقق من بصمة SHA-256 قبل التثبيت.\n"
+                  "تحسينات الإعدادات والمظهر وخيارات القراءة والذكر.\n"
+                  "الحفاظ على تذكير الدعاء وروابط المطوّر الرسمية."
+              ),
               "downloadUrl": "https://noor-alabad.pages.dev/downloads/app-release.apk",
               "sha256": digest,
               "sizeBytes": apk.stat().st_size,
@@ -189,7 +194,7 @@ jobs:
           caption = (
               "🌙 نور الأبد | تحديث رسمي جديد\n"
               f"الإصدار: {version_name} ({version_code})\n\n"
-              "✨ تحسينات نظام التحديث والتنزيل وربط الموقع الرسمي.\n\n"
+              "✨ فحص التحديثات من داخل التطبيق، وتنزيل آمن مع التحقق من بصمة SHA-256، وتحسينات الإعدادات والقراءة والذكر.\n\n"
               "⬇️ تنزيل التطبيق: "
               f"{download_url}\n"
               "🌐 الموقع الرسمي: https://noor-alabad.pages.dev\n"

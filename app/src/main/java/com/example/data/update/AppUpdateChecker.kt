@@ -1,5 +1,6 @@
 package com.example.data.update
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.BufferedOutputStream
@@ -107,6 +108,8 @@ object AppUpdateChecker {
                 currentVersionCode = currentVersionCode,
                 expectedPackage = expectedPackage
             )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: IllegalArgumentException) {
             UpdateCheckResult.Failed("بيانات بيان التحديث غير مكتملة أو غير مطابقة لهوية التطبيق.")
         } catch (_: IOException) {
@@ -127,14 +130,18 @@ object AppUpdateChecker {
         val fields = parseFlatJsonObject(jsonText)
         val packageName = fields.requireString("packageName")
         val versionName = fields.requireString("versionName")
-        val versionCode = fields.requireLong("versionCode").toInt()
+        val versionCodeLong = fields.requireLong("versionCode")
+        require(versionCodeLong in 1L..Int.MAX_VALUE.toLong()) { "Invalid version code" }
+        val versionCode = versionCodeLong.toInt()
         val downloadUrl = fields.requireString("downloadUrl")
         val sha256 = fields.requireString("sha256")
         val sizeBytes = fields.requireLong("sizeBytes")
         val releaseNotes = fields.optionalString("releaseNotes").take(1_500)
         val releaseTag = fields.optionalString("releaseTag").take(64)
         val publishedAt = fields.optionalString("publishedAt").take(64)
-        val minimumVersionCode = fields.optionalLong("minimumVersionCode", 1L).toInt().coerceAtLeast(1)
+        val minimumVersionCodeLong = fields.optionalLong("minimumVersionCode", 1L)
+        require(minimumVersionCodeLong in 1L..Int.MAX_VALUE.toLong()) { "Invalid minimum version code" }
+        val minimumVersionCode = minimumVersionCodeLong.toInt()
         val manifestForceUpdate = fields.optionalBoolean("forceUpdate", false)
 
         require(packageName == expectedPackage) { "Package mismatch" }
@@ -145,6 +152,9 @@ object AppUpdateChecker {
         val downloadUri = URI(downloadUrl)
         require(downloadUri.scheme == "https") { "Non-https downloadUrl" }
         require(downloadUri.host == EXPECTED_DOWNLOAD_HOST) { "Untrusted host" }
+        require(downloadUri.userInfo == null) { "Download URL must not contain user info" }
+        require(downloadUri.port == -1 || downloadUri.port == 443) { "Unexpected download port" }
+        require(downloadUri.rawQuery == null && downloadUri.rawFragment == null) { "Unexpected URL query or fragment" }
         require(downloadUri.path == EXPECTED_DOWNLOAD_PATH) { "Unexpected path" }
 
         val effectiveForceUpdate = manifestForceUpdate || (currentVersionCode < minimumVersionCode)

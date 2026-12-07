@@ -280,13 +280,11 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         if (appUpdateCheckJob?.isActive == true || _appUpdateState.value.isDownloading) return
 
         appUpdateCheckJob = viewModelScope.launch {
-            if (!silent) {
-                _appUpdateState.update {
-                    it.copy(
-                        isChecking = true,
-                        downloadErrorArabic = null
-                    )
-                }
+            _appUpdateState.update {
+                it.copy(
+                    isChecking = true,
+                    downloadErrorArabic = null
+                )
             }
             val result = AppUpdateChecker.check(
                 currentVersionName = BuildConfig.VERSION_NAME,

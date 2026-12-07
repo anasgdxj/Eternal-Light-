@@ -49,6 +49,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.analytics.NoorTelemetry
 import com.example.data.local.CuratedIslamicRepository
 import com.example.data.update.UpdateCheckResult
 import com.example.domain.notifications.NoorNotificationHelper
@@ -85,6 +86,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        NoorTelemetry.initialize(applicationContext)
         setContent {
             val viewModel: NoorViewModel = viewModel()
             noorViewModel = viewModel
@@ -156,6 +158,10 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
 
     val context = LocalContext.current
     val activity = context as? android.app.Activity
+
+    LaunchedEffect(currentRoute) {
+        NoorTelemetry.logFeatureOpened(currentRoute)
+    }
 
     LaunchedEffect(splashCompleted, currentRoute) {
         if (!splashCompleted || currentRoute != ROUTE_PORTAL) {

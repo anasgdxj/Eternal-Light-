@@ -132,7 +132,7 @@ jobs:
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
         run: |
           set -euo pipefail
-          if [[ -z "\${TELEGRAM_BOT_TOKEN:-}" || -z "\${TELEGRAM_CHANNEL_ID:-}" ]]; then
+          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${TELEGRAM_CHANNEL_ID:-}" ]]; then
             echo "::warning::Telegram secrets are not configured; announcement skipped."
             exit 0
           fi

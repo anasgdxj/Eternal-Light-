@@ -161,46 +161,63 @@ jobs:
           print(f"Telegram target verified: type={chat.get('type', 'unknown')}, username={('@' + username) if username else 'private channel'}")
           PY
 
-      - name: Announce the release in Telegram
+      - name: Send the signed APK and release details to Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: '@Lightforever0'
         run: |
           set -euo pipefail
           if [[ -z "${TELEGRAM_BOT_TOKEN:-}" ]]; then
-            echo "::warning::TELEGRAM_BOT_TOKEN is not configured; announcement skipped."
+            echo "::warning::TELEGRAM_BOT_TOKEN is not configured; APK announcement skipped."
             exit 0
           fi
           python - <<'PY'
           import json
           from pathlib import Path
+
           manifest = json.loads(Path("website/update.json").read_text(encoding="utf-8"))
-          message = (
-              "🌙 نور الأبد — تحديث رسمي جديد\n\n"
-              f"الإصدار: {manifest['versionName']} ({manifest['versionCode']})\n"
-              "يتضمن هذا الإصدار أحدث التحسينات والإصلاحات المعتمدة.\n\n"
-              "⬇️ تنزيل التطبيق مباشرة:\n"
-              f"{manifest['downloadUrl']}\n\n"
-              "🌐 الموقع الرسمي:\nhttps://noor-alabad.pages.dev\n\n"
+          notes = " ".join((manifest.get("releaseNotes") or "").split())
+          if not notes:
+              notes = "تحسينات وإصلاحات في هذا الإصدار."
+          notes = notes[:650]
+          caption = (
+              "🌙 نور الأبد — إصدار رسمي جديد\\n"
+              f"الإصدار: {manifest['versionName']} ({manifest['versionCode']})\\n\\n"
+              "📋 التغييرات:\\n"
+              f"{notes}\\n\\n"
+              "⬇️ تنزيل مباشر وتحديثات التطبيق: "
+              f"{manifest['downloadUrl']}\\n"
+              "🌐 الموقع الرسمي: https://noor-alabad.pages.dev\\n"
               "المطوّر: anasgdxj"
           )
-          Path("/tmp/noor-telegram-message.txt").write_text(message, encoding="utf-8")
+          if len(caption) > 1024:
+              caption = caption[:1021] + "..."
+          Path("/tmp/noor-telegram-caption.txt").write_text(caption, encoding="utf-8")
           PY
-          HTTP_CODE="$(curl --silent --show-error --output /tmp/telegram-result.json --write-out "%{http_code}" \
-            --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
-            --data-urlencode "text@/tmp/noor-telegram-message.txt" \
-            --data-urlencode "disable_web_page_preview=false")"
+          HTTP_CODE="$(curl --silent --show-error --output /tmp/telegram-document-result.json --write-out "%{http_code}" \
+            --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+            --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" \
+            --form "document=@website/downloads/app-release.apk;type=application/vnd.android.package-archive;filename=noor-alabad-${GITHUB_RUN_NUMBER}.apk" \
+            --form "caption</tmp/noor-telegram-caption.txt")"
           export HTTP_CODE
           python - <<'PY'
           import json
           import os
           from pathlib import Path
-          result = json.loads(Path("/tmp/telegram-result.json").read_text(encoding="utf-8"))
+
+          result = json.loads(Path("/tmp/telegram-document-result.json").read_text(encoding="utf-8"))
           if not result.get("ok"):
-              print(f"Telegram sendMessage rejected the announcement (HTTP {os.environ['HTTP_CODE']}, error {result.get('error_code')}): {result.get('description', 'Unknown Telegram API error')}")
+              print(
+                  f"Telegram sendDocument rejected the APK (HTTP {os.environ['HTTP_CODE']}, "
+                  f"error {result.get('error_code')}): {result.get('description', 'Unknown Telegram API error')}"
+              )
               raise SystemExit(1)
-          print("Telegram announcement published.")
+          document = result.get("result", {}).get("document", {})
+          print(
+              "Telegram APK document published successfully: "
+              f"file_name={document.get('file_name', 'unknown')}, "
+              f"file_size={document.get('file_size', 'unknown')}"
+          )
           PY
 
       - name: Report Telegram configuration status

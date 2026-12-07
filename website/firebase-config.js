@@ -1,14 +1,13 @@
 // Firebase Web configuration is public client configuration, not an admin secret.
-// Replace every REPLACE_* value with the Web app config from Firebase Console.
 // Never place service-account JSON, private keys, or admin credentials in this file.
 export const firebaseConfig = {
-  apiKey: "REPLACE_WITH_FIREBASE_WEB_API_KEY",
-  authDomain: "REPLACE_WITH_PROJECT_ID.firebaseapp.com",
-  projectId: "REPLACE_WITH_PROJECT_ID",
-  storageBucket: "REPLACE_WITH_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "REPLACE_WITH_MESSAGING_SENDER_ID",
-  appId: "REPLACE_WITH_WEB_APP_ID",
-  measurementId: "REPLACE_WITH_G_MEASUREMENT_ID"
+  apiKey: "AIzaSyC_2IIcMFndYyKhYUWi9ZAuGECR-L5bDxA",
+  authDomain: "noor-forever.firebaseapp.com",
+  projectId: "noor-forever",
+  storageBucket: "noor-forever.firebasestorage.app",
+  messagingSenderId: "1053986270945",
+  appId: "1:1053986270945:web:22ba64f1abad703ff711a0",
+  measurementId: "G-9CCE05L6D6"
 };
 
 export const firebaseConfigured = Object.values(firebaseConfig).every(

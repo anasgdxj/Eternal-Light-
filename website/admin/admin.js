@@ -145,7 +145,7 @@ function renderFeatures(events) {
   const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   const max = Math.max(1, ...sorted.map(item => item[1]));
   $("feature-chart").innerHTML = sorted.length ? sorted.map(([feature, count]) => `
-    <div class="bar-row"><span>${featureNames[feature] || feature}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(count / max * 100)}%"></div></div><strong class="bar-value">${formatNumber(count)}</strong></div>
+    <div class="bar-row"><span>${escapeHtml(featureNames[feature] || feature)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(count / max * 100)}%"></div></div><strong class="bar-value">${formatNumber(count)}</strong></div>
   `).join("") : '<p class="muted">لا توجد أحداث استخدام خلال هذه الفترة بعد.</p>';
 }
 

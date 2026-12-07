@@ -64,6 +64,11 @@ jobs:
           apk = Path("website/downloads/app-release.apk")
           if not code or not name or not apk.is_file() or apk.stat().st_size == 0:
               raise SystemExit("Cannot publish update metadata: version or APK is missing.")
+          expected_tag = f"v{name.group(1)}-{code.group(1)}"
+          if release.get("tagName") != expected_tag:
+              raise SystemExit(
+                  f"Latest published release {release.get('tagName')} does not match app version {expected_tag}."
+              )
           digest = hashlib.sha256(apk.read_bytes()).hexdigest()
           manifest = {
               "appName": "نور الأبد",

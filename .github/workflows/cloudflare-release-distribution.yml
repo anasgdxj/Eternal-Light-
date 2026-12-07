@@ -137,11 +137,11 @@ jobs:
       - name: Verify Telegram channel target
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          TELEGRAM_CHANNEL_ID: '@Lightforever0'
         run: |
           set -euo pipefail
-          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${TELEGRAM_CHANNEL_ID:-}" ]]; then
-            echo "::warning::Telegram secrets are not configured; announcement skipped."
+          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" ]]; then
+            echo "::warning::TELEGRAM_BOT_TOKEN is not configured; announcement skipped."
             exit 0
           fi
           HTTP_CODE="$(curl --silent --show-error --output /tmp/telegram-chat.json --write-out "%{http_code}" \
@@ -164,11 +164,11 @@ jobs:
       - name: Announce the release in Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          TELEGRAM_CHANNEL_ID: '@Lightforever0'
         run: |
           set -euo pipefail
-          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${TELEGRAM_CHANNEL_ID:-}" ]]; then
-            echo "::warning::Telegram secrets are not configured; announcement skipped."
+          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" ]]; then
+            echo "::warning::TELEGRAM_BOT_TOKEN is not configured; announcement skipped."
             exit 0
           fi
           python - <<'PY'
@@ -207,8 +207,8 @@ jobs:
         if: always()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          TELEGRAM_CHANNEL_ID: '@Lightforever0'
         run: |
-          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" || -z "${TELEGRAM_CHANNEL_ID:-}" ]]; then
-            echo "::warning::Telegram announcement requires TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID secrets."
+          if [[ -z "${TELEGRAM_BOT_TOKEN:-}" ]]; then
+            echo "::warning::Telegram announcement requires TELEGRAM_BOT_TOKEN secret; channel target is configured in the workflow."
           fi

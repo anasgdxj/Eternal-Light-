@@ -66,6 +66,12 @@ object NoorTelemetry {
         }
     }
 
+    fun refreshHeartbeat() {
+        if (!firebaseReady) return
+        val uid = auth?.currentUser?.uid ?: return
+        safely { upsertInstallation(uid) }
+    }
+
     fun logFeatureOpened(route: String) {
         if (!firebaseReady) return
         val feature = routeToFeature(route)

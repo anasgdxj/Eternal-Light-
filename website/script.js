@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  // رابط APK الفعلي: حدّث هذا المسار عند تغيير اسم/مكان الملف، أو دع update.json يزوّد الرابط الرسمي.
   const LATEST_APK_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk";
   const RELEASES_API = "https://noor-alabad.pages.dev/update.json";
 
@@ -180,6 +181,8 @@
       const version = `${release.versionName} (${release.versionCode})`;
       const versionNode = $("#seal-version");
       if (versionNode) versionNode.textContent = `الإصدار ${version}`;
+      const releaseVersionNode = $("#release-version");
+      if (releaseVersionNode) releaseVersionNode.textContent = version;
       const date = formatArabicDate(release.publishedAt);
       setReleaseInfo(
         `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · تنزيل مباشر وآمن من الموقع الرسمي.`,

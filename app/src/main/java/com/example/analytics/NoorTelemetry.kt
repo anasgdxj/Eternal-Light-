@@ -7,10 +7,10 @@ import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
-import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 /**
  * Privacy-conscious telemetry for Noor Forever.
@@ -27,8 +27,7 @@ object NoorTelemetry {
     @Volatile
     private var initialized = false
 
-    @Volatile
-    private var firebaseReady = false
+    private val consentGate = TelemetryConsentGate()
 
     private var analytics: FirebaseAnalytics? = null
     private var auth: FirebaseAuth? = null
@@ -50,6 +49,7 @@ object NoorTelemetry {
             val app = FirebaseApp.initializeApp(context.applicationContext)
             if (app == null) {
                 Log.i(TAG, "Firebase is not configured. Telemetry remains disabled.")
+                consentGate.setEnabled(false)
                 return
             }
 
@@ -62,9 +62,9 @@ object NoorTelemetry {
             // the user explicitly enables them in the app settings.
             analytics?.setAnalyticsCollectionEnabled(false)
             crashlytics?.setCrashlyticsCollectionEnabled(false)
-            firebaseReady = false
+            consentGate.setEnabled(false)
         } catch (error: Exception) {
-            firebaseReady = false
+            consentGate.setEnabled(false)
             Log.w(TAG, "Telemetry initialization failed; app continues normally.", error)
         }
     }
@@ -76,45 +76,53 @@ object NoorTelemetry {
             initialize(context)
         }
 
+        val generation = consentGate.setEnabled(enabled)
+        if (!enabled) {
+            synchronized(queueLock) {
+                pendingEvents.clear()
+            }
+        }
+
         val analyticsInstance = analytics
         val crashlyticsInstance = crashlytics
         if (analyticsInstance == null && crashlyticsInstance == null) return
 
-        firebaseReady = enabled
         safely {
             analyticsInstance?.setAnalyticsCollectionEnabled(enabled)
             crashlyticsInstance?.setCrashlyticsCollectionEnabled(enabled)
-            if (enabled) {
+            if (enabled && consentGate.isCurrent(generation)) {
                 analyticsInstance?.logEvent(FirebaseAnalytics.Event.APP_OPEN, null)
-                ensureAnonymousInstallation()
+                ensureAnonymousInstallation(generation)
             }
         }
         Log.i(TAG, if (enabled) "Optional diagnostics enabled by user." else "Optional diagnostics disabled by user.")
     }
 
     fun refreshHeartbeat() {
-        if (!firebaseReady) return
+        val generation = consentGate.currentEnabledGeneration() ?: return
         val uid = auth?.currentUser?.uid ?: return
         safely {
-            flushPendingEvents(uid)
-            upsertInstallation(uid)
+            if (!consentGate.isCurrent(generation)) return@safely
+            flushPendingEvents(uid, generation)
+            upsertInstallation(uid, generation)
         }
     }
 
     fun logFeatureOpened(route: String) {
-        if (!firebaseReady) return
+        val generation = consentGate.currentEnabledGeneration() ?: return
         val feature = routeToFeature(route)
         val parameters = Bundle().apply {
             putString("feature_name", feature)
         }
         safely {
+            if (!consentGate.isCurrent(generation)) return@safely
             analytics?.logEvent("feature_opened", parameters)
-            recordUsageEvent("feature_opened", feature)
+            recordUsageEvent("feature_opened", feature, generation)
         }
     }
 
     fun logAction(action: String, feature: String) {
-        if (!firebaseReady) return
+        val generation = consentGate.currentEnabledGeneration() ?: return
         val safeAction = action.trim().take(40)
         if (safeAction.isEmpty()) return
         val safeFeature = feature.trim().take(40).ifEmpty { "other" }
@@ -123,33 +131,42 @@ object NoorTelemetry {
             putString("feature_name", safeFeature)
         }
         safely {
+            if (!consentGate.isCurrent(generation)) return@safely
             analytics?.logEvent("app_action", parameters)
-            recordUsageEvent(safeAction, safeFeature)
+            recordUsageEvent(safeAction, safeFeature, generation)
         }
     }
 
-    private fun ensureAnonymousInstallation() {
+    private fun ensureAnonymousInstallation(generation: Long) {
+        if (!consentGate.isCurrent(generation)) return
         val currentAuth = auth ?: return
         val existing = currentAuth.currentUser
         if (existing != null) {
-            flushPendingEvents(existing.uid)
-            upsertInstallation(existing.uid)
+            flushPendingEvents(existing.uid, generation)
+            upsertInstallation(existing.uid, generation)
             return
         }
 
         currentAuth.signInAnonymously()
             .addOnSuccessListener { result ->
+                if (!consentGate.isCurrent(generation)) return@addOnSuccessListener
                 val uid = result.user?.uid ?: return@addOnSuccessListener
-                flushPendingEvents(uid)
-                upsertInstallation(uid)
+                flushPendingEvents(uid, generation)
+                upsertInstallation(uid, generation)
             }
             .addOnFailureListener { error ->
+                if (!consentGate.isCurrent(generation)) return@addOnFailureListener
                 Log.w(TAG, "Anonymous installation registration failed.", error)
-                safely { crashlytics?.recordException(error) }
+                safely {
+                    if (consentGate.isCurrent(generation)) {
+                        crashlytics?.recordException(error)
+                    }
+                }
             }
     }
 
-    private fun upsertInstallation(uid: String) {
+    private fun upsertInstallation(uid: String, generation: Long) {
+        if (!consentGate.isCurrent(generation)) return
         val context = appContext ?: return
         val database = firestore ?: return
         val packageInfo = runCatching {
@@ -166,6 +183,7 @@ object NoorTelemetry {
         val document = database.collection(INSTALLATIONS).document(uid)
         document.get()
             .addOnSuccessListener { snapshot ->
+                if (!consentGate.isCurrent(generation)) return@addOnSuccessListener
                 val values = hashMapOf<String, Any>(
                     "lastSeenAt" to FieldValue.serverTimestamp(),
                     "appVersionName" to versionName.take(24),
@@ -180,17 +198,21 @@ object NoorTelemetry {
                     values["platform"] = "android"
                     values["firstSeenAt"] = FieldValue.serverTimestamp()
                 }
+                if (!consentGate.isCurrent(generation)) return@addOnSuccessListener
                 document.set(values, SetOptions.merge())
                     .addOnFailureListener { error ->
                         Log.w(TAG, "Installation heartbeat could not be saved.", error)
                     }
             }
             .addOnFailureListener { error ->
-                Log.w(TAG, "Installation record could not be read.", error)
+                if (consentGate.isCurrent(generation)) {
+                    Log.w(TAG, "Installation record could not be read.", error)
+                }
             }
     }
 
-    private fun recordUsageEvent(eventName: String, feature: String) {
+    private fun recordUsageEvent(eventName: String, feature: String, generation: Long) {
+        if (!consentGate.isCurrent(generation)) return
         val safeEventName = eventName.trim().take(40)
         if (safeEventName.isEmpty()) return
         val safeFeature = feature.trim().take(40).ifEmpty { "other" }
@@ -198,6 +220,7 @@ object NoorTelemetry {
         val uid = auth?.currentUser?.uid
         if (uid == null) {
             synchronized(queueLock) {
+                if (!consentGate.isCurrent(generation)) return@synchronized
                 while (pendingEvents.size >= MAX_PENDING_EVENTS) {
                     pendingEvents.removeFirst()
                 }
@@ -206,23 +229,26 @@ object NoorTelemetry {
             return
         }
 
-        writeUsageEvent(uid = uid, eventName = safeEventName, feature = safeFeature)
+        writeUsageEvent(uid = uid, eventName = safeEventName, feature = safeFeature, generation = generation)
     }
 
-    private fun flushPendingEvents(uid: String) {
+    private fun flushPendingEvents(uid: String, generation: Long) {
+        if (!consentGate.isCurrent(generation)) return
         val drained = synchronized(queueLock) {
-            if (pendingEvents.isEmpty()) {
+            if (!consentGate.isCurrent(generation) || pendingEvents.isEmpty()) {
                 emptyList()
             } else {
                 pendingEvents.toList().also { pendingEvents.clear() }
             }
         }
         drained.forEach { (eventName, feature) ->
-            writeUsageEvent(uid = uid, eventName = eventName, feature = feature)
+            if (!consentGate.isCurrent(generation)) return@forEach
+            writeUsageEvent(uid = uid, eventName = eventName, feature = feature, generation = generation)
         }
     }
 
-    private fun writeUsageEvent(uid: String, eventName: String, feature: String) {
+    private fun writeUsageEvent(uid: String, eventName: String, feature: String, generation: Long) {
+        if (!consentGate.isCurrent(generation)) return
         val database = firestore ?: return
         val event = hashMapOf<String, Any>(
             "installId" to uid,
@@ -230,6 +256,7 @@ object NoorTelemetry {
             "feature" to feature.take(40),
             "createdAt" to FieldValue.serverTimestamp()
         )
+        if (!consentGate.isCurrent(generation)) return
         database.collection(EVENTS).add(event)
             .addOnFailureListener { error ->
                 Log.w(TAG, "Usage event could not be saved.", error)

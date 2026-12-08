@@ -391,5 +391,40 @@
     }
   }
 
+
+  // 8. Tactile feedback: restrained pointer ripples inspired by UI Moments.
+  // The effect is decorative only; it never delays navigation or native downloads.
+  const rippleTargets = [
+    "a.button",
+    "button.button",
+    "button.icon-button",
+    ".lab-tabs button",
+    ".phone-nav button",
+    ".screen-tasbih-btn",
+    "[data-verse-index]",
+    "[data-alert-offset]",
+    "[data-island-style]"
+  ].join(",");
+
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!motionPreference.matches) {
+    document.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      const target = event.target.closest(rippleTargets);
+      if (!target || target.disabled) return;
+
+      const bounds = target.getBoundingClientRect();
+      const ripple = document.createElement("span");
+      const diameter = Math.ceil(Math.hypot(bounds.width, bounds.height) * 2.2);
+      ripple.className = "ui-moment-ripple";
+      ripple.setAttribute("aria-hidden", "true");
+      ripple.style.left = `${event.clientX - bounds.left}px`;
+      ripple.style.top = `${event.clientY - bounds.top}px`;
+      ripple.style.setProperty("--ripple-scale", String(diameter / 12));
+      target.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+    }, { passive: true });
+  }
+
   loadLatestRelease();
 })();

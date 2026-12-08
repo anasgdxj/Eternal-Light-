@@ -90,6 +90,12 @@ async function countSince(field, days) {
   return result.data().count;
 }
 
+async function countDownloadsSince(days) {
+  const cutoff = Timestamp.fromDate(new Date(Date.now() - days * 86400000));
+  const result = await getCountFromServer(query(collection(db, "download_events"), where("createdAt", ">=", cutoff)));
+  return result.data().count;
+}
+
 async function refreshDashboard() {
   if (!db || refreshInProgress || dashboard.hidden) return;
   refreshInProgress = true;
@@ -98,15 +104,20 @@ async function refreshDashboard() {
   try {
     const installs = collection(db, "installations");
     const events = collection(db, "usage_events");
-    const [total, active7, active30, recentEvents, recentInstalls] = await Promise.all([
+    const downloads = collection(db, "download_events");
+    const [total, active7, active30, downloadTotal, download30, recentEvents, recentInstalls] = await Promise.all([
       getCountFromServer(installs),
       countSince("lastSeenAt", 7),
       countSince("lastSeenAt", 30),
+      getCountFromServer(downloads),
+      countDownloadsSince(30),
       getDocs(query(events, where("createdAt", ">=", Timestamp.fromDate(new Date(Date.now() - 30 * 86400000))), orderBy("createdAt", "desc"), limit(500))),
       getDocs(query(installs, orderBy("lastSeenAt", "desc"), limit(100)))
     ]);
 
     $("total-installs").textContent = formatNumber(total.data().count);
+    $("download-total").textContent = formatNumber(downloadTotal.data().count);
+    $("download-thirty").textContent = formatNumber(download30);
     $("active-seven").textContent = formatNumber(active7);
     $("active-thirty").textContent = formatNumber(active30);
     $("usage-total").textContent = formatNumber(recentEvents.size);

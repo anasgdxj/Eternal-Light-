@@ -43,6 +43,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /download_events/{eventId} {
+      // A website download request is recorded without personal profile data.
+      // The anonymous UID only proves the event was submitted by an authenticated client.
+      allow create: if signedIn()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.source == "website"
+        && request.resource.data.keys().hasOnly(["actorUid", "source", "createdAt"]);
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
     match /usage_events/{eventId} {
       allow create: if signedIn()
         && request.resource.data.installId == request.auth.uid

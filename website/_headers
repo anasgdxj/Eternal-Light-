@@ -14,3 +14,11 @@
 /downloads/*.apk
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment; filename="noor-alabad.apk"
+
+# Keep private administration pages out of search results while allowing Google to read this directive.
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+
+# Binary release files are downloadable assets, not search landing pages.
+/downloads/*
+  X-Robots-Tag: noindex

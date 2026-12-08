@@ -62,13 +62,21 @@ class TvLauncherActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NoorTelemetry.initialize(applicationContext)
-        NoorTelemetry.logAction("tv_launcher_opened", "smart_tv")
         val preferencesManager = PreferencesManager(applicationContext)
 
         setContent {
             val prefs by preferencesManager.preferencesFlow.collectAsStateWithLifecycle(
                 initialValue = UserPreferencesState()
             )
+
+            LaunchedEffect(prefs.telemetryEnabled) {
+                NoorTelemetry.setCollectionEnabled(prefs.telemetryEnabled)
+                if (prefs.telemetryEnabled) {
+                    NoorTelemetry.refreshHeartbeat()
+                    NoorTelemetry.logFeatureOpened("smart_tv")
+                    NoorTelemetry.logAction("tv_launcher_opened", "smart_tv")
+                }
+            }
             NoorAlAbadTheme(lightingMode = NoorLightingMode.SACRED_NIGHT, uiFontId = prefs.uiFontId) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     TvLauncherScreen(

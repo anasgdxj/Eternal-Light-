@@ -3219,3 +3219,141 @@ p {
   }
 }
 
+/* UI Moments-inspired micro-interactions — adapted to Noor Al-Abad's identity. */
+.button,
+.icon-button,
+.lab-tabs button,
+.phone-nav button,
+.screen-tasbih-btn,
+[data-verse-index],
+[data-alert-offset],
+[data-island-style] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 220ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.button:active,
+.icon-button:active,
+.lab-tabs button:active,
+.phone-nav button:active,
+.screen-tasbih-btn:active,
+[data-verse-index]:active,
+[data-alert-offset]:active,
+[data-island-style]:active {
+  transform: scale(.975);
+}
+
+.ui-moment-ripple {
+  position: absolute;
+  z-index: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: currentColor;
+  opacity: .16;
+  transform: translate(-50%, -50%) scale(0);
+  animation: noor-ripple 620ms cubic-bezier(.16,1,.3,1) forwards;
+}
+
+@keyframes noor-ripple {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(var(--ripple-scale, 18));
+  }
+}
+
+.button-gold:hover {
+  box-shadow: 0 12px 28px rgba(180, 138, 72, .24);
+}
+
+.button-outline-light:hover,
+.icon-button:hover {
+  box-shadow: 0 8px 22px rgba(22, 42, 31, .10);
+}
+
+body,
+.site-header,
+.hero-card,
+.lab-shell,
+.metrics-strip,
+.phone-shell {
+  transition:
+    background-color 320ms ease,
+    color 320ms ease,
+    border-color 320ms ease,
+    box-shadow 320ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .icon-button,
+  .lab-tabs button,
+  .phone-nav button,
+  .screen-tasbih-btn,
+  [data-verse-index],
+  [data-alert-offset],
+  [data-island-style],
+  body,
+  .site-header,
+  .hero-card,
+  .lab-shell,
+  .metrics-strip,
+  .phone-shell {
+    transition: none !important;
+    animation: none !important;
+  }
+  .ui-moment-ripple { display: none !important; }
+}
+
+/* UI Moments-inspired navigation and panel transitions. */
+.lab-panel:not([hidden]) {
+  animation: noor-panel-enter 420ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+@keyframes noor-panel-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.desktop-nav a[aria-current="location"],
+.mobile-nav a[aria-current="location"] {
+  color: var(--green);
+}
+
+.desktop-nav a[aria-current="location"] {
+  position: relative;
+}
+
+.desktop-nav a[aria-current="location"]::after {
+  position: absolute;
+  content: "";
+  inset-inline: 0;
+  bottom: -9px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.lab-tab:focus-visible,
+.phone-nav button:focus-visible,
+.chip-btn:focus-visible,
+.speed-pill:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-panel:not([hidden]) {
+    animation: none !important;
+  }
+}
+

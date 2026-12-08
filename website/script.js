@@ -391,5 +391,129 @@
     }
   }
 
+
+
+  // 7.1 Accessible tab semantics and keyboard navigation.
+  const wireTabSet = (tabSelector, panelSelector, idPrefix, dataKey) => {
+    const tabs = $$(tabSelector);
+    const panels = $$(panelSelector);
+    if (!tabs.length || !panels.length) return;
+
+    tabs.forEach((tab, index) => {
+      const panel = panels.find(item => item.dataset[`${dataKey}Panel`] === tab.dataset[`${dataKey}Tab`]);
+      if (!panel) return;
+
+      if (!tab.id) tab.id = `${idPrefix}-tab-${index + 1}`;
+      if (!panel.id) panel.id = `${idPrefix}-panel-${index + 1}`;
+      tab.setAttribute("aria-controls", panel.id);
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      panel.setAttribute("tabindex", "0");
+
+      const selected = tab.getAttribute("aria-selected") === "true" || tab.classList.contains("is-active");
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+
+    const activate = (index, moveFocus) => {
+      const target = tabs[index];
+      if (!target) return;
+      target.click();
+      if (moveFocus) target.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("keydown", event => {
+        let nextIndex = index;
+        if (event.key === "ArrowLeft") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowRight") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        activate(nextIndex, true);
+      });
+    });
+
+    const sync = () => {
+      tabs.forEach(tab => {
+        const active = tab.classList.contains("is-active");
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+      });
+    };
+    tabs.forEach(tab => tab.addEventListener("click", sync));
+  };
+
+  wireTabSet("[data-phone-tab]", "[data-phone-panel]", "phone", "phone");
+  wireTabSet("[data-lab-tab]", "[data-lab-panel]", "sanctuary", "lab");
+
+  // 7.2 Keep the navigation indicator aligned with the visible page section.
+  const sectionLinks = $$(".desktop-nav a[href^='#'], .mobile-nav a[href^='#']");
+  const sectionTargets = [...new Set(sectionLinks.map(link => {
+    const id = link.getAttribute("href").slice(1);
+    return id ? document.getElementById(id) : null;
+  }).filter(Boolean))];
+
+  if ("IntersectionObserver" in window && sectionTargets.length) {
+    const sectionObserver = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+
+      sectionLinks.forEach(link => {
+        const active = link.getAttribute("href") === `#${visible.target.id}`;
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-24% 0px -62% 0px", threshold: [0, .15, .35, .6] });
+
+    sectionTargets.forEach(section => sectionObserver.observe(section));
+  }
+
+  // Keep the mobile menu control understandable to assistive technology.
+  if (menuButton) {
+    const syncMenuLabel = () => {
+      const open = menuButton.getAttribute("aria-expanded") === "true";
+      menuButton.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
+    };
+    menuButton.addEventListener("click", syncMenuLabel);
+  }
+
+  // 8. Tactile feedback: restrained pointer ripples inspired by UI Moments.
+  // The effect is decorative only; it never delays navigation or native downloads.
+  const rippleTargets = [
+    "a.button",
+    "button.button",
+    "button.icon-button",
+    ".lab-tabs button",
+    ".phone-nav button",
+    ".screen-tasbih-btn",
+    "[data-verse-index]",
+    "[data-alert-offset]",
+    "[data-island-style]"
+  ].join(",");
+
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!motionPreference.matches) {
+    document.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      const target = event.target.closest(rippleTargets);
+      if (!target || target.disabled) return;
+
+      const bounds = target.getBoundingClientRect();
+      const ripple = document.createElement("span");
+      const diameter = Math.ceil(Math.hypot(bounds.width, bounds.height) * 2.2);
+      ripple.className = "ui-moment-ripple";
+      ripple.setAttribute("aria-hidden", "true");
+      ripple.style.left = `${event.clientX - bounds.left}px`;
+      ripple.style.top = `${event.clientY - bounds.top}px`;
+      ripple.style.setProperty("--ripple-scale", String(diameter / 12));
+      target.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+    }, { passive: true });
+  }
+
   loadLatestRelease();
 })();

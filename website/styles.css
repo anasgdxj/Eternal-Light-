@@ -608,3 +608,339 @@ h1 em, h2 em { color: var(--green); font-style: normal; }
 @media(prefers-reduced-motion:reduce) {
   .sanctuary-card, .screen-day-state, .screen-prayer { transition:none !important; }
 }
+
+
+/* ─────────────────────────────────────────────────────────────
+   2026 redesign — Immersive Editorial Sanctuary
+   The original structure and all existing section anchors remain.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --page: #f3efe4;
+  --surface: #fcfaf4;
+  --surface-soft: #e9e5d8;
+  --ink: #17271f;
+  --muted: #66736a;
+  --line: #ded8c8;
+  --green: #214d3d;
+  --green-deep: #173a2e;
+  --green-wash: #e3e9df;
+  --gold: #bd9658;
+  --gold-soft: #f0e4cd;
+  --shadow: 0 28px 85px rgba(26, 47, 35, .12);
+  --shadow-soft: 0 12px 34px rgba(26, 47, 35, .075);
+  --radius-xl: 34px;
+}
+:root[data-theme="dark"] {
+  --page: #0b1511;
+  --surface: #14221a;
+  --surface-soft: #1d2e23;
+  --ink: #f2eee3;
+  --muted: #b2bcae;
+  --line: #2a3c30;
+  --green: #a6c8ae;
+  --green-deep: #c7dec9;
+  --green-wash: #20352a;
+  --gold: #d8b778;
+  --gold-soft: #3a3020;
+  --shadow: 0 28px 85px rgba(0,0,0,.3);
+  --shadow-soft: 0 12px 34px rgba(0,0,0,.22);
+}
+html { scroll-padding-top: 104px; }
+body {
+  background:
+    radial-gradient(ellipse at 8% 12%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 30rem),
+    radial-gradient(ellipse at 92% 42%, color-mix(in srgb, var(--green) 6%, transparent), transparent 34rem),
+    var(--page);
+  line-height: 1.95;
+}
+.wrap { width: min(1220px, calc(100% - 72px)); }
+h1, h2, .footer-main > p { font-family: var(--font-display); font-weight: 700; }
+h1 em, h2 em { color: var(--gold); }
+.section { padding-block: clamp(76px, 8vw, 118px); }
+.section-heading h2, .section-intro h2, .quran-copy h2, .prayer-copy h2,
+.overlay-copy h2, .modes-copy h2, .download-content h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.32;
+}
+
+/* A cinematic first screen: clear product promise + immediate download. */
+.hero.wrap {
+  position: relative;
+  isolation: isolate;
+  min-height: 660px;
+  margin-block: 28px 58px;
+  padding: clamp(36px, 5.2vw, 72px);
+  overflow: hidden;
+  border: 1px solid rgba(218, 190, 137, .24);
+  border-radius: 38px;
+  color: #f7f1e4;
+  background:
+    radial-gradient(circle at 78% 45%, rgba(194, 161, 101, .18), transparent 29rem),
+    radial-gradient(circle at 12% 100%, rgba(107, 145, 113, .22), transparent 30rem),
+    linear-gradient(128deg, #102c22 0%, #1d4937 52%, #234f3e 100%);
+  box-shadow: 0 32px 90px rgba(17, 49, 34, .2);
+}
+.hero.wrap::before, .hero.wrap::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  aspect-ratio: 1;
+  border: 1px solid rgba(220, 190, 135, .16);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero.wrap::before { inset: auto auto -340px -160px; box-shadow: 0 0 0 34px rgba(220,190,135,.035), 0 0 0 72px rgba(220,190,135,.025); }
+.hero.wrap::after { inset: -310px -180px auto auto; width: 600px; border-style: dashed; opacity: .65; }
+.hero-copy { padding-block: 8px; }
+.hero-copy .eyebrow { color: #e3c995; }
+.hero-copy .eyebrow-dot { background: #e4c58d; box-shadow: 0 0 0 5px rgba(228,197,141,.14); }
+.hero h1 {
+  max-width: 620px;
+  margin-block: 24px 18px;
+  color: #fff8e9;
+  font-size: clamp(64px, 7.3vw, 96px);
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+.hero h1 em { color: #e6c78e; }
+.hero-lead { max-width: 520px; color: rgba(248,244,233,.78); font-size: 15px; line-height: 2.2; }
+.hero .button-gold {
+  color: #253d2e;
+  background: linear-gradient(135deg, #f0d8a8, #d8b578);
+  box-shadow: 0 12px 30px rgba(0,0,0,.18);
+}
+.hero .button-gold:hover { background: #f5e4c2; }
+.hero .button-platform {
+  color: #fff8e9;
+  border-color: rgba(255,248,233,.34);
+  background: rgba(255,255,255,.075);
+}
+.hero .button-platform:hover { background: rgba(255,255,255,.14); }
+.hero .text-link { color: #e8d3aa; }
+.hero-note { color: rgba(248,244,233,.68); }
+.hero-note .mini-orbit { color: #e6c78e; }
+.hero-visual { min-height: 590px; }
+.hero-visual::before { background: radial-gradient(circle, rgba(231,199,142,.16), rgba(231,199,142,.025) 48%, transparent 70%); }
+.orbit { border-color: rgba(230,199,142,.3); }
+.orbit-b { border-color: rgba(220,239,218,.18); }
+.orbit-star { color: #f0d39e; }
+.device {
+  width: min(320px, 70%);
+  padding: 9px;
+  border-color: rgba(239,220,181,.65);
+  background: linear-gradient(145deg, #5e6258, #1b241e 40%, #0b1711);
+  box-shadow: 0 38px 85px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.18);
+  transform: rotate(-1.5deg) translateY(2px);
+}
+.device-frame { border-radius: 33px; }
+.device-screen { min-height: 535px; }
+.floating-note {
+  border-color: rgba(255,255,255,.2);
+  color: #f8f2e5;
+  background: rgba(24,53,39,.88);
+  box-shadow: 0 16px 42px rgba(0,0,0,.22);
+  backdrop-filter: blur(16px);
+}
+.floating-note small { color: rgba(248,242,229,.65); }
+.note-icon { color: #e7c58b; }
+.visual-caption { color: rgba(248,244,233,.58); }
+.visual-caption span { background: #e4c58d; }
+
+/* Proof and editorial rhythm. */
+.proof-strip {
+  position: relative;
+  z-index: 2;
+  margin-top: -4px;
+  padding: 25px 34px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(12px);
+}
+.proof-item strong { color: var(--green); font-family: var(--font-display); font-size: 30px; }
+.proof-item span { color: var(--muted); }
+.vision-section { align-items: center; }
+.vision-section .section-intro h2 { font-size: clamp(42px, 5.4vw, 68px); }
+.vision-copy { max-width: 530px; padding-inline-start: 24px; border-inline-start: 2px solid var(--gold); }
+.section-heading { gap: 52px; }
+.section-heading h2 { font-size: clamp(42px, 5vw, 64px); }
+
+/* Feature sections use varied compositions rather than identical tiles. */
+.features-section { position: relative; }
+.features-section > .wrap { position: relative; }
+.feature-grid { grid-template-columns: repeat(12, minmax(0,1fr)); gap: 16px; }
+.feature-card { grid-column: span 4; min-height: 300px; padding: 28px; border-radius: 26px; background: var(--surface); box-shadow: var(--shadow-soft); }
+.feature-card-large { grid-column: span 8; min-height: 330px; }
+.feature-card:nth-child(4), .feature-card:nth-child(5) { grid-column: span 6; }
+.feature-card-large {
+  color: #f7f1e4;
+  border-color: rgba(225,198,151,.18);
+  background: linear-gradient(135deg, #183b2d, #28533f);
+}
+.feature-card-large h3 { color: #fff7e7; }
+.feature-card-large p { color: rgba(247,241,228,.74); }
+.feature-card-large .feature-index, .feature-card-large .feature-foot { color: #e6c68e; }
+.feature-card-large .feature-icon { color: #e6c68e; background: rgba(255,255,255,.1); }
+.feature-card h3 { font-family: var(--font-display); font-size: 25px; line-height: 1.45; }
+.feature-card p { font-size: 12px; line-height: 2.15; }
+.feature-card:not(.feature-card-large):hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+.feature-card { transition: transform .3s ease, box-shadow .3s ease, background .3s ease; }
+.feature-foot { flex-wrap: wrap; gap: 7px; }
+.feature-foot span { border-radius: 999px; padding: 4px 10px; background: var(--green-wash); }
+.feature-card-large .feature-foot span { background: rgba(255,255,255,.09); }
+
+/* Sanctuary and Quran become calm editorial panels. */
+.sanctuary-section { padding-block: 92px; }
+.sanctuary-grid { gap: 14px; }
+.sanctuary-card {
+  min-height: 250px;
+  padding: 26px;
+  border-radius: 26px;
+  background: linear-gradient(155deg, var(--surface), color-mix(in srgb, var(--green-wash) 35%, var(--surface)));
+  box-shadow: var(--shadow-soft);
+}
+.sanctuary-card:first-child { color: #f7f1e4; background: linear-gradient(145deg,#183b2d,#2b5b43); }
+.sanctuary-card:first-child h3 { color: #fff8e9; }
+.sanctuary-card:first-child p, .sanctuary-card:first-child small { color: rgba(247,241,228,.74); }
+.sanctuary-icon { color: var(--gold); }
+.quran-panel {
+  overflow: hidden;
+  padding: clamp(32px, 5vw, 64px);
+  border: 1px solid var(--line);
+  border-radius: 36px;
+  background: linear-gradient(125deg, var(--surface), color-mix(in srgb, var(--green-wash) 42%, var(--surface)));
+  box-shadow: var(--shadow-soft);
+}
+.quran-copy h2 { font-size: clamp(42px, 5vw, 62px); }
+.art-verse { box-shadow: 0 20px 55px rgba(28,55,38,.08); }
+.art-verse p { font-family: var(--font-display); }
+
+/* Prayer, overlay and screen platform sections. */
+.prayer-visual { border-radius: 34px; background: radial-gradient(circle, var(--green-wash), transparent 70%); }
+.compass-ring { box-shadow: 0 18px 50px rgba(28,55,38,.08); }
+.overlay-visual { border-radius: 34px; }
+.overlay-chip { border-radius: 999px; padding: 14px 22px; }
+.modes-card { border-radius: 34px; box-shadow: var(--shadow-soft); }
+.privacy-item { border-radius: 20px; transition: transform .25s ease, box-shadow .25s ease; }
+.privacy-item:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
+.faq-list details { border-radius: 18px; }
+.platform-grid { gap: 16px; }
+.platform-card {
+  min-height: 360px;
+  padding: 30px;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.platform-card-primary { color: #f7f1e4; background: linear-gradient(145deg,#183b2d,#2a5942); }
+.platform-card-primary h3 { color: #fff8e9; }
+.platform-card-primary p, .platform-card-primary small { color: rgba(247,241,228,.75); }
+.platform-card-primary .platform-icon { color: #e5c58e; border-color: rgba(229,197,142,.35); background: rgba(255,255,255,.07); }
+
+/* Download, footer and touch targets. */
+.download-card {
+  border-radius: 36px;
+  background:
+    radial-gradient(circle at 12% 85%, rgba(222,190,132,.16), transparent 25rem),
+    linear-gradient(125deg,#102c22,#234f3b);
+}
+.button-download-main { min-height: 54px; }
+.footer-main { padding-bottom: 34px; }
+.footer-brand .brand-copy strong { font-size: 23px; }
+.footer-bottom { font-size: 10px; }
+.back-to-top { right: 26px; bottom: 26px; }
+.mobile-download-rail { display: none; }
+
+/* Full responsive tuning, including narrow Android devices and tablets. */
+@media (max-width: 1050px) {
+  .wrap { width: min(1220px, calc(100% - 48px)); }
+  .hero.wrap { gap: 20px; padding: 42px; }
+  .hero h1 { font-size: clamp(58px, 7vw, 78px); }
+  .feature-card { grid-column: span 6; }
+  .feature-card-large { grid-column: span 12; }
+  .feature-card:nth-child(4), .feature-card:nth-child(5) { grid-column: span 6; }
+}
+@media (max-width: 780px) {
+  .wrap { width: calc(100% - 40px); }
+  .hero.wrap { min-height: auto; margin-block: 16px 42px; padding: 38px 28px 30px; border-radius: 30px; }
+  .hero h1 { max-width: 100%; font-size: clamp(54px, 11vw, 76px); }
+  .hero-visual { min-height: 520px; }
+  .proof-strip { margin-top: 0; padding: 22px; }
+  .vision-copy { padding-inline-start: 16px; }
+  .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .feature-card, .feature-card:nth-child(4), .feature-card:nth-child(5) { grid-column: span 1; }
+  .feature-card-large { grid-column: span 2; }
+  .sanctuary-card { min-height: 0; }
+  .download-card { grid-template-columns: 1fr 130px; }
+  .mobile-download-rail {
+    position: fixed;
+    inset: auto 12px max(12px, env(safe-area-inset-bottom)) 12px;
+    z-index: 90;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid rgba(226,198,145,.35);
+    border-radius: 18px;
+    color: #fff8e9;
+    background: rgba(20,58,42,.96);
+    box-shadow: 0 14px 40px rgba(8,24,15,.3);
+    backdrop-filter: blur(16px);
+  }
+  .mobile-download-brand { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; }
+  .mobile-download-brand img { width: 27px; height: 27px; filter: brightness(0) invert(1); }
+  .mobile-download-rail strong { padding: 7px 14px; border-radius: 999px; color: #263c2d; background: #e6c58d; font-size: 11px; }
+  .mobile-download-arrow { color: #e6c58d; font-size: 20px; }
+  body { padding-bottom: 82px; }
+  .back-to-top { bottom: 90px; }
+}
+@media (max-width: 540px) {
+  .wrap { width: calc(100% - 30px); }
+  .hero.wrap { padding: 30px 21px 24px; border-radius: 25px; }
+  .hero h1 { font-size: clamp(49px, 12vw, 64px); }
+  .hero-lead { font-size: 12px; }
+  .hero-actions { gap: 12px; }
+  .hero-actions .button { min-height: 46px; padding-inline: 17px; }
+  .hero-visual { min-height: 470px; }
+  .device { width: min(265px, 66%); }
+  .device-screen { min-height: 500px; }
+  .floating-note { max-width: 145px; padding: 9px 10px; }
+  .note-top { top: 12%; right: -1%; }
+  .note-bottom { bottom: 12%; left: -1%; }
+  .proof-strip { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 10px; padding: 18px 12px; }
+  .proof-item strong { font-size: 25px; }
+  .section { padding-block: 68px; }
+  .section-heading h2, .section-intro h2, .quran-copy h2, .prayer-copy h2, .overlay-copy h2, .modes-copy h2, .download-content h2 { font-size: 39px; }
+  .feature-grid { gap: 10px; }
+  .feature-card, .feature-card-large { min-height: 0; padding: 18px 15px; border-radius: 20px; }
+  .feature-card-large { grid-column: span 2; }
+  .feature-card h3 { font-size: 20px; }
+  .feature-card p { font-size: 10px; }
+  .feature-foot { position: static; margin-top: 14px; }
+  .sanctuary-grid { grid-template-columns: 1fr; }
+  .sanctuary-card { padding: 20px; }
+  .quran-panel { padding: 24px 18px; border-radius: 26px; }
+  .quran-art { width: min(100%, 290px); }
+  .art-verse { padding: 20px 16px; }
+  .prayer-visual { min-height: 290px; }
+  .overlay-visual { min-height: 270px; }
+  .modes-preview { grid-template-columns: 1fr 1fr; }
+  .mode-swatch { min-height: 145px; padding: 13px; }
+  .privacy-item { padding: 16px; }
+  .platform-grid { grid-template-columns: 1fr; }
+  .platform-card { min-height: 0; padding: 23px; }
+  .download-card { grid-template-columns: 1fr; padding: 28px 21px; }
+  .download-seal { width: 136px; min-height: 136px; }
+  .footer-main, .footer-bottom { align-items: flex-start; flex-direction: column; }
+  .footer-main > p { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}

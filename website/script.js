@@ -66,7 +66,7 @@
 
   const updateThemeMeta = () => {
     const isNight = root.dataset.theme === "dark";
-    if (themeMeta) themeMeta.setAttribute("content", isNight ? "#0d1511" : "#f7f5ef");
+    if (themeMeta) themeMeta.setAttribute("content", isNight ? "#0d1511" : "#f3efe4");
     if (themeButton) {
       themeButton.setAttribute("aria-label", isNight ? "تفعيل النور الصباحي" : "تفعيل الليل القدسي");
       themeButton.setAttribute("title", isNight ? "الليل القدسي مفعّل · اضغط للنور الصباحي" : "النور الصباحي مفعّل · اضغط لليل القدسي");
@@ -197,10 +197,10 @@
     } catch (_) {
       // Do not replace the working latest/download endpoint when metadata fails.
       const versionNode = $("#seal-version");
-      if (versionNode) versionNode.textContent = "الإصدار 1.1.9 (13)";
+      if (versionNode) versionNode.textContent = "تعذّر التحقق من الإصدار";
       const releaseVersionNode = $("#release-version");
-      if (releaseVersionNode) releaseVersionNode.textContent = "1.1.9 · 13";
-      setReleaseInfo("رابط التنزيل المباشر من الموقع الرسمي.", "رابط التنزيل المباشر");
+      if (releaseVersionNode) releaseVersionNode.textContent = "يتعذر التحقق حالياً";
+      setReleaseInfo("تعذّر تحميل بيانات الإصدار؛ رابط APK المباشر ما زال متاحاً.", "التنزيل المباشر متاح");
     } finally {
       window.clearTimeout(timeoutId);
     }

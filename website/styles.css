@@ -3314,3 +3314,46 @@ body,
   .ui-moment-ripple { display: none !important; }
 }
 
+/* UI Moments-inspired navigation and panel transitions. */
+.lab-panel:not([hidden]) {
+  animation: noor-panel-enter 420ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+@keyframes noor-panel-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.desktop-nav a[aria-current="location"],
+.mobile-nav a[aria-current="location"] {
+  color: var(--green);
+}
+
+.desktop-nav a[aria-current="location"] {
+  position: relative;
+}
+
+.desktop-nav a[aria-current="location"]::after {
+  position: absolute;
+  content: "";
+  inset-inline: 0;
+  bottom: -9px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.lab-tab:focus-visible,
+.phone-nav button:focus-visible,
+.chip-btn:focus-visible,
+.speed-pill:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-panel:not([hidden]) {
+    animation: none !important;
+  }
+}
+

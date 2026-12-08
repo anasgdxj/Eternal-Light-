@@ -395,8 +395,8 @@
 
   // 7.1 Accessible tab semantics and keyboard navigation.
   const wireTabSet = (tabSelector, panelSelector, idPrefix, dataKey) => {
-    const tabs = $(tabSelector);
-    const panels = $(panelSelector);
+    const tabs = $$(tabSelector);
+    const panels = $$(panelSelector);
     if (!tabs.length || !panels.length) return;
 
     tabs.forEach((tab, index) => {
@@ -449,7 +449,7 @@
   wireTabSet("[data-lab-tab]", "[data-lab-panel]", "sanctuary", "lab");
 
   // 7.2 Keep the navigation indicator aligned with the visible page section.
-  const sectionLinks = $(".desktop-nav a[href^='#'], .mobile-nav a[href^='#']");
+  const sectionLinks = $$(".desktop-nav a[href^='#'], .mobile-nav a[href^='#']");
   const sectionTargets = [...new Set(sectionLinks.map(link => {
     const id = link.getAttribute("href").slice(1);
     return id ? document.getElementById(id) : null;

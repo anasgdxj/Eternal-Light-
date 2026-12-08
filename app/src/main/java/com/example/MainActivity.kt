@@ -195,6 +195,10 @@ private fun NoorAppShell(
         NoorTelemetry.logFeatureOpened(currentRoute)
     }
 
+    LaunchedEffect(prefs.telemetryEnabled) {
+        NoorTelemetry.setCollectionEnabled(prefs.telemetryEnabled)
+    }
+
     LaunchedEffect(splashCompleted, currentRoute) {
         if (!splashCompleted || currentRoute != ROUTE_PORTAL) {
             showDeveloperDua = false
@@ -381,7 +385,9 @@ private fun NoorAppShell(
                         onToggleAmbientMute = viewModel::toggleAmbientMute,
                         onCycleAmbientSoundscape = viewModel::cycleAmbientSoundscape,
                         activeRemindersCount = reminderSettings.activeCount,
-                        onOpenReminders = { showRemindersSheet = true }
+                        onOpenReminders = { showRemindersSheet = true },
+                        telemetryEnabled = prefs.telemetryEnabled,
+                        onSetTelemetryEnabled = viewModel::setTelemetryEnabled
                     )
                 }
 

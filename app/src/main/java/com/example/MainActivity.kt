@@ -151,6 +151,7 @@ private fun NoorAppShell(
     var splashCompleted by rememberSaveable { mutableStateOf(false) }
     var showRemindersSheet by rememberSaveable { mutableStateOf(false) }
     var showDeveloperDua by rememberSaveable { mutableStateOf(false) }
+    var developerDuaMessageIndex by rememberSaveable { mutableIntStateOf(0) }
 
     var prayerInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var dhikrInitialTab by rememberSaveable { mutableIntStateOf(0) }
@@ -217,13 +218,14 @@ private fun NoorAppShell(
             "noor_developer_dua",
             android.content.Context.MODE_PRIVATE
         )
-        val intervalMillis = 4L * 60L * 60L * 1000L
-        val visibleDurationMillis = 15_000L
+        // A calm reminder: first appearance after 90 seconds, then every 6 hours.
+        val intervalMillis = 6L * 60L * 60L * 1000L
+        val visibleDurationMillis = 20_000L
 
         while (true) {
             val lastShownAt = bannerPreferences.getLong("last_shown_at", 0L)
             val remainingMillis = if (lastShownAt == 0L) {
-                30_000L
+                90_000L
             } else {
                 (intervalMillis - (System.currentTimeMillis() - lastShownAt)).coerceAtLeast(0L)
             }
@@ -236,6 +238,7 @@ private fun NoorAppShell(
 
             delay(visibleDurationMillis)
             showDeveloperDua = false
+            developerDuaMessageIndex = (developerDuaMessageIndex + 1) % developerDuaMessages.size
             delay((intervalMillis - visibleDurationMillis).coerceAtLeast(0L))
         }
     }
@@ -624,6 +627,7 @@ private fun NoorAppShell(
 
             if (showDeveloperDua && currentRoute == ROUTE_PORTAL) {
                 DeveloperDuaTicker(
+                    message = developerDuaMessages[developerDuaMessageIndex % developerDuaMessages.size],
                     onDismiss = { showDeveloperDua = false },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -664,8 +668,15 @@ private fun NoorAppShell(
     }
 }
 
+private val developerDuaMessages = listOf(
+    "🤍 لا تنسوا أنس الشيخ من دعائكم • اللهم اغفر له وارحمه، واجعل هذا العمل نوراً وأجراً لا ينقطع",
+    "🌿 اللهم بارك لأنس الشيخ في عمره وعمله، واكتب له أجر كل من قرأ أو ذكر أو انتفع بهذا التطبيق",
+    "✨ اللهم اجعل نُور الأَبَد صدقةً جارية، ونوراً في الدنيا والآخرة، ولا تحرم أنساً أجره"
+)
+
 @Composable
 private fun DeveloperDuaTicker(
+    message: String,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -685,7 +696,7 @@ private fun DeveloperDuaTicker(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "🤍 لا تنسوا أنس الشيخ من دعائكم • اللهم اجعل هذا العمل صدقةً جاريةً عنه، وبارك له، واكتب له أجر كل من انتفع بهذا التطبيق",
+                text = message,
                 modifier = Modifier
                     .weight(1f)
                     .basicMarquee(iterations = Int.MAX_VALUE),

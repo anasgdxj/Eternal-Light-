@@ -505,3 +505,106 @@ h1 em, h2 em { color: var(--green); font-style: normal; }
   .platform-card, .platform-card:last-child { grid-column: auto; min-height: 0; padding: 23px 20px; }
   .platform-card p { min-height: 0; margin-bottom: 18px; }
 }
+
+
+/* Product-accurate home preview and clearer dual theme identity. */
+:root[data-theme="dark"] {
+  --page: #0d1511;
+  --surface: #151f19;
+  --surface-soft: #1b2921;
+  --ink: #f4f0e6;
+  --muted: #bac2b8;
+  --line: #344239;
+  --green: #a8c9b0;
+  --green-deep: #c8dfca;
+  --green-wash: #24372b;
+  --gold: #dfbd80;
+  --gold-soft: #3a3021;
+}
+:root[data-theme="dark"] .button-gold { color: #171b15; background: #dfbd80; }
+:root[data-theme="dark"] .button-gold:hover { background: #efd29b; }
+:root[data-theme="dark"] .device-screen { background: linear-gradient(155deg,#18251e,#101812); color: #f0eadb; }
+:root[data-theme="dark"] .screen-day-state,
+:root[data-theme="dark"] .screen-location,
+:root[data-theme="dark"] .screen-prayer,
+:root[data-theme="dark"] .screen-wird,
+:root[data-theme="dark"] .screen-reading,
+:root[data-theme="dark"] .screen-tools span { background: #24352a; border-color: #3a4b3c; }
+:root[data-theme="dark"] .screen-day-state b,
+:root[data-theme="dark"] .screen-location b,
+:root[data-theme="dark"] .screen-prayer b,
+:root[data-theme="dark"] .wird-copy b,
+:root[data-theme="dark"] .screen-reading b { color: #f1e8d4; }
+:root[data-theme="dark"] .screen-day-state small,
+:root[data-theme="dark"] .screen-location small,
+:root[data-theme="dark"] .screen-prayer small,
+:root[data-theme="dark"] .screen-prayer span,
+:root[data-theme="dark"] .wird-copy small,
+:root[data-theme="dark"] .wird-copy span,
+:root[data-theme="dark"] .screen-reading small { color: #c0c7b8; }
+.screen-day-state { display:grid; grid-template-columns:24px 1fr; align-items:center; gap:0 7px; margin-top:11px; padding:8px 10px; border:1px solid #e7dfcc; border-radius:11px; background:#f3eddf; }
+.screen-day-state > span { grid-row:span 2; color:#a57c40; font-size:17px; }
+.screen-day-state b { color:#405b47; font-size:10px; }
+.screen-day-state small { color:#7e8478; font-size:7px; }
+.screen-location { display:flex; align-items:center; gap:7px; margin-top:7px; padding:7px 9px; border:1px solid #e7e2d5; border-radius:10px; background:#fffdf7; }
+.screen-location > span:first-child { color:#9b804e; font-size:14px; }
+.screen-location > span:nth-child(2) { display:grid; flex:1; line-height:1.5; }
+.screen-location b { color:#4b594c; font-size:8px; }
+.screen-location small { color:#92958a; font-size:6px; }
+.screen-location i { color:#5c9b6b; font-size:7px; }
+.screen-prayer { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:7px; padding:9px; border:1px solid #e6ddc9; border-radius:12px; background:#f7f0e2; }
+.screen-prayer > div:first-child { display:grid; line-height:1.6; }
+.screen-prayer small { color:#8d7955; font-size:7px; }
+.screen-prayer b { color:#405b47; font-size:17px; direction:ltr; text-align:right; }
+.screen-prayer span { color:#777d71; font-size:7px; }
+.prayer-mini-ring { width:39px; height:39px; display:grid; place-items:center; border:2px solid #c5a66d; border-radius:50%; text-align:center; }
+.prayer-mini-ring span { color:#8c7044; font-size:6px; line-height:1.35; }
+.screen-tools { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px; }
+.screen-tools span { padding:6px 4px; border:1px solid #e7e2d5; border-radius:8px; color:#596b5b; background:#fffdf7; text-align:center; font-size:7px; }
+.screen-wird { margin-top:7px; padding:8px 10px; }
+.wird-copy b { color:#3a5544; font-size:14px; }
+.wird-copy b small { font-size:7px; }
+.screen-reading { display:grid; grid-template-columns:1fr auto; gap:3px 6px; margin-top:6px; padding:8px 10px; border:1px solid #e7e2d5; border-radius:10px; background:#fffdf7; }
+.screen-reading > div { display:grid; line-height:1.5; }
+.screen-reading b { color:#4b594c; font-size:8px; }
+.screen-reading small { color:#92958a; font-size:6px; }
+.screen-reading > strong { color:#9a7947; font-size:11px; }
+.reading-progress { grid-column:1/-1; height:4px; overflow:hidden; border-radius:10px; background:#dfe5da; }
+.reading-progress i { display:block; width:28%; height:100%; border-radius:inherit; background:#66866a; }
+.screen-bottom { margin-top:10px; padding-top:7px; }
+.hero .device-screen { min-height: 560px; }
+.sanctuary-section { padding-top: 68px; }
+.sanctuary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.sanctuary-card { min-width:0; padding:23px 21px; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow-soft); }
+.sanctuary-gateway { background:linear-gradient(145deg,var(--green-wash),var(--surface)); }
+.sanctuary-icon { width:42px; height:42px; display:grid; place-items:center; margin-bottom:16px; border-radius:13px; color:var(--gold); background:var(--gold-soft); font-size:21px; }
+.sanctuary-card h3 { margin:0 0 9px; font-size:17px; }
+.sanctuary-card p { min-height:100px; margin:0 0 14px; font-size:11px; line-height:2.05; }
+.sanctuary-card small { display:inline-block; padding:5px 9px; border-radius:20px; color:var(--green); background:var(--green-wash); font-size:9px; font-weight:800; }
+.release-specs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:22px; }
+.release-specs span { display:grid; gap:3px; padding:11px 13px; border:1px solid rgba(255,255,255,.18); border-radius:12px; background:rgba(255,255,255,.07); }
+.release-specs b { color:rgba(248,244,233,.72); font-size:9px; }
+.release-specs strong { color:#fff8e9; font-size:12px; }
+.install-guide { position:relative; z-index:1; max-width:760px; margin-top:20px; padding:17px 19px; border:1px solid rgba(255,255,255,.17); border-radius:15px; background:rgba(8,22,14,.17); }
+.install-guide h3 { margin:0 0 8px; color:#fff8e9; font-size:14px; }
+.install-guide ol { margin:0; padding-inline-start:22px; color:rgba(255,250,237,.88); font-size:11px; line-height:2.1; }
+.install-guide p { margin:8px 0 0; color:rgba(255,250,237,.66); font-size:9px; line-height:1.9; }
+@media(max-width:950px) {
+  .sanctuary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sanctuary-card p { min-height:75px; }
+}
+@media(max-width:600px) {
+  .hero .device-screen { min-height:535px; padding:13px 12px 10px; }
+  .screen-prayer b { font-size:15px; }
+  .screen-day-state { margin-top:8px; }
+  .sanctuary-section { padding-top:45px; }
+  .sanctuary-grid { grid-template-columns:1fr; gap:10px; }
+  .sanctuary-card { padding:18px; }
+  .sanctuary-card p { min-height:0; }
+  .release-specs { grid-template-columns:1fr; }
+  .release-specs span { grid-template-columns:1fr auto; align-items:center; }
+  .install-guide { padding:14px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sanctuary-card, .screen-day-state, .screen-prayer { transition:none !important; }
+}

@@ -38,6 +38,7 @@
   const closeMobileMenu = () => {
     if (!menuButton || !mobileNav) return;
     menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "فتح القائمة");
     mobileNav.hidden = true;
   };
 
@@ -195,11 +196,15 @@
 
   const tafsirToggle = $("#tafsir-toggle");
   if (tafsirToggle && verseTafsir) {
-    tafsirToggle.addEventListener("click", () => {
+    const syncTafsirToggle = () => {
       const showing = !verseTafsir.hidden;
-      verseTafsir.hidden = showing;
-      tafsirToggle.setAttribute("aria-pressed", String(!showing));
-      tafsirToggle.textContent = showing ? "إظهار التفسير الميسّر" : "إخفاء التفسير الميسّر";
+      tafsirToggle.setAttribute("aria-pressed", String(showing));
+      tafsirToggle.textContent = showing ? "إخفاء التفسير الميسّر" : "إظهار التفسير الميسّر";
+    };
+    syncTafsirToggle();
+    tafsirToggle.addEventListener("click", () => {
+      verseTafsir.hidden = !verseTafsir.hidden;
+      syncTafsirToggle();
     });
   }
 
@@ -267,8 +272,9 @@
     if (statusNode) statusNode.textContent = status;
   };
 
-  $$("[data-download-link]").forEach(link => {
+  $("[data-download-link]").forEach(link => {
     link.href = LATEST_APK_URL;
+    link.setAttribute("download", "noor-alabad.apk");
     link.removeAttribute("target");
     link.removeAttribute("rel");
   });

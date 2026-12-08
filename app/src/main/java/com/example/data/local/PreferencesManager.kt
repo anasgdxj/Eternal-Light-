@@ -50,6 +50,7 @@ data class UserPreferencesState(
     val dhikrTargetCount: Int = 33,
     val dhikrLifetimeCount: Int = 0,
     val smartHapticsEnabled: Boolean = true,
+    val telemetryEnabled: Boolean = false,
     val khatmahTargetDays: Int = 30,
     val completedKhatmahJuz: Set<Int> = emptySet(),
     val favoriteAsmaIds: Set<Int> = emptySet()
@@ -79,6 +80,7 @@ class PreferencesManager(private val context: Context) {
         val DHIKR_TARGET = intPreferencesKey("dhikr_target")
         val DHIKR_LIFETIME = intPreferencesKey("dhikr_lifetime")
         val DHIKR_SMART_HAPTICS = booleanPreferencesKey("dhikr_smart_haptics")
+        val TELEMETRY_ENABLED = booleanPreferencesKey("telemetry_enabled")
         val KHATMAH_TARGET_DAYS = intPreferencesKey("khatmah_target_days")
         val KHATMAH_COMPLETED_JUZ = stringSetPreferencesKey("khatmah_completed_juz")
         val FAVORITE_ASMA_IDS = stringSetPreferencesKey("favorite_asma_ids")
@@ -155,6 +157,7 @@ class PreferencesManager(private val context: Context) {
             dhikrTargetCount = (prefs[Keys.DHIKR_TARGET] ?: 33).coerceIn(1, 10000),
             dhikrLifetimeCount = (prefs[Keys.DHIKR_LIFETIME] ?: 0).coerceAtLeast(0),
             smartHapticsEnabled = prefs[Keys.DHIKR_SMART_HAPTICS] ?: true,
+            telemetryEnabled = prefs[Keys.TELEMETRY_ENABLED] ?: false,
             khatmahTargetDays = (prefs[Keys.KHATMAH_TARGET_DAYS] ?: 30).coerceIn(7, 90),
             completedKhatmahJuz = completedJuz,
             favoriteAsmaIds = favAsma
@@ -261,6 +264,10 @@ class PreferencesManager(private val context: Context) {
 
     suspend fun setSmartHapticsEnabled(enabled: Boolean) {
         context.noorDataStore.edit { it[Keys.DHIKR_SMART_HAPTICS] = enabled }
+    }
+
+    suspend fun setTelemetryEnabled(enabled: Boolean) {
+        context.noorDataStore.edit { it[Keys.TELEMETRY_ENABLED] = enabled }
     }
 
     suspend fun setKhatmahTargetDays(days: Int) {

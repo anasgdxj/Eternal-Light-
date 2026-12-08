@@ -116,6 +116,7 @@
       <a href="#privacy">الخصوصية</a>
       <a href="#download">تنزيل APK</a>
       <a href="./tv/">نسخة التلفاز</a>
+      <a href="./admin/" class="mobile-admin-link">لوحة التحكم</a>
     </nav>
   </header>
 
@@ -343,7 +344,7 @@
           <div class="eyebrow"><span class="eyebrow-dot"></span> المنظومة التفاعلية</div>
           <h2>تجربة متكاملة،<br><em>تستكشفها هنا مباشرة.</em></h2>
         </div>
-        <p>بدلاً من قراءة وعود ثابتة، جرّب أركان التطبيق الأساسية من المتصفح: المصحف والتفسير، المواقيت والتنبيهات، والجزيرة العائمة.</p>
+        <p>استكشف معاينات تفاعلية توضّح شكل بعض أقسام التطبيق. هذه النماذج للتعريف بالواجهة ولا تستبدل وظائف التطبيق الفعلية.</p>
       </div>
 
       <div class="lab-shell" data-reveal>
@@ -382,7 +383,8 @@
         <div class="lab-panel is-active" id="quran" data-lab-panel="quran">
           <div class="lab-info">
             <h3>النصّ العثماني كما هو، والتدبّر أقرب إليك.</h3>
-            <p>يُحفظ المصحف العثماني مضمناً داخل التطبيق دون تعديل، مع إمكانية جلب التفسير الميسّر لكل سورة وحفظه محلياً، وتشغيل التلاوة الصوتية مع التحكم في السرعة واستكمال التنزيل.</p>
+            <p>يضم التطبيق المصحف العثماني، مع إمكانية جلب التفسير الميسّر وحفظه محلياً، وتشغيل التلاوة الصوتية والتحكم في السرعة.</p>
+            <p class="preview-note">المصحف والمشغّل أدناه معاينة مرئية فقط؛ لا يتم تشغيل صوت أو تحميل سورة من هذه الصفحة.</p>
 
             <div class="sample-controls" aria-label="اختيار آية للمعاينة">
               <button type="button" class="chip-btn is-active" data-verse-index="0">البقرة · ١٥٢</button>
@@ -417,8 +419,8 @@
               </div>
               <div class="mushaf-player-mock">
                 <div class="player-bar-info">
-                  <strong>مشغل التلاوة المدمج</strong>
-                  <small>بث وحفظ السور · تحكم في السرعة</small>
+                  <strong>معاينة واجهة مشغّل التلاوة</strong>
+                  <small>عرض توضيحي · التشغيل الفعلي داخل التطبيق</small>
                 </div>
                 <div class="speed-pills" role="group" aria-label="معاينة سرعة التلاوة">
                   <button type="button" class="speed-pill is-active" data-speed="1.0x">1.0x</button>
@@ -434,7 +436,8 @@
         <div class="lab-panel" data-lab-panel="alerts" hidden>
           <div class="lab-info">
             <h3>مواقيت الصلاة، القبلة، وإشعارات دقيقة على ساعتك.</h3>
-            <p>تُحسب المواقيت محلياً على الجهاز مع بوصلة قبلة واضحة، إلى جانب نظام تنبيهات محلي يمنحك ضبط إشعارات الصلوات الخمس وأذكار الصباح والمساء، وتخصيص نص الإشعار وإضافة إشعارات دفع يومية مخصصة.</p>
+            <p>يوفر التطبيق حساب مواقيت الصلاة محلياً، واتجاه القبلة، وتنبيهات الصلوات وأذكار الصباح والمساء مع خيارات للتخصيص.</p>
+            <p class="preview-note">المثال المعروض محاكاة لشكل الإشعار فقط؛ لا يعرض مواقيت مدينتك ولا يرسل إشعاراً حقيقياً.</p>
 
             <div class="sample-controls" aria-label="توقيت تنبيه الصلاة">
               <button type="button" class="chip-btn is-active" data-alert-offset="at_time">عند الأذان تماماً</button>
@@ -450,8 +453,8 @@
           <div class="lab-stage lab-stage-split">
             <div class="notif-preview-card">
               <div class="notif-preview-head">
-                <span>نُور الأَبَد · قناة مواقيت الصلاة</span>
-                <small id="notif-time-label">الآن · دقة تامة</small>
+                <span>نُور الأَبَد · نموذج إشعار توضيحي</span>
+                <small id="notif-time-label">مثال افتراضي</small>
               </div>
               <strong id="notif-title">حان الآن موعد أذان الظهر</strong>
               <p id="notif-body">الصلاة عماد الدين — أقم صلاتك يطمئن قلبك وتبارك ساعتك.</p>
@@ -470,8 +473,8 @@
                 <div class="compass-arrow"></div>
                 <div class="compass-hub">۞</div>
               </div>
-              <strong>بوصلة القبلة المحلية</strong>
-              <small>تعمل وفق موقعك ومستشعر البوصلة</small>
+              <strong>معاينة شكل بوصلة القبلة</strong>
+              <small>اتجاه ثابت للتوضيح فقط · ليس مستشعراً حياً</small>
             </div>
           </div>
         </div>
@@ -480,7 +483,8 @@
         <div class="lab-panel" data-lab-panel="floating" hidden>
           <div class="lab-info">
             <h3>ذكرٌ لطيف يرافقك دون أن يقطع يومك.</h3>
-            <p>استكشف معاينة الجزيرة العائمة للأذكار القصيرة التي تظهر بهدوء فوق التطبيقات الأخرى. الميزة اختيارية بالكامل وتعمل فقط بعد منح إذن الظهور فوق التطبيقات من إعدادات Android.</p>
+            <p>استكشف شكل الجزيرة العائمة للأذكار القصيرة. الميزة اختيارية في التطبيق، وتحتاج إلى إذن الظهور فوق التطبيقات في Android.</p>
+            <p class="preview-note">المعروض هنا نموذج تصميمي؛ لن تظهر فقاعة عائمة فوق التطبيقات عند تصفح الموقع.</p>
 
             <div class="sample-controls" aria-label="تجربة نمط الجزيرة العائمة">
               <button type="button" class="chip-btn is-active" data-island-style="emerald">زمردي هادئ</button>
@@ -493,7 +497,7 @@
 
           <div class="lab-stage">
             <div class="island-demo-frame">
-              <small class="demo-frame-label">معاينة الذكر فوق التطبيقات</small>
+              <small class="demo-frame-label">نموذج تصميمي للجزيرة العائمة</small>
               <div class="island-pill style-emerald" id="island-preview-pill">
                 <span class="island-icon">✧</span>
                 <div>
@@ -815,7 +819,7 @@
         <a href="./sitemap.html">فهرس الموقع</a>
         <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>
         <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>
-        <a href="./admin/" class="admin-quiet-link">إدارة المنصة</a>
+        <a href="./admin/" class="admin-quiet-link">لوحة التحكم</a>
       </div>
     </div>
 

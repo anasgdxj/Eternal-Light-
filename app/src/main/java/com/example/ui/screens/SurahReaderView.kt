@@ -611,7 +611,7 @@ fun SurahReaderView(
 
                             if (favoriteReciters.isNotEmpty()) {
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    items(favoriteReciters, key = { it.id }) { fav ->
+                                    items(favoriteReciters, key = { QuranLazyItemKeys.favoriteReciter(it.id) }) { fav ->
                                         val selected = fav.id == activeReciter.id
                                         FilterChip(
                                             selected = selected,
@@ -711,7 +711,7 @@ fun SurahReaderView(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (surah.hasBismillah) {
-                    item(key = "bismillah") {
+                    item(key = QuranLazyItemKeys.readerBismillah) {
                         SanctuaryCard(
                             modifier = Modifier.fillMaxWidth(),
                             highlighted = true
@@ -728,7 +728,7 @@ fun SurahReaderView(
                 }
 
                 if (surah.ayahs.isEmpty()) {
-                    item {
+                    item(key = QuranLazyItemKeys.readerEmptyAyahMessage) {
                         Text(
                             text = "تعذر عرض آيات هذه السورة حالياً. أغلق المصحف ثم افتحه مجدداً.",
                             modifier = Modifier
@@ -741,7 +741,7 @@ fun SurahReaderView(
                     }
                 } else if (continuousMushafMode) {
                     // Flowing Continuous Mushaf Mode
-                    items(mushafChunks.size, key = { idx -> "mushaf_chunk_$idx" }) { chunkIdx ->
+                    items(mushafChunks.size, key = { idx -> QuranLazyItemKeys.mushafChunk(surah.id, idx) }) { chunkIdx ->
                         val chunkAyahs = mushafChunks[chunkIdx]
                         val chunkStartJuz = QuranSearchHelper.lookupJuzForAyah(
                             surah.id,
@@ -860,7 +860,7 @@ fun SurahReaderView(
                     }
                 } else {
                     // Contemplation Ayah Cards Mode
-                    items(surah.ayahs, key = { it.numberInSurah }) { ayah ->
+                    items(surah.ayahs, key = { QuranLazyItemKeys.ayah(surah.id, it.numberInSurah) }) { ayah ->
                         val isPlayingThis = recitationState.surahId == surah.id &&
                             recitationState.ayahNumber == ayah.numberInSurah &&
                             recitationState.status != AudioPlaybackStatus.IDLE
@@ -1076,7 +1076,7 @@ fun SurahReaderView(
                 }
 
                 // Next / Previous Surah Footer Navigation
-                item(key = "surah_footer_nav") {
+                item(key = QuranLazyItemKeys.readerFooterNavigation) {
                     val prevSurah = allSurahs.firstOrNull { it.id == surah.id - 1 }
                     val nextSurah = allSurahs.firstOrNull { it.id == surah.id + 1 }
                     Row(

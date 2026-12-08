@@ -158,7 +158,18 @@ jobs:
         with:
           tag_name: v${{ steps.app_version.outputs.name }}-${{ steps.app_version.outputs.code }}
           name: نُور الأَبَد ${{ steps.app_version.outputs.name }} (${{ steps.app_version.outputs.code }})
-          generate_release_notes: true
+          generate_release_notes: false
+          body: |
+            🌙 نُور الأَبَد — تحديث رسمي جديد
+            الإصدار: 1.2.2 (16)
+
+            ✨ أبرز التحديثات:
+            • هوية بصرية جديدة لأيقونة التطبيق.
+            • إشعارات مميزة بشعار نُور الأَبَد ونغمات أصلية منفصلة للأذكار ومواقيت الصلاة.
+            • اهتزازات مختلفة لكل نوع من التنبيهات، مع إبقاء إشعار الأذكار العائمة هادئاً.
+            • أدعية متنوعة تظهر داخل البوابة بتوقيت أهدأ.
+
+            المطوّر: anasgdxj
           make_latest: true
           overwrite_files: true
           fail_on_unmatched_files: true

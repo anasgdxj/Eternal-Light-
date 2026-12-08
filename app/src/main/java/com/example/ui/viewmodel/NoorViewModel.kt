@@ -1129,16 +1129,10 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---- Dhikr Actions ----
-    fun incrementDhikr(): Boolean {
-        val snapshot = preferences.value
-        val target = snapshot.dhikrTargetCount.coerceAtLeast(1)
-        val reachedTarget = snapshot.dhikrCurrentCount + 1 == target
+    suspend fun incrementDhikr(): Boolean {
         ambientSoundEngine.playSoftDhikrPulse()
-
-        viewModelScope.launch {
-            prefsManager.incrementDhikrAtomically()
-            NoorHomeWidgetUpdater.refreshTasbih(getApplication())
-        }
+        val reachedTarget = prefsManager.incrementDhikrAtomically()
+        NoorHomeWidgetUpdater.refreshTasbih(getApplication())
         return reachedTarget
     }
 

@@ -217,13 +217,14 @@ private fun NoorAppShell(
             "noor_developer_dua",
             android.content.Context.MODE_PRIVATE
         )
-        val intervalMillis = 4L * 60L * 60L * 1000L
-        val visibleDurationMillis = 15_000L
+        // A calm reminder: first appearance after 90 seconds, then every 6 hours.
+        val intervalMillis = 6L * 60L * 60L * 1000L
+        val visibleDurationMillis = 20_000L
 
         while (true) {
             val lastShownAt = bannerPreferences.getLong("last_shown_at", 0L)
             val remainingMillis = if (lastShownAt == 0L) {
-                30_000L
+                90_000L
             } else {
                 (intervalMillis - (System.currentTimeMillis() - lastShownAt)).coerceAtLeast(0L)
             }
@@ -685,7 +686,7 @@ private fun DeveloperDuaTicker(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "🤍 لا تنسوا أنس الشيخ من دعائكم • اللهم اجعل هذا العمل صدقةً جاريةً عنه، وبارك له، واكتب له أجر كل من انتفع بهذا التطبيق",
+                text = "🤍 لا تنسوا أنس الشيخ من دعائكم • اللهم اغفر له وارحمه، واجعل هذا العمل نوراً وأجراً لا ينقطع",
                 modifier = Modifier
                     .weight(1f)
                     .basicMarquee(iterations = Int.MAX_VALUE),

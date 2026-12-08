@@ -90,7 +90,8 @@ jobs:
               "الحفاظ على تذكير الدعاء وروابط المطوّر الرسمية."
           )
           raw_body = (release.get("body") or "").strip()
-          release_notes = raw_body[:1400].strip() if raw_body else default_notes
+          generated_changelog = raw_body.startswith("**Full Changelog**") or raw_body.startswith("## What's Changed")
+          release_notes = raw_body[:1400].strip() if raw_body and not generated_changelog else default_notes
           manifest = {
               "appName": "نور الأبد",
               "packageName": "com.aistudio.nooralabad.qmrkzt",
@@ -196,7 +197,7 @@ jobs:
           caption = (
               "🌙 نور الأبد | تحديث رسمي جديد\n"
               f"الإصدار: {version_name} ({version_code})\n\n"
-              "✨ فحص التحديثات من داخل التطبيق، وتنزيل آمن مع التحقق من بصمة SHA-256، وتحسينات الإعدادات والقراءة والذكر.\n\n"
+              "✨ " + manifest["releaseNotes"].replaceAll("\n", " · ") + "\n\n"
               "⬇️ تنزيل التطبيق: "
               f"{download_url}\n"
               "🌐 الموقع الرسمي: https://noor-alabad.pages.dev\n"

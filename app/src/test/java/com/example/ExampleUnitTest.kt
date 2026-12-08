@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.data.local.UserPreferencesState
 import androidx.compose.ui.geometry.Offset
 import com.example.analytics.NoorTelemetry
 import com.example.data.local.AthkarOverlayStylesCatalog
@@ -466,7 +467,8 @@ class ExampleUnitTest {
   }
 
   @Test
-  fun `telemetry route mapping and local ui font resolution handle all destinations`() {
+  fun `telemetry is opt-in by default and route mapping handles all destinations`() {
+    assertFalse(UserPreferencesState().telemetryEnabled)
     assertEquals("home", NoorTelemetry.routeToFeature("portal"))
     assertEquals("adhkar", NoorTelemetry.routeToFeature("adhkar_morning"))
     assertEquals("adhkar", NoorTelemetry.routeToFeature("adhkar_evening"))

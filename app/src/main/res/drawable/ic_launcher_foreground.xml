@@ -1,28 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#D8AD55"
-        android:pathData="M54,13 C33.6,13 20,28.8 20,50.5 L20,84 L88,84 L88,50.5 C88,28.8 74.4,13 54,13 Z" />
-    <path
-        android:fillColor="#0B1224"
-        android:pathData="M54,22 C39,22 29,33.6 29,51 L29,75 L79,75 L79,51 C79,33.6 69,22 54,22 Z" />
-    <path
-        android:fillColor="#F5D995"
-        android:pathData="M52,31 L56,31 L56,65 L52,65 Z" />
-    <path
-        android:fillColor="#D8AD55"
-        android:pathData="M54,27 L59,38 L54,35 L49,38 Z" />
-    <path
-        android:fillColor="#EBC978"
-        android:pathData="M34,67 C41,63.5 47.5,62.5 54,65 C60.5,62.5 67,63.5 74,67 L74,74 C67,70.5 60.5,69.5 54,72 C47.5,69.5 41,70.5 34,74 Z" />
-    <path
-        android:fillColor="#0B1224"
-        android:pathData="M53,66 L55,66 L55,72 L53,72 Z" />
-    <path
-        android:fillColor="#D8AD55"
-        android:pathData="M25,79 L83,79 L83,84 L25,84 Z" />
-</vector>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="108dp"
+        android:height="108dp"
+        android:drawable="@drawable/noor_icon_art"
+        android:gravity="center" />
+</layer-list>

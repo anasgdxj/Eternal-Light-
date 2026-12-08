@@ -246,6 +246,24 @@ class PreferencesManager(private val context: Context) {
         }
     }
 
+    /**
+     * Atomically increments the tasbih counter from the current DataStore value.
+     * DataStore serializes edit transactions, so taps from the screen and widget cannot overwrite each other.
+     */
+    suspend fun incrementDhikrAtomically(): Boolean {
+        var reachedTarget = false
+        context.noorDataStore.edit { prefs ->
+            val current = (prefs[Keys.DHIKR_CURRENT] ?: 0).coerceAtLeast(0)
+            val target = (prefs[Keys.DHIKR_TARGET] ?: 33).coerceIn(1, 10000)
+            val next = current + 1
+            reachedTarget = next == target
+            prefs[Keys.DHIKR_CURRENT] = if (next > target) 1 else next
+            val lifetime = (prefs[Keys.DHIKR_LIFETIME] ?: 0).coerceAtLeast(0)
+            prefs[Keys.DHIKR_LIFETIME] = if (lifetime == Int.MAX_VALUE) Int.MAX_VALUE else lifetime + 1
+        }
+        return reachedTarget
+    }
+
     suspend fun updateDhikrState(
         dhikrId: String? = null,
         currentCount: Int? = null,

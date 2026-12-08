@@ -110,7 +110,7 @@ fun DhikrSphereScreen(
     onCycleAmbientSoundscape: () -> Unit,
     onAutoMuteWhenTimerEnds: () -> Unit,
     onOpenReminders: () -> Unit,
-    onTapDhikr: () -> Boolean,
+    onTapDhikr: suspend () -> Boolean,
     onReset: () -> Unit,
     onSelectPreset: (DhikrPreset) -> Unit,
     onSelectTarget: (Int) -> Unit,
@@ -237,7 +237,7 @@ private fun TasbihSphereContent(
     currentCount: Int,
     targetCount: Int,
     smartHapticsEnabled: Boolean,
-    onTapDhikr: () -> Boolean,
+    onTapDhikr: suspend () -> Boolean,
     onReset: () -> Unit,
     onSelectPreset: (DhikrPreset) -> Unit,
     onSelectTarget: (Int) -> Unit,
@@ -372,12 +372,14 @@ private fun TasbihSphereContent(
                                 indication = null,
                                 role = Role.Button
                             ) {
-                                val completedCycle = onTapDhikr()
-                                if (smartHapticsEnabled) {
-                                    haptic.performHapticFeedback(
-                                        if (completedCycle) HapticFeedbackType.LongPress
-                                        else HapticFeedbackType.TextHandleMove
-                                    )
+                                scope.launch {
+                                    val completedCycle = onTapDhikr()
+                                    if (smartHapticsEnabled) {
+                                        haptic.performHapticFeedback(
+                                            if (completedCycle) HapticFeedbackType.LongPress
+                                            else HapticFeedbackType.TextHandleMove
+                                        )
+                                    }
                                 }
                                 scope.launch {
                                     tapScale.snapTo(0.92f)

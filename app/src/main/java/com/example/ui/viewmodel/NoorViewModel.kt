@@ -70,15 +70,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.TimeZone
 
 class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefsManager = PreferencesManager(application)
-    private val dhikrMutationMutex = Mutex()
     private val database = NoorDatabase.getInstance(application)
     private val journalDao = database.journalDao()
     private val wirdDao = database.wirdDao()
@@ -1139,17 +1136,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         ambientSoundEngine.playSoftDhikrPulse()
 
         viewModelScope.launch {
-            // Serialize rapid taps and read the latest DataStore value inside the lock.
-            // This prevents multiple taps from calculating the same next count.
-            dhikrMutationMutex.withLock {
-                val latest = prefsManager.preferencesFlow.first()
-                val latestTarget = latest.dhikrTargetCount.coerceAtLeast(1)
-                val next = latest.dhikrCurrentCount + 1
-                prefsManager.updateDhikrState(
-                    currentCount = if (next > latestTarget) 1 else next,
-                    incrementLifetimeBy = 1
-                )
-            }
+            prefsManager.incrementDhikrAtomically()
             NoorHomeWidgetUpdater.refreshTasbih(getApplication())
         }
         return reachedTarget
@@ -1157,34 +1144,28 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun resetDhikrCount() {
         viewModelScope.launch {
-            dhikrMutationMutex.withLock {
-                prefsManager.updateDhikrState(currentCount = 0)
-            }
+            prefsManager.updateDhikrState(currentCount = 0)
             NoorHomeWidgetUpdater.refreshTasbih(getApplication())
         }
     }
 
     fun selectDhikrPreset(preset: DhikrPreset) {
         viewModelScope.launch {
-            dhikrMutationMutex.withLock {
-                prefsManager.updateDhikrState(
-                    dhikrId = preset.id,
-                    currentCount = 0,
-                    targetCount = preset.defaultTarget
-                )
-            }
+            prefsManager.updateDhikrState(
+                dhikrId = preset.id,
+                currentCount = 0,
+                targetCount = preset.defaultTarget
+            )
             NoorHomeWidgetUpdater.refreshAll(getApplication())
         }
     }
 
     fun setDhikrTarget(target: Int) {
         viewModelScope.launch {
-            dhikrMutationMutex.withLock {
-                prefsManager.updateDhikrState(
-                    targetCount = target.coerceAtLeast(1),
-                    currentCount = 0
-                )
-            }
+            prefsManager.updateDhikrState(
+                targetCount = target.coerceAtLeast(1),
+                currentCount = 0
+            )
             NoorHomeWidgetUpdater.refreshTasbih(getApplication())
         }
     }

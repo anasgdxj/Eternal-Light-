@@ -355,7 +355,7 @@ private fun PortalGatewayContent(
     hasAvailableUpdate: Boolean = false
 ) {
     val noorColors = LocalNoorColors.current
-    val greeting = remember { timeOfDayGreetingArabic() }
+    val greeting = remember(prayerSchedule.nextPrayer?.key) { timeOfDayGreetingArabic() }
     val lastSurah = remember(lastReadSurahId, surahs) {
         surahs.firstOrNull { it.id == lastReadSurahId } ?: surahs.firstOrNull()
     }

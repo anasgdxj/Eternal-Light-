@@ -110,6 +110,7 @@ import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
 import com.example.ui.theme.quranVerseTextStyle
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -136,6 +137,11 @@ fun SurahReaderView(
     onToggleAmbientMute: () -> Unit,
     onToggleReadingMode: () -> Unit,
     onToggleBookmarkAyah: (Int) -> Unit,
+    onRemoveBookmarkedAyah: (surahId: Int, ayahNumber: Int) -> Unit = { targetSurahId, targetAyahNum ->
+        if (targetSurahId == surah.id) {
+            onToggleBookmarkAyah(targetAyahNum)
+        }
+    },
     onSaveAyahReflection: (surahName: String, ayahNumber: Int, ayahText: String, note: String) -> Unit,
     onBack: () -> Unit,
     onOpenSurah: (Int, Int?) -> Unit,
@@ -170,6 +176,16 @@ fun SurahReaderView(
     val revealedHifzAyahs = remember(surah.id, hideWordsForHifzTest) { mutableStateMapOf<Int, Boolean>() }
     var sharePayload by remember { mutableStateOf<ShareCardPayload?>(null) }
     var copiedFeedback by remember { mutableStateOf<String?>(null) }
+    var feedbackJob by remember { mutableStateOf<Job?>(null) }
+
+    fun showTransientFeedback(message: String, durationMs: Long = 2200L) {
+        copiedFeedback = message
+        feedbackJob?.cancel()
+        feedbackJob = scope.launch {
+            delay(durationMs)
+            copiedFeedback = null
+        }
+    }
 
     LaunchedEffect(listState.isScrollInProgress) {
         if (listState.isScrollInProgress && showReadingToolsTray) {
@@ -236,11 +252,7 @@ fun SurahReaderView(
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val text = "﴿${ayah.arabicText}﴾ [${surah.nameArabic}: ${ayah.numberInSurah}]"
         clipboard?.setPrimaryClip(ClipData.newPlainText("آية قرآنية", text))
-        copiedFeedback = "تم نسخ الآية ${ayah.numberInSurah} من ${surah.nameArabic}"
-        scope.launch {
-            delay(2200L)
-            copiedFeedback = null
-        }
+        showTransientFeedback("تم نسخ الآية ${ayah.numberInSurah} من ${surah.nameArabic}")
     }
 
     fun openShareCard(ayah: Ayah) {
@@ -952,11 +964,7 @@ fun SurahReaderView(
                                                 if (hifz.enabled) curEnd else ayah.numberInSurah
                                             )
                                             onUpdateHifzLoop(true, newStart, newEnd, hifz.repeatPerAyah, surah.ayahCount)
-                                            copiedFeedback = "حُدّد نطاق الحفظ: $newStart ← $newEnd"
-                                            scope.launch {
-                                                delay(2000L)
-                                                copiedFeedback = null
-                                            }
+                                            showTransientFeedback("حُدّد نطاق الحفظ: $newStart ← $newEnd", 2000L)
                                         },
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
@@ -1244,9 +1252,7 @@ fun SurahReaderView(
                 }
             },
             onRemoveBookmark = { targetSurahId, targetAyahNum ->
-                if (targetSurahId == surah.id) {
-                    onToggleBookmarkAyah(targetAyahNum)
-                }
+                onRemoveBookmarkedAyah(targetSurahId, targetAyahNum)
             },
             onDismiss = { showBookmarksSheet = false }
         )

@@ -50,8 +50,10 @@ service cloud.firestore {
           "installId", "eventName", "feature", "createdAt"
         ])
         && request.resource.data.eventName is string
+        && request.resource.data.eventName.size() > 0
         && request.resource.data.eventName.size() <= 40
         && request.resource.data.feature is string
+        && request.resource.data.feature.size() > 0
         && request.resource.data.feature.size() <= 40;
       allow read: if isAdmin();
       allow update, delete: if false;

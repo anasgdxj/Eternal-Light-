@@ -109,6 +109,13 @@ fun AppSettingsScreen(
     BackHandler(onBack = onNavigateBack)
 
     fun launchApkInstaller(apkFile: File) {
+        if (!apkFile.isFile || apkFile.length() == 0L) {
+            pendingInstallApk = null
+            requiresInstallPermission = false
+            installLaunchFailed = false
+            onCheckUpdates()
+            return
+        }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 !context.packageManager.canRequestPackageInstalls()
@@ -144,9 +151,7 @@ fun AppSettingsScreen(
         ) {
             requiresInstallPermission = false
             pendingInstallApk?.let { apk ->
-                if (apk.exists()) {
-                    launchApkInstaller(apk)
-                }
+                launchApkInstaller(apk)
             }
         }
     }

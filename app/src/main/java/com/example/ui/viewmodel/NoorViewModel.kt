@@ -24,6 +24,7 @@ import com.example.domain.engine.LocationFixPolicy
 import com.example.domain.engine.PrayerTimeCalculator
 import com.example.domain.engine.QuranAudioController
 import com.example.domain.model.CityLocation
+import com.example.domain.model.CustomPushReminder
 import com.example.domain.model.DhikrPreset
 import com.example.domain.model.KnowledgeCategory
 import com.example.domain.model.KnowledgeEntry
@@ -48,6 +49,7 @@ import com.example.domain.notifications.NoorNotificationHelper
 import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
 import com.example.ui.theme.NoorLightingMode
+import com.example.widget.NoorHomeWidgetUpdater
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.Granularity
 import com.google.android.gms.location.LocationServices
@@ -62,6 +64,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -165,7 +168,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     val bookmarkedKnowledgeIds: StateFlow<Set<String>> = bookmarkDao.observeBookmarkedIds()
-        .combine(MutableStateFlow(Unit)) { list, _ -> list.toSet() }
+        .map { it.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
     // Quran selection state
@@ -243,6 +246,13 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         checkForAppUpdates(silent = true)
+        viewModelScope.launch(Dispatchers.IO) {
+            val initialPrefs = prefsManager.preferencesFlow.first()
+            val initialReminders = prefsManager.reminderSettingsFlow.first()
+            if (initialReminders.activeCount > 0) {
+                ReminderScheduler.rescheduleAll(getApplication(), initialPrefs, initialReminders)
+            }
+        }
     }
 
     fun startCompass() {
@@ -564,7 +574,8 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
             prefsManager.setSelectedReciter(reciter.id)
         }
         val activeState = recitationState.value
-        if (activeState.status == com.example.domain.model.AudioPlaybackStatus.PLAYING ||
+        if (activeState.status == com.example.domain.model.AudioPlaybackStatus.LOADING ||
+            activeState.status == com.example.domain.model.AudioPlaybackStatus.PLAYING ||
             activeState.status == com.example.domain.model.AudioPlaybackStatus.PAUSED ||
             activeState.status == com.example.domain.model.AudioPlaybackStatus.ERROR
         ) {
@@ -805,6 +816,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             prefsManager.selectCity(cityId)
             rescheduleRemindersInternal()
+            NoorHomeWidgetUpdater.refreshAll(getApplication())
         }
     }
 
@@ -812,6 +824,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             prefsManager.setCalculationMethod(method)
             rescheduleRemindersInternal()
+            NoorHomeWidgetUpdater.refreshAll(getApplication())
         }
     }
 
@@ -857,6 +870,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
                 try {
                     prefsManager.setGpsLocation(location.latitude, location.longitude)
                     rescheduleRemindersInternal()
+                    NoorHomeWidgetUpdater.refreshAll(getApplication())
                     _locationFeedback.value =
                         "تم تحديد موقع حديث وتحديث المواقيت واتجاه القبلة."
                 } catch (_: Exception) {
@@ -921,33 +935,86 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---- Scheduled Reminder Actions ----
-    fun setCustomReminder(kind: ReminderKind, enabled: Boolean, hour24: Int, minute: Int) {
+    fun setCustomReminder(
+        kind: ReminderKind,
+        enabled: Boolean,
+        hour24: Int,
+        minute: Int,
+        customMessage: String? = null
+    ) {
         viewModelScope.launch {
             val updated = prefsManager.updateReminderSettings { current ->
                 when (kind) {
                     ReminderKind.CUSTOM_PRAYER -> current.copy(
                         customPrayerEnabled = enabled,
                         customPrayerHour = hour24,
-                        customPrayerMinute = minute
+                        customPrayerMinute = minute,
+                        customPrayerMessage = customMessage?.trim() ?: current.customPrayerMessage
                     )
                     ReminderKind.MORNING_ADHKAR -> current.copy(
                         morningAdhkarEnabled = enabled,
                         morningAdhkarHour = hour24,
-                        morningAdhkarMinute = minute
+                        morningAdhkarMinute = minute,
+                        morningAdhkarMessage = customMessage?.trim() ?: current.morningAdhkarMessage
                     )
                     ReminderKind.EVENING_ADHKAR -> current.copy(
                         eveningAdhkarEnabled = enabled,
                         eveningAdhkarHour = hour24,
-                        eveningAdhkarMinute = minute
+                        eveningAdhkarMinute = minute,
+                        eveningAdhkarMessage = customMessage?.trim() ?: current.eveningAdhkarMessage
                     )
                     ReminderKind.DAILY_WIRD -> current.copy(
                         dailyWirdEnabled = enabled,
                         dailyWirdHour = hour24,
-                        dailyWirdMinute = minute
+                        dailyWirdMinute = minute,
+                        dailyWirdMessage = customMessage?.trim() ?: current.dailyWirdMessage
                     )
                 }
             }
-            ReminderScheduler.rescheduleAll(getApplication(), preferences.value, updated)
+            rescheduleRemindersInternal(overrideReminders = updated)
+        }
+    }
+
+    fun upsertCustomPushReminder(reminder: CustomPushReminder) {
+        viewModelScope.launch {
+            val clean = reminder.copy(
+                titleArabic = reminder.titleArabic.trim().ifEmpty { "تذكير نُور الأَبَد" }.take(80),
+                bodyArabic = reminder.bodyArabic.trim().ifEmpty { "ألا بذكر الله تطمئن القلوب." }.take(240)
+            )
+            val updated = prefsManager.updateReminderSettings { current ->
+                val exists = current.customPushReminders.any { it.id == clean.id }
+                val nextList = if (exists) {
+                    current.customPushReminders.map { if (it.id == clean.id) clean else it }
+                } else {
+                    (current.customPushReminders + clean).take(50)
+                }
+                current.copy(customPushReminders = nextList)
+            }
+            rescheduleRemindersInternal(overrideReminders = updated)
+        }
+    }
+
+    fun toggleCustomPushReminder(id: String) {
+        viewModelScope.launch {
+            val updated = prefsManager.updateReminderSettings { current ->
+                current.copy(
+                    customPushReminders = current.customPushReminders.map { item ->
+                        if (item.id == id) item.copy(enabled = !item.enabled) else item
+                    }
+                )
+            }
+            rescheduleRemindersInternal(overrideReminders = updated)
+        }
+    }
+
+    fun deleteCustomPushReminder(id: String) {
+        viewModelScope.launch {
+            val updated = prefsManager.updateReminderSettings { current ->
+                current.copy(
+                    customPushReminders = current.customPushReminders.filterNot { it.id == id }
+                )
+            }
+            rescheduleRemindersInternal(overrideReminders = updated)
         }
     }
 
@@ -961,7 +1028,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 current.copy(enabledAutoPrayers = nextSet)
             }
-            ReminderScheduler.rescheduleAll(getApplication(), preferences.value, updated)
+            rescheduleRemindersInternal(overrideReminders = updated)
         }
     }
 
@@ -970,22 +1037,37 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
             val updated = prefsManager.updateReminderSettings { current ->
                 current.copy(prayerOffset = offset)
             }
-            ReminderScheduler.rescheduleAll(getApplication(), preferences.value, updated)
+            rescheduleRemindersInternal(overrideReminders = updated)
         }
     }
 
-    fun sendTestReminderNotification() {
+    fun rescheduleRemindersOnPermissionChange() {
+        viewModelScope.launch {
+            rescheduleRemindersInternal()
+        }
+    }
+
+    fun sendTestReminderNotification(
+        titleArabic: String = "نُور الأَبَد • تذكير تجريبي",
+        bodyArabic: String = "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ — التنبيهات المجدولة تعمل بدقة."
+    ) {
         NoorNotificationHelper.showReminderNotification(
             context = getApplication(),
             notificationId = 9999,
-            titleArabic = "نُور الأَبَد • تذكير تجريبي",
-            bodyArabic = "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ — التنبيهات المجدولة تعمل بنجاح.",
-            targetRoute = "dhikr"
+            titleArabic = titleArabic,
+            bodyArabic = bodyArabic,
+            targetRoute = "adhkar_morning"
         )
     }
 
-    private fun rescheduleRemindersInternal() {
-        ReminderScheduler.rescheduleAll(getApplication(), preferences.value, reminderSettings.value)
+    private suspend fun rescheduleRemindersInternal(
+        overrideReminders: ReminderSettingsState? = null
+    ) {
+        val freshPrefs = prefsManager.preferencesFlow.first()
+        val freshReminders = overrideReminders ?: prefsManager.reminderSettingsFlow.first()
+        withContext(Dispatchers.IO) {
+            ReminderScheduler.rescheduleAll(getApplication(), freshPrefs, freshReminders)
+        }
     }
 
     // ---- Ambient Sound Controls ----
@@ -1039,6 +1121,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
                 currentCount = 0,
                 targetCount = preset.defaultTarget
             )
+            NoorHomeWidgetUpdater.refreshAll(getApplication())
         }
     }
 
@@ -1182,9 +1265,12 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        tafsirLoadJob?.cancel()
         appUpdateCheckJob?.cancel()
         appUpdateDownloadJob?.cancel()
         quranAudioDownloadJob?.cancel()
+        locationRequestCancellation?.cancel()
+        locationRequestCancellation = null
         audioController.release()
         ambientSoundEngine.release()
         compassManager.stop()

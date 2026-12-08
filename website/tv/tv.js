@@ -252,6 +252,7 @@
     }
   });
   q("#recitation-audio").addEventListener("error", function() {
+    if (!this.getAttribute("src")) return;
     q("#recitation-status").textContent = "تعذر تحميل ملف التلاوة من EveryAyah. تحقق من الاتصال أو جرّب قارئاً آخر.";
     q("#recitation-play").textContent = "إعادة التشغيل";
   });

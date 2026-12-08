@@ -383,12 +383,11 @@ private fun BreathingMoonPhaseCanvas(
         val moonDisc = Path().apply {
             addOval(Rect(center.x - r, center.y - r, center.x + r, center.y + r))
         }
-        val offsetRatio = ((phaseFraction * 2f) - 1f) // -1..+1, 0 = Full Moon
-        val shadowOffsetX = r * 1.75f * (1f - abs(offsetRatio)).let { fullness ->
-            // At phaseFraction=0.5 (full moon), shadow is completely off the disc
-            val dir = if (phaseFraction < 0.5f) -1f else 1f
-            dir * (1f - (abs(phaseFraction - 0.5f) * 2f)) * 1.9f
-        }
+        // At phaseFraction=0.5 (full moon), shadow is completely off the disc
+        val distanceFromFull = (abs(phaseFraction - 0.5f) * 2f).coerceIn(0f, 1f)
+        val fullness = 1f - distanceFromFull
+        val dir = if (phaseFraction < 0.5f) -1f else 1f
+        val shadowOffsetX = dir * (r * 2.05f * fullness)
         val shadowPath = Path().apply {
             addOval(
                 Rect(

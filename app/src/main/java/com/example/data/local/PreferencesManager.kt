@@ -11,17 +11,20 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.domain.model.CustomPushReminder
 import com.example.domain.model.OverlayCustomizationSettings
 import com.example.domain.model.PrayerCalculationMethod
 import com.example.domain.model.PrayerKey
 import com.example.domain.model.PrayerReminderOffset
 import com.example.domain.model.ReminderKind
 import com.example.domain.model.ReminderSettingsState
+import com.example.domain.model.ReminderTargetDestination
 import com.example.ui.theme.NoorLightingMode
 import com.example.ui.theme.NoorUiFont
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.util.Base64
 
 private val Context.noorDataStore: DataStore<Preferences> by preferencesDataStore(name = "noor_preferences")
 
@@ -82,17 +85,22 @@ class PreferencesManager(private val context: Context) {
         val REM_CUSTOM_PRAYER_ENABLED = booleanPreferencesKey("rem_custom_prayer_enabled")
         val REM_CUSTOM_PRAYER_HOUR = intPreferencesKey("rem_custom_prayer_hour")
         val REM_CUSTOM_PRAYER_MIN = intPreferencesKey("rem_custom_prayer_min")
+        val REM_CUSTOM_PRAYER_MSG = stringPreferencesKey("rem_custom_prayer_msg")
         val REM_MORNING_ENABLED = booleanPreferencesKey("rem_morning_enabled")
         val REM_MORNING_HOUR = intPreferencesKey("rem_morning_hour")
         val REM_MORNING_MIN = intPreferencesKey("rem_morning_min")
+        val REM_MORNING_MSG = stringPreferencesKey("rem_morning_msg")
         val REM_EVENING_ENABLED = booleanPreferencesKey("rem_evening_enabled")
         val REM_EVENING_HOUR = intPreferencesKey("rem_evening_hour")
         val REM_EVENING_MIN = intPreferencesKey("rem_evening_min")
+        val REM_EVENING_MSG = stringPreferencesKey("rem_evening_msg")
         val REM_WIRD_ENABLED = booleanPreferencesKey("rem_wird_enabled")
         val REM_WIRD_HOUR = intPreferencesKey("rem_wird_hour")
         val REM_WIRD_MIN = intPreferencesKey("rem_wird_min")
+        val REM_WIRD_MSG = stringPreferencesKey("rem_wird_msg")
         val REM_AUTO_PRAYERS = stringSetPreferencesKey("rem_auto_prayers")
         val REM_PRAYER_OFFSET = stringPreferencesKey("rem_prayer_offset")
+        val REM_CUSTOM_PUSH_LIST = stringPreferencesKey("rem_custom_push_list")
         val OVERLAY_STYLE_ID = intPreferencesKey("overlay_style_id")
         val OVERLAY_OPACITY = floatPreferencesKey("overlay_opacity")
         val OVERLAY_FONT_SP = floatPreferencesKey("overlay_font_sp")
@@ -133,19 +141,19 @@ class PreferencesManager(private val context: Context) {
             gpsLongitude = prefs[Keys.GPS_LON],
             useGpsCoordinates = prefs[Keys.USE_GPS] ?: false,
             calculationMethod = method,
-            lastReadSurahId = prefs[Keys.LAST_SURAH_ID] ?: 1,
-            lastReadAyahNumber = prefs[Keys.LAST_AYAH_NUM] ?: 1,
-            quranFontSizeSp = prefs[Keys.QURAN_FONT_SP] ?: 24f,
+            lastReadSurahId = (prefs[Keys.LAST_SURAH_ID] ?: 1).coerceIn(1, 114),
+            lastReadAyahNumber = (prefs[Keys.LAST_AYAH_NUM] ?: 1).coerceAtLeast(1),
+            quranFontSizeSp = (prefs[Keys.QURAN_FONT_SP] ?: 24f).coerceIn(18f, 36f),
             quranContinuousMushafMode = prefs[Keys.QURAN_CONTINUOUS_MUSHAF] ?: false,
             bookmarkedAyahKeys = prefs[Keys.QURAN_BOOKMARKED_AYAHS] ?: emptySet(),
             favoriteSurahIds = favSurahs,
             selectedReciterId = prefs[Keys.RECITER_ID] ?: "alafasy",
             favoriteReciterIds = prefs[Keys.FAVORITE_RECITERS] ?: setOf("alafasy"),
-            quranPlaybackSpeed = prefs[Keys.QURAN_PLAYBACK_SPEED] ?: 1.0f,
+            quranPlaybackSpeed = (prefs[Keys.QURAN_PLAYBACK_SPEED] ?: 1.0f).coerceIn(0.5f, 2.0f),
             selectedDhikrId = prefs[Keys.DHIKR_ID] ?: "subhanallah",
-            dhikrCurrentCount = prefs[Keys.DHIKR_CURRENT] ?: 0,
-            dhikrTargetCount = prefs[Keys.DHIKR_TARGET] ?: 33,
-            dhikrLifetimeCount = prefs[Keys.DHIKR_LIFETIME] ?: 0,
+            dhikrCurrentCount = (prefs[Keys.DHIKR_CURRENT] ?: 0).coerceAtLeast(0),
+            dhikrTargetCount = (prefs[Keys.DHIKR_TARGET] ?: 33).coerceIn(1, 10000),
+            dhikrLifetimeCount = (prefs[Keys.DHIKR_LIFETIME] ?: 0).coerceAtLeast(0),
             smartHapticsEnabled = prefs[Keys.DHIKR_SMART_HAPTICS] ?: true,
             khatmahTargetDays = (prefs[Keys.KHATMAH_TARGET_DAYS] ?: 30).coerceIn(7, 90),
             completedKhatmahJuz = completedJuz,
@@ -183,8 +191,8 @@ class PreferencesManager(private val context: Context) {
 
     suspend fun setLastRead(surahId: Int, ayahNumber: Int) {
         context.noorDataStore.edit {
-            it[Keys.LAST_SURAH_ID] = surahId
-            it[Keys.LAST_AYAH_NUM] = ayahNumber
+            it[Keys.LAST_SURAH_ID] = surahId.coerceIn(1, 114)
+            it[Keys.LAST_AYAH_NUM] = ayahNumber.coerceAtLeast(1)
         }
     }
 
@@ -243,8 +251,8 @@ class PreferencesManager(private val context: Context) {
     ) {
         context.noorDataStore.edit { prefs ->
             dhikrId?.let { prefs[Keys.DHIKR_ID] = it }
-            currentCount?.let { prefs[Keys.DHIKR_CURRENT] = it }
-            targetCount?.let { prefs[Keys.DHIKR_TARGET] = it }
+            currentCount?.let { prefs[Keys.DHIKR_CURRENT] = it.coerceAtLeast(0) }
+            targetCount?.let { prefs[Keys.DHIKR_TARGET] = it.coerceIn(1, 10000) }
             if (incrementLifetimeBy > 0) {
                 prefs[Keys.DHIKR_LIFETIME] = (prefs[Keys.DHIKR_LIFETIME] ?: 0) + incrementLifetimeBy
             }
@@ -293,17 +301,22 @@ class PreferencesManager(private val context: Context) {
             customPrayerEnabled = prefs[Keys.REM_CUSTOM_PRAYER_ENABLED] ?: false,
             customPrayerHour = prefs[Keys.REM_CUSTOM_PRAYER_HOUR] ?: ReminderKind.CUSTOM_PRAYER.defaultHour,
             customPrayerMinute = prefs[Keys.REM_CUSTOM_PRAYER_MIN] ?: ReminderKind.CUSTOM_PRAYER.defaultMinute,
+            customPrayerMessage = prefs[Keys.REM_CUSTOM_PRAYER_MSG] ?: "",
             morningAdhkarEnabled = prefs[Keys.REM_MORNING_ENABLED] ?: false,
             morningAdhkarHour = prefs[Keys.REM_MORNING_HOUR] ?: ReminderKind.MORNING_ADHKAR.defaultHour,
             morningAdhkarMinute = prefs[Keys.REM_MORNING_MIN] ?: ReminderKind.MORNING_ADHKAR.defaultMinute,
+            morningAdhkarMessage = prefs[Keys.REM_MORNING_MSG] ?: "",
             eveningAdhkarEnabled = prefs[Keys.REM_EVENING_ENABLED] ?: false,
             eveningAdhkarHour = prefs[Keys.REM_EVENING_HOUR] ?: ReminderKind.EVENING_ADHKAR.defaultHour,
             eveningAdhkarMinute = prefs[Keys.REM_EVENING_MIN] ?: ReminderKind.EVENING_ADHKAR.defaultMinute,
+            eveningAdhkarMessage = prefs[Keys.REM_EVENING_MSG] ?: "",
             dailyWirdEnabled = prefs[Keys.REM_WIRD_ENABLED] ?: false,
             dailyWirdHour = prefs[Keys.REM_WIRD_HOUR] ?: ReminderKind.DAILY_WIRD.defaultHour,
             dailyWirdMinute = prefs[Keys.REM_WIRD_MIN] ?: ReminderKind.DAILY_WIRD.defaultMinute,
+            dailyWirdMessage = prefs[Keys.REM_WIRD_MSG] ?: "",
             enabledAutoPrayers = prayerKeys,
-            prayerOffset = offset
+            prayerOffset = offset,
+            customPushReminders = CustomPushReminderCodec.decode(prefs[Keys.REM_CUSTOM_PUSH_LIST].orEmpty())
         )
     }
 
@@ -316,28 +329,33 @@ class PreferencesManager(private val context: Context) {
             prefs[Keys.REM_CUSTOM_PRAYER_ENABLED] = updated.customPrayerEnabled
             prefs[Keys.REM_CUSTOM_PRAYER_HOUR] = updated.customPrayerHour
             prefs[Keys.REM_CUSTOM_PRAYER_MIN] = updated.customPrayerMinute
+            prefs[Keys.REM_CUSTOM_PRAYER_MSG] = updated.customPrayerMessage.take(240)
             prefs[Keys.REM_MORNING_ENABLED] = updated.morningAdhkarEnabled
             prefs[Keys.REM_MORNING_HOUR] = updated.morningAdhkarHour
             prefs[Keys.REM_MORNING_MIN] = updated.morningAdhkarMinute
+            prefs[Keys.REM_MORNING_MSG] = updated.morningAdhkarMessage.take(240)
             prefs[Keys.REM_EVENING_ENABLED] = updated.eveningAdhkarEnabled
             prefs[Keys.REM_EVENING_HOUR] = updated.eveningAdhkarHour
             prefs[Keys.REM_EVENING_MIN] = updated.eveningAdhkarMinute
+            prefs[Keys.REM_EVENING_MSG] = updated.eveningAdhkarMessage.take(240)
             prefs[Keys.REM_WIRD_ENABLED] = updated.dailyWirdEnabled
             prefs[Keys.REM_WIRD_HOUR] = updated.dailyWirdHour
             prefs[Keys.REM_WIRD_MIN] = updated.dailyWirdMinute
+            prefs[Keys.REM_WIRD_MSG] = updated.dailyWirdMessage.take(240)
             prefs[Keys.REM_AUTO_PRAYERS] = updated.enabledAutoPrayers.map { it.name }.toSet()
             prefs[Keys.REM_PRAYER_OFFSET] = updated.prayerOffset.name
+            prefs[Keys.REM_CUSTOM_PUSH_LIST] = CustomPushReminderCodec.encode(updated.customPushReminders)
         }
         return updated
     }
 
     val overlaySettingsFlow: Flow<OverlayCustomizationSettings> = context.noorDataStore.data.map { prefs ->
         OverlayCustomizationSettings(
-            selectedStyleId = prefs[Keys.OVERLAY_STYLE_ID] ?: 1,
-            opacity = prefs[Keys.OVERLAY_OPACITY] ?: 0.92f,
-            fontSizeSp = prefs[Keys.OVERLAY_FONT_SP] ?: 15f,
-            autoDismissSeconds = prefs[Keys.OVERLAY_DURATION_SEC] ?: 6,
-            repeatIntervalSeconds = prefs[Keys.OVERLAY_REPEAT_INTERVAL_SEC] ?: 30,
+            selectedStyleId = (prefs[Keys.OVERLAY_STYLE_ID] ?: 1).coerceIn(1, 30),
+            opacity = (prefs[Keys.OVERLAY_OPACITY] ?: 0.92f).coerceIn(0.45f, 1.0f),
+            fontSizeSp = (prefs[Keys.OVERLAY_FONT_SP] ?: 15f).coerceIn(12f, 22f),
+            autoDismissSeconds = (prefs[Keys.OVERLAY_DURATION_SEC] ?: 6).coerceIn(4, 10),
+            repeatIntervalSeconds = (prefs[Keys.OVERLAY_REPEAT_INTERVAL_SEC] ?: 30).coerceIn(15, 120),
             hapticEnabled = prefs[Keys.OVERLAY_HAPTIC] ?: true,
             isOverlayActive = false
         )
@@ -358,4 +376,55 @@ class PreferencesManager(private val context: Context) {
         }
         return updated
     }
+}
+
+object CustomPushReminderCodec {
+    fun encode(items: List<CustomPushReminder>): String {
+        return items.take(50).joinToString("\n") { item ->
+            val fields = listOf(
+                encodeText(item.id),
+                encodeText(item.titleArabic),
+                encodeText(item.bodyArabic),
+                item.hour24.coerceIn(0, 23).toString(),
+                item.minute.coerceIn(0, 59).toString(),
+                item.enabled.toString(),
+                encodeText(item.targetRoute)
+            )
+            fields.joinToString("|")
+        }
+    }
+
+    fun decode(raw: String): List<CustomPushReminder> {
+        if (raw.isBlank()) return emptyList()
+        return raw.lineSequence()
+            .filter { it.isNotBlank() }
+            .mapNotNull { line ->
+                val parts = line.split("|")
+                if (parts.size < 7) return@mapNotNull null
+                val id = decodeText(parts[0]).ifBlank { return@mapNotNull null }
+                val title = decodeText(parts[1])
+                val body = decodeText(parts[2])
+                val hour = parts[3].toIntOrNull()?.coerceIn(0, 23) ?: return@mapNotNull null
+                val minute = parts[4].toIntOrNull()?.coerceIn(0, 59) ?: return@mapNotNull null
+                val enabled = parts[5].toBooleanStrictOrNull() ?: true
+                val route = ReminderTargetDestination.fromRoute(decodeText(parts[6])).route
+                CustomPushReminder(
+                    id = id,
+                    titleArabic = title,
+                    bodyArabic = body,
+                    hour24 = hour,
+                    minute = minute,
+                    enabled = enabled,
+                    targetRoute = route
+                )
+            }
+            .toList()
+    }
+
+    private fun encodeText(value: String): String =
+        Base64.getUrlEncoder().withoutPadding().encodeToString(value.toByteArray(Charsets.UTF_8))
+
+    private fun decodeText(encoded: String): String = runCatching {
+        String(Base64.getUrlDecoder().decode(encoded), Charsets.UTF_8)
+    }.getOrDefault("")
 }

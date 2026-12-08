@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 class QuranAudioController(
     private val context: Context,
@@ -48,6 +49,13 @@ class QuranAudioController(
             runCatching {
                 player.playbackParams = player.playbackParams.setSpeed(clamped)
             }
+        }
+    }
+
+    private fun applyPlaybackSpeedSafely(player: MediaPlayer, speed: Float) {
+        if (abs(speed - 1.0f) <= 0.01f) return
+        runCatching {
+            player.playbackParams = player.playbackParams.setSpeed(speed)
         }
     }
 
@@ -145,8 +153,7 @@ class QuranAudioController(
             }
 
             try {
-                preparedPlayer.playbackParams =
-                    preparedPlayer.playbackParams.setSpeed(currentSpeed)
+                applyPlaybackSpeedSafely(preparedPlayer, currentSpeed)
                 preparedPlayer.start()
                 _state.value = _state.value.copy(
                     status = AudioPlaybackStatus.PLAYING,
@@ -274,7 +281,7 @@ class QuranAudioController(
                     return
                 }
                 runCatching {
-                    player.playbackParams = player.playbackParams.setSpeed(currentSpeed)
+                    applyPlaybackSpeedSafely(player, currentSpeed)
                     player.start()
                     _state.value = current.copy(
                         status = AudioPlaybackStatus.PLAYING,
@@ -426,8 +433,7 @@ class QuranAudioController(
                 ?: return false
         val network = connectivityManager.activeNetwork ?: return false
         val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     fun release() {

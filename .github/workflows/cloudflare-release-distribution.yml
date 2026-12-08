@@ -83,6 +83,14 @@ jobs:
                   f"Latest published release {release.get('tagName')} does not match app version {expected_tag}."
               )
           digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+          default_notes = (
+              "فحص التحديثات من داخل التطبيق.\n"
+              "تنزيل APK مع التحقق من بصمة SHA-256 قبل التثبيت.\n"
+              "تحسينات الإعدادات والمظهر وخيارات القراءة والذكر.\n"
+              "الحفاظ على تذكير الدعاء وروابط المطوّر الرسمية."
+          )
+          raw_body = (release.get("body") or "").strip()
+          release_notes = raw_body[:1400].strip() if raw_body else default_notes
           manifest = {
               "appName": "نور الأبد",
               "packageName": "com.aistudio.nooralabad.qmrkzt",
@@ -91,12 +99,7 @@ jobs:
               "releaseTag": release.get("tagName", ""),
               "releaseName": release.get("name", ""),
               "publishedAt": release.get("publishedAt", ""),
-              "releaseNotes": (
-                  "فحص التحديثات من داخل التطبيق.\n"
-                  "تنزيل APK مع التحقق من بصمة SHA-256 قبل التثبيت.\n"
-                  "تحسينات الإعدادات والمظهر وخيارات القراءة والذكر.\n"
-                  "الحفاظ على تذكير الدعاء وروابط المطوّر الرسمية."
-              ),
+              "releaseNotes": release_notes,
               "downloadUrl": "https://noor-alabad.pages.dev/downloads/app-release.apk",
               "sha256": digest,
               "sizeBytes": apk.stat().st_size,
@@ -116,7 +119,6 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          from html.parser import HTMLParser
 
           root = Path("website")
           manifest = json.loads((root / "update.json").read_text(encoding="utf-8"))

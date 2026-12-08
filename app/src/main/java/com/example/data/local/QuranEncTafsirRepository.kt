@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.charset.StandardCharsets
@@ -36,6 +37,9 @@ class QuranEncTafsirRepository(
         require(expectedAyahCount > 0) { "Expected ayah count must be positive" }
 
         val url = URL("$API_BASE/$TRANSLATION_KEY/$surahId")
+        if (!url.protocol.equals("https", ignoreCase = true)) {
+            throw IOException("QuranEnc endpoint must use HTTPS")
+        }
         val connection = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = CONNECT_TIMEOUT_MILLIS
@@ -51,9 +55,12 @@ class QuranEncTafsirRepository(
             if (responseCode !in 200..299) {
                 throw IOException("QuranEnc returned HTTP $responseCode")
             }
+            if (!connection.url.protocol.equals("https", ignoreCase = true)) {
+                throw IOException("QuranEnc redirected away from HTTPS")
+            }
 
             val payload = connection.inputStream.use { input ->
-                input.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+                readBoundedUtf8(input)
             }
 
             val parsed = QuranEncTafsirResponseParser.parse(
@@ -83,6 +90,26 @@ class QuranEncTafsirRepository(
         private const val CONNECT_TIMEOUT_MILLIS = 15_000
         private const val READ_TIMEOUT_MILLIS = 30_000
         private const val CACHE_MAX_AGE_MILLIS = 7L * 24L * 60L * 60L * 1000L
+        internal const val MAX_RESPONSE_CHARS = 4 * 1024 * 1024
+
+        internal fun readBoundedUtf8(
+            input: InputStream,
+            maxChars: Int = MAX_RESPONSE_CHARS
+        ): String {
+            require(maxChars > 0) { "maxChars must be positive" }
+            val reader = input.bufferedReader(StandardCharsets.UTF_8)
+            val buffer = CharArray(8192)
+            val builder = StringBuilder()
+            while (true) {
+                val read = reader.read(buffer)
+                if (read == -1) break
+                if (builder.length + read > maxChars) {
+                    throw IOException("QuranEnc response exceeded maximum allowed size ($maxChars chars)")
+                }
+                builder.append(buffer, 0, read)
+            }
+            return builder.toString()
+        }
     }
 }
 

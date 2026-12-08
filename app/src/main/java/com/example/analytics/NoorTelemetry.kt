@@ -36,6 +36,10 @@ object NoorTelemetry {
     private var crashlytics: FirebaseCrashlytics? = null
     private var appContext: Context? = null
 
+    private const val MAX_PENDING_EVENTS = 24
+    private val queueLock = Any()
+    private val pendingEvents = ArrayDeque<Pair<String, String>>(MAX_PENDING_EVENTS)
+
     @Synchronized
     fun initialize(context: Context) {
         if (initialized) return
@@ -69,7 +73,10 @@ object NoorTelemetry {
     fun refreshHeartbeat() {
         if (!firebaseReady) return
         val uid = auth?.currentUser?.uid ?: return
-        safely { upsertInstallation(uid) }
+        safely {
+            flushPendingEvents(uid)
+            upsertInstallation(uid)
+        }
     }
 
     fun logFeatureOpened(route: String) {
@@ -86,8 +93,9 @@ object NoorTelemetry {
 
     fun logAction(action: String, feature: String) {
         if (!firebaseReady) return
-        val safeAction = action.take(40)
-        val safeFeature = feature.take(40)
+        val safeAction = action.trim().take(40)
+        if (safeAction.isEmpty()) return
+        val safeFeature = feature.trim().take(40).ifEmpty { "other" }
         val parameters = Bundle().apply {
             putString("action_name", safeAction)
             putString("feature_name", safeFeature)
@@ -102,13 +110,16 @@ object NoorTelemetry {
         val currentAuth = auth ?: return
         val existing = currentAuth.currentUser
         if (existing != null) {
+            flushPendingEvents(existing.uid)
             upsertInstallation(existing.uid)
             return
         }
 
         currentAuth.signInAnonymously()
             .addOnSuccessListener { result ->
-                result.user?.uid?.let(::upsertInstallation)
+                val uid = result.user?.uid ?: return@addOnSuccessListener
+                flushPendingEvents(uid)
+                upsertInstallation(uid)
             }
             .addOnFailureListener { error ->
                 Log.w(TAG, "Anonymous installation registration failed.", error)
@@ -134,17 +145,17 @@ object NoorTelemetry {
         document.get()
             .addOnSuccessListener { snapshot ->
                 val values = hashMapOf<String, Any>(
-                    "installId" to uid,
                     "lastSeenAt" to FieldValue.serverTimestamp(),
                     "appVersionName" to versionName.take(24),
                     "appVersionCode" to versionCode,
                     "androidSdk" to Build.VERSION.SDK_INT,
                     "deviceModel" to Build.MODEL.orEmpty().take(80),
                     "manufacturer" to Build.MANUFACTURER.orEmpty().take(50),
-                    "platform" to "android",
                     "status" to "active"
                 )
                 if (!snapshot.exists()) {
+                    values["installId"] = uid
+                    values["platform"] = "android"
                     values["firstSeenAt"] = FieldValue.serverTimestamp()
                 }
                 document.set(values, SetOptions.merge())
@@ -158,7 +169,38 @@ object NoorTelemetry {
     }
 
     private fun recordUsageEvent(eventName: String, feature: String) {
-        val uid = auth?.currentUser?.uid ?: return
+        val safeEventName = eventName.trim().take(40)
+        if (safeEventName.isEmpty()) return
+        val safeFeature = feature.trim().take(40).ifEmpty { "other" }
+
+        val uid = auth?.currentUser?.uid
+        if (uid == null) {
+            synchronized(queueLock) {
+                while (pendingEvents.size >= MAX_PENDING_EVENTS) {
+                    pendingEvents.removeFirst()
+                }
+                pendingEvents.addLast(safeEventName to safeFeature)
+            }
+            return
+        }
+
+        writeUsageEvent(uid = uid, eventName = safeEventName, feature = safeFeature)
+    }
+
+    private fun flushPendingEvents(uid: String) {
+        val drained = synchronized(queueLock) {
+            if (pendingEvents.isEmpty()) {
+                emptyList()
+            } else {
+                pendingEvents.toList().also { pendingEvents.clear() }
+            }
+        }
+        drained.forEach { (eventName, feature) ->
+            writeUsageEvent(uid = uid, eventName = eventName, feature = feature)
+        }
+    }
+
+    private fun writeUsageEvent(uid: String, eventName: String, feature: String) {
         val database = firestore ?: return
         val event = hashMapOf<String, Any>(
             "installId" to uid,
@@ -172,14 +214,15 @@ object NoorTelemetry {
             }
     }
 
-    private fun routeToFeature(route: String): String = when (route) {
+    internal fun routeToFeature(route: String): String = when (route) {
         "portal" -> "home"
         "quran" -> "quran"
         "prayer" -> "prayer_qibla"
-        "dhikr", "adhkar", "floating_athkar" -> "adhkar"
+        "dhikr", "adhkar", "adhkar_morning", "adhkar_evening", "floating_athkar" -> "adhkar"
         "knowledge" -> "islamic_library"
         "journal" -> "journal"
         "settings" -> "settings"
+        "tv", "smart_tv" -> "smart_tv"
         else -> "other"
     }
 

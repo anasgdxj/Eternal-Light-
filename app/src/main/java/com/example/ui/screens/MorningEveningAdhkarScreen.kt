@@ -25,7 +25,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FormatListBulleted
@@ -48,6 +50,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -77,11 +80,23 @@ import com.example.ui.theme.LocalNoorColors
 
 @Composable
 fun MorningEveningAdhkarScreen(
-    showHeader: Boolean = true
+    showHeader: Boolean = true,
+    initialCategory: DhikrCategory? = null,
+    onNavigateBack: (() -> Unit)? = null
 ) {
     val noorColors = LocalNoorColors.current
     val haptic = LocalHapticFeedback.current
-    var selectedCategory by rememberSaveable { mutableStateOf(DhikrCategory.MORNING) }
+    if (onNavigateBack != null) {
+        BackHandler(onBack = onNavigateBack)
+    }
+    var selectedCategory by rememberSaveable {
+        mutableStateOf(initialCategory ?: DhikrCategory.MORNING)
+    }
+    LaunchedEffect(initialCategory) {
+        if (initialCategory != null) {
+            selectedCategory = initialCategory
+        }
+    }
     var focusDeckMode by rememberSaveable { mutableStateOf(true) }
     var activeDeckIndex by rememberSaveable(selectedCategory) { mutableIntStateOf(0) }
     val completedInSession = remember(selectedCategory) { mutableStateMapOf<String, Int>() }
@@ -114,10 +129,32 @@ fun MorningEveningAdhkarScreen(
         ) {
             if (showHeader) {
                 item {
-                    ArabicSectionHeader(
-                        title = "أَذْكَارُ الصَّبَاحِ وَالْمَسَاءِ",
-                        subtitle = "بطاقات تركيز متتابعة أو تصفح كامل للمأثور"
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (onNavigateBack != null) {
+                            IconButton(
+                                onClick = onNavigateBack,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("adhkar_back_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "العودة",
+                                    tint = noorColors.goldPrimary
+                                )
+                            }
+                        }
+                        Box(modifier = Modifier.weight(1f)) {
+                            ArabicSectionHeader(
+                                title = "أَذْكَارُ الصَّبَاحِ وَالْمَسَاءِ",
+                                subtitle = "بطاقات تركيز متتابعة أو تصفح كامل للمأثور"
+                            )
+                        }
+                    }
                 }
             }
 

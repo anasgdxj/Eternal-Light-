@@ -873,16 +873,21 @@ private fun AudioHarmonicVisualizer(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
-    val infinite = rememberInfiniteTransition(label = "quran_audio_wave")
-    val phase by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = (2.0 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween((1200 / speed.coerceIn(0.5f, 2.0f)).toInt(), easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "wave_phase"
-    )
+    val phase = if (isPlaying) {
+        val infinite = rememberInfiniteTransition(label = "quran_audio_wave")
+        val animatedPhase by infinite.animateFloat(
+            initialValue = 0f,
+            targetValue = (2.0 * PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween((1200 / speed.coerceIn(0.5f, 2.0f)).toInt(), easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "wave_phase"
+        )
+        animatedPhase
+    } else {
+        0f
+    }
     val gold = noorColors.goldPrimary
     val emerald = noorColors.emeraldAccent
 

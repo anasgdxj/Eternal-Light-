@@ -1,5 +1,6 @@
 package com.example
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -52,6 +53,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.analytics.NoorTelemetry
 import com.example.data.local.CuratedIslamicRepository
 import com.example.data.update.UpdateCheckResult
+import com.example.domain.model.DhikrCategory
 import com.example.domain.notifications.NoorNotificationHelper
 import com.example.ui.components.FloatingLuminousOrbDock
 import com.example.ui.components.LivingRealmCanvas
@@ -75,6 +77,8 @@ private const val ROUTE_QURAN = "quran"
 private const val ROUTE_PRAYER = "prayer"
 private const val ROUTE_DHIKR = "dhikr"
 private const val ROUTE_ADHKAR = "adhkar"
+private const val ROUTE_ADHKAR_MORNING = "adhkar_morning"
+private const val ROUTE_ADHKAR_EVENING = "adhkar_evening"
 private const val ROUTE_KNOWLEDGE = "knowledge"
 private const val ROUTE_JOURNAL = "journal"
 private const val ROUTE_FLOATING_ATHKAR = "floating_athkar"
@@ -82,19 +86,37 @@ private const val ROUTE_SETTINGS = "settings"
 
 class MainActivity : ComponentActivity() {
     private var noorViewModel: NoorViewModel? = null
+    private var pendingNotificationTarget by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         NoorTelemetry.initialize(applicationContext)
+        pendingNotificationTarget = intent?.getStringExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
+        intent?.removeExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
+
         setContent {
             val viewModel: NoorViewModel = viewModel()
             noorViewModel = viewModel
             val prefs by viewModel.preferences.collectAsStateWithLifecycle()
 
             NoorAlAbadTheme(lightingMode = prefs.lightingMode, uiFontId = prefs.uiFontId) {
-                NoorAppShell(viewModel = viewModel)
+                NoorAppShell(
+                    viewModel = viewModel,
+                    pendingNotificationTarget = pendingNotificationTarget,
+                    onConsumeNotificationTarget = { pendingNotificationTarget = null }
+                )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val route = intent.getStringExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
+        if (!route.isNullOrBlank()) {
+            pendingNotificationTarget = route
+            intent.removeExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
         }
     }
 
@@ -110,7 +132,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun NoorAppShell(viewModel: NoorViewModel) {
+private fun NoorAppShell(
+    viewModel: NoorViewModel,
+    pendingNotificationTarget: String?,
+    onConsumeNotificationTarget: () -> Unit
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: ROUTE_PORTAL
@@ -121,6 +147,7 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
 
     var prayerInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var dhikrInitialTab by rememberSaveable { mutableIntStateOf(0) }
+    var adhkarInitialCategory by rememberSaveable { mutableStateOf(DhikrCategory.MORNING) }
     var knowledgeInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var journalInitialTab by rememberSaveable { mutableIntStateOf(0) }
 
@@ -200,18 +227,6 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
             delay((intervalMillis - visibleDurationMillis).coerceAtLeast(0L))
         }
     }
-    LaunchedEffect(Unit) {
-        val targetRoute = activity?.intent?.getStringExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
-        val validRoutes = realmDestinations.map { it.route } + listOf(ROUTE_FLOATING_ATHKAR, ROUTE_ADHKAR)
-        if (!targetRoute.isNullOrBlank() && validRoutes.contains(targetRoute)) {
-            splashCompleted = true
-            navController.navigate(targetRoute) {
-                launchSingleTop = true
-            }
-            activity.intent?.removeExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
-        }
-    }
-
     fun navigateToRoute(route: String) {
         navController.navigate(route) {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -220,6 +235,39 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
             launchSingleTop = true
             restoreState = true
         }
+    }
+
+    LaunchedEffect(pendingNotificationTarget) {
+        val targetRoute = pendingNotificationTarget ?: return@LaunchedEffect
+        val validRoutes = realmDestinations.map { it.route } +
+            listOf(
+                ROUTE_SETTINGS,
+                ROUTE_FLOATING_ATHKAR,
+                ROUTE_ADHKAR,
+                ROUTE_ADHKAR_MORNING,
+                ROUTE_ADHKAR_EVENING
+            )
+        if (validRoutes.contains(targetRoute)) {
+            splashCompleted = true
+            when (targetRoute) {
+                ROUTE_ADHKAR_MORNING -> {
+                    adhkarInitialCategory = DhikrCategory.MORNING
+                    navController.navigate(ROUTE_ADHKAR) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                    }
+                }
+                ROUTE_ADHKAR_EVENING -> {
+                    adhkarInitialCategory = DhikrCategory.EVENING
+                    navController.navigate(ROUTE_ADHKAR) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                    }
+                }
+                else -> navigateToRoute(targetRoute)
+            }
+        }
+        onConsumeNotificationTarget()
     }
 
     fun handlePortalIntent(intent: SanctuaryIntentRoute) {
@@ -446,7 +494,11 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                 }
 
                 composable(ROUTE_ADHKAR) {
-                    MorningEveningAdhkarScreen(showHeader = true)
+                    MorningEveningAdhkarScreen(
+                        showHeader = true,
+                        initialCategory = adhkarInitialCategory,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
                 }
 
                 composable(ROUTE_FLOATING_ATHKAR) {
@@ -533,11 +585,16 @@ private fun NoorAppShell(viewModel: NoorViewModel) {
                 RemindersBottomSheet(
                     reminderSettings = reminderSettings,
                     cityNameArabic = prayerSchedule.city.nameArabic,
+                    prayerSchedule = prayerSchedule,
                     onDismiss = { showRemindersSheet = false },
                     onSetCustomReminder = viewModel::setCustomReminder,
                     onToggleAutoPrayer = viewModel::toggleAutoPrayerReminder,
                     onSelectPrayerOffset = viewModel::setPrayerReminderOffset,
-                    onSendTestNotification = viewModel::sendTestReminderNotification
+                    onSendTestNotification = { viewModel.sendTestReminderNotification() },
+                    onUpsertCustomPushReminder = viewModel::upsertCustomPushReminder,
+                    onToggleCustomPushReminder = viewModel::toggleCustomPushReminder,
+                    onDeleteCustomPushReminder = viewModel::deleteCustomPushReminder,
+                    onExactAlarmPermissionGranted = viewModel::rescheduleRemindersOnPermissionChange
                 )
             }
         }

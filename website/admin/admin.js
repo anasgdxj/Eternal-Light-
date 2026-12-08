@@ -117,7 +117,10 @@ async function refreshDashboard() {
     $("device-count").textContent = formatNumber(recentInstalls.size) + " جهاز";
   } catch (error) {
     dashboardError.hidden = false;
-    dashboardError.textContent = friendlyError(error) + " قد تحتاج إلى إنشاء الفهارس التي يطلبها Firestore من رابط الخطأ في وحدة التحكم.";
+    const isIndexError = String(error?.code || "").includes("failed-precondition");
+    dashboardError.textContent = friendlyError(error) + (
+      isIndexError ? " قد تحتاج إلى إنشاء الفهارس التي يطلبها Firestore من رابط الخطأ في وحدة التحكم." : ""
+    );
   } finally {
     refreshInProgress = false;
     $("refresh-button").disabled = false;
@@ -132,6 +135,7 @@ const featureNames = {
   islamic_library: "المكتبة الإسلامية",
   journal: "الأثر واليوميات",
   settings: "الإعدادات",
+  smart_tv: "التلفاز الذكي",
   other: "أخرى"
 };
 

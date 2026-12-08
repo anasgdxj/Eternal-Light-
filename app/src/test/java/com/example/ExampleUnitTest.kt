@@ -1,19 +1,27 @@
 package com.example
 
 import androidx.compose.ui.geometry.Offset
+import com.example.analytics.NoorTelemetry
 import com.example.data.local.AthkarOverlayStylesCatalog
 import com.example.data.local.CuratedAsmaAllahCatalog
 import com.example.data.local.CuratedIslamicRepository
 import com.example.data.local.CuratedKhatmahCatalog
 import com.example.data.local.CuratedQuranData
+import com.example.data.local.QuranEncTafsirRepository
+import com.example.ui.theme.NoorUiFont
 import com.example.domain.engine.HijriLunarEngine
 import com.example.domain.engine.LocationFixPolicy
 import com.example.domain.engine.PrayerTimeCalculator
 import com.example.domain.engine.QuranSearchHelper
+import com.example.data.local.CustomPushReminderCodec
+import com.example.domain.model.CustomPushReminder
 import com.example.domain.model.OverlayCategory
 import com.example.domain.model.PrayerCalculationMethod
 import com.example.domain.model.PrayerKey
+import com.example.domain.model.ReminderKind
 import com.example.domain.model.ReminderSettingsState
+import com.example.domain.model.ReminderTargetDestination
+import com.example.domain.model.ScheduledReminderConfig
 import com.example.domain.notifications.ReminderScheduler
 import com.example.data.update.AppUpdateChecker
 import com.example.data.update.UpdateCheckResult
@@ -350,6 +358,126 @@ class ExampleUnitTest {
     } finally {
       cacheRoot.deleteRecursively()
     }
+  }
+
+  @Test
+  fun `prayer offset trigger and custom push notifications encode cleanly`() {
+    val tz = TimeZone.getTimeZone("UTC")
+    val beforeFajr = Calendar.getInstance(tz).apply {
+      clear()
+      set(2026, Calendar.DECEMBER, 7, 4, 30, 0)
+    }
+    // Today Fajr 05:00 with 15-min before offset -> 04:45 today
+    val todayTrigger = ReminderScheduler.computeNextPrayerTriggerMillis(
+      todayHour24 = 5,
+      todayMinute = 0,
+      tomorrowHour24 = 5,
+      tomorrowMinute = 1,
+      offsetMinutesBefore = 15,
+      nowMillis = beforeFajr.timeInMillis,
+      timeZone = tz
+    )
+    val todayCal = Calendar.getInstance(tz).apply { timeInMillis = todayTrigger }
+    assertEquals(7, todayCal.get(Calendar.DAY_OF_MONTH))
+    assertEquals(4, todayCal.get(Calendar.HOUR_OF_DAY))
+    assertEquals(45, todayCal.get(Calendar.MINUTE))
+
+    // At 04:50, 04:45 already passed -> rolls over to tomorrow's Fajr 05:01 - 15m = 04:46
+    val afterOffset = Calendar.getInstance(tz).apply {
+      clear()
+      set(2026, Calendar.DECEMBER, 7, 4, 50, 0)
+    }
+    val tomorrowTrigger = ReminderScheduler.computeNextPrayerTriggerMillis(
+      todayHour24 = 5,
+      todayMinute = 0,
+      tomorrowHour24 = 5,
+      tomorrowMinute = 1,
+      offsetMinutesBefore = 15,
+      nowMillis = afterOffset.timeInMillis,
+      timeZone = tz
+    )
+    val tomorrowCal = Calendar.getInstance(tz).apply { timeInMillis = tomorrowTrigger }
+    assertEquals(8, tomorrowCal.get(Calendar.DAY_OF_MONTH))
+    assertEquals(4, tomorrowCal.get(Calendar.HOUR_OF_DAY))
+    assertEquals(46, tomorrowCal.get(Calendar.MINUTE))
+
+    val customConfig = ScheduledReminderConfig(
+      kind = ReminderKind.MORNING_ADHKAR,
+      enabled = true,
+      hour24 = 5,
+      minute = 30,
+      customMessage = "قراءة آية الكرسي والمعوذات"
+    )
+    val (_, resolvedBody) = ReminderScheduler.resolveCustomReminderCopy(customConfig)
+    assertEquals("قراءة آية الكرسي والمعوذات", resolvedBody)
+
+    val blankConfig = customConfig.copy(customMessage = "   ")
+    val (_, defaultBody) = ReminderScheduler.resolveCustomReminderCopy(blankConfig)
+    assertTrue(defaultBody.isNotBlank())
+
+    val items = listOf(
+      CustomPushReminder(
+        id = "duha-1",
+        titleArabic = "صلاة الضحى",
+        bodyArabic = "ركعتان | ألا لا تغفل عنهما\nفي وقت الإشراق",
+        hour24 = 8,
+        minute = 15,
+        enabled = true,
+        targetRoute = ReminderTargetDestination.PRAYER.route
+      ),
+      CustomPushReminder(
+        id = "mulk-2",
+        titleArabic = "سورة الملك",
+        bodyArabic = "الورد المسائي قبل النوم",
+        hour24 = 22,
+        minute = 0,
+        enabled = false,
+        targetRoute = ReminderTargetDestination.QURAN.route
+      )
+    )
+    val encoded = CustomPushReminderCodec.encode(items)
+    val decoded = CustomPushReminderCodec.decode(encoded)
+    assertEquals(items, decoded)
+
+    val state = ReminderSettingsState(
+      morningAdhkarEnabled = true,
+      enabledAutoPrayers = setOf(PrayerKey.FAJR),
+      customPushReminders = items
+    )
+    assertEquals(3, state.activeCount)
+  }
+
+  @Test
+  fun `tafsir bounded reader rejects oversized payloads and preserves utf8`() {
+    val arabicSample = "التفسير الميسر للآية الكريمة"
+    val loaded = QuranEncTafsirRepository.readBoundedUtf8(
+      input = arabicSample.byteInputStream(Charsets.UTF_8),
+      maxChars = 128
+    )
+    assertEquals(arabicSample, loaded)
+
+    val oversized = "أ".repeat(64)
+    assertThrows(java.io.IOException::class.java) {
+      QuranEncTafsirRepository.readBoundedUtf8(
+        input = oversized.byteInputStream(Charsets.UTF_8),
+        maxChars = 32
+      )
+    }
+  }
+
+  @Test
+  fun `telemetry route mapping and local ui font resolution handle all destinations`() {
+    assertEquals("home", NoorTelemetry.routeToFeature("portal"))
+    assertEquals("adhkar", NoorTelemetry.routeToFeature("adhkar_morning"))
+    assertEquals("adhkar", NoorTelemetry.routeToFeature("adhkar_evening"))
+    assertEquals("smart_tv", NoorTelemetry.routeToFeature("tv"))
+    assertEquals("settings", NoorTelemetry.routeToFeature("settings"))
+    assertEquals("other", NoorTelemetry.routeToFeature("unknown_route"))
+
+    assertEquals(NoorUiFont.CAIRO, NoorUiFont.fromId(null))
+    assertEquals(NoorUiFont.TAJAWAL, NoorUiFont.fromId("tajawal"))
+    assertEquals(NoorUiFont.ALMARAI, NoorUiFont.fromId("almarai"))
+    assertEquals(NoorUiFont.IBM_PLEX, NoorUiFont.fromId("ibm_plex"))
   }
 
 }

@@ -213,6 +213,7 @@ fun QuranSanctuaryScreen(
             onToggleAmbientMute = onToggleAmbientMute,
             onToggleReadingMode = onToggleReadingMode,
             onToggleBookmarkAyah = { ayahNum -> onToggleBookmarkAyah(activeSurah.id, ayahNum) },
+            onRemoveBookmarkedAyah = onToggleBookmarkAyah,
             onSaveAyahReflection = onSaveAyahReflection,
             onBack = onCloseSurah,
             onOpenSurah = onOpenSurah,
@@ -375,6 +376,10 @@ private fun SurahIndexView(
         }
     }
 
+    val favSurahs = remember(surahs, favoriteSurahIds) {
+        if (favoriteSurahIds.isEmpty()) emptyList() else surahs.filter { favoriteSurahIds.contains(it.id) }
+    }
+
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier
@@ -509,10 +514,8 @@ private fun SurahIndexView(
                 }
             }
 
-            if (favoriteSurahIds.isNotEmpty() && searchQuery.isBlank()) {
-                val favSurahs = surahs.filter { favoriteSurahIds.contains(it.id) }
-                if (favSurahs.isNotEmpty()) {
-                    item {
+            if (favSurahs.isNotEmpty() && searchQuery.isBlank()) {
+                item {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = "سورك المفضلة",
@@ -548,7 +551,6 @@ private fun SurahIndexView(
                                         ),
                                         modifier = Modifier.testTag("quick_fav_surah_${favSurah.id}")
                                     )
-                                }
                             }
                         }
                     }

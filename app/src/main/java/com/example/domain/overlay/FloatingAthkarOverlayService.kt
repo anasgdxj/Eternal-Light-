@@ -50,6 +50,7 @@ import com.example.domain.model.AthkarOverlayStyle
 import com.example.domain.model.DhikrPreset
 import com.example.domain.model.OverlayAnimationType
 import com.example.domain.model.OverlayPosition
+import com.example.domain.notifications.NoorNotificationHelper
 import com.example.ui.components.AthkarOverlayRenderer
 import com.example.ui.theme.NoorAlAbadTheme
 import com.example.ui.theme.NoorLightingMode
@@ -110,10 +111,8 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, FloatingAthkarOverlayService::class.java).apply {
-                action = ACTION_STOP_OVERLAY
-            }
-            context.startService(intent)
+            if (!_isRunningFlow.value) return
+            context.stopService(Intent(context, FloatingAthkarOverlayService::class.java))
         }
     }
 
@@ -212,7 +211,7 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
     private fun buildForegroundNotification(): Notification {
         val openAppIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("extra_target_route", "floating_athkar")
+            putExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE, "floating_athkar")
         }
         val openPending = PendingIntent.getActivity(
             this,
@@ -550,6 +549,8 @@ class FloatingAthkarOverlayService : Service(), LifecycleOwner, ViewModelStoreOw
         super.onDestroy()
         _isRunningFlow.value = false
         autoDismissJob?.cancel()
+        repeatJob?.cancel()
+        uiState.update { it.copy(visible = false) }
         overlayView?.let { view ->
             if (view.isAttachedToWindow) {
                 try {

@@ -43,12 +43,19 @@ jobs:
           node-version: 22
 
       - name: Check JavaScript syntax
-        run: node --check website/script.js && node --check website/tv/tv.js
+        run: |
+          node --check website/script.js
+          node --check website/tv/tv.js
+          node --check website/tv/service-worker.js
+          node --check website/admin/admin.js
+          node --check website/firebase-config.js
+          node --check website/site-analytics.js
 
-      - name: Validate HTML, local links, SVG and CSS
+      - name: Validate HTML, local links, JSON, SVG and CSS
         shell: bash
         run: |
           python - <<'PY'
+          import json
           from html.parser import HTMLParser
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -96,20 +103,29 @@ jobs:
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")
 
-          source = html_path.read_text(encoding="utf-8")
-          if 'lang="ar"' not in source or 'dir="rtl"' not in source:
-              raise SystemExit("The document must declare Arabic and RTL direction.")
+          for html_doc in (html_path, root / "admin" / "index.html", root / "tv" / "index.html"):
+              source = html_doc.read_text(encoding="utf-8")
+              if 'lang="ar"' not in source or 'dir="rtl"' not in source:
+                  raise SystemExit(f"Document must declare Arabic and RTL direction: {html_doc}")
 
-          for required in (css_path, js_path, svg_path):
+          for required in (css_path, root / "tv" / "tv.css", root / "admin" / "admin.css", js_path, svg_path):
               if not required.is_file():
                   raise SystemExit(f"Required file is missing: {required}")
+              if required.suffix == ".css":
+                  css_text = required.read_text(encoding="utf-8")
+                  if css_text.count("{") != css_text.count("}"):
+                      raise SystemExit(f"Unbalanced CSS braces in {required}")
 
-          css = css_path.read_text(encoding="utf-8")
-          if css.count("{") != css.count("}"):
-              raise SystemExit("Unbalanced CSS braces.")
+          for json_file in (
+              root / "tv" / "manifest.webmanifest",
+              Path("firebase.json"),
+              Path("firebase/firestore.indexes.json"),
+          ):
+              if json_file.is_file():
+                  json.loads(json_file.read_text(encoding="utf-8"))
 
           ET.parse(svg_path)
-          print("Website validation passed: HTML anchors/assets, RTL metadata, CSS braces and SVG.")
+          print("Website validation passed: HTML anchors/assets, admin/TV RTL, JSON configs, CSS braces and SVG.")
           PY
 
 

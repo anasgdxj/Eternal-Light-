@@ -46,24 +46,24 @@ val NotoNaskhFontFamily = FontFamily(
 )
 
 val TajawalFontFamily = FontFamily(
-    Font(R.font.tajawal_downloadable, FontWeight.Normal),
-    Font(R.font.tajawal_bold_downloadable, FontWeight.Bold),
-    Font(R.font.cairo, FontWeight.Normal),
-    Font(R.font.cairo, FontWeight.Bold)
+    Font(R.font.tajawal, FontWeight.Normal),
+    Font(R.font.tajawal, FontWeight.Medium),
+    Font(R.font.tajawal, FontWeight.SemiBold),
+    Font(R.font.tajawal, FontWeight.Bold)
 )
 
 val AlmaraiFontFamily = FontFamily(
-    Font(R.font.almarai_downloadable, FontWeight.Normal),
-    Font(R.font.almarai_bold_downloadable, FontWeight.Bold),
-    Font(R.font.cairo, FontWeight.Normal),
-    Font(R.font.cairo, FontWeight.Bold)
+    Font(R.font.almarai, FontWeight.Normal),
+    Font(R.font.almarai, FontWeight.Medium),
+    Font(R.font.almarai, FontWeight.SemiBold),
+    Font(R.font.almarai, FontWeight.Bold)
 )
 
 val IbmPlexArabicFontFamily = FontFamily(
-    Font(R.font.ibm_plex_sans_arabic_downloadable, FontWeight.Normal),
-    Font(R.font.ibm_plex_sans_arabic_bold_downloadable, FontWeight.Bold),
-    Font(R.font.cairo, FontWeight.Normal),
-    Font(R.font.cairo, FontWeight.Bold)
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Bold)
 )
 
 fun resolveNoorUiFontFamily(fontId: String): FontFamily {

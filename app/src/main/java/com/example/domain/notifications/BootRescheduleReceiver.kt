@@ -1,8 +1,10 @@
 package com.example.domain.notifications
 
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import com.example.data.local.PreferencesManager
 import kotlinx.coroutines.CoroutineScope
@@ -13,12 +15,16 @@ import kotlinx.coroutines.launch
 
 class BootRescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val supportedActions = setOf(
-            Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED,
-            Intent.ACTION_DATE_CHANGED
-        )
+        val supportedActions = buildSet {
+            add(Intent.ACTION_BOOT_COMPLETED)
+            add(Intent.ACTION_TIME_CHANGED)
+            add(Intent.ACTION_TIMEZONE_CHANGED)
+            add(Intent.ACTION_DATE_CHANGED)
+            add(Intent.ACTION_MY_PACKAGE_REPLACED)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)
+            }
+        }
         val receivedAction = intent.action
         if (receivedAction !in supportedActions) return
 

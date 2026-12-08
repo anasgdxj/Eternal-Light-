@@ -23,7 +23,12 @@ if (firebaseConfigured) {
         const destination = link.href;
 
         try {
-          anonymousSignIn ||= signInAnonymously(auth);
+          if (!anonymousSignIn) {
+            anonymousSignIn = signInAnonymously(auth).catch(error => {
+              anonymousSignIn = null;
+              throw error;
+            });
+          }
           const credential = await anonymousSignIn;
           await addDoc(collection(db, "download_events"), {
             actorUid: credential.user.uid,

@@ -834,3 +834,41 @@ private fun SettingsToggleRow(
         }
     }
 }
+
+@Composable
+fun SettingsTelemetryCard(
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit
+) {
+    val noorColors = LocalNoorColors.current
+    SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "الخصوصية وتشخيص الأعطال",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = noorColors.textPrimary
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "هذا الخيار اختياري ومغلق افتراضياً. عند تفعيله يرسل التطبيق معرّف تثبيت عشوائياً وإصدار التطبيق ونوع الجهاز وأحداث فتح الأقسام وتقارير الأعطال، للمساعدة في تحسين الاستقرار وفهم استخدام الميزات.",
+            style = MaterialTheme.typography.bodySmall,
+            color = noorColors.textSecondary
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "لا يرسل اسمك أو بريدك أو رقم هاتفك أو موقعك الدقيق أو نص القرآن الذي تبحث عنه أو محتوى يومياتك. يمكنك إيقاف المشاركة في أي وقت.",
+            style = MaterialTheme.typography.bodySmall,
+            color = noorColors.textSecondary
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        SettingsToggleRow(
+            icon = Icons.Rounded.Security,
+            title = if (enabled) "المشاركة الاختيارية مفعّلة" else "المشاركة الاختيارية متوقفة",
+            subtitle = if (enabled) "يتم إرسال إحصاءات الاستخدام وتقارير الأعطال." else "لا يتم إرسال إحصاءات الاستخدام أو تقارير الأعطال.",
+            checked = enabled,
+            onCheckedChange = onEnabledChange,
+            testTag = "settings_telemetry_opt_in_switch"
+        )
+    }
+}
+

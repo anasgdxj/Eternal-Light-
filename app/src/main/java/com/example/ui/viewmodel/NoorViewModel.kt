@@ -285,6 +285,10 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { prefsManager.setSmartHapticsEnabled(enabled) }
     }
 
+    fun setTelemetryEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefsManager.setTelemetryEnabled(enabled) }
+    }
+
     // ---- In-App Update Actions ----
     fun checkForAppUpdates(silent: Boolean = false) {
         if (appUpdateCheckJob?.isActive == true || _appUpdateState.value.isDownloading) return

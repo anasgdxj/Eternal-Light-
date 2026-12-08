@@ -57,17 +57,39 @@ object NoorTelemetry {
             auth = FirebaseAuth.getInstance()
             firestore = FirebaseFirestore.getInstance()
             crashlytics = FirebaseCrashlytics.getInstance()
-            firebaseReady = true
 
-            analytics?.setAnalyticsCollectionEnabled(true)
-            crashlytics?.setCrashlyticsCollectionEnabled(true)
-            analytics?.logEvent(FirebaseAnalytics.Event.APP_OPEN, null)
-
-            ensureAnonymousInstallation()
+            // Privacy by default: diagnostics and usage analytics stay disabled until
+            // the user explicitly enables them in the app settings.
+            analytics?.setAnalyticsCollectionEnabled(false)
+            crashlytics?.setCrashlyticsCollectionEnabled(false)
+            firebaseReady = false
         } catch (error: Exception) {
             firebaseReady = false
             Log.w(TAG, "Telemetry initialization failed; app continues normally.", error)
         }
+    }
+
+    @Synchronized
+    fun setCollectionEnabled(enabled: Boolean) {
+        if (!initialized) {
+            val context = appContext ?: return
+            initialize(context)
+        }
+
+        val analyticsInstance = analytics
+        val crashlyticsInstance = crashlytics
+        if (analyticsInstance == null && crashlyticsInstance == null) return
+
+        firebaseReady = enabled
+        safely {
+            analyticsInstance?.setAnalyticsCollectionEnabled(enabled)
+            crashlyticsInstance?.setCrashlyticsCollectionEnabled(enabled)
+            if (enabled) {
+                analyticsInstance?.logEvent(FirebaseAnalytics.Event.APP_OPEN, null)
+                ensureAnonymousInstallation()
+            }
+        }
+        Log.i(TAG, if (enabled) "Optional diagnostics enabled by user." else "Optional diagnostics disabled by user.")
     }
 
     fun refreshHeartbeat() {

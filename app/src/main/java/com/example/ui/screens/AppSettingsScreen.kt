@@ -65,6 +65,7 @@ import com.example.ui.components.SanctuaryCard
 import com.example.ui.components.SettingsAppearanceAndFontsCard
 import com.example.ui.components.SettingsReadingAndDhikrCard
 import com.example.ui.components.SettingsUpdateCard
+import com.example.ui.components.SettingsTelemetryCard
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
@@ -96,7 +97,9 @@ fun AppSettingsScreen(
     onToggleAmbientMute: () -> Unit = {},
     onCycleAmbientSoundscape: () -> Unit = {},
     activeRemindersCount: Int = 0,
-    onOpenReminders: () -> Unit = {}
+    onOpenReminders: () -> Unit = {},
+    telemetryEnabled: Boolean = false,
+    onSetTelemetryEnabled: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -326,6 +329,13 @@ fun AppSettingsScreen(
                         onCycleAmbientSoundscape = onCycleAmbientSoundscape,
                         activeRemindersCount = activeRemindersCount,
                         onOpenReminders = onOpenReminders
+                    )
+                }
+
+                item {
+                    SettingsTelemetryCard(
+                        enabled = telemetryEnabled,
+                        onEnabledChange = onSetTelemetryEnabled
                     )
                 }
 

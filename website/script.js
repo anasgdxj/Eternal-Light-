@@ -189,8 +189,6 @@
       if (versionNode) versionNode.textContent = `الإصدار ${version}`;
       const releaseVersionNode = $("#release-version");
       if (releaseVersionNode) releaseVersionNode.textContent = version;
-      const releaseVersionNode = $("#release-version");
-      if (releaseVersionNode) releaseVersionNode.textContent = version;
       const date = formatArabicDate(release.publishedAt);
       setReleaseInfo(
         `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · تنزيل مباشر وآمن من الموقع الرسمي.`,

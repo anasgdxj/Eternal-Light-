@@ -28,6 +28,8 @@ import com.example.data.update.AppUpdateChecker
 import com.example.data.update.UpdateCheckResult
 import com.example.ui.components.SacredParticlePhysics
 import com.example.ui.components.TouchSparkParticle
+import com.example.widget.NoorWidgetHelpers
+import com.example.widget.SmartAdhkarPeriod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -474,7 +476,18 @@ class ExampleUnitTest {
     assertEquals("adhkar", NoorTelemetry.routeToFeature("adhkar_evening"))
     assertEquals("smart_tv", NoorTelemetry.routeToFeature("tv"))
     assertEquals("settings", NoorTelemetry.routeToFeature("settings"))
+    assertEquals("quran", NoorTelemetry.routeToFeature("quran_juz"))
+    assertEquals("quran", NoorTelemetry.routeToFeature("quran_recitations"))
+    assertEquals("quran", NoorTelemetry.routeToFeature("quran_favorites"))
+    assertEquals("quran", NoorTelemetry.routeToFeature("quran_resume"))
+    assertEquals("adhkar", NoorTelemetry.routeToFeature("adhkar_prayer"))
+    assertEquals("adhkar", NoorTelemetry.routeToFeature("adhkar_sleep"))
+    assertEquals("adhkar", NoorTelemetry.routeToFeature("adhkar_dua"))
     assertEquals("other", NoorTelemetry.routeToFeature("unknown_route"))
+
+    assertEquals(1 to 1, QuranSearchHelper.juzStartLocation(1))
+    assertEquals(18 to 75, QuranSearchHelper.juzStartLocation(16))
+    assertEquals(78 to 1, QuranSearchHelper.juzStartLocation(30))
 
     assertEquals(NoorUiFont.CAIRO, NoorUiFont.fromId(null))
     assertEquals(NoorUiFont.TAJAWAL, NoorUiFont.fromId("tajawal"))
@@ -482,4 +495,26 @@ class ExampleUnitTest {
     assertEquals(NoorUiFont.IBM_PLEX, NoorUiFont.fromId("ibm_plex"))
   }
 
+  @Test
+  fun `widget helpers resolve countdown, qibla cardinal, smart adhkar periods, and khatmah stats`() {
+    assertEquals(5_130_000L, NoorWidgetHelpers.parseCountdownMillis("01:25:30"))
+    assertEquals(0L, NoorWidgetHelpers.parseCountdownMillis("invalid"))
+
+    assertEquals("0° شمال", NoorWidgetHelpers.formatQiblaCardinalArabic(0.0))
+    assertEquals("245° جنوب غرب", NoorWidgetHelpers.formatQiblaCardinalArabic(245.2))
+
+    assertEquals(SmartAdhkarPeriod.MORNING, NoorWidgetHelpers.resolveSmartAdhkarPeriod(6))
+    assertEquals(SmartAdhkarPeriod.PRAYER, NoorWidgetHelpers.resolveSmartAdhkarPeriod(13))
+    assertEquals(SmartAdhkarPeriod.EVENING, NoorWidgetHelpers.resolveSmartAdhkarPeriod(18))
+    assertEquals(SmartAdhkarPeriod.SLEEP, NoorWidgetHelpers.resolveSmartAdhkarPeriod(23))
+    assertEquals(SmartAdhkarPeriod.SLEEP, NoorWidgetHelpers.resolveSmartAdhkarPeriod(2))
+
+    val khatmahStats = NoorWidgetHelpers.calculateKhatmahStats(setOf(1, 2, 3, 15, 30, 99))
+    assertEquals(5, khatmahStats.completedJuz)
+    assertEquals(30, khatmahStats.totalJuz)
+    assertEquals(17, khatmahStats.percent)
+    assertTrue(NoorWidgetHelpers.resolveTasbihPresets().isNotEmpty())
+  }
+
 }
+

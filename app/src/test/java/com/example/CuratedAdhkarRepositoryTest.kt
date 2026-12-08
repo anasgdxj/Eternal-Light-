@@ -98,4 +98,18 @@ class CuratedAdhkarRepositoryTest {
         assertTrue(presets["dua_dhun_nun"]?.category == DhikrCategory.DUA)
     }
 
+    @Test
+    fun `expanded prayer, sleep, and dua categories contain authentic entries`() {
+        val prayer = CuratedIslamicRepository.dhikrPresetsForCategory(DhikrCategory.PRAYER)
+        val sleep = CuratedIslamicRepository.dhikrPresetsForCategory(DhikrCategory.SLEEP)
+        val dua = CuratedIslamicRepository.dhikrPresetsForCategory(DhikrCategory.DUA)
+
+        assertTrue(prayer.size >= 4)
+        assertTrue(prayer.all { it.category == DhikrCategory.PRAYER && it.sourceArabic.isNotBlank() })
+        assertTrue(sleep.size >= 5)
+        assertTrue(sleep.all { it.category == DhikrCategory.SLEEP && it.sourceArabic.isNotBlank() })
+        assertTrue(dua.size >= 6)
+        assertTrue(dua.any { it.id == "dua_rabbana_atina" })
+    }
+
 }

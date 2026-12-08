@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3efe4">
+  <meta name="color-scheme" content="light dark">
+  <title>سياسة الخصوصية — نُور الأَبَد</title>
+  <meta name="description" content="سياسة الخصوصية والأذونات والشفافية لتطبيق نُور الأَبَد على Android ونسخة الشاشات الذكية.">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script defer src="../script.js"></script>
+  <style>
+    .privacy-hero {
+      padding: 46px 0 24px;
+    }
+    .privacy-banner {
+      padding: clamp(28px, 4vw, 48px);
+      border-radius: var(--radius-xl);
+      background: var(--hero-grad);
+      color: #f8f4e8;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 14px;
+    }
+    .privacy-banner h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4vw, 50px);
+      line-height: 1.35;
+      color: #fffaf0;
+    }
+    .privacy-banner p {
+      margin: 0;
+      max-width: 72ch;
+      color: rgba(248, 244, 232, 0.86);
+      font-size: 16px;
+    }
+    .privacy-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .privacy-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 248, 235, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+    .privacy-sections {
+      display: grid;
+      gap: 18px;
+      padding: 12px 0 56px;
+    }
+    .privacy-article {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: clamp(22px, 3vw, 32px);
+      box-shadow: var(--shadow-soft);
+    }
+    .privacy-article h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .privacy-article p {
+      margin: 0 0 10px;
+    }
+    .privacy-article p:last-child {
+      margin-bottom: 0;
+    }
+    .privacy-article ul {
+      margin: 8px 0 0;
+      padding: 0 20px 0 0;
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+    }
+    .privacy-article li strong {
+      color: var(--ink);
+    }
+    .privacy-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-pattern" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
+
+  <header class="site-header" id="top">
+    <div class="header-inner wrap">
+      <a class="brand" href="../" aria-label="نُور الأَبَد — الصفحة الرئيسية">
+        <span class="brand-mark"><img src="../assets/mark.svg" alt="شعار نُور الأَبَد"></span>
+        <span class="brand-copy">
+          <strong>نُور الأَبَد</strong>
+          <small>سياسة الخصوصية والشفافية</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="التنقل">
+        <a href="../">الرئيسية</a>
+        <a href="../tv/">تجربة التلفاز</a>
+        <a href="../#download">تنزيل APK</a>
+        <a href="#permissions">الأذونات</a>
+        <a href="#contact">التواصل</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle icon-button" type="button" id="theme-toggle" aria-label="تفعيل الليل القدسي" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+          </svg>
+        </button>
+        <a class="button button-small button-gold header-download" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
+          <span>تنزيل APK</span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <button class="menu-toggle icon-button" id="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobile-nav">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav wrap" id="mobile-nav" aria-label="تنقل الهاتف" hidden>
+      <a href="../">الموقع الرئيسي</a>
+      <a href="../tv/">واجهة التلفاز TV</a>
+      <a href="../#download">تنزيل APK</a>
+      <a href="#permissions">أذونات التطبيق</a>
+      <a href="#contact">التواصل والدعم</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="privacy-hero">
+      <div class="privacy-banner">
+        <span class="eyebrow-pill"><span class="eyebrow-dot"></span> سياسة الخصوصية الرسمية</span>
+        <h1>خصوصيتك محفوظة، وأذوناتك بوضوح تام.</h1>
+        <p>توضح هذه الصفحة كيفية تعامل تطبيق «نُور الأَبَد» (لأجهزة Android وAndroid TV) وموقعه الرسمي وتجربة المتصفح على الشاشات الذكية مع البيانات والأذونات، مع الالتزام الكامل بعدم جمع البيانات الشخصية الحساسة أو بيعها أو عرض إعلانات مزعجة.</p>
+        <div class="privacy-meta-pills">
+          <span class="privacy-pill">النطاق الرسمي: noor-alabad.pages.dev</span>
+          <span class="privacy-pill">آخر تحديث: ديسمبر ٢٠٢٦</span>
+          <span class="privacy-pill">الحزمة: com.aistudio.nooralabad.qmrkzt</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy-sections" aria-label="بنود سياسة الخصوصية">
+      <article class="privacy-article">
+        <h2>١. بيانات لا نجمعها مطلقاً</h2>
+        <p>لا يتطلب استخدام تطبيق «نُور الأَبَد» إنشاء حساب شخصي، ولا يجمع أو يطلب أياً من البيانات التالية:</p>
+        <ul>
+          <li>الاسم الحقيقي أو البريد الإلكتروني أو رقم الهاتف أو قائمة جهات الاتصال.</li>
+          <li>الموقع الجغرافي الدقيق (GPS الدقيق) أو سجل تنقلاتك.</li>
+          <li>نصوص قراءتك للقرآن الكريم، أو خواطرك في «دفتر الأثر»، أو قوائم المفضلة والعلامات المرجعية، إذ تُحفظ جميعها محلياً على جهازك فقط.</li>
+        </ul>
+      </article>
+
+      <article class="privacy-article" id="permissions">
+        <h2>٢. الأذونات الاختيارية وسبب طلب كل إذن</h2>
+        <p>كل إذن يطلبه تطبيق Android مرتبط بميزة واضحة يمكنك قبولها أو رفضها مع استمرار عمل بقية الأقسام بصورة طبيعية:</p>
+        <ul>
+          <li><strong>الموقع التقريبي (ACCESS_COARSE_LOCATION):</strong> يُطلب فقط عند اختيارك تحديث الموقع تلقائياً لحساب مواقيت الصلاة واتجاه القبلة محلياً على جهازك، ويمكنك إدخال المدينة يدوياً دون منح هذا الإذن.</li>
+          <li><strong>الإشعارات والمنبّهات الدقيقة (POST_NOTIFICATIONS / SCHEDULE_EXACT_ALARM):</strong> لإرسال تنبيهات مواقيت الصلاة وأذكار الصباح والمساء والتنبيهات المخصصة في أوقاتها الدقيقة وإعادة جدولتها بعد إعادة تشغيل الجهاز.</li>
+          <li><strong>الظهور فوق التطبيقات (SYSTEM_ALERT_WINDOW):</strong> إذن اختياري بالكامل يُستخدم فقط لتشغيل «الجزيرة العائمة للأذكار»، ولا يمنع رفضه أي ميزة أخرى.</li>
+          <li><strong>الاتصال بالإنترنت (INTERNET):</strong> لجلب التفسير الميسّر من QuranEnc، وبث أو تحميل التلاوات الصوتية من مشروع EveryAyah، والتحقق الاختياري من توفر تحديث رسمي للتطبيق عبر <code>update.json</code> والتحقق من بصمة SHA-256.</li>
+        </ul>
+      </article>
+
+      <article class="privacy-article">
+        <h2>٣. الإحصائيات المجهولة وتشخيص الأعطال</h2>
+        <p>يعتمد التطبيق على Firebase Analytics وFirebase Crashlytics ومعرّف تثبيت مجهول لأغراض تحسين استقرار التطبيق فقط ومعرفة المزايا المستخدمة وإصلاح أي أخطاء تقنية.</p>
+        <ul>
+          <li>تُرسل بيانات فنية عامة فقط (مثل رقم إصدار التطبيق، إصدار Android، وطراز الجهاز وتقرير العطل عند حدوثه).</li>
+          <li>تخلو تقارير الأعطال والإحصائيات تماماً من أي معلومات شخصية أو نصوص خاصة بالمستخدم.</li>
+        </ul>
+      </article>
+
+      <article class="privacy-article">
+        <h2>٤. التخزين المحلي في نسخة الويب والشاشات الذكية (/tv)</h2>
+        <p>تستخدم تجربة الويب وتجربة التلفاز عبر المتصفح (<code>noor-alabad.pages.dev/tv</code>) تقنيات <code>localStorage</code> و<code>Service Worker Cache</code> محلياً داخل متصفحك لحفظ آخر سورة قرأتها، وسورك وآياتك المفضلة، وحجم الخط المريح، وتخزين نص المصحف مؤقتاً للعمل بسلاسة دون إعادة تحميل.</p>
+      </article>
+
+      <article class="privacy-article">
+        <h2>٥. المصادر الشرعية والتقنية المعتمدة</h2>
+        <ul>
+          <li><strong>النص القرآني العثماني:</strong> من مشروع تنزيل (<a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil.net</a>) بترخيص Creative Commons Attribution 3.0 دون أي تحريف.</li>
+          <li><strong>التفسير الميسّر:</strong> من مجمع الملك فهد لطباعة المصحف الشريف عبر (<a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc.com</a>).</li>
+          <li><strong>التلاوات الصوتية:</strong> عبر خوادم مشروع (<a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah.com</a>) بصيغة MP3.</li>
+        </ul>
+      </article>
+
+      <article class="privacy-article" id="contact">
+        <h2>٦. التواصل وحذف البيانات المحلية</h2>
+        <p>يمكنك مسح كافة تفضيلاتك وعلاماتك ودفتر أثرك في أي وقت عبر مسح بيانات التطبيق من إعدادات Android، أو مسح بيانات المتصفح لنسخة التلفاز والموقع.</p>
+        <p>للاستفسارات أو الملاحظات التقنية، يمكنك مراسلة المطوّر (anasgdxj) عبر البريد: <a href="mailto:anasgdxj1@gmail.com" dir="ltr">anasgdxj1@gmail.com</a> أو عبر <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer">قناة تيليغرام الرسمية ↗</a>.</p>
+        <div class="privacy-cta-row">
+          <a class="button button-gold" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>تنزيل تطبيق Android &amp; TV ↓</a>
+          <a class="button button-subtle" href="../tv/">فتح نسخة التلفاز TV ←</a>
+          <a class="button button-subtle" href="../">العودة إلى الموقع الرئيسي</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div class="footer-top">
+      <a class="brand" href="../">
+        <span class="brand-mark"><img src="../assets/mark.svg" alt=""></span>
+        <span class="brand-copy">
+          <strong>نُور الأَبَد</strong>
+          <small>واحة السكينة والذِّكر والتدبّر</small>
+        </span>
+      </a>
+      <p class="footer-dua">اللهم اجعل القرآن ربيع قلوبنا، ونور صدورنا، وجلاء أحزاننا.</p>
+    </div>
+
+    <div class="footer-links-row">
+      <div class="footer-social" aria-label="حسابات المطوّر الرسمية">
+        <span>تابع المطوّر:</span>
+        <a href="https://www.instagram.com/anasgdxj/" target="_blank" rel="noopener noreferrer">إنستغرام ↗</a>
+        <a href="https://www.youtube.com/@anasgdxj" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
+        <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer">تيليغرام ↗</a>
+      </div>
+
+      <div class="footer-meta-links">
+        <a href="../">الرئيسية</a>
+        <a href="../tv/">تجربة التلفاز</a>
+        <a href="../#download">التنزيل المباشر</a>
+        <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>
+        <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="current-year">2026</span> نُور الأَبَد · تطوير <b>anasgdxj</b></span>
+      <a class="back-to-top" href="#top" aria-label="العودة إلى الأعلى">↑</a>
+    </div>
+  </footer>
+</body>
+</html>

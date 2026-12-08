@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -72,6 +73,7 @@ import com.example.ui.theme.NoorLightingMode
 import java.io.File
 
 private const val NOOR_WEBSITE_URL = "https://noor-alabad.pages.dev/"
+private const val NOOR_PRIVACY_URL = "https://noor-alabad.pages.dev/privacy"
 private const val NOOR_DOWNLOAD_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk"
 private const val DEVELOPER_INSTAGRAM_URL = "https://www.instagram.com/anasgdxj/"
 private const val DEVELOPER_YOUTUBE_URL = "https://www.youtube.com/@anasgdxj"
@@ -383,6 +385,20 @@ fun AppSettingsScreen(
                             Icon(Icons.Rounded.Language, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("فتح الموقع الرسمي")
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = { openExternalUrl(NOOR_PRIVACY_URL) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("settings_privacy_policy_button"),
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, noorColors.glassBorder)
+                        ) {
+                            Icon(Icons.Rounded.PrivacyTip, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("سياسة الخصوصية (/privacy)")
                         }
                     }
                 }

@@ -155,6 +155,11 @@ object QuranSearchHelper {
         return resolvedJuz
     }
 
+    fun juzStartLocation(juz: Int): Pair<Int, Int> {
+        val entry = juzStarts[(juz.coerceIn(1, 30)) - 1]
+        return entry.surahId to entry.ayahNumber
+    }
+
     fun surahRangeForJuz(juz: Int): IntRange {
         val clamped = juz.coerceIn(1, 30)
         val startSurah = juzStarts[clamped - 1].surahId

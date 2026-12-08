@@ -238,9 +238,9 @@ object NoorTelemetry {
 
     internal fun routeToFeature(route: String): String = when (route) {
         "portal" -> "home"
-        "quran" -> "quran"
+        "quran", "quran_resume", "quran_juz", "quran_favorites", "quran_recitations" -> "quran"
         "prayer" -> "prayer_qibla"
-        "dhikr", "adhkar", "adhkar_morning", "adhkar_evening", "floating_athkar" -> "adhkar"
+        "dhikr", "adhkar", "adhkar_morning", "adhkar_evening", "adhkar_prayer", "adhkar_sleep", "adhkar_dua", "floating_athkar" -> "adhkar"
         "knowledge" -> "islamic_library"
         "journal" -> "journal"
         "settings" -> "settings"

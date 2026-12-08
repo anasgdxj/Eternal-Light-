@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.example.data.local.PreferencesManager
+import com.example.widget.NoorHomeWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +37,7 @@ class BootRescheduleReceiver : BroadcastReceiver() {
                 val prefs = prefsManager.preferencesFlow.first()
                 val reminders = prefsManager.reminderSettingsFlow.first()
                 ReminderScheduler.rescheduleAll(appContext, prefs, reminders)
+                NoorHomeWidgetUpdater.refreshAllNow(appContext)
             } catch (exception: Exception) {
                 Log.e(
                     TAG,

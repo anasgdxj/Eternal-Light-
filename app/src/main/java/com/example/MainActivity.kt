@@ -74,11 +74,18 @@ import com.example.ui.viewmodel.NoorViewModel
 
 private const val ROUTE_PORTAL = "portal"
 private const val ROUTE_QURAN = "quran"
+private const val ROUTE_QURAN_RESUME = "quran_resume"
+private const val ROUTE_QURAN_JUZ = "quran_juz"
+private const val ROUTE_QURAN_FAVORITES = "quran_favorites"
+private const val ROUTE_QURAN_RECITATIONS = "quran_recitations"
 private const val ROUTE_PRAYER = "prayer"
 private const val ROUTE_DHIKR = "dhikr"
 private const val ROUTE_ADHKAR = "adhkar"
 private const val ROUTE_ADHKAR_MORNING = "adhkar_morning"
 private const val ROUTE_ADHKAR_EVENING = "adhkar_evening"
+private const val ROUTE_ADHKAR_PRAYER = "adhkar_prayer"
+private const val ROUTE_ADHKAR_SLEEP = "adhkar_sleep"
+private const val ROUTE_ADHKAR_DUA = "adhkar_dua"
 private const val ROUTE_KNOWLEDGE = "knowledge"
 private const val ROUTE_JOURNAL = "journal"
 private const val ROUTE_FLOATING_ATHKAR = "floating_athkar"
@@ -148,6 +155,7 @@ private fun NoorAppShell(
     var prayerInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var dhikrInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var adhkarInitialCategory by rememberSaveable { mutableStateOf(DhikrCategory.MORNING) }
+    var quranInitialFilterKey by rememberSaveable { mutableStateOf<String?>(null) }
     var knowledgeInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var journalInitialTab by rememberSaveable { mutableIntStateOf(0) }
 
@@ -247,13 +255,39 @@ private fun NoorAppShell(
             listOf(
                 ROUTE_SETTINGS,
                 ROUTE_FLOATING_ATHKAR,
+                ROUTE_QURAN_RESUME,
+                ROUTE_QURAN_JUZ,
+                ROUTE_QURAN_FAVORITES,
+                ROUTE_QURAN_RECITATIONS,
                 ROUTE_ADHKAR,
                 ROUTE_ADHKAR_MORNING,
-                ROUTE_ADHKAR_EVENING
+                ROUTE_ADHKAR_EVENING,
+                ROUTE_ADHKAR_PRAYER,
+                ROUTE_ADHKAR_SLEEP,
+                ROUTE_ADHKAR_DUA
             )
         if (validRoutes.contains(targetRoute)) {
             splashCompleted = true
             when (targetRoute) {
+                ROUTE_QURAN_RESUME -> {
+                    viewModel.openSurah(prefs.lastReadSurahId, prefs.lastReadAyahNumber)
+                    navigateToRoute(ROUTE_QURAN)
+                }
+                ROUTE_QURAN_JUZ -> {
+                    viewModel.closeSurahReader()
+                    quranInitialFilterKey = "by_juz"
+                    navigateToRoute(ROUTE_QURAN)
+                }
+                ROUTE_QURAN_FAVORITES -> {
+                    viewModel.closeSurahReader()
+                    quranInitialFilterKey = "favorites"
+                    navigateToRoute(ROUTE_QURAN)
+                }
+                ROUTE_QURAN_RECITATIONS -> {
+                    viewModel.closeSurahReader()
+                    quranInitialFilterKey = "recitations"
+                    navigateToRoute(ROUTE_QURAN)
+                }
                 ROUTE_ADHKAR_MORNING -> {
                     adhkarInitialCategory = DhikrCategory.MORNING
                     navController.navigate(ROUTE_ADHKAR) {
@@ -263,6 +297,27 @@ private fun NoorAppShell(
                 }
                 ROUTE_ADHKAR_EVENING -> {
                     adhkarInitialCategory = DhikrCategory.EVENING
+                    navController.navigate(ROUTE_ADHKAR) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                    }
+                }
+                ROUTE_ADHKAR_PRAYER -> {
+                    adhkarInitialCategory = DhikrCategory.PRAYER
+                    navController.navigate(ROUTE_ADHKAR) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                    }
+                }
+                ROUTE_ADHKAR_SLEEP -> {
+                    adhkarInitialCategory = DhikrCategory.SLEEP
+                    navController.navigate(ROUTE_ADHKAR) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                    }
+                }
+                ROUTE_ADHKAR_DUA -> {
+                    adhkarInitialCategory = DhikrCategory.DUA
                     navController.navigate(ROUTE_ADHKAR) {
                         popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                         launchSingleTop = true
@@ -440,7 +495,9 @@ private fun NoorAppShell(
                         onRefreshQuranAudioDownload = viewModel::refreshQuranAudioDownload,
                         onDownloadQuranSurahAudio = viewModel::downloadQuranSurahAudio,
                         onCancelQuranSurahAudioDownload = viewModel::cancelQuranSurahAudioDownload,
-                        onDeleteQuranSurahAudio = viewModel::deleteQuranSurahAudio
+                        onDeleteQuranSurahAudio = viewModel::deleteQuranSurahAudio,
+                        initialFilterKey = quranInitialFilterKey,
+                        onConsumeInitialFilterKey = { quranInitialFilterKey = null }
                     )
                 }
 

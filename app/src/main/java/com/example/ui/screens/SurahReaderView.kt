@@ -78,10 +78,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -201,6 +204,10 @@ fun SurahReaderView(
         surah.ayahs.chunked(12)
     }
 
+    val chunkTextLayouts = remember(surah.id) { mutableStateMapOf<Int, TextLayoutResult>() }
+    val chunkAyahOffsets = remember(surah.id) { mutableStateMapOf<Int, Map<Int, Int>>() }
+    val density = LocalDensity.current
+
     // Track current visible ayah cleanly across both Card & Mushaf modes
     val headerCount = if (surah.hasBismillah) 1 else 0
     val visibleAyahNumber by remember(surah.id, continuousMushafMode, mushafChunks) {
@@ -235,16 +242,38 @@ fun SurahReaderView(
         onConsumeRequestedAyahScroll()
     }
 
-    // Auto-scroll smoothly when audio recitation advances
-    LaunchedEffect(recitationState.surahId, recitationState.ayahNumber, recitationState.status, continuousMushafMode) {
+    // Auto-scroll smoothly when audio recitation advances, tracking exact active ayah line in Mushaf mode
+    LaunchedEffect(
+        recitationState.surahId,
+        recitationState.ayahNumber,
+        recitationState.status,
+        continuousMushafMode,
+        chunkTextLayouts.size,
+        chunkAyahOffsets.size
+    ) {
         if (recitationState.surahId == surah.id && recitationState.status != AudioPlaybackStatus.IDLE) {
             val targetAyah = recitationState.ayahNumber.coerceIn(1, surah.ayahCount.coerceAtLeast(1))
-            val listIndex = if (continuousMushafMode) {
-                headerCount + ((targetAyah - 1) / 12)
+            if (continuousMushafMode) {
+                val chunkIdx = ((targetAyah - 1) / 12).coerceAtLeast(0)
+                val listIndex = (headerCount + chunkIdx).coerceAtLeast(0)
+                val layout = chunkTextLayouts[chunkIdx]
+                val charOffset = chunkAyahOffsets[chunkIdx]?.get(targetAyah)
+                if (layout != null && charOffset != null && charOffset <= layout.layoutInput.text.length) {
+                    val line = layout.getLineForOffset(charOffset)
+                    val lineTopPx = layout.getLineTop(line).toInt()
+                    val headerOffsetPx = with(density) { 48.dp.roundToPx() }
+                    val cushionPx = with(density) { 88.dp.roundToPx() }
+                    listState.animateScrollToItem(
+                        index = listIndex,
+                        scrollOffset = (lineTopPx + headerOffsetPx - cushionPx).coerceAtLeast(0)
+                    )
+                } else {
+                    listState.animateScrollToItem(listIndex)
+                }
             } else {
-                headerCount + (targetAyah - 1)
+                val listIndex = (headerCount + (targetAyah - 1)).coerceAtLeast(0)
+                listState.animateScrollToItem(listIndex)
             }
-            listState.animateScrollToItem(listIndex.coerceAtLeast(0))
         }
     }
 
@@ -718,7 +747,13 @@ fun SurahReaderView(
                             surah.id,
                             chunkAyahs.first().numberInSurah
                         )
+                        val playingAyahInChunk = chunkAyahs.firstOrNull {
+                            recitationState.surahId == surah.id &&
+                                recitationState.ayahNumber == it.numberInSurah &&
+                                recitationState.status != AudioPlaybackStatus.IDLE
+                        }
                         SanctuaryCard(
+                            highlighted = playingAyahInChunk != null,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("mushaf_page_chunk_$chunkIdx")
@@ -730,15 +765,23 @@ fun SurahReaderView(
                             ) {
                                 LuminousPillBadge(text = "الجزء $chunkStartJuz")
                                 Text(
-                                    text = "اضغط على أي آية للتفسير أو التلاوة",
+                                    text = if (playingAyahInChunk != null) {
+                                        "تلاوة متصلة • آية ${playingAyahInChunk.numberInSurah}"
+                                    } else {
+                                        "اضغط على أي آية للتفسير أو التلاوة"
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = noorColors.textSecondary
+                                    color = if (playingAyahInChunk != null) noorColors.goldPrimary else noorColors.textSecondary,
+                                    fontWeight = if (playingAyahInChunk != null) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
                             Spacer(modifier = Modifier.height(10.dp))
 
+                            val recordedOffsets = remember(chunkIdx, surah.id) { mutableMapOf<Int, Int>() }
+                            recordedOffsets.clear()
                             val annotatedMushaf = buildAnnotatedString {
                                 chunkAyahs.forEachIndexed { idx, ayah ->
+                                    recordedOffsets[ayah.numberInSurah] = length
                                     val isPlayingThis = recitationState.surahId == surah.id &&
                                         recitationState.ayahNumber == ayah.numberInSurah &&
                                         recitationState.status != AudioPlaybackStatus.IDLE
@@ -747,10 +790,17 @@ fun SurahReaderView(
                                     val isRevealed = revealedHifzAyahs[ayah.numberInSurah] == true
 
                                     val verseColor = when {
-                                        isPlayingThis || isSelected -> noorColors.goldPrimary
+                                        isPlayingThis -> noorColors.goldPrimary
+                                        isSelected -> noorColors.goldSoft
                                         isBookmarked -> noorColors.emeraldAccent
                                         else -> noorColors.textPrimary
                                     }
+                                    val verseBg = when {
+                                        isPlayingThis -> noorColors.goldPrimary.copy(alpha = 0.28f)
+                                        isSelected -> noorColors.emeraldAccent.copy(alpha = 0.16f)
+                                        else -> Color.Transparent
+                                    }
+                                    val verseWeight = if (isPlayingThis) FontWeight.SemiBold else null
                                     val displayVerse = if (hideWordsForHifzTest && !isRevealed && !isPlayingThis) {
                                         val words = ayah.arabicText.split(" ")
                                         val preview = words.take(2).joinToString(" ")
@@ -763,7 +813,11 @@ fun SurahReaderView(
                                         LinkAnnotation.Clickable(
                                             tag = "ayah_${ayah.numberInSurah}",
                                             styles = TextLinkStyles(
-                                                style = SpanStyle(color = verseColor)
+                                                style = SpanStyle(
+                                                    color = verseColor,
+                                                    background = verseBg,
+                                                    fontWeight = verseWeight
+                                                )
                                             ),
                                             linkInteractionListener = {
                                                 if (hideWordsForHifzTest && !isRevealed) {
@@ -779,6 +833,7 @@ fun SurahReaderView(
                                         withStyle(
                                             SpanStyle(
                                                 color = noorColors.goldPrimary,
+                                                background = verseBg,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         ) {
@@ -790,11 +845,15 @@ fun SurahReaderView(
                                     }
                                 }
                             }
+                            LaunchedEffect(chunkIdx, annotatedMushaf.text) {
+                                chunkAyahOffsets[chunkIdx] = recordedOffsets.toMap()
+                            }
 
                             Text(
                                 text = annotatedMushaf,
                                 style = quranVerseTextStyle(quranFontSizeSp),
                                 textAlign = TextAlign.Start,
+                                onTextLayout = { layout -> chunkTextLayouts[chunkIdx] = layout },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -1099,6 +1158,9 @@ fun SurahReaderView(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
+                            val isSelectedPlaying = recitationState.surahId == surah.id &&
+                                recitationState.ayahNumber == ayah.numberInSurah &&
+                                recitationState.status == AudioPlaybackStatus.PLAYING
                             Text(
                                 text = "آية ${ayah.numberInSurah}",
                                 style = MaterialTheme.typography.labelLarge,
@@ -1109,7 +1171,10 @@ fun SurahReaderView(
                                 TextButton(
                                     onClick = { onPlayOrToggleAyah(surah, ayah.numberInSurah) }
                                 ) {
-                                    Text("تلاوة", color = noorColors.goldPrimary)
+                                    Text(
+                                        text = if (isSelectedPlaying) "إيقاف" else "تلاوة",
+                                        color = noorColors.goldPrimary
+                                    )
                                 }
                                 TextButton(
                                     onClick = { selectedTafsirAyahNumber = ayah.numberInSurah }

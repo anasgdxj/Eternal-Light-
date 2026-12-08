@@ -16,7 +16,40 @@ import java.io.InputStreamReader
  * The source text is stored verbatim in assets/quran-uthmani.txt. This reader only parses
  * the surah/ayah delimiters so the original Arabic verse substring is kept unchanged.
  */
+data class SurahSummary(
+    val id: Int,
+    val nameArabic: String,
+    val revelationTypeArabic: String,
+    val ayahCount: Int
+)
+
 class QuranTextRepository(private val context: Context) {
+
+    suspend fun loadSurahSummaries(): Map<Int, SurahSummary> = withContext(Dispatchers.IO) {
+        readMetadata().mapValues { (index, meta) ->
+            SurahSummary(
+                id = index,
+                nameArabic = "سورة ${meta.nameArabic}",
+                revelationTypeArabic = meta.revelationTypeArabic,
+                ayahCount = meta.ayahCount
+            )
+        }
+    }
+
+    suspend fun loadAyahExcerpt(surahId: Int, ayahNumber: Int): String? = withContext(Dispatchers.IO) {
+        val targetPrefix = "$surahId|$ayahNumber|"
+        context.assets.open(QURAN_TEXT_ASSET).use { input ->
+            BufferedReader(InputStreamReader(input, Charsets.UTF_8)).use { reader ->
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    if (line.startsWith(targetPrefix)) {
+                        return@withContext line.substring(targetPrefix.length).trim()
+                    }
+                }
+            }
+        }
+        null
+    }
 
     suspend fun loadSurahs(): List<Surah> = withContext(Dispatchers.IO) {
         val metadata = readMetadata()

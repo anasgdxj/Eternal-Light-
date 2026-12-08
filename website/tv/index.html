@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10251b">
-  <meta name="description" content="نسخة نور الأبد للشاشات الذكية: المصحف العثماني والأذكار بواجهة أفقية تدعم جهاز التحكم.">
+  <meta name="description" content="نسخة نور الأبد للشاشات الذكية: المصحف العثماني المتصل، الأجزاء، استوديو التلاوات، والأذكار بواجهة أفقية تدعم جهاز التحكم.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://noor-alabad.pages.dev/tv/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="نُور الأَبَد">
   <meta property="og:title" content="نُور الأَبَد للشاشات الذكية — المصحف والأذكار">
-  <meta property="og:description" content="واجهة عربية أفقية للتلفاز الذكي، تضم المصحف العثماني وأذكار الصباح والمساء وتدعم جهاز التحكم.">
+  <meta property="og:description" content="واجهة عربية أفقية للتلفاز الذكي، تضم المصحف العثماني المتصل واستوديو التلاوات وأذكار اليوم مع تحكم كامل بالريموت.">
   <meta property="og:url" content="https://noor-alabad.pages.dev/tv/">
   <script type="application/ld+json">
   {
@@ -24,7 +24,7 @@
       "name": "نُور الأَبَد",
       "url": "https://noor-alabad.pages.dev/"
     },
-    "description": "واجهة تلفاز عربية لقراءة القرآن الكريم وأذكار الصباح والمساء باستخدام جهاز التحكم."
+    "description": "واجهة تلفاز عربية لقراءة القرآن الكريم المتصل والتلاوات والأذكار باستخدام جهاز التحكم عن بُعد."
   }
   </script>
   <title>نُور الأَبَد — نسخة الشاشة</title>
@@ -35,84 +35,246 @@
 </head>
 <body>
   <div class="ambient" aria-hidden="true"></div>
+
   <header class="tv-header">
-    <a class="brand" href="../" aria-label="العودة إلى موقع نور الأبد">
+    <a class="brand" href="../" data-tv-group="header" aria-label="العودة إلى موقع نور الأبد">
       <img src="../assets/mark.svg" alt="">
       <span><strong>نُور الأَبَد</strong><small>نسخة الشاشة الكبيرة</small></span>
     </a>
-    <div class="header-meta"><span class="online-dot"></span><span id="storage-status">تجربة التلفاز</span></div>
+    <div class="header-actions" data-tv-group="header">
+      <div class="header-meta">
+        <span class="online-dot" aria-hidden="true"></span>
+        <span id="storage-status">تجربة الشاشة الكبيرة</span>
+      </div>
+      <span id="remote-focus-badge" class="remote-focus-badge" aria-live="polite">التحكم بالريموت جاهز</span>
+      <a class="soft-button header-link-btn" href="../#download">تنزيل التطبيق</a>
+    </div>
   </header>
 
   <main>
-    <section class="screen-view home-view" id="home-view">
-      <div class="home-copy">
-        <span class="eyebrow">السكينة على الشاشة الكبيرة</span>
-        <h1>مساحة هادئة<br><em>للقرآن والذِّكر.</em></h1>
-        <p>اختر ما تقرأه أو تتدبّره، وتنقّل باستخدام أزرار الاتجاهات والاختيار في جهاز التحكم.</p>
-        <div class="remote-hint"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>للتنقل</span><kbd>OK</kbd><span>للاختيار</span><kbd>Back</kbd><span>للرجوع</span></div>
+    <!-- Home Hub View -->
+    <section class="screen-view home-view" id="home-view" aria-label="البوابة الرئيسية">
+      <div class="home-hero-row">
+        <div class="home-copy">
+          <span class="eyebrow">السكينة على الشاشة الكبيرة</span>
+          <h1>مساحة هادئة<br><em>للقرآن والذِّكر.</em></h1>
+          <p>تصفّح المصحف المتصل، الأجزاء، استوديو التلاوات، والأذكار اليومية باستخدام أزرار الاتجاهات والموافق في جهاز التحكم.</p>
+          <div class="remote-hint">
+            <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd><span>للتنقل</span>
+            <kbd>OK</kbd><span>للاختيار</span>
+            <kbd>Back</kbd><span>للرجوع</span>
+            <kbd>⏯</kbd><span>للتلاوة</span>
+          </div>
+        </div>
+
+        <aside class="resume-spotlight" data-tv-group="hero">
+          <div class="resume-copy">
+            <span class="resume-kicker">متابعة القراءة والتلاوة</span>
+            <strong id="home-resume-title">سورة الفاتحة · الآية ١</strong>
+            <small id="home-fav-summary">المفضلة: ٠ سور · ٠ آيات</small>
+          </div>
+          <button type="button" class="primary-button" id="home-resume-btn" data-tv-default-focus="home">متابعة من آخر موضع ←</button>
+        </aside>
       </div>
-      <div class="home-tiles">
-        <button class="home-tile tile-quran" data-open="quran">
-          <span class="tile-symbol">۞</span><strong>المصحف الشريف</strong><small>قراءة القرآن الكريم كاملاً</small>
-          <span class="tile-arrow">ابدأ القراءة ←</span>
+
+      <div class="home-tiles" data-tv-group="tiles">
+        <button type="button" class="home-tile tile-quran" data-open="quran">
+          <span class="tile-symbol" aria-hidden="true">۞</span>
+          <strong>المصحف المتصل</strong>
+          <small>١١٤ سورة بتلاوة متواصلة وتتبع للآية</small>
+          <span class="tile-arrow">افتح المصحف ←</span>
         </button>
-        <button class="home-tile tile-adhkar" data-open="adhkar">
-          <span class="tile-symbol">☾</span><strong>أذكار الصباح والمساء</strong><small>أذكار مختارة مع بيان المصدر</small>
-          <span class="tile-arrow">ابدأ الذكر ←</span>
+
+        <button type="button" class="home-tile tile-juz" data-open="juz">
+          <span class="tile-symbol" aria-hidden="true">◈</span>
+          <strong>الأجزاء الثلاثون</strong>
+          <small>انتقال سريع إلى مطلع كل جزء في المصحف</small>
+          <span class="tile-arrow">استعرض الأجزاء ←</span>
+        </button>
+
+        <button type="button" class="home-tile tile-recitations" data-open="recitations">
+          <span class="tile-symbol" aria-hidden="true">♪</span>
+          <strong>استوديو التلاوات</strong>
+          <small>٧ قرّاء بتشغيل مستمر عبر السور والآيات</small>
+          <span class="tile-arrow">اختر القارئ ←</span>
+        </button>
+
+        <button type="button" class="home-tile tile-favorites" data-open="favorites">
+          <span class="tile-symbol" aria-hidden="true">★</span>
+          <strong>المفضلة والمحفوظات</strong>
+          <small>السور المفضلة والآيات المحفوظة وآخر قراءة</small>
+          <span class="tile-arrow">اعرض المحفوظات ←</span>
+        </button>
+
+        <button type="button" class="home-tile tile-adhkar" data-open="adhkar" data-adhkar-period="morning">
+          <span class="tile-symbol" aria-hidden="true">☀</span>
+          <strong>أذكار الصباح</strong>
+          <small>تحصين اليوم مع عداد التكرار والمصدر</small>
+          <span class="tile-arrow">ابدأ الأذكار ←</span>
+        </button>
+
+        <button type="button" class="home-tile tile-adhkar" data-open="adhkar" data-adhkar-period="evening">
+          <span class="tile-symbol" aria-hidden="true">☾</span>
+          <strong>أذكار المساء</strong>
+          <small>سكينة المساء بالنصوص والمصادر الصحيحة</small>
+          <span class="tile-arrow">ابدأ الأذكار ←</span>
+        </button>
+
+        <button type="button" class="home-tile tile-adhkar" data-open="adhkar" data-adhkar-period="prayer">
+          <span class="tile-symbol" aria-hidden="true">۩</span>
+          <strong>أذكار الصلاة والنوم</strong>
+          <small>أدعية دبر الصلوات والأوراد قبل المنام</small>
+          <span class="tile-arrow">افتح القسم ←</span>
+        </button>
+
+        <button type="button" class="home-tile tile-dua" data-open="adhkar" data-adhkar-period="dua">
+          <span class="tile-symbol" aria-hidden="true">❖</span>
+          <strong>جوامع الدعاء</strong>
+          <small>مختارات من الأدعية القرآنية والنبوية المأثورة</small>
+          <span class="tile-arrow">اقرأ الأدعية ←</span>
         </button>
       </div>
-      <div class="home-footnote">يُحمّل نص المصحف من مشروع تنزيل، ويُحفظ محلياً بعد أول تشغيل عندما يدعم المتصفح ذلك.</div>
+
+      <div class="home-footnote">
+        نص المصحف العثماني من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">مشروع تنزيل</a> محفوظ دون تعديل، ويُخزَّن محلياً بعد أول زيارة ليعمل دون انقطاع.
+      </div>
     </section>
 
-    <section class="screen-view reader-view" id="quran-view" hidden>
-      <div class="view-toolbar">
-        <button class="soft-button" data-home>⌂ الرئيسية</button>
-        <div class="view-title"><span>المصحف الشريف</span><small id="quran-progress">جاري تهيئة النص...</small></div>
+    <!-- Connected Mushaf Reader View -->
+    <section class="screen-view reader-view" id="quran-view" hidden aria-label="المصحف الشريف">
+      <div class="view-toolbar" data-tv-group="quran-toolbar">
+        <button type="button" class="soft-button" data-home data-tv-default-focus="quran">⌂ الرئيسية</button>
+        <div class="view-title">
+          <span>المصحف العثماني المتصل</span>
+          <small id="quran-progress">جارٍ تهيئة النص...</small>
+        </div>
         <div class="toolbar-actions">
-          <button class="soft-button" id="font-smaller" aria-label="تصغير الخط">A−</button>
-          <button class="soft-button" id="font-larger" aria-label="تكبير الخط">A+</button>
+          <button type="button" class="soft-button" id="surah-favorite-toggle">☆ تفضيل السورة</button>
+          <button type="button" class="soft-button" id="ayah-bookmark-toggle">🔖 حفظ الآية</button>
+          <button type="button" class="filter-button active" id="autoplay-toggle">استمرار تلقائي ✓</button>
+          <button type="button" class="soft-button" id="speed-cycle">السرعة 1×</button>
+          <button type="button" class="soft-button" id="font-smaller" aria-label="تصغير الخط">A−</button>
+          <button type="button" class="soft-button" id="font-larger" aria-label="تكبير الخط">A+</button>
         </div>
       </div>
+
       <div class="quran-layout">
-        <aside class="surah-panel">
-          <h2>السور</h2>
+        <aside class="surah-panel" data-tv-group="surah-list">
+          <div class="surah-panel-head">
+            <h2>السور (١١٤)</h2>
+            <input type="search" id="surah-search" class="tv-search-input" placeholder="ابحث باسم السورة أو رقمها..." aria-label="البحث عن سورة">
+          </div>
           <div class="surah-list" id="surah-list" aria-label="قائمة السور"></div>
         </aside>
+
         <article class="mushaf-panel">
-          <div class="surah-heading"><small id="surah-meta">مصحف عثماني</small><h2 id="surah-name">سورة الفاتحة</h2></div>
-          <p id="bismillah" class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-          <div id="ayah-list" class="ayah-list" aria-live="polite"><p>جارٍ تحميل نص المصحف...</p></div>
-          <div class="reader-footer">
-            <button class="soft-button" id="surah-previous">السورة السابقة</button>
-            <button class="soft-button" id="surah-next">السورة التالية</button>
+          <div class="surah-heading">
+            <small id="surah-meta">مصحف عثماني</small>
+            <h2 id="surah-name">سورة الفاتحة</h2>
           </div>
-          <section class="recitation-player" aria-label="مشغل تلاوة القرآن">
+          <p id="bismillah" class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+          <div id="ayah-list" class="ayah-list" data-tv-group="ayah-stream" aria-live="polite">
+            <p>جارٍ تحميل نص المصحف...</p>
+          </div>
+          <div class="reader-footer" data-tv-group="reader-footer">
+            <button type="button" class="soft-button" id="surah-previous">السورة السابقة</button>
+            <span id="active-ayah-indicator" class="active-ayah-badge">الآية النشطة: ١</span>
+            <button type="button" class="soft-button" id="surah-next">السورة التالية</button>
+          </div>
+
+          <section class="recitation-player" data-tv-group="recitation-player" aria-label="مشغل تلاوة القرآن">
             <div class="reciter-row">
-              <div><small>القارئ الحالي</small><strong id="reciter-name">الشيخ مشاري راشد العفاسي</strong></div>
-              <button class="soft-button" id="reciter-cycle">تغيير القارئ</button>
+              <div>
+                <small>القارئ الحالي</small>
+                <strong id="reciter-name">الشيخ مشاري راشد العفاسي</strong>
+              </div>
+              <button type="button" class="soft-button" id="reciter-cycle">تغيير القارئ</button>
             </div>
             <div class="recitation-controls">
-              <button class="soft-button" id="ayah-previous">الآية السابقة</button>
-              <button class="primary-button" id="recitation-play">تشغيل التلاوة</button>
-              <button class="soft-button" id="recitation-stop">إيقاف</button>
-              <button class="soft-button" id="ayah-next">الآية التالية</button>
+              <button type="button" class="soft-button" id="ayah-previous">الآية السابقة</button>
+              <button type="button" class="primary-button" id="recitation-play">تشغيل التلاوة</button>
+              <button type="button" class="soft-button" id="recitation-stop">إيقاف</button>
+              <button type="button" class="soft-button" id="ayah-next">الآية التالية</button>
             </div>
-            <p id="recitation-status" class="recitation-status" aria-live="polite">اختر تشغيل التلاوة للاستماع · مصدر التلاوات: EveryAyah.</p>
+            <p id="recitation-status" class="recitation-status" aria-live="polite">اختر تشغيل التلاوة للاستماع المتصل · مصدر التلاوات: EveryAyah.</p>
             <audio id="recitation-audio" preload="none"></audio>
           </section>
         </article>
       </div>
     </section>
 
-    <section class="screen-view adhkar-view" id="adhkar-view" hidden>
-      <div class="view-toolbar">
-        <button class="soft-button" data-home>⌂ الرئيسية</button>
-        <div class="view-title"><span>أذكار الصباح والمساء</span><small>النصوص مع المراجع الواردة في مصدر التطبيق</small></div>
+    <!-- Juz View -->
+    <section class="screen-view" id="juz-view" hidden aria-label="الأجزاء الثلاثون">
+      <div class="view-toolbar" data-tv-group="juz-toolbar">
+        <button type="button" class="soft-button" data-home>⌂ الرئيسية</button>
+        <div class="view-title">
+          <span>أجزاء القرآن الكريم</span>
+          <small>اختر الجزء لفتح المصحف مباشرة عند بدايته</small>
+        </div>
+        <span class="active-ayah-badge">٣٠ جزءاً</span>
+      </div>
+      <div class="juz-grid" id="juz-grid" data-tv-group="juz-grid" data-tv-default-focus="juz"></div>
+    </section>
+
+    <!-- Recitations Studio View -->
+    <section class="screen-view recitations-layout" id="recitations-view" hidden aria-label="استوديو التلاوات">
+      <div class="view-toolbar" data-tv-group="rec-toolbar">
+        <button type="button" class="soft-button" data-home>⌂ الرئيسية</button>
+        <div class="view-title">
+          <span>استوديو التلاوات</span>
+          <small>تلاوة متواصلة عبر الآيات والسور بصوت نخبة القراء</small>
+        </div>
+        <button type="button" class="soft-button" id="rec-view-open-mushaf">عرض في المصحف ←</button>
+      </div>
+
+      <article class="rec-now-card" data-tv-group="rec-controls">
+        <div class="rec-now-meta">
+          <p class="rec-now-sub" id="rec-now-sub">الآية ١ · الشيخ مشاري راشد العفاسي</p>
+          <h2 id="rec-now-title">سورة الفاتحة</h2>
+        </div>
+        <p class="rec-now-ayah-preview" id="rec-now-text">جاهز لبدء التلاوة المتصلة.</p>
+        <div class="recitation-controls">
+          <button type="button" class="soft-button" id="rec-prev-surah">السورة السابقة</button>
+          <button type="button" class="soft-button" id="rec-prev-ayah">الآية السابقة</button>
+          <button type="button" class="primary-button" id="rec-view-play" data-tv-default-focus="recitations">تشغيل التلاوة</button>
+          <button type="button" class="soft-button" id="rec-next-ayah">الآية التالية</button>
+          <button type="button" class="soft-button" id="rec-next-surah">السورة التالية</button>
+        </div>
+      </article>
+
+      <div class="rec-columns">
+        <section class="rec-panel" data-tv-group="rec-reciters">
+          <h3>اختيار القارئ</h3>
+          <div class="rec-reciter-grid" id="rec-reciter-grid"></div>
+        </section>
+
+        <section class="rec-panel" data-tv-group="rec-surahs">
+          <div class="surah-panel-head">
+            <h3>تشغيل مباشر لسورة</h3>
+            <input type="search" id="rec-surah-search" class="tv-search-input" placeholder="ابحث عن سورة للتلاوة..." aria-label="البحث عن سورة للتلاوة">
+          </div>
+          <div class="surah-list rec-surah-list" id="rec-surah-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Adhkar & Dua View -->
+    <section class="screen-view adhkar-view" id="adhkar-view" hidden aria-label="الأذكار والأدعية">
+      <div class="view-toolbar" data-tv-group="adhkar-toolbar">
+        <button type="button" class="soft-button" data-home>⌂ الرئيسية</button>
+        <div class="view-title">
+          <span>أذكار اليوم والأدعية</span>
+          <small>نصوص موثّقة بالمراجع مع عدّاد تكرار تفاعلي</small>
+        </div>
         <div class="toolbar-actions">
-          <button class="filter-button active" data-period="morning">الصباح</button>
-          <button class="filter-button" data-period="evening">المساء</button>
+          <button type="button" class="filter-button active" data-period="morning">الصباح</button>
+          <button type="button" class="filter-button" data-period="evening">المساء</button>
+          <button type="button" class="filter-button" data-period="prayer">الصلاة</button>
+          <button type="button" class="filter-button" data-period="sleep">النوم</button>
+          <button type="button" class="filter-button" data-period="dua">الأدعية</button>
         </div>
       </div>
+
       <div class="adhkar-stage">
         <div class="dhikr-count" id="dhikr-count">الذكر ١ من ١</div>
         <article class="dhikr-card">
@@ -121,17 +283,56 @@
           <p class="dhikr-source" id="dhikr-source"></p>
           <p class="dhikr-repeat" id="dhikr-repeat"></p>
         </article>
-        <div class="dhikr-controls">
-          <button class="soft-button" id="dhikr-previous">السابق</button>
-          <button class="primary-button" id="dhikr-next">الذكر التالي</button>
+        <div class="dhikr-controls" data-tv-group="adhkar-controls">
+          <button type="button" class="soft-button" id="dhikr-previous">السابق</button>
+          <button type="button" class="primary-button" id="dhikr-tap-btn" data-tv-default-focus="adhkar">عدّاد الذكر (0 / 1)</button>
+          <button type="button" class="soft-button" id="dhikr-next">الذكر التالي</button>
         </div>
+      </div>
+    </section>
+
+    <!-- Favorites & Last Read View -->
+    <section class="screen-view favorites-layout" id="favorites-view" hidden aria-label="المفضلة وآخر قراءة">
+      <div class="view-toolbar" data-tv-group="fav-toolbar">
+        <button type="button" class="soft-button" data-home>⌂ الرئيسية</button>
+        <div class="view-title">
+          <span>المفضلة وآخر موضع</span>
+          <small>السور والآيات المحفوظة محلياً على هذه الشاشة</small>
+        </div>
+        <span></span>
+      </div>
+
+      <article class="rec-now-card" data-tv-group="fav-resume">
+        <div class="rec-now-meta">
+          <span class="resume-kicker">آخر موضع قراءة وتلاوة</span>
+          <h2 id="fav-last-read-title">سورة الفاتحة</h2>
+          <p class="rec-now-sub" id="fav-last-read-text">توقفت عند الآية ١</p>
+        </div>
+        <div class="recitation-controls">
+          <button type="button" class="primary-button" id="fav-resume-read-btn" data-tv-default-focus="favorites">متابعة القراءة ←</button>
+          <button type="button" class="soft-button" id="fav-resume-play-btn">متابعة التلاوة ▶</button>
+        </div>
+      </article>
+
+      <div class="rec-columns">
+        <section class="rec-panel" data-tv-group="fav-surahs">
+          <h3>السور المفضلة</h3>
+          <div class="fav-list" id="fav-surah-grid"></div>
+        </section>
+        <section class="rec-panel" data-tv-group="fav-ayahs">
+          <h3>الآيات المحفوظة</h3>
+          <div class="fav-list" id="fav-ayah-list"></div>
+        </section>
       </div>
     </section>
   </main>
 
-  <footer class="tv-footer">
+  <footer class="tv-footer" data-tv-group="footer">
     <span>نُور الأَبَد · المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · التلاوات من EveryAyah.</span>
-    <button id="return-site" class="footer-link">موقع التطبيق ↗</button>
+    <div class="tv-footer-links">
+      <a class="footer-link" href="../privacy/">سياسة الخصوصية</a>
+      <button type="button" id="return-site" class="footer-link">موقع التطبيق ↗</button>
+    </div>
   </footer>
 </body>
 </html>

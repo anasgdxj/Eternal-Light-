@@ -218,6 +218,21 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private var appUpdateDownloadJob: Job? = null
 
     init {
+        audioController.configureSurahNavigation(
+            onResolveNextSurah = { currentSurahId ->
+                _quranSurahs.value.firstOrNull { it.id == currentSurahId + 1 }
+            },
+            onResolvePreviousSurah = { currentSurahId ->
+                _quranSurahs.value.firstOrNull { it.id == currentSurahId - 1 }
+            },
+            onPositionChanged = { playingSurah, playingAyah ->
+                markAyahRead(playingSurah.id, playingAyah)
+                val currentlyViewingSurahId = _selectedSurahId.value
+                if (currentlyViewingSurahId != null && currentlyViewingSurahId != playingSurah.id) {
+                    openSurah(playingSurah.id, playingAyah)
+                }
+            }
+        )
         viewModelScope.launch {
             preferences.collect { prefs ->
                 audioController.setPlaybackSpeed(prefs.quranPlaybackSpeed)
@@ -270,11 +285,17 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
             NoorLightingMode.MORNING_LIGHT -> NoorLightingMode.AUTO_TIME
             NoorLightingMode.AUTO_TIME -> NoorLightingMode.SACRED_NIGHT
         }
-        viewModelScope.launch { prefsManager.setLightingMode(next) }
+        viewModelScope.launch {
+            prefsManager.setLightingMode(next)
+            NoorHomeWidgetUpdater.refreshAll(getApplication())
+        }
     }
 
     fun setLightingMode(mode: NoorLightingMode) {
-        viewModelScope.launch { prefsManager.setLightingMode(mode) }
+        viewModelScope.launch {
+            prefsManager.setLightingMode(mode)
+            NoorHomeWidgetUpdater.refreshAll(getApplication())
+        }
     }
 
     fun selectUiFont(fontId: String) {
@@ -410,6 +431,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         _requestedAyahScroll.value = resolvedAyah
         viewModelScope.launch {
             prefsManager.setLastRead(surahId, resolvedAyah)
+            NoorHomeWidgetUpdater.refreshQuran(getApplication())
         }
         loadTafsirForSurah(surahId)
     }
@@ -536,6 +558,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleBookmarkedAyah(surahId: Int, ayahNumber: Int) {
         viewModelScope.launch {
             prefsManager.toggleBookmarkedAyah(surahId, ayahNumber)
+            NoorHomeWidgetUpdater.refreshQuran(getApplication())
         }
     }
 
@@ -570,6 +593,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun markAyahRead(surahId: Int, ayahNumber: Int) {
         viewModelScope.launch {
             prefsManager.setLastRead(surahId, ayahNumber)
+            NoorHomeWidgetUpdater.refreshQuran(getApplication())
         }
     }
 
@@ -626,16 +650,24 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         ambientSoundEngine.stopForBackground()
         val reciter = activeReciter()
         audioController.playNextAyah(surah, reciter)
-        val nextNum = recitationState.value.ayahNumber
-        markAyahRead(surah.id, nextNum)
+        val updatedState = recitationState.value
+        val activeSurahId = updatedState.surahId.takeIf { it in 1..114 } ?: surah.id
+        markAyahRead(activeSurahId, updatedState.ayahNumber)
+        if (_selectedSurahId.value != null && _selectedSurahId.value != activeSurahId) {
+            openSurah(activeSurahId, updatedState.ayahNumber)
+        }
     }
 
     fun playPreviousAyah(surah: Surah) {
         ambientSoundEngine.stopForBackground()
         val reciter = activeReciter()
         audioController.playPreviousAyah(surah, reciter)
-        val prevNum = recitationState.value.ayahNumber
-        markAyahRead(surah.id, prevNum)
+        val updatedState = recitationState.value
+        val activeSurahId = updatedState.surahId.takeIf { it in 1..114 } ?: surah.id
+        markAyahRead(activeSurahId, updatedState.ayahNumber)
+        if (_selectedSurahId.value != null && _selectedSurahId.value != activeSurahId) {
+            openSurah(activeSurahId, updatedState.ayahNumber)
+        }
     }
 
     fun seekRecitation(fraction: Float) {
@@ -1108,6 +1140,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
                 currentCount = if (next > target) 1 else next,
                 incrementLifetimeBy = 1
             )
+            NoorHomeWidgetUpdater.refreshTasbih(getApplication())
         }
         return reachedTarget
     }
@@ -1115,6 +1148,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun resetDhikrCount() {
         viewModelScope.launch {
             prefsManager.updateDhikrState(currentCount = 0)
+            NoorHomeWidgetUpdater.refreshTasbih(getApplication())
         }
     }
 
@@ -1132,6 +1166,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun setDhikrTarget(target: Int) {
         viewModelScope.launch {
             prefsManager.updateDhikrState(targetCount = target.coerceAtLeast(1), currentCount = 0)
+            NoorHomeWidgetUpdater.refreshTasbih(getApplication())
         }
     }
 
@@ -1204,12 +1239,14 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleKhatmahJuz(juzNumber: Int) {
         viewModelScope.launch {
             prefsManager.toggleKhatmahJuz(juzNumber)
+            NoorHomeWidgetUpdater.refreshQuran(getApplication())
         }
     }
 
     fun resetKhatmahProgress() {
         viewModelScope.launch {
             prefsManager.resetKhatmahProgress()
+            NoorHomeWidgetUpdater.refreshQuran(getApplication())
         }
     }
 

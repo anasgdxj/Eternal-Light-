@@ -19,6 +19,13 @@
     <string name="overlay_service_channel_desc">خدمة إظهار الأذكار العائمة بهدوء فوق التطبيقات</string>
     <string name="overlay_service_notif_title">الجزيرة العائمة للأذكار نشطة</string>
     <string name="overlay_service_notif_body">اضغط لإظهار ذكر جديد فوق التطبيقات أو إيقاف الخدمة</string>
-    <string name="widget_name">نُور الأَبَد • المواقيت والذكر</string>
-    <string name="widget_description">يعرض موعد الصلاة القادمة، العد التنازلي، وذكراً متجدداً على الشاشة الرئيسية</string>
+    <string name="widget_name">نُور الأَبَد • المواقيت والقبلة</string>
+    <string name="widget_description">يعرض الصلاة القادمة بعدّاد حي متجدد، مواقيت الصلوات الخمس، والقبلة على الشاشة الرئيسية</string>
+    <string name="widget_name_quran">نُور الأَبَد • المصحف والختمة</string>
+    <string name="widget_desc_quran">يعرض آخر سورة وآية توقفت عندها وتقدم الختمة مع زر متابعة القراءة المباشر</string>
+    <string name="widget_name_tasbih">نُور الأَبَد • المسبحة الفورية</string>
+    <string name="widget_desc_tasbih">مسبحة تفاعلية على الشاشة الرئيسية تتيح التسبيح الفوري وتبديل الأذكار دون فتح التطبيق</string>
+    <string name="widget_name_adhkar">نُور الأَبَد • أذكار اليوم</string>
+    <string name="widget_desc_adhkar">يعرض تلقائياً أذكار الصباح أو المساء أو النوم حسب وقتك مع إمكانية التقليب بينها</string>
 </resources>
+

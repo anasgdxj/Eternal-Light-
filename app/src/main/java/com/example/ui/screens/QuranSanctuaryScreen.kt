@@ -149,7 +149,9 @@ fun QuranSanctuaryScreen(
     onRefreshQuranAudioDownload: (Surah, Reciter) -> Unit,
     onDownloadQuranSurahAudio: (Surah, Reciter) -> Unit,
     onCancelQuranSurahAudioDownload: (Surah, Reciter) -> Unit,
-    onDeleteQuranSurahAudio: (Surah, Reciter) -> Unit
+    onDeleteQuranSurahAudio: (Surah, Reciter) -> Unit,
+    initialFilterKey: String? = null,
+    onConsumeInitialFilterKey: () -> Unit = {}
 ) {
     if (surahs.isEmpty()) {
         Box(
@@ -253,7 +255,9 @@ fun QuranSanctuaryScreen(
             onPlayOrToggleAyah = onPlayOrToggleAyah,
             onStopRecitation = onStopRecitation,
             onSetPlaybackSpeed = onSetPlaybackSpeed,
-            onOpenReciterPicker = { showReciterSheet = true }
+            onOpenReciterPicker = { showReciterSheet = true },
+            initialFilterKey = initialFilterKey,
+            onConsumeInitialFilterKey = onConsumeInitialFilterKey
         )
     }
 
@@ -291,7 +295,9 @@ private fun SurahIndexView(
     onPlayOrToggleAyah: (Surah, Int) -> Unit,
     onStopRecitation: () -> Unit,
     onSetPlaybackSpeed: (Float) -> Unit,
-    onOpenReciterPicker: () -> Unit
+    onOpenReciterPicker: () -> Unit,
+    initialFilterKey: String? = null,
+    onConsumeInitialFilterKey: () -> Unit = {}
 ) {
     val noorColors = LocalNoorColors.current
     val context = LocalContext.current
@@ -299,6 +305,24 @@ private fun SurahIndexView(
     var activeFilter by remember { mutableStateOf(QuranFilterMode.ALL) }
     var selectedJuz by remember { mutableIntStateOf(1) }
     var showBookmarksSheet by remember { mutableStateOf(false) }
+
+    LaunchedEffect(initialFilterKey) {
+        when (initialFilterKey) {
+            "by_juz" -> {
+                activeFilter = QuranFilterMode.BY_JUZ
+                onConsumeInitialFilterKey()
+            }
+            "favorites" -> {
+                activeFilter = QuranFilterMode.FAVORITES
+                onConsumeInitialFilterKey()
+            }
+            "recitations" -> {
+                activeFilter = QuranFilterMode.ALL
+                onOpenReciterPicker()
+                onConsumeInitialFilterKey()
+            }
+        }
+    }
 
     val normalizedSurahHeaders = remember(surahs) {
         surahs.associate { surah ->
@@ -621,24 +645,60 @@ private fun SurahIndexView(
                     }
 
                     AnimatedVisibility(visible = activeFilter == QuranFilterMode.BY_JUZ) {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items((1..30).toList(), key = { it }) { juz ->
-                                val selected = selectedJuz == juz
-                                FilterChip(
-                                    selected = selected,
-                                    onClick = { selectedJuz = juz },
-                                    label = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items((1..30).toList(), key = { it }) { juz ->
+                                    val selected = selectedJuz == juz
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = { selectedJuz = juz },
+                                        label = {
+                                            Text(
+                                                text = "الجزء ${QuranSearchHelper.toArabicIndicDigits(juz)}",
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = noorColors.emeraldAccent.copy(alpha = 0.22f),
+                                            selectedLabelColor = noorColors.emeraldAccent
+                                        ),
+                                        modifier = Modifier.testTag("juz_chip_$juz")
+                                    )
+                                }
+                            }
+                            val (juzStartSurahId, juzStartAyah) = remember(selectedJuz) {
+                                QuranSearchHelper.juzStartLocation(selectedJuz)
+                            }
+                            val juzStartSurah = remember(juzStartSurahId, surahs) {
+                                surahs.firstOrNull { it.id == juzStartSurahId }
+                            }
+                            if (juzStartSurah != null) {
+                                SanctuaryCard(
+                                    highlighted = true,
+                                    onClick = { onOpenSurah(juzStartSurahId, juzStartAyah) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("open_juz_start_button")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
                                         Text(
-                                            text = "الجزء ${QuranSearchHelper.toArabicIndicDigits(juz)}",
-                                            style = MaterialTheme.typography.labelSmall
+                                            text = "بدء القراءة من أول الجزء ${QuranSearchHelper.toArabicIndicDigits(selectedJuz)}: ${juzStartSurah.nameArabic} (آية ${QuranSearchHelper.toArabicIndicDigits(juzStartAyah)})",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = noorColors.goldPrimary,
+                                            modifier = Modifier.weight(1f)
                                         )
-                                    },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = noorColors.emeraldAccent.copy(alpha = 0.22f),
-                                        selectedLabelColor = noorColors.emeraldAccent
-                                    ),
-                                    modifier = Modifier.testTag("juz_chip_$juz")
-                                )
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                                            contentDescription = "قراءة من بداية الجزء",
+                                            tint = noorColors.goldPrimary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

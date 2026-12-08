@@ -103,7 +103,9 @@ jobs:
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")
 
-          for html_doc in (html_path, root / "admin" / "index.html", root / "tv" / "index.html"):
+          for html_doc in (html_path, root / "privacy" / "index.html", root / "admin" / "index.html", root / "tv" / "index.html"):
+              if not html_doc.is_file():
+                  raise SystemExit(f"Missing required HTML page: {html_doc}")
               source = html_doc.read_text(encoding="utf-8")
               if 'lang="ar"' not in source or 'dir="rtl"' not in source:
                   raise SystemExit(f"Document must declare Arabic and RTL direction: {html_doc}")
@@ -152,7 +154,7 @@ jobs:
               raise SystemExit(f"Missing Smart TV files: {missing}")
 
           page = (tv / "index.html").read_text(encoding="utf-8")
-          for marker in ('lang="ar"', 'dir="rtl"', 'id="quran-view"', 'id="adhkar-view"', 'id="recitation-audio"', 'id="recitation-play"', 'manifest.webmanifest'):
+          for marker in ('lang="ar"', 'dir="rtl"', 'id="quran-view"', 'id="juz-view"', 'id="recitations-view"', 'id="adhkar-view"', 'id="favorites-view"', 'id="recitation-audio"', 'id="recitation-play"', 'manifest.webmanifest', '../privacy/'):
               if marker not in page:
                   raise SystemExit(f"Smart TV page is missing {marker}")
 
@@ -169,7 +171,7 @@ jobs:
               raise SystemExit(f"Expected 114 surahs, found {len(suras)}")
 
           player = (tv / "tv.js").read_text(encoding="utf-8")
-          for recitation_marker in ("everyayah.com/data/", "playCurrentAyah", "recitation-audio"):
+          for recitation_marker in ("everyayah.com/data/", "playCurrentAyah", "recitation-audio", "data-ayah", "JUZ_STARTS"):
               if recitation_marker not in player:
                   raise SystemExit(f"TV Quran player is missing {recitation_marker}")
 

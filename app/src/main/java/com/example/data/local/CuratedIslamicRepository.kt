@@ -287,6 +287,102 @@ object CuratedIslamicRepository {
             sourceArabic = "جامع الترمذي (٣٥٠٥)؛ صحيح",
             defaultTarget = 1,
             category = DhikrCategory.DUA
+        ),
+        DhikrPreset(
+            id = "after_prayer_istighfar_salam",
+            textArabic = "أَسْتَغْفِرُ اللَّهَ (ثَلَاثًا)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+            virtueArabic = "يُقال فور التسليم من الصلاة المكتوبة.",
+            sourceArabic = "صحيح مسلم (٥٩١)",
+            defaultTarget = 1,
+            category = DhikrCategory.PRAYER
+        ),
+        DhikrPreset(
+            id = "after_prayer_la_ilaha_illallah",
+            textArabic = "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+            virtueArabic = "كان النبي ﷺ يقولها دبر كل صلاة مكتوبة.",
+            sourceArabic = "متفق عليه: البخاري (٨٤٤) ومسلم (٥٩٣)",
+            defaultTarget = 1,
+            category = DhikrCategory.PRAYER
+        ),
+        DhikrPreset(
+            id = "after_prayer_tasbih_33",
+            textArabic = "سُبْحَانَ اللَّهِ (٣٣) وَالْحَمْدُ لِلَّهِ (٣٣) وَاللَّهُ أَكْبَرُ (٣٣)، ثُمَّ تَمَامُ الْمِائَةِ: لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+            virtueArabic = "مَن سبّح دبر كل صلاة بهذه الصيغة غُفرت خطاياه وإن كانت مثل زبد البحر.",
+            sourceArabic = "صحيح مسلم (٥٩٧)",
+            defaultTarget = 1,
+            category = DhikrCategory.PRAYER
+        ),
+        DhikrPreset(
+            id = "after_prayer_ayat_kursi",
+            textArabic = "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+            virtueArabic = "مَن قرأ آية الكرسي دبر كل صلاة مكتوبة لم يمنعه من دخول الجنة إلا أن يموت.",
+            sourceArabic = "النسائي في السنن الكبرى (٩٩٢٨)؛ صححه الألباني",
+            defaultTarget = 1,
+            category = DhikrCategory.PRAYER
+        ),
+        DhikrPreset(
+            id = "sleep_bismika_rabbi",
+            textArabic = "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+            virtueArabic = "يُقال عند أخذ المضجع للنوم بعد نفض الفراش.",
+            sourceArabic = "متفق عليه: البخاري (٦٣٢٠) ومسلم (٢٧١٤)",
+            defaultTarget = 1,
+            category = DhikrCategory.SLEEP
+        ),
+        DhikrPreset(
+            id = "sleep_allahumma_bismika_amutu",
+            textArabic = "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+            virtueArabic = "الذكر الموجز عند النوم.",
+            sourceArabic = "صحيح البخاري (٦٣٢٤)",
+            defaultTarget = 1,
+            category = DhikrCategory.SLEEP
+        ),
+        DhikrPreset(
+            id = "sleep_allahumma_qini_adhabaka",
+            textArabic = "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+            virtueArabic = "يُقال ثلاث مرات عند وضع الخد على الكف للنوم.",
+            sourceArabic = "سنن أبي داود (٥٠٤٥) وجامع الترمذي (٣٣٩٨)؛ صحيح",
+            defaultTarget = 3,
+            category = DhikrCategory.SLEEP
+        ),
+        DhikrPreset(
+            id = "sleep_tasbih_fatimah",
+            textArabic = "سُبْحَانَ اللَّهِ (٣٣) وَالْحَمْدُ لِلَّهِ (٣٣) وَاللَّهُ أَكْبَرُ (٣٤)",
+            virtueArabic = "وصية النبي ﷺ لعلي وفاطمة رضي الله عنهما عند أخذ المضاجع.",
+            sourceArabic = "متفق عليه: البخاري (٦٣١٨) ومسلم (٢٧٢٧)",
+            defaultTarget = 1,
+            category = DhikrCategory.SLEEP
+        ),
+        DhikrPreset(
+            id = "sleep_aslamtu_nafsi",
+            textArabic = "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+            virtueArabic = "آخر ما يُقال قبل النوم على طهارة.",
+            sourceArabic = "متفق عليه: البخاري (٢٤٧) ومسلم (٢٧١٠)",
+            defaultTarget = 1,
+            category = DhikrCategory.SLEEP
+        ),
+        DhikrPreset(
+            id = "dua_rabbana_atina",
+            textArabic = "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+            virtueArabic = "كان أكثر دعاء النبي ﷺ.",
+            sourceArabic = "سورة البقرة (٢٠١)؛ متفق عليه: البخاري (٦٣٨٩)",
+            defaultTarget = 1,
+            category = DhikrCategory.DUA
+        ),
+        DhikrPreset(
+            id = "dua_ya_muqallib_al_qulub",
+            textArabic = "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+            virtueArabic = "من أكثر دعاء النبي ﷺ طلباً للثبات على الهداية.",
+            sourceArabic = "جامع الترمذي (٢١٤٠)؛ صحيح",
+            defaultTarget = 3,
+            category = DhikrCategory.DUA
+        ),
+        DhikrPreset(
+            id = "dua_jawami_alkhayr",
+            textArabic = "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَعَافِنِي وَارْزُقْنِي",
+            virtueArabic = "كلمات جامعات لخير الدنيا والآخرة.",
+            sourceArabic = "صحيح مسلم (٢٦٩٧)",
+            defaultTarget = 1,
+            category = DhikrCategory.DUA
         )
     )
 

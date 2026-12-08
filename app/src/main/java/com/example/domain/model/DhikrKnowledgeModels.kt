@@ -5,6 +5,8 @@ enum class DhikrCategory(val titleArabic: String) {
     MORNING("أذكار الصباح"),
     EVENING("أذكار المساء"),
     MORNING_EVENING("أذكار الصباح والمساء"),
+    PRAYER("أذكار الصلاة"),
+    SLEEP("أذكار النوم"),
     ISTIGHFAR("الاستغفار والصلاة على النبي"),
     DUA("جوامع الدعاء")
 }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,14 +30,17 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FormatListBulleted
+import androidx.compose.material.icons.rounded.Mosque
 import androidx.compose.material.icons.rounded.NavigateBefore
 import androidx.compose.material.icons.rounded.NavigateNext
+import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material.icons.rounded.WbSunny
-import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -150,65 +154,57 @@ fun MorningEveningAdhkarScreen(
                         }
                         Box(modifier = Modifier.weight(1f)) {
                             ArabicSectionHeader(
-                                title = "أَذْكَارُ الصَّبَاحِ وَالْمَسَاءِ",
-                                subtitle = "بطاقات تركيز متتابعة أو تصفح كامل للمأثور"
+                                title = "الأَذْكَارُ وَالأَدْعِيَةُ الْمَأْثُورَةُ",
+                                subtitle = "الصباح، المساء، الصلاة، النوم، والأدعية الجامعة في بطاقات تركيز أو قائمة"
                             )
                         }
                     }
                 }
             }
 
-            // Morning / Evening & Mode Toggle Row
+            // Category Switcher & Mode Toggle Row
             item {
+                val categoryOptions = remember {
+                    listOf(
+                        Triple(DhikrCategory.MORNING, "morning_adhkar_tab", Icons.Rounded.WbSunny),
+                        Triple(DhikrCategory.EVENING, "evening_adhkar_tab", Icons.Rounded.NightsStay),
+                        Triple(DhikrCategory.PRAYER, "prayer_adhkar_tab", Icons.Rounded.Mosque),
+                        Triple(DhikrCategory.SLEEP, "sleep_adhkar_tab", Icons.Rounded.Bedtime),
+                        Triple(DhikrCategory.DUA, "dua_adhkar_tab", Icons.Rounded.VolunteerActivism)
+                    )
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
+                    LazyRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        FilterChip(
-                            selected = selectedCategory == DhikrCategory.MORNING,
-                            onClick = {
-                                selectedCategory = DhikrCategory.MORNING
-                                activeDeckIndex = 0
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.WbSunny,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
+                        items(categoryOptions, key = { it.first.name }) { (category, tag, icon) ->
+                            val isSelected = selectedCategory == category
+                            val accentColor = when (category) {
+                                DhikrCategory.EVENING, DhikrCategory.SLEEP -> noorColors.emeraldAccent
+                                else -> noorColors.goldPrimary
+                            }
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    selectedCategory = category
+                                    activeDeckIndex = 0
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                label = { Text(category.titleArabic) },
+                                modifier = Modifier.testTag(tag),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = accentColor.copy(alpha = 0.18f),
+                                    selectedLabelColor = accentColor
                                 )
-                            },
-                            label = { Text("أذكار الصباح") },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("morning_adhkar_tab"),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.18f),
-                                selectedLabelColor = noorColors.goldPrimary
                             )
-                        )
-                        FilterChip(
-                            selected = selectedCategory == DhikrCategory.EVENING,
-                            onClick = {
-                                selectedCategory = DhikrCategory.EVENING
-                                activeDeckIndex = 0
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.NightsStay,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
-                            label = { Text("أذكار المساء") },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("evening_adhkar_tab"),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.emeraldAccent.copy(alpha = 0.16f),
-                                selectedLabelColor = noorColors.emeraldAccent
-                            )
-                        )
+                        }
                     }
 
                     Row(
@@ -218,7 +214,7 @@ fun MorningEveningAdhkarScreen(
                     ) {
                         Column {
                             Text(
-                                text = if (selectedCategory == DhikrCategory.MORNING) "أذكار الصباح" else "أذكار المساء",
+                                text = selectedCategory.titleArabic,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = noorColors.textPrimary,
                                 fontWeight = FontWeight.Bold,

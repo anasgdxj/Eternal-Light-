@@ -35,6 +35,19 @@ class QuranAudioController(
     private var currentSpeed: Float = 1.0f
     private var currentRepeatMode: RecitationRepeatMode = RecitationRepeatMode.NONE
     private var hifzConfig: HifzLoopConfig = HifzLoopConfig()
+    private var resolveNextSurah: ((Int) -> Surah?)? = null
+    private var resolvePreviousSurah: ((Int) -> Surah?)? = null
+    private var onPlaybackPositionChanged: ((Surah, Int) -> Unit)? = null
+
+    fun configureSurahNavigation(
+        onResolveNextSurah: (Int) -> Surah?,
+        onResolvePreviousSurah: (Int) -> Surah?,
+        onPositionChanged: (Surah, Int) -> Unit
+    ) {
+        resolveNextSurah = onResolveNextSurah
+        resolvePreviousSurah = onResolvePreviousSurah
+        onPlaybackPositionChanged = onPositionChanged
+    }
 
     fun setPlaybackSpeed(speed: Float) {
         val clamped = speed.coerceIn(0.5f, 2.0f)
@@ -162,6 +175,7 @@ class QuranAudioController(
                     progressFraction = 0f,
                     statusMessage = "يتلو الآن: ${surah.nameArabic} - آية $clampedAyah"
                 )
+                onPlaybackPositionChanged?.invoke(surah, clampedAyah)
                 startProgressTracking(requestGeneration)
             } catch (_: Exception) {
                 failPlayback(
@@ -209,26 +223,38 @@ class QuranAudioController(
 
     fun playNextAyah(surah: Surah, reciter: Reciter) {
         val current = _state.value
-        val nextAyah = if (current.surahId == surah.id &&
-            current.status != AudioPlaybackStatus.IDLE
-        ) {
-            if (current.ayahNumber < surah.ayahCount) current.ayahNumber + 1 else 1
+        if (current.surahId == surah.id && current.status != AudioPlaybackStatus.IDLE) {
+            if (current.ayahNumber < surah.ayahCount) {
+                playAyah(surah, current.ayahNumber + 1, reciter)
+            } else {
+                val nextSurah = resolveNextSurah?.invoke(surah.id)
+                if (nextSurah != null) {
+                    playAyah(nextSurah, 1, reciter)
+                } else {
+                    playAyah(surah, 1, reciter)
+                }
+            }
         } else {
-            1
+            playAyah(surah, 1, reciter)
         }
-        playAyah(surah, nextAyah, reciter)
     }
 
     fun playPreviousAyah(surah: Surah, reciter: Reciter) {
         val current = _state.value
-        val previousAyah = if (current.surahId == surah.id &&
-            current.status != AudioPlaybackStatus.IDLE
-        ) {
-            if (current.ayahNumber > 1) current.ayahNumber - 1 else surah.ayahCount
+        if (current.surahId == surah.id && current.status != AudioPlaybackStatus.IDLE) {
+            if (current.ayahNumber > 1) {
+                playAyah(surah, current.ayahNumber - 1, reciter)
+            } else {
+                val prevSurah = resolvePreviousSurah?.invoke(surah.id)
+                if (prevSurah != null) {
+                    playAyah(prevSurah, prevSurah.ayahCount, reciter)
+                } else {
+                    playAyah(surah, surah.ayahCount, reciter)
+                }
+            }
         } else {
-            1
+            playAyah(surah, 1, reciter)
         }
-        playAyah(surah, previousAyah, reciter)
     }
 
     fun seekToFraction(fraction: Float) {
@@ -407,7 +433,12 @@ class QuranAudioController(
                 if (currentAyah < surah.ayahCount) {
                     playAyah(surah, currentAyah + 1, reciter)
                 } else {
-                    stopInternal(resetIdle = true)
+                    val nextSurah = resolveNextSurah?.invoke(surah.id)
+                    if (nextSurah != null) {
+                        playAyah(nextSurah, 1, reciter)
+                    } else {
+                        stopInternal(resetIdle = true)
+                    }
                 }
             }
         }

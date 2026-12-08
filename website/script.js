@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  // رابط APK الفعلي: حدّث هذا المسار عند تغيير اسم/مكان الملف، أو دع update.json يزوّد الرابط الرسمي.
   const LATEST_APK_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk";
   const RELEASES_API = "https://noor-alabad.pages.dev/update.json";
 
@@ -64,7 +65,13 @@
   } catch (_) {}
 
   const updateThemeMeta = () => {
-    if (themeMeta) themeMeta.setAttribute("content", root.dataset.theme === "dark" ? "#101713" : "#f7f5ef");
+    const isNight = root.dataset.theme === "dark";
+    if (themeMeta) themeMeta.setAttribute("content", isNight ? "#0d1511" : "#f7f5ef");
+    if (themeButton) {
+      themeButton.setAttribute("aria-label", isNight ? "تفعيل النور الصباحي" : "تفعيل الليل القدسي");
+      themeButton.setAttribute("title", isNight ? "الليل القدسي مفعّل · اضغط للنور الصباحي" : "النور الصباحي مفعّل · اضغط لليل القدسي");
+      themeButton.setAttribute("aria-pressed", String(isNight));
+    }
   };
   updateThemeMeta();
 
@@ -180,6 +187,8 @@
       const version = `${release.versionName} (${release.versionCode})`;
       const versionNode = $("#seal-version");
       if (versionNode) versionNode.textContent = `الإصدار ${version}`;
+      const releaseVersionNode = $("#release-version");
+      if (releaseVersionNode) releaseVersionNode.textContent = version;
       const date = formatArabicDate(release.publishedAt);
       setReleaseInfo(
         `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · تنزيل مباشر وآمن من الموقع الرسمي.`,
@@ -188,7 +197,9 @@
     } catch (_) {
       // Do not replace the working latest/download endpoint when metadata fails.
       const versionNode = $("#seal-version");
-      if (versionNode) versionNode.textContent = "الإصدار الأحدث";
+      if (versionNode) versionNode.textContent = "الإصدار 1.1.9 (13)";
+      const releaseVersionNode = $("#release-version");
+      if (releaseVersionNode) releaseVersionNode.textContent = "1.1.9 · 13";
       setReleaseInfo("رابط التنزيل المباشر من الموقع الرسمي.", "رابط التنزيل المباشر");
     } finally {
       window.clearTimeout(timeoutId);

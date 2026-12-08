@@ -394,16 +394,13 @@
 
 
   // 7.1 Accessible tab semantics and keyboard navigation.
-  const wireTabSet = (tabSelector, panelSelector, idPrefix) => {
+  const wireTabSet = (tabSelector, panelSelector, idPrefix, dataKey) => {
     const tabs = $(tabSelector);
     const panels = $(panelSelector);
     if (!tabs.length || !panels.length) return;
 
     tabs.forEach((tab, index) => {
-      const panel = panels.find(item =>
-        item.dataset.phonePanel === tab.dataset.phoneTab ||
-        item.dataset.labPanel === tab.dataset.labTab
-      );
+      const panel = panels.find(item => item.dataset[`${dataKey}Panel`] === tab.dataset[`${dataKey}Tab`]);
       if (!panel) return;
 
       if (!tab.id) tab.id = `${idPrefix}-tab-${index + 1}`;
@@ -448,8 +445,8 @@
     tabs.forEach(tab => tab.addEventListener("click", sync));
   };
 
-  wireTabSet("[data-phone-tab]", "[data-phone-panel]", "phone");
-  wireTabSet("[data-lab-tab]", "[data-lab-panel]", "sanctuary");
+  wireTabSet("[data-phone-tab]", "[data-phone-panel]", "phone", "phone");
+  wireTabSet("[data-lab-tab]", "[data-lab-panel]", "sanctuary", "lab");
 
   // 7.2 Keep the navigation indicator aligned with the visible page section.
   const sectionLinks = $(".desktop-nav a[href^='#'], .mobile-nav a[href^='#']");

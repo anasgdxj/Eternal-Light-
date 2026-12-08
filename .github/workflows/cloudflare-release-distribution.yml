@@ -197,7 +197,7 @@ jobs:
           caption = (
               "🌙 نور الأبد | تحديث رسمي جديد\n"
               f"الإصدار: {version_name} ({version_code})\n\n"
-              "✨ " + manifest["releaseNotes"].replaceAll("\n", " · ") + "\n\n"
+              "✨ " + manifest["releaseNotes"].replace("\n", " · ") + "\n\n"
               "⬇️ تنزيل التطبيق: "
               f"{download_url}\n"
               "🌐 الموقع الرسمي: https://noor-alabad.pages.dev\n"

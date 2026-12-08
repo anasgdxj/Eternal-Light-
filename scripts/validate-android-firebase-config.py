@@ -33,7 +33,7 @@ def main() -> None:
         fail("project_info or client entries are incomplete.")
 
     gradle = GRADLE_PATH.read_text(encoding="utf-8")
-    package_match = re.search(r'applicationId\\s*=\\s*"([^"]+)"', gradle)
+    package_match = re.search(r'applicationId\s*=\s*"([^"]+)"', gradle)
     if not package_match:
         fail("applicationId could not be read from app/build.gradle.kts.")
     package_name = package_match.group(1)

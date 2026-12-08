@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Private administration and release binaries are not search landing pages.
+Disallow: /admin/
+Disallow: /downloads/
+
+Sitemap: https://noor-alabad.pages.dev/sitemap.xml

@@ -431,7 +431,7 @@ private class BackupJsonParser(private val src: String) {
                         'f' -> out.append('\u000C')
                         'n' -> out.append('\n')
                         'r' -> out.append('\r')
-                        't' -> out.append('\\t')
+                        't' -> out.append('\t')
                         'u' -> {
                             require(pos + 4 <= src.length) { "Invalid unicode escape" }
                             val codeUnit = src.substring(pos, pos + 4).toIntOrNull(16)

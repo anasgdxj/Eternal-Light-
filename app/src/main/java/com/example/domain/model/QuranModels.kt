@@ -27,6 +27,11 @@ data class Reciter(
     val everyAyahFolder: String
 ) {
     fun ayahAudioUrl(surahId: Int, ayahNumber: Int): String {
+        require(surahId in 1..114) { "Surah number must be between 1 and 114." }
+        require(ayahNumber in 1..286) { "Ayah number must be between 1 and 286." }
+        require(everyAyahFolder.matches(Regex("^[A-Za-z0-9_-]{1,80}$"))) {
+            "Invalid EveryAyah recitation folder."
+        }
         val s = surahId.toString().padStart(3, '0')
         val a = ayahNumber.toString().padStart(3, '0')
         return "https://everyayah.com/data/$everyAyahFolder/$s$a.mp3"

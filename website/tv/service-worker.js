@@ -46,7 +46,7 @@ self.addEventListener("fetch", event => {
       if (cached) return cached;
       return fetch(request).then(response => {
         const cacheControl = response.headers.get("Cache-Control") || "";
-        const mustNotCache = /(?:^|,)s*(?:no-store|private)/i.test(cacheControl);
+                const mustNotCache = /(?:^|,)\s*(?:no-store|private)\b/i.test(cacheControl);
         if (response.ok && !mustNotCache) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy));

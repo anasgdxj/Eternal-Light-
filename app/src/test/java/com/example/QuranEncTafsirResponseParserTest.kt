@@ -2,12 +2,14 @@ package com.example
 
 import com.example.data.local.QuranEncTafsirRepository
 import com.example.data.local.QuranEncTafsirResponseParser
+import com.example.data.local.isTrustedQuranEncEndpoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.net.URL
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -48,6 +50,52 @@ class QuranEncTafsirResponseParserTest {
         assertEquals(2, parsed[1].ayahNumber)
         assertEquals("الثناء على الله بصفاته التي كلها أوصاف كمال.", parsed[1].tafsirText)
         assertEquals(QuranEncTafsirRepository.SOURCE_VERSION, parsed[0].sourceVersion)
+    }
+
+    @Test
+    fun `tafsir requests accept only the exact HTTPS QuranEnc endpoint`() {
+        assertTrue(
+            isTrustedQuranEncEndpoint(
+                URL("https://quranenc.com/api/v1/translation/sura/arabic_moyassar/1"),
+                1
+            )
+        )
+        assertTrue(
+            !isTrustedQuranEncEndpoint(
+                URL("http://quranenc.com/api/v1/translation/sura/arabic_moyassar/1"),
+                1
+            )
+        )
+        assertTrue(
+            !isTrustedQuranEncEndpoint(
+                URL("https://quranenc.example/api/v1/translation/sura/arabic_moyassar/1"),
+                1
+            )
+        )
+        assertTrue(
+            !isTrustedQuranEncEndpoint(
+                URL("https://quranenc.com.evil.example/api/v1/translation/sura/arabic_moyassar/1"),
+                1
+            )
+        )
+        assertTrue(
+            !isTrustedQuranEncEndpoint(
+                URL("https://quranenc.com:8443/api/v1/translation/sura/arabic_moyassar/1"),
+                1
+            )
+        )
+        assertTrue(
+            !isTrustedQuranEncEndpoint(
+                URL("https://quranenc.com/api/v1/translation/sura/arabic_moyassar/2"),
+                1
+            )
+        )
+        assertTrue(
+            !isTrustedQuranEncEndpoint(
+                URL("https://user@quranenc.com/api/v1/translation/sura/arabic_moyassar/1"),
+                1
+            )
+        )
     }
 
     @Test(expected = IllegalArgumentException::class)

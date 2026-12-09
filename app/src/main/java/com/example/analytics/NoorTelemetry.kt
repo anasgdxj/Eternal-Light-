@@ -247,16 +247,17 @@ object NoorTelemetry {
 
     private fun flushPendingEvents(uid: String, generation: Long) {
         if (!consentGate.isCurrent(generation)) return
-        val drained = synchronized(queueLock) {
+        val latestPending = synchronized(queueLock) {
             if (!consentGate.isCurrent(generation) || pendingEvents.isEmpty()) {
-                emptyList()
+                null
             } else {
-                pendingEvents.toList().also { pendingEvents.clear() }
+                pendingEvents.removeLast().also { pendingEvents.clear() }
             }
         }
-        drained.forEach { (eventName, feature) ->
-            if (!consentGate.isCurrent(generation)) return@forEach
-            writeUsageEvent(uid = uid, eventName = eventName, feature = feature, generation = generation)
+        latestPending?.let { (eventName, feature) ->
+            if (consentGate.isCurrent(generation)) {
+                writeUsageEvent(uid = uid, eventName = eventName, feature = feature, generation = generation)
+            }
         }
     }
 

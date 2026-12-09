@@ -15,7 +15,19 @@ function hasConsent() {
 }
 
 async function enableAnalytics() {
-  if (!firebaseConfigured || !hasConsent() || analytics || initializing) return;
+  if (!firebaseConfigured || !hasConsent() || initializing) return;
+
+  // A visitor may change their choice from denied back to granted without
+  // reloading the page. Re-apply consent to the already initialized SDK.
+  if (analytics && analyticsSdk) {
+    try {
+      analyticsSdk.setConsent({ analytics_storage: "granted" });
+    } catch (error) {
+      console.warn("Noor website analytics consent update failed.", error);
+    }
+    return;
+  }
+
   initializing = true;
 
   try {

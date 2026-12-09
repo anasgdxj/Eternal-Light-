@@ -36,10 +36,11 @@
 
 ## آراء المستخدمين وعدّاد التنزيل
 
+- يوجد مجلد Cloudflare Pages Functions في جذر المستودع (`/functions`) بجانب مجلد الأصول الثابتة `website/`، وفق متطلبات Pages.
 - يحتسب Cloudflare Pages Function طلبات GET الناجحة لملف `/downloads/app-release.apk` فقط، ويخزن العدد في قاعدة D1 مستقلة باسم `noor-alabad-public-site`.
 - لا يُسمّى هذا الرقم عدد التثبيتات؛ إنه عدد طلبات تنزيل APK الناجحة التي مرّت عبر الموقع.
 - تعرض `/api/site-stats` عدد التنزيلات ومتوسط التقييم وعدد التقييمات المنشورة وآخر ثلاثة تعليقات معتمدة.
 - يستقبل `/api/reviews` التقييمات الجديدة بحالة `pending`. لا تظهر للعامة قبل اعتمادها من لوحة الإدارة الخاصة.
 - واجهات مراجعة التعليقات موجودة في `dashboard/` فقط، وتتحقق من Firebase Authentication ومن مستند المدير المفعّل في Firestore.
-- ربط قاعدة البيانات: Pages binding باسم `SITE_DB` لكل من Production وPreview. ملفات إنشاء المخطط في `migrations/0001_public_site.sql`.
+- ربط قاعدة البيانات: Pages binding باسم `SITE_DB` لكل من Production وPreview. ملفات إنشاء المخطط في `migrations/noor-alabad-public-site/0001_public_site.sql`.
 - API إعداد Firebase المستخدم للتحقق الإداري هو إعداد الويب العام نفسه؛ لا تُدرج أي مفاتيح خدمة أو أسرار إدارية في ملفات الموقع.

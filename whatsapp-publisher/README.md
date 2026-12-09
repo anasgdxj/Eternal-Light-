@@ -2,34 +2,36 @@
 
 Standalone, owner-only Cloudflare Worker and D1 service for preparing daily Arabic content for the official WhatsApp Channel.
 
-## Important publishing boundary
+## Publishing boundary
 
-WhatsApp Channels do not currently expose a documented official publish endpoint in the WhatsApp Business Cloud API. This service therefore prepares and queues posts automatically, notifies the owner through Telegram, and provides a one-tap copy plus a channel link. The owner confirms a post only after manually publishing it in WhatsApp. It does not automate WhatsApp Web or store WhatsApp session credentials.
+The official WhatsApp Business Cloud API does not currently provide a documented endpoint for publishing channel updates. This service automatically prepares and queues posts, sends a Telegram notification when configured, and provides a one-tap copy plus a channel link. The owner confirms a post only after manually publishing it in WhatsApp. It never automates WhatsApp Web or stores WhatsApp session credentials.
 
 ## Schedule
 
-Three daily slots in `Europe/Istanbul`: 08:00, 14:00 and 20:00. Cloudflare Cron uses UTC, so the configured trigger is `0 5,11,17 * * *`.
+Three daily slots in `Europe/Istanbul`: 08:00, 14:00 and 20:00. Cloudflare Cron uses UTC, so the trigger is `0 5,11,17 * * *`.
 
 ## Architecture
 
-- Cloudflare Worker: private publisher UI and authenticated API.
-- Cloudflare D1: content pool, scheduled posts, login rate limits, and delivery log.
-- Worker secrets: `ADMIN_PASSWORD`, `SESSION_SECRET`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
-- Telegram Bot: sends the prepared post to the configured admin or channel destination.
+- Cloudflare Worker: owner-only publishing dashboard and authenticated API.
+- Cloudflare D1: content library, scheduled posts, authentication rate limits, sessions, and delivery log.
+- Worker secret: `ADMIN_PASSWORD` (at least 20 characters).
+- Optional Worker secrets: `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+- Telegram Bot: sends each prepared post to the configured admin or channel destination.
 
-## Secrets
+## Configure secrets
 
-Set Worker secrets from Cloudflare Dashboard → Workers & Pages → `noor-alabad-publisher` → Settings → Variables and Secrets. Never commit secrets to Git.
+In Cloudflare Dashboard → Workers & Pages → `noor-alabad-publisher` → Settings → Variables and Secrets, add:
 
-- `ADMIN_PASSWORD`: at least 20 characters.
-- `SESSION_SECRET`: long random secret.
-- `TELEGRAM_BOT_TOKEN`: token from BotFather.
-- `TELEGRAM_CHAT_ID`: administrator chat ID or channel username (for example, `@Lightforever0`) where the bot has permission to post.
+- `ADMIN_PASSWORD`: use a unique random value of 20+ characters. Store it in a password manager.
+- `TELEGRAM_BOT_TOKEN`: the bot token provided by BotFather.
+- `TELEGRAM_CHAT_ID`: administrator chat ID or channel username such as `@Lightforever0`, where the bot has the required permission.
 
-## Local checks
+Do not send these values in chat or commit them to Git.
 
-Run `npm test`. The tests cover Istanbul time-zone mapping, slot recognition, content rotation, source attribution, and HTML escaping.
+## Local verification
+
+Run `npm test`. Tests cover Istanbul time-zone mapping, schedule recognition, content rotation, source attribution, and HTML escaping.
 
 ## Database
 
-Apply `migrations/0001_init.sql` to the D1 database `noor-alabad-publisher`. The migration seeds nine initial posts. Every Qur'anic verse and hadith has an explicit reference; general supplication is labeled as not being a prophetic hadith.
+Apply `migrations/0001_init.sql` to the D1 database `noor-alabad-publisher`. The migration seeds nine initial posts. Qur'anic verses and the hadith have source references; the general supplication is explicitly identified as not being a prophetic hadith.

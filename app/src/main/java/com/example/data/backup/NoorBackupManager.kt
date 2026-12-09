@@ -38,12 +38,37 @@ data class BackupRestoreSummary(
 
 object NoorBackupManager {
     const val CURRENT_SCHEMA_VERSION = 1
+    private const val MAX_BACKUP_CHARS = 12 * 1024 * 1024
+    private const val MAX_JOURNAL_ENTRIES = 5_000
+    private const val MAX_JOURNAL_BODY_CHARS = 20_000
+    private const val MAX_JSON_DEPTH = 64
+    private const val MAX_OBJECT_FIELDS = 128
+    private const val MAX_ARRAY_ITEMS = 7_000
+    private const val MAX_JSON_STRING_CHARS = 200_000
+
+    private val allowedRootFields = setOf(
+        "app", "schemaVersion", "exportedAtMillis", "lastReadSurahId",
+        "lastReadAyahNumber", "quranFontSizeSp", "quranContinuousMushafMode",
+        "quranSepiaMode", "selectedDhikrId", "dhikrLifetimeCount",
+        "khatmahTargetDays", "bookmarkedAyahKeys", "favoriteSurahIds",
+        "favoriteAsmaIds", "completedKhatmahJuz", "journalEntries"
+    )
 
     fun encodeToJson(
         prefs: UserPreferencesState,
         journalEntries: List<JournalEntryEntity>,
         exportedAtMillis: Long = System.currentTimeMillis()
     ): String {
+        require(journalEntries.size <= MAX_JOURNAL_ENTRIES) {
+            "تحتوي النسخة الاحتياطية على عدد كبير من الخواطر."
+        }
+        require(journalEntries.all {
+            it.title.length <= 256 &&
+                it.body.length <= MAX_JOURNAL_BODY_CHARS &&
+                it.hijriDate.length <= 80
+        }) {
+            "تحتوي النسخة الاحتياطية على نص أطول من الحد المسموح."
+        }
         return buildString {
             appendLine("{")
             appendField("app", jsonString("NoorAlAbad"), trailingComma = true)
@@ -98,26 +123,53 @@ object NoorBackupManager {
                 appendLine("  ]")
             }
             append("}")
+        }.also { encoded ->
+            require(encoded.length <= MAX_BACKUP_CHARS) {
+                "حجم النسخة الاحتياطية أكبر من الحد المسموح."
+            }
         }
     }
 
     fun decodeFromJson(rawJson: String): Result<NoorBackupPayload> = runCatching {
+        require(rawJson.length <= MAX_BACKUP_CHARS) {
+            "حجم ملف النسخة الاحتياطية أكبر من الحد المسموح."
+        }
         val root = BackupJsonParser(rawJson).parseObject()
+        require(root.keys.all { it in allowedRootFields }) {
+            "تحتوي النسخة الاحتياطية على حقول غير معروفة."
+        }
         val appId = (root["app"] as? BackupJsonValue.Str)?.value
         require(appId == "NoorAlAbad") {
             "الملف المختار ليس نسخة احتياطية صالحة من نُور الأَبَد."
         }
 
-        val schemaVersion = root.intValue("schemaVersion", 1).coerceAtLeast(1)
+        val schemaVersion = root.intValue("schemaVersion", CURRENT_SCHEMA_VERSION)
+        require(schemaVersion == CURRENT_SCHEMA_VERSION) {
+            "إصدار النسخة الاحتياطية غير مدعوم."
+        }
 
+        val now = System.currentTimeMillis()
+        val latestAllowedTimestamp = now + 86_400_000L
+        val exportedAtMillis = root.longValue("exportedAtMillis", now)
+        require(exportedAtMillis in 0L..latestAllowedTimestamp) {
+            "تاريخ إنشاء النسخة الاحتياطية غير صالح."
+        }
+
+        val bookmarkedArray = root["bookmarkedAyahKeys"] as? BackupJsonValue.Arr
+        require((bookmarkedArray?.items?.size ?: 0) <= 6_236) {
+            "تحتوي النسخة الاحتياطية على عدد غير صالح من العلامات."
+        }
         val bookmarkedAyahKeys = buildSet {
-            val arr = (root["bookmarkedAyahKeys"] as? BackupJsonValue.Arr)?.items.orEmpty()
+            val arr = bookmarkedArray?.items.orEmpty()
             arr.forEach { item ->
                 val raw = (item as? BackupJsonValue.Str)?.value?.trim().orEmpty()
                 val parts = raw.split(":")
                 val surahId = parts.getOrNull(0)?.toIntOrNull()
                 val ayahNum = parts.getOrNull(1)?.toIntOrNull()
-                if (surahId != null && surahId in 1..114 && ayahNum != null && ayahNum >= 1) {
+                if (parts.size == 2 &&
+                    surahId != null && surahId in 1..114 &&
+                    ayahNum != null && ayahNum in 1..286
+                ) {
                     add("$surahId:$ayahNum")
                 }
             }
@@ -127,18 +179,32 @@ object NoorBackupManager {
         val favoriteAsmaIds = parseIntSet(root["favoriteAsmaIds"] as? BackupJsonValue.Arr, 1..99)
         val completedJuz = parseIntSet(root["completedKhatmahJuz"] as? BackupJsonValue.Arr, 1..30)
 
+        val journalArray = root["journalEntries"] as? BackupJsonValue.Arr
+        require((journalArray?.items?.size ?: 0) <= MAX_JOURNAL_ENTRIES) {
+            "تحتوي النسخة الاحتياطية على عدد كبير من الخواطر."
+        }
         val entries = buildList {
-            val arr = (root["journalEntries"] as? BackupJsonValue.Arr)?.items.orEmpty()
+            val arr = journalArray?.items.orEmpty()
             arr.forEach { item ->
                 val obj = (item as? BackupJsonValue.Obj)?.fields ?: return@forEach
                 val body = obj.stringValue("body").trim()
                 if (body.isEmpty()) return@forEach
+                require(body.length <= MAX_JOURNAL_BODY_CHARS) {
+                    "إحدى الخواطر في النسخة الاحتياطية أطول من الحد المسموح."
+                }
                 val title = obj.stringValue("title").trim().ifEmpty { "خاطرة مستعادة" }
+                require(title.length <= 256) {
+                    "عنوان إحدى الخواطر أطول من الحد المسموح."
+                }
                 val rawMood = obj.stringValue("moodKey")
                 val safeMood = ReflectionMood.entries.firstOrNull { it.name == rawMood }?.name
                     ?: ReflectionMood.CONTEMPLATION.name
                 val hijri = obj.stringValue("hijriDate").trim()
-                val createdAt = obj.longValue("createdAtMillis", System.currentTimeMillis())
+                require(hijri.length <= 80) {
+                    "تاريخ إحدى الخواطر أطول من الحد المسموح."
+                }
+                val createdAt = obj.longValue("createdAtMillis", now)
+                    .coerceIn(0L, latestAllowedTimestamp)
                 add(
                     BackupJournalRecord(
                         title = title,
@@ -153,17 +219,18 @@ object NoorBackupManager {
 
         NoorBackupPayload(
             schemaVersion = schemaVersion,
-            exportedAtMillis = root.longValue("exportedAtMillis", System.currentTimeMillis()),
+            exportedAtMillis = exportedAtMillis,
             lastReadSurahId = root.intValue("lastReadSurahId", 1).coerceIn(1, 114),
-            lastReadAyahNumber = root.intValue("lastReadAyahNumber", 1).coerceAtLeast(1),
+            lastReadAyahNumber = root.intValue("lastReadAyahNumber", 1).coerceIn(1, 286),
             quranFontSizeSp = root.doubleValue("quranFontSizeSp", 24.0).toFloat().coerceIn(18f, 36f),
             quranContinuousMushafMode = root.boolValue("quranContinuousMushafMode", true),
             quranSepiaMode = root.boolValue("quranSepiaMode", false),
             bookmarkedAyahKeys = bookmarkedAyahKeys,
             favoriteSurahIds = favoriteSurahIds,
             favoriteAsmaIds = favoriteAsmaIds,
-            selectedDhikrId = root.stringValue("selectedDhikrId").ifBlank { "subhanallah" },
-            dhikrLifetimeCount = root.intValue("dhikrLifetimeCount", 0).coerceAtLeast(0),
+            selectedDhikrId = root.stringValue("selectedDhikrId")
+                .takeIf { it.matches(Regex("^[A-Za-z0-9_-]{1,80}$")) } ?: "subhanallah",
+            dhikrLifetimeCount = root.intValue("dhikrLifetimeCount", 0).coerceIn(0, 1_000_000_000),
             khatmahTargetDays = root.intValue("khatmahTargetDays", 30).coerceIn(7, 90),
             completedKhatmahJuz = completedJuz,
             journalEntries = entries
@@ -174,8 +241,14 @@ object NoorBackupManager {
         if (array == null) return emptySet()
         return buildSet {
             array.items.forEach { element ->
-                val number = (element as? BackupJsonValue.Num)?.value?.toInt()
-                if (number != null && number in validRange) add(number)
+                val raw = (element as? BackupJsonValue.Num)?.value ?: return@forEach
+                if (raw.isFinite() &&
+                    raw % 1.0 == 0.0 &&
+                    raw >= validRange.first.toDouble() &&
+                    raw <= validRange.last.toDouble()
+                ) {
+                    add(raw.toInt())
+                }
             }
         }
     }
@@ -228,14 +301,25 @@ private sealed interface BackupJsonValue {
 private fun Map<String, BackupJsonValue>.stringValue(key: String): String =
     (this[key] as? BackupJsonValue.Str)?.value ?: ""
 
-private fun Map<String, BackupJsonValue>.intValue(key: String, default: Int): Int =
-    (this[key] as? BackupJsonValue.Num)?.value?.toInt() ?: default
+private fun Map<String, BackupJsonValue>.intValue(key: String, default: Int): Int {
+    val value = (this[key] as? BackupJsonValue.Num)?.value ?: return default
+    return if (value.isFinite() &&
+        value % 1.0 == 0.0 &&
+        value in Int.MIN_VALUE.toDouble()..Int.MAX_VALUE.toDouble()
+    ) value.toInt() else default
+}
 
-private fun Map<String, BackupJsonValue>.longValue(key: String, default: Long): Long =
-    (this[key] as? BackupJsonValue.Num)?.value?.toLong() ?: default
+private fun Map<String, BackupJsonValue>.longValue(key: String, default: Long): Long {
+    val value = (this[key] as? BackupJsonValue.Num)?.value ?: return default
+    return if (value.isFinite() &&
+        value % 1.0 == 0.0 &&
+        value >= Long.MIN_VALUE.toDouble() &&
+        value <= Long.MAX_VALUE.toDouble()
+    ) value.toLong() else default
+}
 
 private fun Map<String, BackupJsonValue>.doubleValue(key: String, default: Double): Double =
-    (this[key] as? BackupJsonValue.Num)?.value ?: default
+    (this[key] as? BackupJsonValue.Num)?.value?.takeIf { it.isFinite() } ?: default
 
 private fun Map<String, BackupJsonValue>.boolValue(key: String, default: Boolean): Boolean =
     (this[key] as? BackupJsonValue.Bool)?.value ?: default
@@ -243,20 +327,27 @@ private fun Map<String, BackupJsonValue>.boolValue(key: String, default: Boolean
 private class BackupJsonParser(private val src: String) {
     private var pos = 0
 
+    init {
+        require(src.length <= 12 * 1024 * 1024) {
+            "Backup JSON exceeds the maximum allowed size."
+        }
+    }
+
     fun parseObject(): Map<String, BackupJsonValue> {
         skipWhitespace()
-        val obj = readObject()
+        val obj = readObject(0)
         skipWhitespace()
         require(pos == src.length) { "Unexpected trailing content in backup JSON" }
         return obj.fields
     }
 
-    private fun readValue(): BackupJsonValue {
+    private fun readValue(depth: Int): BackupJsonValue {
+        require(depth <= 64) { "Backup JSON nesting is too deep." }
         skipWhitespace()
         if (pos >= src.length) throw IllegalArgumentException("Unexpected end of JSON")
         return when (val ch = src[pos]) {
-            '{' -> readObject()
-            '[' -> readArray()
+            '{' -> readObject(depth)
+            '[' -> readArray(depth)
             '"' -> BackupJsonValue.Str(readString())
             't', 'f' -> readBoolean()
             'n' -> {
@@ -269,7 +360,8 @@ private class BackupJsonParser(private val src: String) {
         }
     }
 
-    private fun readObject(): BackupJsonValue.Obj {
+    private fun readObject(depth: Int): BackupJsonValue.Obj {
+        require(depth <= 64) { "Backup JSON nesting is too deep." }
         requireChar('{')
         val fields = LinkedHashMap<String, BackupJsonValue>()
         skipWhitespace()
@@ -280,9 +372,11 @@ private class BackupJsonParser(private val src: String) {
         while (true) {
             skipWhitespace()
             val key = readString()
+            require(fields.size < 128) { "Too many fields in backup JSON object." }
+            require(!fields.containsKey(key)) { "Duplicate key in backup JSON object." }
             skipWhitespace()
             requireChar(':')
-            val value = readValue()
+            val value = readValue(depth + 1)
             fields[key] = value
             skipWhitespace()
             if (pos >= src.length) throw IllegalArgumentException("Unterminated object")
@@ -297,7 +391,8 @@ private class BackupJsonParser(private val src: String) {
         }
     }
 
-    private fun readArray(): BackupJsonValue.Arr {
+    private fun readArray(depth: Int): BackupJsonValue.Arr {
+        require(depth <= 64) { "Backup JSON nesting is too deep." }
         requireChar('[')
         val items = ArrayList<BackupJsonValue>()
         skipWhitespace()
@@ -306,7 +401,8 @@ private class BackupJsonParser(private val src: String) {
             return BackupJsonValue.Arr(items)
         }
         while (true) {
-            items.add(readValue())
+            require(items.size < 7_000) { "Too many values in backup JSON array." }
+            items.add(readValue(depth + 1))
             skipWhitespace()
             if (pos >= src.length) throw IllegalArgumentException("Unterminated array")
             when (src[pos]) {
@@ -331,21 +427,27 @@ private class BackupJsonParser(private val src: String) {
                     if (pos >= src.length) throw IllegalArgumentException("Unterminated string escape")
                     when (val esc = src[pos++]) {
                         '"', '\\', '/' -> out.append(esc)
-                        'b' -> out.append('\b')
-                        'f' -> out.append('\u000C')
-                        'n' -> out.append('\n')
-                        'r' -> out.append('\r')
-                        't' -> out.append('\t')
+                        'b' -> out.append('\\b')
+                        'f' -> out.append('\\u000C')
+                        'n' -> out.append('\\n')
+                        'r' -> out.append('\\r')
+                        't' -> out.append('\\t')
                         'u' -> {
                             require(pos + 4 <= src.length) { "Invalid unicode escape" }
-                            out.append(src.substring(pos, pos + 4).toInt(16).toChar())
+                            val codeUnit = src.substring(pos, pos + 4).toIntOrNull(16)
+                                ?: throw IllegalArgumentException("Invalid unicode escape")
+                            out.append(codeUnit.toChar())
                             pos += 4
                         }
-                        else -> throw IllegalArgumentException("Invalid escape '\\$esc'")
+                        else -> throw IllegalArgumentException("Invalid escape sequence.")
                     }
                 }
-                else -> out.append(ch)
+                else -> {
+                    require(ch.code >= 0x20) { "Unescaped control character in JSON string." }
+                    out.append(ch)
+                }
             }
+            require(out.length <= 200_000) { "A backup JSON string is too long." }
         }
         throw IllegalArgumentException("Unterminated string literal")
     }
@@ -366,19 +468,14 @@ private class BackupJsonParser(private val src: String) {
 
     private fun readNumber(): BackupJsonValue.Num {
         val start = pos
-        if (src[pos] == '-') pos++
-        while (pos < src.length && src[pos] in '0'..'9') pos++
-        if (pos < src.length && src[pos] == '.') {
-            pos++
-            while (pos < src.length && src[pos] in '0'..'9') pos++
-        }
-        if (pos < src.length && (src[pos] == 'e' || src[pos] == 'E')) {
-            pos++
-            if (pos < src.length && (src[pos] == '+' || src[pos] == '-')) pos++
-            while (pos < src.length && src[pos] in '0'..'9') pos++
-        }
+        while (pos < src.length && src[pos] in "-+0123456789.eE") pos++
         val raw = src.substring(start, pos)
-        val parsed = raw.toDoubleOrNull() ?: throw IllegalArgumentException("Invalid number '$raw'")
+        require(raw.matches(Regex("^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"))) {
+            "Invalid JSON number at index $start."
+        }
+        val parsed = raw.toDoubleOrNull()
+            ?: throw IllegalArgumentException("Invalid JSON number at index $start.")
+        require(parsed.isFinite()) { "Non-finite JSON number is not allowed." }
         return BackupJsonValue.Num(parsed)
     }
 

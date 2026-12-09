@@ -7,7 +7,7 @@
 /website/tv/data/quran-uthmani.txt @anasgdxj
 /website/tv/data/quran-metadata.xml @anasgdxj
 /firebase/firestore.rules @anasgdxj
-/firebase/firebase.json @anasgdxj
+/firebase.json @anasgdxj
 /website/admin/ @anasgdxj
 /.github/workflows/ @anasgdxj
 /.github/CODEOWNERS @anasgdxj

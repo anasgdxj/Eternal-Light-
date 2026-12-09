@@ -12,24 +12,19 @@ const base64 = bytes => {
 };
 const unbase64 = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=')), c=>c.charCodeAt(0));
 async function sha(value) { return new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(value))); }
-async function hmac(value, secret) {
-  const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-  return new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode(value)));
-}
-function equal(a,b) { if(a.length!==b.length)return false; let diff=0; for(let i=0;i<a.length;i++)diff|=a[i]^b[i]; return diff===0; }
-async function issueToken(env) {
-  const payload=base64(encoder.encode(JSON.stringify({sub:'owner',exp:Math.floor(Date.now()/1000)+SESSION_SECONDS,nonce:crypto.randomUUID()})));
-  return payload+'.'+base64(await hmac(payload,env.SESSION_SECRET));
-}
-async function isAuthorized(request,env) {
-  if(!env.SESSION_SECRET)return false;
-  const parts=(request.headers.get('authorization')||'').replace(/^Bearer\s+/i,'').split('.');
-  if(parts.length!==2)return false;
-  try {
-    if(!equal(await hmac(parts[0],env.SESSION_SECRET),unbase64(parts[1])))return false;
-    const claims=JSON.parse(new TextDecoder().decode(unbase64(parts[0])));
-    return claims.sub==='owner'&&claims.exp>Math.floor(Date.now()/1000);
-  } catch { return false; }
+function isAuthorized(request,env) {
+  return (async () => {
+    const token=(request.headers.get('authorization')||'').replace(/^Bearer\\s+/i,'').trim();
+    if(!token||token.length<30)return false;
+    const tokenHash=base64(await sha(token));
+    const session=await env.DB.prepare('SELECT expires_at FROM admin_sessions WHERE token_hash=?').bind(tokenHash).first();
+    if(!session)return false;
+    if(Number(session.expires_at)<=Date.now()) {
+      await env.DB.prepare('DELETE FROM admin_sessions WHERE token_hash=?').bind(tokenHash).run();
+      return false;
+    }
+    return true;
+  })();
 }
 function localDate(timestamp) {
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(timestamp)).map(x=>[x.type,x.value]));
@@ -85,18 +80,25 @@ async function route(request,env,url) {
   const path=url.pathname;
   if(path==='/api/health'&&request.method==='GET')return json({ok:true,service:'Noor Al-Abad Publisher',database:Boolean(env.DB),telegramConfigured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_CHAT_ID),timeZone:TZ});
   if(path==='/api/auth/login'&&request.method==='POST') {
-    if(!env.ADMIN_PASSWORD||!env.SESSION_SECRET||env.ADMIN_PASSWORD.length<20)return json({error:'إعدادات دخول المدير غير مكتملة.'},503);
+    const credential=await env.DB.prepare("SELECT password_salt,password_hash,iterations FROM admin_credentials WHERE username='owner'").first();
+    if(!credential)return json({error:'لم تُهيأ كلمة مرور المدير بعد.'},503);
     const body=await request.json().catch(()=>({}));
     const ip=request.headers.get('CF-Connecting-IP')||'unknown';
-    const ipHash=base64(await sha(ip+':'+env.SESSION_SECRET));
+    const ipHash=base64(await sha(ip+':noor-alabad-publisher'));
     const now=Date.now();
     const prior=await env.DB.prepare('SELECT attempts,window_started FROM auth_rate_limits WHERE ip_hash=?').bind(ipHash).first();
     if(prior&&now-Number(prior.window_started)<900000&&Number(prior.attempts)>=5)return json({error:'محاولات دخول كثيرة. أعد المحاولة بعد 15 دقيقة.'},429);
     if(prior&&now-Number(prior.window_started)<900000)await env.DB.prepare('UPDATE auth_rate_limits SET attempts=attempts+1 WHERE ip_hash=?').bind(ipHash).run();
     else await env.DB.prepare('INSERT OR REPLACE INTO auth_rate_limits(ip_hash,attempts,window_started) VALUES(?,1,?)').bind(ipHash,now).run();
-    if(!equal(await sha(String(body.password||'')),await sha(env.ADMIN_PASSWORD)))return json({error:'كلمة المرور غير صحيحة.'},401);
+    const passwordKey=await crypto.subtle.importKey('raw',encoder.encode(String(body.password||'')),'PBKDF2',false,['deriveBits']);
+    const passwordHash=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unbase64(credential.password_salt),iterations:Number(credential.iterations),hash:'SHA-256'},passwordKey,256));
+    if(!equal(passwordHash,unbase64(credential.password_hash)))return json({error:'كلمة المرور غير صحيحة.'},401);
     await env.DB.prepare('DELETE FROM auth_rate_limits WHERE ip_hash=?').bind(ipHash).run();
-    return json({token:await issueToken(env),expiresIn:SESSION_SECONDS});
+    const token=base64(crypto.getRandomValues(new Uint8Array(32)));
+    const expiresAt=Date.now()+SESSION_SECONDS*1000;
+    await env.DB.prepare('INSERT INTO admin_sessions(token_hash,expires_at,created_at) VALUES(?,?,?)').bind(base64(await sha(token)),expiresAt,new Date().toISOString()).run();
+    await env.DB.prepare('DELETE FROM admin_sessions WHERE expires_at<=?').bind(Date.now()).run();
+    return json({token,expiresIn:SESSION_SECONDS});
   }
   if(path.startsWith('/api/admin/')&&!await isAuthorized(request,env))return json({error:'الجلسة غير صالحة. سجّل الدخول مجددًا.'},401);
   if(path==='/api/admin/overview'&&request.method==='GET') {

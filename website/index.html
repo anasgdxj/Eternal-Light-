@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="light" data-type="software" data-radius="soft">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3efe4">
   <meta name="color-scheme" content="light dark">
   <title>نُور الأَبَد — المصحف والأذكار ومواقيت الصلاة</title>
-  <meta name="description" content="نُور الأَبَد: المصحف العثماني والتلاوة الصوتية والأذكار ومواقيت الصلاة، في تجربة عربية هادئة دون إعلانات.">
+  <meta name="description" content="نُور الأَبَد تطبيق القرآن الكريم بالمصحف العثماني والتلاوة الصوتية وأذكار الصباح والمساء ومواقيت الصلاة والقبلة، مجاناً ودون إعلانات.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
   <meta name="keywords" content="نُور الأَبَد, نور الأبد, المصحف العثماني, القرآن الكريم, أذكار الصباح والمساء, مواقيت الصلاة, القبلة, Android, Android TV">
   <meta name="robots" content="index, follow">
   <meta name="author" content="anasgdxj">
@@ -52,6 +54,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./design-refinement.css">
   <script defer src="./script.js"></script>
   <script type="module" src="./site-analytics.js"></script>
   <script type="module" src="./site-reviews.js"></script>
@@ -61,6 +64,7 @@
   <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
 
   <header class="site-header" id="top">
+    <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
     <div class="header-inner">
       <a class="brand" href="#top" aria-label="نُور الأَبَد — الرئيسية">
         <span class="brand-mark"><img src="./assets/mark.svg" alt=""></span>
@@ -103,14 +107,10 @@
     </nav>
   </header>
 
-  <main>
+  <main id="main-content">
     <section class="hero section-shell" id="home">
-      <div class="hero-copy" data-reveal>
-        <span class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          <span>مجاني · دون إعلانات · Android و TV</span>
-        </span>
-        <h1>سكينةٌ لقلبك،<br><em>في كل وقتٍ من يومك.</em></h1>
+      <div class="hero-copy" data-reveal data-enter>
+        <h1>تطبيق القرآن الكريم<br><em>والأذكار ومواقيت الصلاة.</em></h1>
         <p class="hero-description">
           صُمّم «نُور الأَبَد» ليكون رفيقك الهادئ: مصحفٌ واضح التشكيل، تلاوةٌ متصلة، أذكارُ صباحٍ ومساء، ومواقيتُ صلاةٍ في مكانٍ واحد دون تشتيت.
         </p>
@@ -143,7 +143,7 @@
         </div>
       </div>
 
-      <div class="hero-visual" data-reveal aria-label="معاينة تفاعلية لواجهات تطبيق نُور الأَبَد">
+      <div class="hero-visual" data-reveal data-enter aria-label="معاينة تفاعلية لواجهات تطبيق نُور الأَبَد">
         <div class="visual-halo visual-halo-one" aria-hidden="true"></div>
         <div class="visual-halo visual-halo-two" aria-hidden="true"></div>
 

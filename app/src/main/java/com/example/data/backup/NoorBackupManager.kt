@@ -427,10 +427,10 @@ private class BackupJsonParser(private val src: String) {
                     if (pos >= src.length) throw IllegalArgumentException("Unterminated string escape")
                     when (val esc = src[pos++]) {
                         '"', '\\', '/' -> out.append(esc)
-                        'b' -> out.append('\\b')
-                        'f' -> out.append('\\u000C')
-                        'n' -> out.append('\\n')
-                        'r' -> out.append('\\r')
+                        'b' -> out.append('\b')
+                        'f' -> out.append('\u000C')
+                        'n' -> out.append('\n')
+                        'r' -> out.append('\r')
                         't' -> out.append('\\t')
                         'u' -> {
                             require(pos + 4 <= src.length) { "Invalid unicode escape" }

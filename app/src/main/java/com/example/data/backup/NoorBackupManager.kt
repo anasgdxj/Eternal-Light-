@@ -41,10 +41,6 @@ object NoorBackupManager {
     private const val MAX_BACKUP_CHARS = 12 * 1024 * 1024
     private const val MAX_JOURNAL_ENTRIES = 5_000
     private const val MAX_JOURNAL_BODY_CHARS = 20_000
-    private const val MAX_JSON_DEPTH = 64
-    private const val MAX_OBJECT_FIELDS = 128
-    private const val MAX_ARRAY_ITEMS = 7_000
-    private const val MAX_JSON_STRING_CHARS = 200_000
 
     private val allowedRootFields = setOf(
         "app", "schemaVersion", "exportedAtMillis", "lastReadSurahId",

@@ -15,12 +15,14 @@
 
   try {
     const savedTheme = localStorage.getItem("noor-site-theme");
-    if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
+    if (savedTheme === "light" || savedTheme === "dark") {
+      root.dataset.theme = savedTheme;
+    }
   } catch (_) {}
 
   const syncTheme = () => {
     const dark = root.dataset.theme === "dark";
-    if (themeMeta) themeMeta.setAttribute("content", dark ? "#101a15" : "#f4f3ed");
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#071914" : "#f3efe4");
     if (themeButton) {
       themeButton.setAttribute("aria-pressed", String(dark));
       themeButton.setAttribute("aria-label", dark ? "تفعيل الوضع الصباحي" : "تفعيل الوضع الليلي");
@@ -32,7 +34,9 @@
     themeButton.addEventListener("click", () => {
       root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
       syncTheme();
-      try { localStorage.setItem("noor-site-theme", root.dataset.theme); } catch (_) {}
+      try {
+        localStorage.setItem("noor-site-theme", root.dataset.theme);
+      } catch (_) {}
     });
   }
   syncTheme();
@@ -43,7 +47,9 @@
 
   const updateScroll = () => {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (progress) progress.style.width = (maxScroll > 0 ? Math.min(100, window.scrollY / maxScroll * 100) : 0) + "%";
+    if (progress) {
+      progress.style.width = (maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0) + "%";
+    }
     if (header) header.classList.toggle("is-scrolled", window.scrollY > 12);
     scrollQueued = false;
   };
@@ -76,7 +82,9 @@
       if (event.key === "Escape") closeMenu();
     });
     document.addEventListener("pointerdown", event => {
-      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
+      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuButton.contains(event.target)) {
+        closeMenu();
+      }
     });
   }
 
@@ -90,7 +98,7 @@
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -28px 0px" });
+    }, { threshold: 0.1, rootMargin: "0px 0px -24px 0px" });
     revealItems.forEach(item => observer.observe(item));
   } else {
     revealItems.forEach(item => item.classList.add("is-visible"));
@@ -180,7 +188,6 @@
       }
 
       setDownloadUrl(download.href);
-      const version = release.versionName + " (" + release.versionCode + ")";
       const heroVersion = $("#hero-version");
       if (heroVersion) heroVersion.textContent = "الإصدار " + release.versionName;
 

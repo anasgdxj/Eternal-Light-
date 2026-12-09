@@ -820,6 +820,7 @@
         <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>
         <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>
         <a href="./admin/" class="admin-quiet-link">لوحة التحكم</a>
+        <button type="button" id="analytics-preferences" class="privacy-preferences-link">إعدادات الخصوصية</button>
       </div>
     </div>
 
@@ -828,6 +829,18 @@
       <a class="back-to-top" href="#top" aria-label="العودة إلى الأعلى">↑</a>
     </div>
   </footer>
+
+  <aside id="privacy-consent" class="privacy-consent" role="dialog" aria-labelledby="privacy-consent-title" aria-describedby="privacy-consent-description" tabindex="-1" hidden>
+    <div class="privacy-consent-copy">
+      <strong id="privacy-consent-title">خصوصيتك أولاً</strong>
+      <p id="privacy-consent-description">لا تُفعّل إحصائيات الموقع إلا بموافقتك. عند السماح، نسجل مشاهدة الصفحة ونقرات تنزيل APK فقط. يمكنك الرفض أو تغيير اختيارك لاحقاً من إعدادات الخصوصية.</p>
+      <a href="./privacy/">اقرأ سياسة الخصوصية</a>
+    </div>
+    <div class="privacy-consent-actions">
+      <button type="button" id="analytics-deny" class="consent-button consent-secondary">رفض</button>
+      <button type="button" id="analytics-allow" class="consent-button consent-primary">السماح بالإحصائيات</button>
+    </div>
+  </aside>
 
   <a class="mobile-download-rail" data-download-link href="https://noor-alabad.pages.dev/downloads/app-release.apk" aria-label="تنزيل أحدث إصدار من تطبيق نور الأبد">
     <span class="mobile-rail-brand"><img src="./assets/mark.svg" alt="شعار موقع تطبيق نُور الأَبَد"><span>نُور الأَبَد</span></span>

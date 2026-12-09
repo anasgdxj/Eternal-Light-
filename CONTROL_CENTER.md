@@ -1,13 +1,15 @@
-# Noor Forever Control Center
+# Noor Al-Abad — Private Admin Dashboard
 
-Standalone owner-only dashboard at `/admin/`, linked from the public website.
+The owner-only dashboard is a separate Cloudflare Pages application in the top-level `dashboard/` directory. It is not linked from, embedded in, or served by the public website.
 
-- Android anonymous installation identity + last-seen heartbeat.
-- Device/app version metadata and feature usage events.
-- Firebase Analytics and Crashlytics SDK integration.
-- Firebase Authentication email/password for administrators.
+- Separate Pages project: `noor-alabad-admin`.
+- Dashboard source/root: `/dashboard`.
+- Public website: `noor-alabad.pages.dev` (website output only).
+- Legacy `/admin/` path on the public website is blocked and removed from navigation.
+- Firebase Authentication email/password with enabled administrator UIDs.
 - Firestore rules restrict installation/event reads to enabled admin UIDs.
-- Website APK click analytics through Firebase Analytics.
+- Android installation heartbeat, app/device metadata, feature usage events.
+- Firebase Analytics and Crashlytics integrations.
 - Setup guide: `docs/CONTROL_CENTER_SETUP.md`.
 
-Live metrics are intentionally unavailable until the Firebase project is configured. The Web API config is public client configuration; never publish service-account keys or administrator credentials.
+Live metrics depend on the Firebase project configuration and incoming telemetry. Firebase Web configuration is public client configuration; never publish service-account keys or administrator credentials.

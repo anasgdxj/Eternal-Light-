@@ -54,6 +54,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./script.js"></script>
   <script type="module" src="./site-analytics.js"></script>
+  <script type="module" src="./site-reviews.js"></script>
 </head>
 <body>
   <div class="page-glow" aria-hidden="true"></div>
@@ -69,6 +70,7 @@
       <nav class="desktop-nav" aria-label="التنقل الرئيسي">
         <a href="#quran">المصحف</a>
         <a href="#how">كيف يعمل</a>
+        <a href="#community">آراء المستخدمين</a>
         <a href="#download">التنزيل</a>
       </nav>
 
@@ -88,6 +90,7 @@
     <nav class="mobile-nav" id="mobile-nav" aria-label="تنقل الهاتف" hidden>
       <a href="#quran">المصحف</a>
       <a href="#how">كيف يعمل</a>
+      <a href="#community">آراء المستخدمين</a>
       <a href="#download">التنزيل</a>
       <a href="./tv/">نسخة الشاشة</a>
     </nav>
@@ -257,6 +260,65 @@
           </span>
           <h3>داوم على وِردك</h3>
         </article>
+      </div>
+    </section>
+
+    <section class="community-section section-shell" id="community">
+      <div class="community-heading" data-reveal>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> من مجتمع نُور الأَبَد</span>
+        <h2>تجارب حقيقية، <em>وكلمات صادقة.</em></h2>
+        <p>الأرقام تُعرض من بيانات الموقع الفعلية، والآراء لا تُنشر إلا بعد مراجعتها.</p>
+      </div>
+
+      <div class="community-metrics" data-reveal>
+        <article class="community-metric">
+          <span class="metric-symbol" aria-hidden="true">↓</span>
+          <div><strong id="download-count" dir="ltr">—</strong><span>مرات تنزيل APK</span></div>
+          <small>طلبات تنزيل ناجحة من الموقع، وليست عدد التثبيتات.</small>
+        </article>
+        <article class="community-metric">
+          <span class="metric-symbol" aria-hidden="true">★</span>
+          <div><strong id="rating-average" dir="ltr">—</strong><span>متوسط التقييم</span></div>
+          <small><span id="rating-count">0</span> تقييماً منشوراً بعد المراجعة.</small>
+        </article>
+      </div>
+
+      <div class="community-content" data-reveal>
+        <div class="community-reviews">
+          <div class="community-reviews-heading">
+            <div><span class="eyebrow">كلمات المستخدمين</span><h3>ما الذي أعجبهم؟</h3></div>
+            <span class="reviews-counter" id="reviews-count">0 آراء</span>
+          </div>
+          <div class="reviews-list" id="reviews-list" aria-live="polite">
+            <p class="reviews-empty">جارٍ تحميل الآراء المنشورة…</p>
+          </div>
+        </div>
+
+        <form class="review-form" id="review-form">
+          <span class="eyebrow">شارك تجربتك</span>
+          <h3>رأيك يهمّنا</h3>
+          <p>اكتب انطباعك بعد تجربة التطبيق. الاسم اختياري، ولن يظهر رأيك للزوار قبل مراجعته.</p>
+          <label for="review-name">اسم أو لقب للعرض <span>اختياري</span></label>
+          <input id="review-name" name="name" type="text" maxlength="32" autocomplete="nickname" placeholder="مثلاً: محبّ القرآن">
+          <fieldset class="rating-fieldset">
+            <legend>تقييمك للتطبيق</legend>
+            <div class="rating-options" dir="ltr">
+              <label><input type="radio" name="rating" value="5" required><span aria-label="5 نجوم">★</span></label>
+              <label><input type="radio" name="rating" value="4"><span aria-label="4 نجوم">★</span></label>
+              <label><input type="radio" name="rating" value="3"><span aria-label="3 نجوم">★</span></label>
+              <label><input type="radio" name="rating" value="2"><span aria-label="نجمتان">★</span></label>
+              <label><input type="radio" name="rating" value="1"><span aria-label="نجمة واحدة">★</span></label>
+            </div>
+          </fieldset>
+          <label for="review-comment">اكتب تجربتك</label>
+          <textarea id="review-comment" name="comment" rows="4" minlength="12" maxlength="400" required placeholder="ما الميزة التي أفادتك؟ وكيف كانت تجربتك؟"></textarea>
+          <div class="review-form-footer">
+            <button class="button button-primary" id="review-submit" type="submit">إرسال التقييم</button>
+            <small>12–400 حرفاً · مراجعة قبل النشر</small>
+          </div>
+          <p class="review-status" id="review-status" role="status" aria-live="polite"></p>
+          <div class="review-honeypot" aria-hidden="true"><label for="review-company">اترك هذا الحقل فارغاً</label><input id="review-company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
+        </form>
       </div>
     </section>
 

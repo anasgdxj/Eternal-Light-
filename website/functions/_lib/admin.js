@@ -28,18 +28,16 @@ export async function verifyAdmin(request) {
   if (!token || token.length > 5000) return {ok:false,status:401};
 
   try {
-    const apiKey = request.cf?.env?.FIREBASE_API_KEY;
-    const projectId = request.cf?.env?.FIREBASE_PROJECT_ID;
-    return await verifyWithFirebase(token,apiKey,projectId);
+    return await verifyWithFirebase(token);
   } catch (_) {
     return {ok:false,status:401};
   }
 }
 
-async function verifyWithFirebase(token,apiKey,projectId) {
-  // These two values are public Firebase web configuration, not server credentials.
-  const key = apiKey || "AIzaSyC_2IIcMFndYyKhYUWi9ZAuGECR-L5bDxA";
-  const project = projectId || "noor-forever";
+async function verifyWithFirebase(token) {
+  // These values are the public Firebase web configuration, not server credentials.
+  const key = "AIzaSyC_2IIcMFndYyKhYUWi9ZAuGECR-L5bDxA";
+  const project = "noor-forever";
   const identityResponse = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(key),{
     method:"POST",
     headers:{"Content-Type":"application/json"},

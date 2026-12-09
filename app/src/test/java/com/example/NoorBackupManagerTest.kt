@@ -101,4 +101,27 @@ class NoorBackupManagerTest {
         assertEquals("خاطرة مستعادة", decoded.journalEntries.first().title)
         assertEquals(ReflectionMood.CONTEMPLATION.name, decoded.journalEntries.first().moodKey)
     }
+
+    @Test
+    fun `decode rejects duplicate keys unsupported versions and nested payloads`() {
+        val duplicateKeys = NoorBackupManager.decodeFromJson(
+            """{"app":"NoorAlAbad","app":"Other","schemaVersion":1}"""
+        )
+        assertTrue(duplicateKeys.isFailure)
+
+        val unsupportedVersion = NoorBackupManager.decodeFromJson(
+            """{"app":"NoorAlAbad","schemaVersion":2}"""
+        )
+        assertTrue(unsupportedVersion.isFailure)
+
+        val deeplyNested = """{"app":"NoorAlAbad","schemaVersion":1,"journalEntries":[${"[".repeat(70)}0${"]".repeat(70)}]}"""
+        assertTrue(NoorBackupManager.decodeFromJson(deeplyNested).isFailure)
+    }
+
+    @Test
+    fun `decode rejects oversized journal content`() {
+        val oversizedBody = "ذ".repeat(20_001)
+        val json = """{"app":"NoorAlAbad","schemaVersion":1,"journalEntries":[{"body":"$oversizedBody"}]}"""
+        assertTrue(NoorBackupManager.decodeFromJson(json).isFailure)
+    }
 }

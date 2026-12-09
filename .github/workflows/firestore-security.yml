@@ -1,0 +1,51 @@
+name: Firestore Security Rules
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "firebase/**"
+      - "app/src/main/java/com/example/analytics/NoorTelemetry.kt"
+      - ".github/workflows/firestore-security.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "firebase/**"
+      - "app/src/main/java/com/example/analytics/NoorTelemetry.kt"
+      - ".github/workflows/firestore-security.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules-unit-tests:
+    name: Firestore authorization and abuse tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install isolated test dependencies
+        run: npm install --prefix firebase --no-audit --no-fund
+
+      - name: Run Firestore Rules Emulator tests
+        run: npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-noor-alabad "npm --prefix firebase test"

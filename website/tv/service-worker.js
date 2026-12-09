@@ -1,4 +1,4 @@
-const CACHE_NAME = "noor-tv-v1.3.0";
+const CACHE_NAME = "noor-tv-v1.3.1";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -10,24 +10,49 @@ const APP_ASSETS = [
   "./data/TANZIL_NOTICE.txt",
   "../assets/mark.svg"
 ];
-self.addEventListener("install", function(event) {
-  event.waitUntil(caches.open(CACHE_NAME).then(function(cache){ return cache.addAll(APP_ASSETS); }).then(function(){ return self.skipWaiting(); }));
+const CACHE_URLS = new Set(
+  APP_ASSETS.map(asset => new URL(asset, self.registration.scope).href)
+);
+
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_ASSETS))
+      .then(() => self.skipWaiting())
+  );
 });
-self.addEventListener("activate", function(event) {
-  event.waitUntil(caches.keys().then(function(keys) {
-    return Promise.all(keys.filter(function(key){ return key.indexOf("noor-tv-") === 0 && key !== CACHE_NAME; }).map(function(key){ return caches.delete(key); }));
-  }).then(function(){ return self.clients.claim(); }));
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys
+          .filter(key => key.startsWith("noor-tv-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
-self.addEventListener("fetch", function(event) {
+
+self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(caches.match(request).then(function(cached) {
-    return cached || fetch(request).then(function(response) {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(function(cache){ cache.put(request, copy); });
-      }
-      return response;
-    });
-  }));
+  if (request.method !== "GET") return;
+
+  const requestUrl = new URL(request.url);
+  if (requestUrl.origin !== self.location.origin || !CACHE_URLS.has(requestUrl.href)) return;
+
+  event.respondWith(
+    caches.match(request).then(cached => {
+      if (cached) return cached;
+      return fetch(request).then(response => {
+        const cacheControl = response.headers.get("Cache-Control") || "";
+                const mustNotCache = /(?:^|,)\s*(?:no-store|private)\b/i.test(cacheControl);
+        if (response.ok && !mustNotCache) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        }
+        return response;
+      });
+    })
+  );
 });

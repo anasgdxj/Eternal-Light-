@@ -6,57 +6,138 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function installationUser() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == "anonymous";
+    }
+
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
     }
 
+    function validInstallationData(data, installationId) {
+      return data.keys().hasAll([
+          "installId", "firstSeenAt", "lastSeenAt", "appVersionName",
+          "appVersionCode", "androidSdk", "platform", "status"
+        ])
+        && data.keys().hasOnly([
+          "installId", "firstSeenAt", "lastSeenAt", "appVersionName",
+          "appVersionCode", "androidSdk", "platform", "status"
+        ])
+        && data.installId == installationId
+        && data.platform == "android"
+        && data.status == "active"
+        && data.firstSeenAt is timestamp
+        && data.lastSeenAt is timestamp
+        && data.appVersionName is string
+        && data.appVersionName.size() > 0
+        && data.appVersionName.size() <= 24
+        && data.appVersionCode is int
+        && data.appVersionCode >= 0
+        && data.appVersionCode <= 2147483647
+        && data.androidSdk is int
+        && data.androidSdk >= 24
+        && data.androidSdk <= 100;
+    }
+
     match /admins/{adminUid} {
+      // A user can verify only their own server-maintained admin grant.
       allow get: if signedIn() && request.auth.uid == adminUid;
       allow list: if false;
       allow create, update, delete: if false;
     }
 
     match /installations/{installId} {
-      allow create: if signedIn()
+      allow create: if installationUser()
         && request.auth.uid == installId
-        && request.resource.data.installId == installId
-        && request.resource.data.platform == "android"
-        && request.resource.data.keys().hasOnly([
-          "installId", "firstSeenAt", "lastSeenAt", "appVersionName",
-          "appVersionCode", "androidSdk", "deviceModel", "manufacturer",
-          "platform", "status"
-        ]);
-      allow update: if signedIn()
+        && validInstallationData(request.resource.data, installId)
+        && request.resource.data.firstSeenAt == request.time
+        && request.resource.data.lastSeenAt == request.time;
+
+      allow update: if installationUser()
         && request.auth.uid == installId
         && request.resource.data.installId == resource.data.installId
+        && request.resource.data.firstSeenAt == resource.data.firstSeenAt
+        && request.resource.data.platform == "android"
+        && request.resource.data.status == "active"
+        && request.resource.data.lastSeenAt == request.time
+        && request.resource.data.lastSeenAt is timestamp
+        && request.resource.data.appVersionName is string
+        && request.resource.data.appVersionName.size() > 0
+        && request.resource.data.appVersionName.size() <= 24
+        && request.resource.data.appVersionCode is int
+        && request.resource.data.appVersionCode >= 0
+        && request.resource.data.appVersionCode <= 2147483647
+        && request.resource.data.androidSdk is int
+        && request.resource.data.androidSdk >= 24
+        && request.resource.data.androidSdk <= 100
+        && !request.resource.data.keys().hasAny(["deviceModel", "manufacturer"])
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          "lastSeenAt", "appVersionName", "appVersionCode", "androidSdk",
-          "deviceModel", "manufacturer", "status"
+          "lastSeenAt", "appVersionName", "appVersionCode",
+          "androidSdk", "status", "deviceModel", "manufacturer"
         ]);
-      // An installation may read only its own document so the Android client can
-      // decide whether to create the first-seen timestamp or update its heartbeat.
-      // Administrators may list and read all installation documents.
-      allow get: if isAdmin() || (signedIn() && request.auth.uid == installId);
+
+      // Installations are private to their owner and enabled administrators.
+      allow get: if isAdmin() || (installationUser() && request.auth.uid == installId);
       allow list: if isAdmin();
-      allow delete: if false;
+      allow delete: if installationUser() && request.auth.uid == installId;
+    }
+
+    match /usage_rate_limits/{installId} {
+      function validRateLimitData(data) {
+        return data.keys().hasAll(["lastEventAt", "lastEventId"])
+          && data.keys().hasOnly(["lastEventAt", "lastEventId"])
+          && data.lastEventAt == request.time
+          && data.lastEventId is string
+          && data.lastEventId.size() == 20
+          && existsAfter(/databases/$(database)/documents/usage_events/$(data.lastEventId))
+          && getAfter(/databases/$(database)/documents/usage_events/$(data.lastEventId)).data.installId == installId
+          && getAfter(/databases/$(database)/documents/usage_events/$(data.lastEventId)).data.createdAt == request.time;
+      }
+
+      // The companion event must be created in the same atomic batch.
+      allow create: if installationUser()
+        && request.auth.uid == installId
+        && validRateLimitData(request.resource.data);
+
+      allow update: if installationUser()
+        && request.auth.uid == installId
+        && resource.data.lastEventAt is timestamp
+        && request.time > resource.data.lastEventAt + duration.value(1, "s")
+        && validRateLimitData(request.resource.data);
+
+      allow get, list, delete: if false;
     }
 
     match /usage_events/{eventId} {
-      allow create: if signedIn()
-        && request.resource.data.installId == request.auth.uid
+      allow create: if installationUser()
+        && eventId.size() == 20
+        && request.resource.data.keys().hasAll([
+          "installId", "eventName", "feature", "createdAt"
+        ])
         && request.resource.data.keys().hasOnly([
           "installId", "eventName", "feature", "createdAt"
         ])
-        && request.resource.data.eventName is string
-        && request.resource.data.eventName.size() > 0
-        && request.resource.data.eventName.size() <= 40
-        && request.resource.data.feature is string
-        && request.resource.data.feature.size() > 0
-        && request.resource.data.feature.size() <= 40;
-      allow read: if isAdmin();
-      allow update, delete: if false;
+        && request.resource.data.installId == request.auth.uid
+        && request.resource.data.eventName == "feature_opened"
+        && request.resource.data.feature in [
+          "home", "quran", "prayer_qibla", "adhkar",
+          "islamic_library", "journal", "settings", "smart_tv", "other"
+        ]
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/usage_rate_limits/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/usage_rate_limits/$(request.auth.uid)).data.lastEventAt == request.time
+        && getAfter(/databases/$(database)/documents/usage_rate_limits/$(request.auth.uid)).data.lastEventId == eventId;
+
+      allow get, list: if isAdmin()
+        || (installationUser() && resource.data.installId == request.auth.uid);
+      allow update: if false;
+      allow delete: if installationUser()
+        && resource.data.installId == request.auth.uid;
     }
+
+    // Any collection not explicitly listed above is denied by default.
   }
 }

@@ -37,15 +37,17 @@ class QuranEncTafsirRepository(
         require(expectedAyahCount > 0) { "Expected ayah count must be positive" }
 
         val url = URL("$API_BASE/$TRANSLATION_KEY/$surahId")
-        if (!url.protocol.equals("https", ignoreCase = true)) {
-            throw IOException("QuranEnc endpoint must use HTTPS")
+        if (!isTrustedQuranEncEndpoint(url, surahId)) {
+            throw IOException("QuranEnc endpoint did not match the trusted source.")
         }
         val connection = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = CONNECT_TIMEOUT_MILLIS
             readTimeout = READ_TIMEOUT_MILLIS
             useCaches = false
-            instanceFollowRedirects = true
+            // Never follow redirects for religious text: a redirect could silently
+            // replace the intended publisher with a different content source.
+            instanceFollowRedirects = false
             setRequestProperty("Accept", "application/json")
             setRequestProperty("User-Agent", "NoorAlAbad-Android/1.0")
         }
@@ -55,10 +57,6 @@ class QuranEncTafsirRepository(
             if (responseCode !in 200..299) {
                 throw IOException("QuranEnc returned HTTP $responseCode")
             }
-            if (!connection.url.protocol.equals("https", ignoreCase = true)) {
-                throw IOException("QuranEnc redirected away from HTTPS")
-            }
-
             val payload = connection.inputStream.use { input ->
                 readBoundedUtf8(input)
             }
@@ -111,6 +109,17 @@ class QuranEncTafsirRepository(
             return builder.toString()
         }
     }
+}
+
+internal fun isTrustedQuranEncEndpoint(url: URL, surahId: Int): Boolean {
+    if (surahId !in 1..114) return false
+    return url.protocol.equals("https", ignoreCase = true) &&
+        url.host.equals("quranenc.com", ignoreCase = true) &&
+        (url.port == -1 || url.port == 443) &&
+        url.userInfo == null &&
+        url.query == null &&
+        url.ref == null &&
+        url.path == "/api/v1/translation/sura/arabic_moyassar/$surahId"
 }
 
 internal object QuranEncTafsirResponseParser {

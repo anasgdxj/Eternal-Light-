@@ -1,0 +1,13 @@
+# Religious source text, permissions and release automation require owner review.
+/app/src/main/assets/quran-uthmani.txt @anasgdxj
+/app/src/main/assets/quran-metadata.xml @anasgdxj
+/app/src/main/java/com/example/data/local/CuratedIslamicRepository.kt @anasgdxj
+/app/src/main/java/com/example/data/local/CuratedQuranData.kt @anasgdxj
+/app/src/main/java/com/example/domain/model/QuranModels.kt @anasgdxj
+/website/tv/data/quran-uthmani.txt @anasgdxj
+/website/tv/data/quran-metadata.xml @anasgdxj
+/firebase/firestore.rules @anasgdxj
+/firebase.json @anasgdxj
+/website/admin/ @anasgdxj
+/.github/workflows/ @anasgdxj
+/.github/CODEOWNERS @anasgdxj

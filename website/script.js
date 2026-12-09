@@ -5,7 +5,50 @@
   const RELEASES_API = "https://noor-alabad.pages.dev/update.json";
 
   const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const $ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  // Website analytics are disabled until the visitor gives explicit consent.
+  const ANALYTICS_CONSENT_KEY = "noor-site-analytics-consent";
+  const consentPanel = $("#privacy-consent");
+  const analyticsAllowButton = $("#analytics-allow");
+  const analyticsDenyButton = $("#analytics-deny");
+  const analyticsPreferencesButton = $("#analytics-preferences");
+
+  const readAnalyticsConsent = () => {
+    try {
+      const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
+      return value === "granted" || value === "denied" ? value : null;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const setAnalyticsConsent = allowed => {
+    const value = allowed ? "granted" : "denied";
+    try {
+      window.localStorage.setItem(ANALYTICS_CONSENT_KEY, value);
+    } catch (_) {}
+    if (consentPanel) consentPanel.hidden = true;
+    document.dispatchEvent(new CustomEvent("noor-analytics-consent-change", {
+      detail: { allowed: Boolean(allowed) }
+    }));
+  };
+
+  if (consentPanel) consentPanel.hidden = readAnalyticsConsent() !== null;
+  if (analyticsAllowButton) {
+    analyticsAllowButton.addEventListener("click", () => setAnalyticsConsent(true));
+  }
+  if (analyticsDenyButton) {
+    analyticsDenyButton.addEventListener("click", () => setAnalyticsConsent(false));
+  }
+  if (analyticsPreferencesButton) {
+    analyticsPreferencesButton.addEventListener("click", () => {
+      if (consentPanel) {
+        consentPanel.hidden = false;
+        consentPanel.focus();
+      }
+    });
+  }
 
   const yearNode = $("#current-year");
   if (yearNode) yearNode.textContent = String(new Date().getFullYear());
@@ -341,21 +384,42 @@
         signal: controller.signal
       });
       if (!response.ok) throw new Error(`Update manifest returned ${response.status}`);
+      if (response.redirected || new URL(response.url).origin !== window.location.origin) {
+        throw new Error("Update manifest redirected away from the official origin.");
+      }
 
-      const release = await response.json();
-      if (!Number.isInteger(release.versionCode) ||
+      const declaredLength = Number(response.headers.get("content-length") || 0);
+      if (declaredLength > 65536) throw new Error("Update manifest is too large.");
+      const manifestText = await response.text();
+      if (manifestText.length > 65536) throw new Error("Update manifest is too large.");
+      const release = JSON.parse(manifestText);
+
+      if (release.packageName !== "com.aistudio.nooralabad.qmrkzt" ||
+          !Number.isInteger(release.versionCode) ||
+          release.versionCode < 1 ||
+          release.versionCode > 2147483647 ||
           typeof release.versionName !== "string" ||
+          release.versionName.trim().length < 1 ||
+          release.versionName.length > 32 ||
+          !Number.isInteger(release.sizeBytes) ||
+          release.sizeBytes < 1 ||
+          release.sizeBytes > 25 * 1024 * 1024 ||
           typeof release.sha256 !== "string" ||
           !/^[a-f0-9]{64}$/i.test(release.sha256) ||
           typeof release.downloadUrl !== "string") {
         throw new Error("Update manifest failed validation.");
       }
 
-      const downloadUrl = new URL(release.downloadUrl, window.location.origin);
-      const trustedOrigin = new URL(RELEASES_API).origin;
+      const downloadUrl = new URL(release.downloadUrl);
       if (downloadUrl.protocol !== "https:" ||
-          (downloadUrl.origin !== window.location.origin && downloadUrl.origin !== trustedOrigin)) {
-        throw new Error("Update URL must use HTTPS on the official website origin.");
+          downloadUrl.origin !== window.location.origin ||
+          downloadUrl.username ||
+          downloadUrl.password ||
+          (downloadUrl.port && downloadUrl.port !== "443") ||
+          downloadUrl.pathname !== "/downloads/app-release.apk" ||
+          downloadUrl.search ||
+          downloadUrl.hash) {
+        throw new Error("Update URL must be the official APK endpoint.");
       }
 
       $$("[data-download-link]").forEach(link => {

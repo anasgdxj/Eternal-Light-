@@ -117,12 +117,16 @@ class QuranAudioDownloadRepository(context: Context) {
     ): File {
         val destination = ayahFile(reciter, surahId, ayahNumber)
         val temporary = File(destination.parentFile, destination.name + ".part")
-        val connection = (URL(reciter.ayahAudioUrl(surahId, ayahNumber))
-            .openConnection() as HttpURLConnection).apply {
+        val audioUrl = URL(reciter.ayahAudioUrl(surahId, ayahNumber))
+        if (!isTrustedEveryAyahEndpoint(audioUrl, reciter)) {
+            throw IOException("مصدر التلاوة لا يطابق النطاق الصوتي المعتمد.")
+        }
+        val connection = (audioUrl.openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = CONNECT_TIMEOUT_MS
             readTimeout = READ_TIMEOUT_MS
-            instanceFollowRedirects = true
+            // A recitation redirect must never silently change the audio publisher.
+            instanceFollowRedirects = false
             useCaches = false
             setRequestProperty("Accept", "audio/mpeg, audio/*;q=0.9, */*;q=0.5")
             setRequestProperty("User-Agent", "NoorAlAbad-Android")
@@ -218,6 +222,17 @@ class QuranAudioDownloadRepository(context: Context) {
     }
 }
 
+internal fun isTrustedEveryAyahEndpoint(url: URL, reciter: Reciter): Boolean {
+    val folder = reciter.everyAyahFolder
+    if (!folder.matches(Regex("^[A-Za-z0-9_-]{1,80}$"))) return false
+    return url.protocol.equals("https", ignoreCase = true) &&
+        url.host.equals("everyayah.com", ignoreCase = true) &&
+        (url.port == -1 || url.port == 443) &&
+        url.userInfo == null &&
+        url.query == null &&
+        url.ref == null &&
+        url.path.matches(Regex("^/data/" + Regex.escape(folder) + "/[0-9]{6}\\.mp3$"))
+}
 /** Lightweight MP3 signature validation used by downloader tests. */
 internal fun isValidMp3File(file: File): Boolean {
     if (!file.isFile || file.length() < 1_024L) return false

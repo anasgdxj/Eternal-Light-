@@ -323,7 +323,7 @@ fun QuranInteractiveMediaPlayerDock(
     val isDownloaded = downloadMatchesCurrent && audioDownloadState.isComplete
 
     Surface(
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+        color = noorColors.glassSurface,
         border = BorderStroke(
             1.1.dp,
             if (isCurrentSurah || hifz.enabled) noorColors.goldPrimary.copy(alpha = 0.65f) else noorColors.glassBorder

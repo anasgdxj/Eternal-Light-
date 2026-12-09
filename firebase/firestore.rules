@@ -103,7 +103,10 @@ service cloud.firestore {
           "home", "quran", "prayer_qibla", "adhkar",
           "islamic_library", "journal", "settings", "smart_tv", "other"
         ]
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/usage_rate_limits/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/usage_rate_limits/$(request.auth.uid)).data.lastEventAt == request.time
+        && getAfter(/databases/$(database)/documents/usage_rate_limits/$(request.auth.uid)).data.lastEventId == eventId;
 
       allow get, list: if isAdmin()
         || (installationUser() && resource.data.installId == request.auth.uid);

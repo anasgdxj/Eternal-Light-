@@ -29,12 +29,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -73,6 +75,8 @@ fun LunarCalendarScreen(
     ambientSoundState: AmbientSoundState,
     onToggleAmbientMute: () -> Unit,
     onOpenReminders: () -> Unit,
+    hasSunnahFastingReminder: Boolean = false,
+    onScheduleSunnahFastingReminder: (() -> Unit)? = null,
     showHeader: Boolean = true
 ) {
     val noorColors = LocalNoorColors.current
@@ -195,7 +199,45 @@ fun LunarCalendarScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    if (onScheduleSunnahFastingReminder != null) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = onScheduleSunnahFastingReminder,
+                            enabled = !hasSunnahFastingReminder,
+                            shape = CircleShape,
+                            border = BorderStroke(
+                                1.dp,
+                                if (hasSunnahFastingReminder) noorColors.emeraldAccent else noorColors.goldPrimary.copy(alpha = 0.55f)
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .testTag("lunar_fasting_reminder_button")
+                        ) {
+                            Icon(
+                                imageVector = if (hasSunnahFastingReminder) {
+                                    Icons.Rounded.CheckCircle
+                                } else {
+                                    Icons.Rounded.NotificationsActive
+                                },
+                                contentDescription = null,
+                                tint = if (hasSunnahFastingReminder) noorColors.emeraldAccent else noorColors.goldPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (hasSunnahFastingReminder) {
+                                    "تذكير صيام الأيام البيض والسنّة مفعّل (٨:٣٠ م)"
+                                } else {
+                                    "تفعيل تذكير صيام الأيام البيض والإثنين والخميس"
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (hasSunnahFastingReminder) noorColors.emeraldAccent else noorColors.textPrimary
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = onOpenReminders,
                         shape = CircleShape,

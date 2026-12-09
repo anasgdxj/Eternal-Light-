@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <!-- Concentric Sacred Rings -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#55E7C472"
+            android:strokeWidth="1.6"
+            android:pathData="M54,12A42,42 0,1 0,54 96A42,42 0,1 0,54 12Z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#2EE7C472"
+            android:strokeWidth="1.2"
+            android:pathData="M54,20A34,34 0,1 0,54 88A34,34 0,1 0,54 20Z" />
+        <!-- Outer Octagram Square 1 -->
+        <path
+            android:fillColor="#22E7C472"
+            android:strokeColor="#E7C472"
+            android:strokeWidth="3.2"
+            android:strokeLineJoin="round"
+            android:pathData="M29,29H79V79H29Z" />
+        <!-- Outer Octagram Square 2 (Rotated 45 deg geometry) -->
+        <path
+            android:fillColor="#22E7C472"
+            android:strokeColor="#F7DC94"
+            android:strokeWidth="3.2"
+            android:strokeLineJoin="round"
+            android:pathData="M54,18.6L89.4,54L54,89.4L18.6,54Z" />
+        <!-- Inner Radiant Eight-Point Core -->
+        <path
+            android:fillColor="#FFF4D9"
+            android:pathData="M54,36L59.8,44.2L69.5,43.5L68.8,53.2L77,59L68.8,64.8L69.5,74.5L59.8,73.8L54,82L48.2,73.8L38.5,74.5L39.2,64.8L31,59L39.2,53.2L38.5,43.5L48.2,44.2Z"
+            android:translateY="-5" />
+        <!-- Central Emerald Gem -->
+        <path
+            android:fillColor="#0F4636"
+            android:pathData="M54,46A8,8 0,1 0,54 62A8,8 0,1 0,54 46Z" />
+        <path
+            android:fillColor="#E7C472"
+            android:pathData="M54,50.2A3.8,3.8 0,1 0,54 57.8A3.8,3.8 0,1 0,54 50.2Z" />
+    </group>
+</vector>

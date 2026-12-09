@@ -5,34 +5,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material3.Text
-import androidx.compose.material3.Surface
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.IconButton
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.runtime.Composable
+import com.example.ui.icons.NoorIcons
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,6 +42,9 @@ import com.example.data.local.CuratedIslamicRepository
 import com.example.data.update.UpdateCheckResult
 import com.example.domain.model.DhikrCategory
 import com.example.domain.notifications.NoorNotificationHelper
+import com.example.domain.shortcuts.NoorShortcuts
+import com.example.ui.components.DeveloperDuaFloatingCard
+import com.example.ui.components.DeveloperDuaPreferences
 import com.example.ui.components.FloatingLuminousOrbDock
 import com.example.ui.components.LivingRealmCanvas
 import com.example.ui.components.LuminousRealmDestination
@@ -99,6 +89,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         NoorTelemetry.initialize(applicationContext)
+        NoorShortcuts.syncDynamicShortcuts(applicationContext)
         pendingNotificationTarget = intent?.getStringExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
         intent?.removeExtra(NoorNotificationHelper.EXTRA_TARGET_ROUTE)
 
@@ -151,7 +142,6 @@ private fun NoorAppShell(
     var splashCompleted by rememberSaveable { mutableStateOf(false) }
     var showRemindersSheet by rememberSaveable { mutableStateOf(false) }
     var showDeveloperDua by rememberSaveable { mutableStateOf(false) }
-    var developerDuaMessageIndex by rememberSaveable { mutableIntStateOf(0) }
 
     var prayerInitialTab by rememberSaveable { mutableIntStateOf(0) }
     var dhikrInitialTab by rememberSaveable { mutableIntStateOf(0) }
@@ -162,12 +152,12 @@ private fun NoorAppShell(
 
     val realmDestinations = remember {
         listOf(
-            LuminousRealmDestination(ROUTE_PORTAL, "البوابة", Icons.Rounded.Home),
-            LuminousRealmDestination(ROUTE_QURAN, "المصحف", Icons.AutoMirrored.Rounded.MenuBook),
-            LuminousRealmDestination(ROUTE_PRAYER, "المواقيت", Icons.Rounded.Explore),
-            LuminousRealmDestination(ROUTE_DHIKR, "الذكر", Icons.Rounded.RadioButtonChecked),
-            LuminousRealmDestination(ROUTE_KNOWLEDGE, "المعرفة", Icons.Rounded.AutoAwesome),
-            LuminousRealmDestination(ROUTE_JOURNAL, "الأثر", Icons.Rounded.EditNote)
+            LuminousRealmDestination(ROUTE_PORTAL, "البوابة", NoorIcons.PortalMihrab),
+            LuminousRealmDestination(ROUTE_QURAN, "المصحف", NoorIcons.MushafOpen),
+            LuminousRealmDestination(ROUTE_PRAYER, "المواقيت", NoorIcons.QiblaCompass),
+            LuminousRealmDestination(ROUTE_DHIKR, "الذكر", NoorIcons.TasbihRosary),
+            LuminousRealmDestination(ROUTE_KNOWLEDGE, "المعرفة", NoorIcons.KnowledgeLantern),
+            LuminousRealmDestination(ROUTE_JOURNAL, "الأثر", NoorIcons.JournalQuill)
         )
     }
 
@@ -213,33 +203,13 @@ private fun NoorAppShell(
             showDeveloperDua = false
             return@LaunchedEffect
         }
-
-        val bannerPreferences = context.getSharedPreferences(
-            "noor_developer_dua",
-            android.content.Context.MODE_PRIVATE
-        )
-        // A calm reminder: first appearance after 90 seconds, then every 6 hours.
-        val intervalMillis = 6L * 60L * 60L * 1000L
-        val visibleDurationMillis = 20_000L
-
-        while (true) {
-            val lastShownAt = bannerPreferences.getLong("last_shown_at", 0L)
-            val remainingMillis = if (lastShownAt == 0L) {
-                90_000L
-            } else {
-                (intervalMillis - (System.currentTimeMillis() - lastShownAt)).coerceAtLeast(0L)
-            }
-            if (remainingMillis > 0L) delay(remainingMillis)
-
+        if (!DeveloperDuaPreferences.shouldAutoShowToday(context)) {
+            return@LaunchedEffect
+        }
+        delay(10_000L)
+        if (splashCompleted && currentRoute == ROUTE_PORTAL && DeveloperDuaPreferences.shouldAutoShowToday(context)) {
             showDeveloperDua = true
-            bannerPreferences.edit()
-                .putLong("last_shown_at", System.currentTimeMillis())
-                .apply()
-
-            delay(visibleDurationMillis)
-            showDeveloperDua = false
-            developerDuaMessageIndex = (developerDuaMessageIndex + 1) % developerDuaMessages.size
-            delay((intervalMillis - visibleDurationMillis).coerceAtLeast(0L))
+            DeveloperDuaPreferences.markShownToday(context)
         }
     }
     fun navigateToRoute(route: String) {
@@ -410,6 +380,8 @@ private fun NoorAppShell(
                         totalWirdCount = CuratedIslamicRepository.dailyWirdTemplates.size,
                         dhikrCurrentCount = prefs.dhikrCurrentCount,
                         dhikrTargetCount = prefs.dhikrTargetCount,
+                        dhikrLifetimeCount = prefs.dhikrLifetimeCount,
+                        activeWirdDays = activeWirdDays,
                         khatmahCompletedCount = prefs.completedKhatmahJuz.size,
                         activeRemindersCount = reminderSettings.activeCount,
                         hasAvailableUpdate = appUpdateState.checkResult is UpdateCheckResult.Available,
@@ -419,6 +391,20 @@ private fun NoorAppShell(
                         onContinueLastRead = { surahId ->
                             viewModel.openSurah(surahId, prefs.lastReadAyahNumber)
                             navigateToRoute(ROUTE_QURAN)
+                        },
+                        onOpenQuickSearchSurah = { surahId, ayahNum ->
+                            viewModel.openSurah(surahId, ayahNum)
+                            navigateToRoute(ROUTE_QURAN)
+                        },
+                        onOpenQuickSearchDhikr = { preset ->
+                            viewModel.selectDhikrPreset(preset)
+                            dhikrInitialTab = 0
+                            navigateToRoute(ROUTE_DHIKR)
+                        },
+                        onOpenQuickSearchKnowledge = { query ->
+                            viewModel.setKnowledgeSearch(query)
+                            knowledgeInitialTab = 0
+                            navigateToRoute(ROUTE_KNOWLEDGE)
                         }
                     )
                 }
@@ -437,6 +423,8 @@ private fun NoorAppShell(
                         onAdjustQuranFontSize = viewModel::adjustQuranFontSize,
                         continuousMushafMode = prefs.quranContinuousMushafMode,
                         onToggleContinuousMushaf = viewModel::toggleQuranReadingMode,
+                        quranSepiaMode = prefs.quranSepiaMode,
+                        onToggleQuranSepia = viewModel::toggleQuranSepiaMode,
                         smartHapticsEnabled = prefs.smartHapticsEnabled,
                         onSetSmartHapticsEnabled = viewModel::setSmartHapticsEnabled,
                         ambientSoundState = ambientSoundState,
@@ -445,7 +433,9 @@ private fun NoorAppShell(
                         activeRemindersCount = reminderSettings.activeCount,
                         onOpenReminders = { showRemindersSheet = true },
                         telemetryEnabled = prefs.telemetryEnabled,
-                        onSetTelemetryEnabled = viewModel::setTelemetryEnabled
+                        onSetTelemetryEnabled = viewModel::setTelemetryEnabled,
+                        onExportBackupJson = viewModel::exportBackupJson,
+                        onImportBackupJson = viewModel::importBackupJson
                     )
                 }
 
@@ -465,6 +455,7 @@ private fun NoorAppShell(
                         lastReadAyahNumber = prefs.lastReadAyahNumber,
                         quranFontSizeSp = prefs.quranFontSizeSp,
                         continuousMushafMode = prefs.quranContinuousMushafMode,
+                        quranSepiaMode = prefs.quranSepiaMode,
                         bookmarkedAyahKeys = prefs.bookmarkedAyahKeys,
                         favoriteSurahIds = prefs.favoriteSurahIds,
                         selectedReciterId = prefs.selectedReciterId,
@@ -477,6 +468,7 @@ private fun NoorAppShell(
                         onCycleLightingMode = viewModel::cycleLightingMode,
                         onToggleAmbientMute = viewModel::toggleAmbientMute,
                         onToggleReadingMode = viewModel::toggleQuranReadingMode,
+                        onToggleQuranSepia = viewModel::toggleQuranSepiaMode,
                         onToggleBookmarkAyah = viewModel::toggleBookmarkedAyah,
                         onToggleFavoriteSurah = viewModel::toggleFavoriteSurah,
                         onSaveAyahReflection = viewModel::saveAyahReflectionToJournal,
@@ -521,6 +513,10 @@ private fun NoorAppShell(
                         onLocationDenied = viewModel::setLocationDeniedFeedback,
                         onSelectCity = viewModel::selectCity,
                         onSelectMethod = viewModel::selectCalculationMethod,
+                        hasSunnahFastingReminder = reminderSettings.customPushReminders.any {
+                            it.id == "sunnah_fasting_evening" && it.enabled
+                        },
+                        onScheduleSunnahFastingReminder = viewModel::scheduleSunnahFastingReminder,
                         initialTab = prayerInitialTab
                     )
                 }
@@ -625,13 +621,24 @@ private fun NoorAppShell(
                 }
             }
 
-            if (showDeveloperDua && currentRoute == ROUTE_PORTAL) {
-                DeveloperDuaTicker(
-                    message = developerDuaMessages[developerDuaMessageIndex % developerDuaMessages.size],
-                    onDismiss = { showDeveloperDua = false },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 56.dp, start = 16.dp, end = 16.dp)
+            AnimatedVisibility(
+                visible = showDeveloperDua && currentRoute == ROUTE_PORTAL,
+                enter = fadeIn(tween(360)) + slideInVertically(tween(360)) { it / 2 },
+                exit = fadeOut(tween(260)) + slideOutVertically(tween(260)) { it / 2 },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(start = 16.dp, end = 16.dp, bottom = 98.dp)
+            ) {
+                DeveloperDuaFloatingCard(
+                    message = DeveloperDuaPreferences.messageForToday(),
+                    onAmeenClick = {
+                        DeveloperDuaPreferences.recordAmeen(context)
+                        showDeveloperDua = false
+                    },
+                    onDismissForToday = {
+                        DeveloperDuaPreferences.dismissForToday(context)
+                        showDeveloperDua = false
+                    }
                 )
             }
 
@@ -662,53 +669,6 @@ private fun NoorAppShell(
                     onToggleCustomPushReminder = viewModel::toggleCustomPushReminder,
                     onDeleteCustomPushReminder = viewModel::deleteCustomPushReminder,
                     onExactAlarmPermissionGranted = viewModel::rescheduleRemindersOnPermissionChange
-                )
-            }
-        }
-    }
-}
-
-private val developerDuaMessages = listOf(
-    "🤍 لا تنسوا أنس الشيخ من دعائكم • اللهم اغفر له وارحمه، واجعل هذا العمل نوراً وأجراً لا ينقطع",
-    "🌿 اللهم بارك لأنس الشيخ في عمره وعمله، واكتب له أجر كل من قرأ أو ذكر أو انتفع بهذا التطبيق",
-    "✨ اللهم اجعل نُور الأَبَد صدقةً جارية، ونوراً في الدنيا والآخرة، ولا تحرم أنساً أجره"
-)
-
-@Composable
-private fun DeveloperDuaTicker(
-    message: String,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = RoundedCornerShape(18.dp),
-        tonalElevation = 4.dp,
-        shadowElevation = 4.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = message,
-                modifier = Modifier
-                    .weight(1f)
-                    .basicMarquee(iterations = Int.MAX_VALUE),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1
-            )
-            IconButton(onClick = onDismiss) {
-                Text(
-                    text = "×",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Normal
                 )
             }
         }

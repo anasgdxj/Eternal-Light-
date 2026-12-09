@@ -4,17 +4,23 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Pointed Mihrab Arch matching app emblem -->
     <path
         android:fillColor="@android:color/transparent"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.8"
+        android:strokeWidth="1.9"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M4.5,18.2 L4.5,11.2 C4.5,6.8 7.6,3.8 12,3.8 C16.4,3.8 19.5,6.8 19.5,11.2 L19.5,18.2" />
+        android:pathData="M5.2,20.2V11.8C5.2,8.1 7.9,5.3 12,3.4C16.1,5.3 18.8,8.1 18.8,11.8V20.2Z" />
+    <!-- Eight-pointed Rub el Hizb Star -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.4"
+        android:strokeLineJoin="round"
+        android:pathData="M12,8.1L13.3,9.7L15.4,9.5L15.2,11.6L16.8,12.9L15.2,14.2L15.4,16.3L13.3,16.1L12,17.7L10.7,16.1L8.6,16.3L8.8,14.2L7.2,12.9L8.8,11.6L8.6,9.5L10.7,9.7Z" />
+    <!-- Crescent Core -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M11.1,8.2 L12,5.8 L12.9,8.2 L12,7.8 Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M4.2,16.8 C6.8,15.2 9.1,15.4 12,17.1 C14.9,15.4 17.2,15.2 19.8,16.8 L19.8,19.2 C16.9,17.8 14.5,18.1 12,19.6 C9.5,18.1 7.1,17.8 4.2,19.2 Z" />
+        android:pathData="M12.5,11A2.0,2.0 0,1 0,12.5 14.8A1.6,1.6 0,1 1,12.5 11Z" />
 </vector>

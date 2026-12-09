@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,18 +59,27 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.BuildConfig
+import com.example.data.backup.BackupRestoreSummary
 import com.example.data.update.AppUpdateChecker
 import com.example.data.update.AppUpdateUiState
 import com.example.domain.engine.AmbientSoundState
+import com.example.domain.icons.AppIconSwitchManager
+import com.example.domain.icons.NoorAppIconStyle
+import com.example.ui.components.DeveloperDuaPreferences
+import com.example.ui.components.DeveloperDuaSettingsSection
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.SanctuaryCard
+import com.example.ui.components.SettingsAppIconCard
 import com.example.ui.components.SettingsAppearanceAndFontsCard
+import com.example.ui.components.SettingsBackupCard
 import com.example.ui.components.SettingsReadingAndDhikrCard
 import com.example.ui.components.SettingsUpdateCard
 import com.example.ui.components.SettingsTelemetryCard
+import com.example.ui.icons.NoorIcons
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
+import kotlinx.coroutines.launch
 import java.io.File
 
 private const val NOOR_WEBSITE_URL = "https://noor-alabad.pages.dev/"
@@ -93,6 +103,8 @@ fun AppSettingsScreen(
     onAdjustQuranFontSize: (Float) -> Unit = {},
     continuousMushafMode: Boolean = false,
     onToggleContinuousMushaf: () -> Unit = {},
+    quranSepiaMode: Boolean = false,
+    onToggleQuranSepia: () -> Unit = {},
     smartHapticsEnabled: Boolean = true,
     onSetSmartHapticsEnabled: (Boolean) -> Unit = {},
     ambientSoundState: AmbientSoundState = AmbientSoundState(),
@@ -101,15 +113,74 @@ fun AppSettingsScreen(
     activeRemindersCount: Int = 0,
     onOpenReminders: () -> Unit = {},
     telemetryEnabled: Boolean = false,
-    onSetTelemetryEnabled: (Boolean) -> Unit = {}
+    onSetTelemetryEnabled: (Boolean) -> Unit = {},
+    onExportBackupJson: suspend () -> String = { "" },
+    onImportBackupJson: suspend (String) -> Result<BackupRestoreSummary> = {
+        Result.failure(IllegalStateException("غير مدعوم"))
+    }
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val noorColors = LocalNoorColors.current
+    val scope = rememberCoroutineScope()
 
     var requiresInstallPermission by remember { mutableStateOf(false) }
     var installLaunchFailed by remember { mutableStateOf(false) }
     var pendingInstallApk by remember { mutableStateOf<File?>(null) }
+    var backupFeedback by remember { mutableStateOf<String?>(null) }
+    var backupIsError by remember { mutableStateOf(false) }
+    var developerDuaBannerEnabled by remember {
+        mutableStateOf(DeveloperDuaPreferences.isBannerEnabled(context))
+    }
+    var developerDuaAmeenCount by remember {
+        mutableStateOf(DeveloperDuaPreferences.getAmeenCount(context))
+    }
+    var activeIconStyle by remember {
+        mutableStateOf(AppIconSwitchManager.currentActiveStyle(context))
+    }
+    var iconSwitchFeedback by remember { mutableStateOf<String?>(null) }
+
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                runCatching {
+                    val json = onExportBackupJson()
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray(Charsets.UTF_8))
+                    } ?: error("تعذر فتح ملف التصدير")
+                }.onSuccess {
+                    backupIsError = false
+                    backupFeedback = "تم حفظ النسخة الاحتياطية بنجاح."
+                }.onFailure {
+                    backupIsError = true
+                    backupFeedback = "تعذر تصدير النسخة الاحتياطية."
+                }
+            }
+        }
+    }
+
+    val importBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                runCatching {
+                    val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)
+                        ?.use { it.readText() }
+                        ?: error("تعذر قراءة الملف")
+                    onImportBackupJson(raw).getOrThrow()
+                }.onSuccess { summary ->
+                    backupIsError = false
+                    backupFeedback = "تمت الاستعادة بنجاح: ${summary.restoredJournalEntries} خاطرة، ${summary.mergedBookmarkedAyahs} آية محفوظة، و${summary.mergedCompletedJuz} جزء ختمة."
+                }.onFailure { err ->
+                    backupIsError = true
+                    backupFeedback = err.message ?: "تعذر استعادة الملف المختار."
+                }
+            }
+        }
+    }
 
     BackHandler(onBack = onNavigateBack)
 
@@ -263,6 +334,21 @@ fun AppSettingsScreen(
                     }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
+                Surface(
+                    shape = CircleShape,
+                    color = noorColors.goldPrimary.copy(alpha = 0.14f),
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = NoorIcons.IslamicRosetteSettings,
+                            contentDescription = null,
+                            tint = noorColors.goldPrimary,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "الإعدادات وعن التطبيق",
@@ -319,11 +405,26 @@ fun AppSettingsScreen(
                 }
 
                 item {
+                    SettingsAppIconCard(
+                        activeIconStyle = activeIconStyle,
+                        onSelectIconStyle = { style ->
+                            if (AppIconSwitchManager.applyStyle(context, style)) {
+                                activeIconStyle = style
+                                iconSwitchFeedback = "تم تغيير أيقونة التطبيق إلى «${style.titleArabic}». قد يستغرق مشغّل النظام ثواني لتحديث الرمز."
+                            }
+                        },
+                        iconFeedback = iconSwitchFeedback
+                    )
+                }
+
+                item {
                     SettingsReadingAndDhikrCard(
                         quranFontSizeSp = quranFontSizeSp,
                         onAdjustQuranFontSize = onAdjustQuranFontSize,
                         continuousMushafMode = continuousMushafMode,
                         onToggleContinuousMushaf = onToggleContinuousMushaf,
+                        quranSepiaMode = quranSepiaMode,
+                        onToggleQuranSepia = onToggleQuranSepia,
                         smartHapticsEnabled = smartHapticsEnabled,
                         onSetSmartHapticsEnabled = onSetSmartHapticsEnabled,
                         ambientSoundState = ambientSoundState,
@@ -331,6 +432,19 @@ fun AppSettingsScreen(
                         onCycleAmbientSoundscape = onCycleAmbientSoundscape,
                         activeRemindersCount = activeRemindersCount,
                         onOpenReminders = onOpenReminders
+                    )
+                }
+
+                item {
+                    SettingsBackupCard(
+                        onExportBackup = {
+                            exportBackupLauncher.launch("noor-al-abad-backup.json")
+                        },
+                        onImportBackup = {
+                            importBackupLauncher.launch(arrayOf("application/json", "text/plain"))
+                        },
+                        backupFeedback = backupFeedback,
+                        backupIsError = backupIsError
                     )
                 }
 
@@ -426,11 +540,23 @@ fun AppSettingsScreen(
                             color = noorColors.goldPrimary
                         )
                         Text(
-                            text = "المطوّر: anasgdxj",
+                            text = "المطوّر: أنس الشيخ (anasgdxj)",
                             style = MaterialTheme.typography.bodyMedium,
                             color = noorColors.textPrimary
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
+                        DeveloperDuaSettingsSection(
+                            bannerEnabled = developerDuaBannerEnabled,
+                            ameenCount = developerDuaAmeenCount,
+                            onToggleBannerEnabled = { enabled ->
+                                developerDuaBannerEnabled = enabled
+                                DeveloperDuaPreferences.setBannerEnabled(context, enabled)
+                            },
+                            onSayAmeen = {
+                                developerDuaAmeenCount = DeveloperDuaPreferences.recordAmeen(context)
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = "تابع قنوات المطوّر الرسمية لمعرفة التحديثات والإضافات الجديدة.",
                             style = MaterialTheme.typography.bodySmall,

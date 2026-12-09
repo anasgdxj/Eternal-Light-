@@ -33,8 +33,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
+import com.example.ui.icons.NoorIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -197,10 +197,10 @@ fun FloatingLuminousOrbDock(
                                 color = noorColors.textPrimary
                             )
                             Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
+                                imageVector = NoorIcons.AsmaStar,
                                 contentDescription = null,
                                 tint = noorColors.emeraldAccent,
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(15.dp)
                             )
                         }
                     }

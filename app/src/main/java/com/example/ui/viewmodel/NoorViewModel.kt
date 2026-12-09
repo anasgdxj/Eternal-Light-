@@ -5,6 +5,8 @@ import android.app.Application
 import android.location.Location
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.backup.BackupRestoreSummary
+import com.example.data.backup.NoorBackupManager
 import com.example.data.local.CuratedIslamicRepository
 import com.example.data.local.CuratedQuranData
 import com.example.data.local.JournalEntryEntity
@@ -555,6 +557,57 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun toggleQuranSepiaMode() {
+        viewModelScope.launch {
+            prefsManager.setQuranSepiaMode(!preferences.value.quranSepiaMode)
+        }
+    }
+
+    suspend fun exportBackupJson(): String = withContext(Dispatchers.IO) {
+        val currentPrefs = prefsManager.preferencesFlow.first()
+        val entries = journalDao.getAllEntriesSnapshot()
+        NoorBackupManager.encodeToJson(
+            prefs = currentPrefs,
+            journalEntries = entries
+        )
+    }
+
+    suspend fun importBackupJson(rawJson: String): Result<BackupRestoreSummary> =
+        withContext(Dispatchers.IO) {
+            val decoded = NoorBackupManager.decodeFromJson(rawJson)
+            decoded.map { payload ->
+                val (addedBookmarks, addedJuz) = prefsManager.mergeRestoredBackup(payload)
+                val existingEntries = journalDao.getAllEntriesSnapshot()
+                val existingFingerprints = existingEntries
+                    .map { "${it.title}|${it.body}" }
+                    .toMutableSet()
+                var restoredJournals = 0
+                payload.journalEntries.forEach { record ->
+                    val fp = "${record.title}|${record.body}"
+                    if (existingFingerprints.add(fp)) {
+                        journalDao.insertEntry(
+                            JournalEntryEntity(
+                                title = record.title,
+                                body = record.body,
+                                moodKey = record.moodKey,
+                                hijriDate = record.hijriDate.ifBlank {
+                                    PrayerTimeCalculator.formatHijriDateArabic()
+                                },
+                                createdAtMillis = record.createdAtMillis
+                            )
+                        )
+                        restoredJournals += 1
+                    }
+                }
+                NoorHomeWidgetUpdater.refreshAll(getApplication())
+                BackupRestoreSummary(
+                    restoredJournalEntries = restoredJournals,
+                    mergedBookmarkedAyahs = addedBookmarks,
+                    mergedCompletedJuz = addedJuz
+                )
+            }
+        }
+
     fun toggleBookmarkedAyah(surahId: Int, ayahNumber: Int) {
         viewModelScope.launch {
             prefsManager.toggleBookmarkedAyah(surahId, ayahNumber)
@@ -1052,6 +1105,20 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
             }
             rescheduleRemindersInternal(overrideReminders = updated)
         }
+    }
+
+    fun scheduleSunnahFastingReminder() {
+        upsertCustomPushReminder(
+            CustomPushReminder(
+                id = "sunnah_fasting_evening",
+                titleArabic = "تذكير صيام السنّة والأيام البيض",
+                bodyArabic = "تذكّر نية الصيام إن صادف غداً الأيام البيض أو الإثنين والخميس — تسحروا فإن في السحور بركة.",
+                hour24 = 20,
+                minute = 30,
+                enabled = true,
+                targetRoute = "lunar"
+            )
+        )
     }
 
     fun toggleAutoPrayerReminder(key: PrayerKey) {

@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmarks
@@ -67,6 +69,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -124,6 +127,7 @@ fun SurahReaderView(
     activeReciter: Reciter,
     quranFontSizeSp: Float,
     continuousMushafMode: Boolean,
+    quranSepiaMode: Boolean = false,
     bookmarkedAyahKeys: Set<String>,
     favoriteReciterIds: Set<String>,
     playbackSpeed: Float,
@@ -139,6 +143,7 @@ fun SurahReaderView(
     onCycleLightingMode: () -> Unit,
     onToggleAmbientMute: () -> Unit,
     onToggleReadingMode: () -> Unit,
+    onToggleQuranSepia: () -> Unit = {},
     onToggleBookmarkAyah: (Int) -> Unit,
     onRemoveBookmarkedAyah: (surahId: Int, ayahNumber: Int) -> Unit = { targetSurahId, targetAyahNum ->
         if (targetSurahId == surah.id) {
@@ -164,6 +169,29 @@ fun SurahReaderView(
     onCancelSurahAudioDownload: () -> Unit,
     onDeleteSurahAudio: () -> Unit
 ) {
+    val baseNoorColors = LocalNoorColors.current
+    val readerNoorColors = remember(quranSepiaMode, baseNoorColors) {
+        if (quranSepiaMode) {
+            baseNoorColors.copy(
+                isSacredNight = false,
+                skyTop = Color(0xFFF3E6CE),
+                skyHorizon = Color(0xFFE7D3B0),
+                goldPrimary = Color(0xFF8C5F13),
+                goldSoft = Color(0xFFAB761B),
+                emeraldAccent = Color(0xFF146C50),
+                emeraldSoftContainer = Color(0xFFDFEAD9),
+                glassSurface = Color(0xF6FAF1DF),
+                glassBorder = Color(0x3D8C5F13),
+                haloGlow = Color(0x33C59B38),
+                subtleDivider = Color(0x1F332211),
+                textPrimary = Color(0xFF281B0F),
+                textSecondary = Color(0xFF6B5742)
+            )
+        } else {
+            baseNoorColors
+        }
+    }
+    CompositionLocalProvider(LocalNoorColors provides readerNoorColors) {
     val noorColors = LocalNoorColors.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -300,7 +328,18 @@ fun SurahReaderView(
         surah.ayahs.firstOrNull { it.numberInSurah == num }
     }
 
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    val readerBgModifier = if (quranSepiaMode) {
+        Modifier.background(Color(0xFFF3E6CE))
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .then(readerBgModifier),
+        contentAlignment = Alignment.TopCenter
+    ) {
         Column(
             modifier = Modifier
                 .widthIn(max = 720.dp)
@@ -580,7 +619,7 @@ fun SurahReaderView(
                                     },
                                     label = {
                                         Text(
-                                            text = if (hideWordsForHifzTest) "إظهار كلمات الحفظ" else "وضع اختبار الحفظ",
+                                            text = if (hideWordsForHifzTest) "إظهار الحفظ" else "اختبار الحفظ",
                                             style = MaterialTheme.typography.labelSmall
                                         )
                                     },
@@ -588,6 +627,29 @@ fun SurahReaderView(
                                         selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
                                         selectedLabelColor = noorColors.goldPrimary
                                     )
+                                )
+
+                                FilterChip(
+                                    selected = quranSepiaMode,
+                                    onClick = onToggleQuranSepia,
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.AutoStories,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = "ورقي دافئ",
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                                        selectedLabelColor = noorColors.goldPrimary
+                                    ),
+                                    modifier = Modifier.testTag("quran_sepia_toggle")
                                 )
 
                                 TextButton(
@@ -1328,5 +1390,6 @@ fun SurahReaderView(
             payload = payload,
             onDismiss = { sharePayload = null }
         )
+    }
     }
 }

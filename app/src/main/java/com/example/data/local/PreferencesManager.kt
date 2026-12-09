@@ -40,6 +40,7 @@ data class UserPreferencesState(
     val lastReadAyahNumber: Int = 1,
     val quranFontSizeSp: Float = 24f,
     val quranContinuousMushafMode: Boolean = true,
+    val quranSepiaMode: Boolean = false,
     val bookmarkedAyahKeys: Set<String> = emptySet(),
     val favoriteSurahIds: Set<Int> = emptySet(),
     val selectedReciterId: String = "alafasy",
@@ -70,6 +71,7 @@ class PreferencesManager(private val context: Context) {
         val LAST_AYAH_NUM = intPreferencesKey("last_ayah_num")
         val QURAN_FONT_SP = floatPreferencesKey("quran_font_sp")
         val QURAN_CONTINUOUS_MUSHAF = booleanPreferencesKey("quran_continuous_mushaf")
+        val QURAN_SEPIA_MODE = booleanPreferencesKey("quran_sepia_mode")
         val QURAN_BOOKMARKED_AYAHS = stringSetPreferencesKey("quran_bookmarked_ayahs")
         val QURAN_FAVORITE_SURAHS = stringSetPreferencesKey("quran_favorite_surahs")
         val RECITER_ID = stringPreferencesKey("reciter_id")
@@ -147,6 +149,7 @@ class PreferencesManager(private val context: Context) {
             lastReadAyahNumber = (prefs[Keys.LAST_AYAH_NUM] ?: 1).coerceAtLeast(1),
             quranFontSizeSp = (prefs[Keys.QURAN_FONT_SP] ?: 24f).coerceIn(18f, 36f),
             quranContinuousMushafMode = prefs[Keys.QURAN_CONTINUOUS_MUSHAF] ?: true,
+            quranSepiaMode = prefs[Keys.QURAN_SEPIA_MODE] ?: false,
             bookmarkedAyahKeys = prefs[Keys.QURAN_BOOKMARKED_AYAHS] ?: emptySet(),
             favoriteSurahIds = favSurahs,
             selectedReciterId = prefs[Keys.RECITER_ID] ?: "alafasy",
@@ -205,6 +208,10 @@ class PreferencesManager(private val context: Context) {
 
     suspend fun setQuranContinuousMushafMode(enabled: Boolean) {
         context.noorDataStore.edit { it[Keys.QURAN_CONTINUOUS_MUSHAF] = enabled }
+    }
+
+    suspend fun setQuranSepiaMode(enabled: Boolean) {
+        context.noorDataStore.edit { it[Keys.QURAN_SEPIA_MODE] = enabled }
     }
 
     suspend fun toggleBookmarkedAyah(surahId: Int, ayahNumber: Int) {
@@ -312,6 +319,41 @@ class PreferencesManager(private val context: Context) {
             val current = prefs[Keys.FAVORITE_ASMA_IDS] ?: emptySet()
             prefs[Keys.FAVORITE_ASMA_IDS] = if (current.contains(key)) current - key else current + key
         }
+    }
+
+    suspend fun mergeRestoredBackup(
+        payload: com.example.data.backup.NoorBackupPayload
+    ): Pair<Int, Int> {
+        var addedBookmarks = 0
+        var addedJuz = 0
+        context.noorDataStore.edit { prefs ->
+            val existingBookmarks = prefs[Keys.QURAN_BOOKMARKED_AYAHS] ?: emptySet()
+            val mergedBookmarks = existingBookmarks + payload.bookmarkedAyahKeys
+            addedBookmarks = (mergedBookmarks.size - existingBookmarks.size).coerceAtLeast(0)
+            prefs[Keys.QURAN_BOOKMARKED_AYAHS] = mergedBookmarks
+
+            val existingFavSurahs = prefs[Keys.QURAN_FAVORITE_SURAHS] ?: emptySet()
+            prefs[Keys.QURAN_FAVORITE_SURAHS] = existingFavSurahs + payload.favoriteSurahIds.map { it.toString() }
+
+            val existingFavAsma = prefs[Keys.FAVORITE_ASMA_IDS] ?: emptySet()
+            prefs[Keys.FAVORITE_ASMA_IDS] = existingFavAsma + payload.favoriteAsmaIds.map { it.toString() }
+
+            val existingJuz = prefs[Keys.KHATMAH_COMPLETED_JUZ] ?: emptySet()
+            val mergedJuz = existingJuz + payload.completedKhatmahJuz.map { it.toString() }
+            addedJuz = (mergedJuz.size - existingJuz.size).coerceAtLeast(0)
+            prefs[Keys.KHATMAH_COMPLETED_JUZ] = mergedJuz
+
+            prefs[Keys.KHATMAH_TARGET_DAYS] = payload.khatmahTargetDays.coerceIn(7, 90)
+            prefs[Keys.LAST_SURAH_ID] = payload.lastReadSurahId.coerceIn(1, 114)
+            prefs[Keys.LAST_AYAH_NUM] = payload.lastReadAyahNumber.coerceAtLeast(1)
+            prefs[Keys.QURAN_FONT_SP] = payload.quranFontSizeSp.coerceIn(18f, 36f)
+            prefs[Keys.QURAN_CONTINUOUS_MUSHAF] = payload.quranContinuousMushafMode
+            prefs[Keys.QURAN_SEPIA_MODE] = payload.quranSepiaMode
+            prefs[Keys.DHIKR_ID] = payload.selectedDhikrId
+            val currentLifetime = prefs[Keys.DHIKR_LIFETIME] ?: 0
+            prefs[Keys.DHIKR_LIFETIME] = maxOf(currentLifetime, payload.dhikrLifetimeCount)
+        }
+        return addedBookmarks to addedJuz
     }
 
     val reminderSettingsFlow: Flow<ReminderSettingsState> = context.noorDataStore.data.map { prefs ->

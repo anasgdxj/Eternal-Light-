@@ -1,15 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="320dp"
     android:height="180dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
-    <path android:fillColor="#10251B" android:pathData="M0,0h320v180h-320z" />
-    <path android:fillColor="#1E3A2B" android:pathData="M0,0h320v180h-320z" android:fillAlpha="0.72" />
-    <path android:fillColor="#2A4B38" android:pathData="M-24,90a116,116 0,1 0,232 0a116,116 0,1 0,-232 0" android:fillAlpha="0.28" />
-    <path android:strokeColor="#D8BD88" android:strokeWidth="1.2" android:strokeAlpha="0.55" android:fillColor="#00000000" android:pathData="M160,18a72,72 0,1 0,0 144a72,72 0,1 0,0 -144" />
-    <path android:strokeColor="#D8BD88" android:strokeWidth="1" android:strokeAlpha="0.24" android:fillColor="#00000000" android:pathData="M160,32a58,58 0,1 0,0 116a58,58 0,1 0,0 -116" />
-    <path android:fillColor="#E8D1A4" android:pathData="M160,54l12,30 30,12 -30,12 -12,30 -12,-30 -30,-12 30,-12z" />
-    <path android:fillColor="#FFF6E3" android:pathData="M160,73l7,17 17,7 -17,7 -7,17 -7,-17 -17,-7 17,-7z" />
-    <path android:fillColor="#D8BD88" android:pathData="M244,39l4,10 10,4 -10,4 -4,10 -4,-10 -10,-4 10,-4zM78,122l3,7 7,3 -7,3 -3,7 -3,-7 -7,-3 7,-3z" />
+    <!-- Deep Emerald Sanctuary Canvas -->
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="320"
+                android:endY="180">
+                <item android:color="#FF051C16" android:offset="0" />
+                <item android:color="#FF0A2B24" android:offset="0.55" />
+                <item android:color="#FF114639" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Soft Luminous Halo -->
+    <path android:pathData="M160,12a78,78 0,1 0,0 156a78,78 0,1 0,0 -156z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="160"
+                android:centerY="90"
+                android:gradientRadius="84">
+                <item android:color="#3DE7C472" android:offset="0" />
+                <item android:color="#00E7C472" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Geometric Celestial Rings -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#48E7C472"
+        android:strokeWidth="1.2"
+        android:pathData="M160,16A74,74 0,1 0,160 164A74,74 0,1 0,160 16Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#28FFF4D9"
+        android:strokeWidth="1.0"
+        android:pathData="M160,26A64,64 0,1 0,160 154A64,64 0,1 0,160 26Z" />
+    <!-- Central Pointed Mihrab Arch -->
+    <path
+        android:fillColor="#18E7C472"
+        android:strokeColor="#FFE7C472"
+        android:strokeWidth="2.8"
+        android:strokeLineJoin="round"
+        android:pathData="M115,144V88C115,63.5 134.5,45.5 160,34.5C185.5,45.5 205,63.5 205,88V144Z" />
+    <!-- Eight-pointed Rub el Hizb Star -->
+    <path
+        android:fillColor="#2CE7C472"
+        android:strokeColor="#FFFFF4D9"
+        android:strokeWidth="2.4"
+        android:strokeLineJoin="round"
+        android:pathData="M160,62L168.5,72.4L182,71.2L180.8,84.7L191.2,93.2L180.8,101.7L182,115.2L168.5,114L160,124.4L151.5,114L138,115.2L139.2,101.7L128.8,93.2L139.2,84.7L138,71.2L151.5,72.4Z" />
+    <!-- Inner Crescent Core -->
+    <path
+        android:fillColor="#FFFFF7E3"
+        android:pathData="M163.2,81.4A12.2,12.2 0,1 0,163.2 105A9.6,9.6 0,1 1,163.2 81.4Z" />
+    <!-- Decorative Side Stars -->
+    <path
+        android:fillColor="#99E7C472"
+        android:pathData="M64,54L67,62L75,65L67,68L64,76L61,68L53,65L61,62Z" />
+    <path
+        android:fillColor="#99E7C472"
+        android:pathData="M256,104L259,112L267,115L259,118L256,126L253,118L245,115L253,112Z" />
 </vector>

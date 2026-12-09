@@ -516,5 +516,34 @@ class ExampleUnitTest {
     assertTrue(NoorWidgetHelpers.resolveTasbihPresets().isNotEmpty())
   }
 
+  @Test
+  fun `app icon styles have unique aliases and custom NoorIcons vectors build cleanly`() {
+    val styles = com.example.domain.icons.NoorAppIconStyle.entries
+    assertEquals(3, styles.size)
+    assertEquals(3, styles.map { it.id }.toSet().size)
+    assertEquals(3, styles.map { it.aliasClassName }.toSet().size)
+    assertEquals(
+      com.example.domain.icons.NoorAppIconStyle.MISHKAT_EMERALD,
+      styles.first()
+    )
+
+    val vectors = listOf(
+      com.example.ui.icons.NoorIcons.PortalMihrab,
+      com.example.ui.icons.NoorIcons.MushafOpen,
+      com.example.ui.icons.NoorIcons.QiblaCompass,
+      com.example.ui.icons.NoorIcons.TasbihRosary,
+      com.example.ui.icons.NoorIcons.AdhkarSunrise,
+      com.example.ui.icons.NoorIcons.FloatingIsle,
+      com.example.ui.icons.NoorIcons.LunarCrescent,
+      com.example.ui.icons.NoorIcons.AsmaStar,
+      com.example.ui.icons.NoorIcons.KhatmahOrbit,
+      com.example.ui.icons.NoorIcons.MihrabSanctuary,
+      com.example.ui.icons.NoorIcons.KnowledgeLantern,
+      com.example.ui.icons.NoorIcons.JournalQuill,
+      com.example.ui.icons.NoorIcons.IslamicRosetteSettings
+    )
+    assertEquals(13, vectors.map { it.name }.toSet().size)
+  }
+
 }
 

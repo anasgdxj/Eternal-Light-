@@ -55,6 +55,9 @@ interface JournalDao {
     @Query("SELECT * FROM journal_entries ORDER BY createdAtMillis DESC")
     fun observeEntries(): Flow<List<JournalEntryEntity>>
 
+    @Query("SELECT * FROM journal_entries ORDER BY createdAtMillis DESC")
+    suspend fun getAllEntriesSnapshot(): List<JournalEntryEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertEntry(entry: JournalEntryEntity)
 

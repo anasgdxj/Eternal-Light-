@@ -121,6 +121,8 @@ fun PrayerQiblaScreen(
     onLocationDenied: () -> Unit,
     onSelectCity: (String) -> Unit,
     onSelectMethod: (PrayerCalculationMethod) -> Unit,
+    hasSunnahFastingReminder: Boolean = false,
+    onScheduleSunnahFastingReminder: (() -> Unit)? = null,
     initialTab: Int = 0
 ) {
     val noorColors = LocalNoorColors.current
@@ -210,6 +212,8 @@ fun PrayerQiblaScreen(
                         ambientSoundState = ambientSoundState,
                         onToggleAmbientMute = onToggleAmbientMute,
                         onOpenReminders = onOpenReminders,
+                        hasSunnahFastingReminder = hasSunnahFastingReminder,
+                        onScheduleSunnahFastingReminder = onScheduleSunnahFastingReminder,
                         showHeader = false
                     )
                 } else {

@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Brightness4
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
@@ -26,6 +29,7 @@ import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Vibration
@@ -45,7 +49,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +60,8 @@ import com.example.data.update.AppUpdateChecker
 import com.example.data.update.AppUpdateUiState
 import com.example.data.update.UpdateCheckResult
 import com.example.domain.engine.AmbientSoundState
+import com.example.domain.icons.NoorAppIconStyle
+import com.example.ui.icons.NoorIcons
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
 import com.example.ui.theme.NoorUiFont
@@ -599,6 +607,8 @@ fun SettingsReadingAndDhikrCard(
     onAdjustQuranFontSize: (Float) -> Unit,
     continuousMushafMode: Boolean,
     onToggleContinuousMushaf: () -> Unit,
+    quranSepiaMode: Boolean = false,
+    onToggleQuranSepia: () -> Unit = {},
     smartHapticsEnabled: Boolean,
     onSetSmartHapticsEnabled: (Boolean) -> Unit,
     ambientSoundState: AmbientSoundState,
@@ -724,6 +734,18 @@ fun SettingsReadingAndDhikrCard(
             checked = continuousMushafMode,
             onCheckedChange = { onToggleContinuousMushaf() },
             testTag = "settings_continuous_mushaf_switch"
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Warm Paper (Sepia) Toggle
+        SettingsToggleRow(
+            icon = Icons.Rounded.AutoStories,
+            title = "وضع الورق الدافئ للمصحف",
+            subtitle = "خلفية مريحة للعين تحاكي صفحات المصحف الورقي للقراءة الطويلة",
+            checked = quranSepiaMode,
+            onCheckedChange = { onToggleQuranSepia() },
+            testTag = "settings_quran_sepia_switch"
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -871,4 +893,231 @@ fun SettingsTelemetryCard(
         )
     }
 }
+
+@Composable
+fun SettingsBackupCard(
+    onExportBackup: () -> Unit,
+    onImportBackup: () -> Unit,
+    backupFeedback: String? = null,
+    backupIsError: Boolean = false
+) {
+    val noorColors = LocalNoorColors.current
+    SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = noorColors.emeraldAccent.copy(alpha = 0.14f),
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Backup,
+                        contentDescription = null,
+                        tint = noorColors.emeraldAccent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "النسخ الاحتياطي واستعادة الأثر",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = noorColors.textPrimary
+                )
+                Text(
+                    text = "احفظ خواطرك وتقدم الختمة والمحفوظات في ملف محلي آمن لاستعادته في أي وقت.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = noorColors.textSecondary
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = onExportBackup,
+                modifier = Modifier
+                    .weight(1f)
+                    .minimumInteractiveComponentSize()
+                    .testTag("settings_export_backup_button"),
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = noorColors.emeraldAccent,
+                    contentColor = MaterialTheme.colorScheme.onSecondary
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Backup,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("حفظ نسخة", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+
+            OutlinedButton(
+                onClick = onImportBackup,
+                modifier = Modifier
+                    .weight(1f)
+                    .minimumInteractiveComponentSize()
+                    .testTag("settings_import_backup_button"),
+                shape = CircleShape,
+                border = BorderStroke(1.dp, noorColors.glassBorder)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Restore,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("استعادة نسخة", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+
+        if (!backupFeedback.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = backupFeedback,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (backupIsError) MaterialTheme.colorScheme.error else noorColors.emeraldAccent,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
+@Composable
+fun SettingsAppIconCard(
+    activeIconStyle: NoorAppIconStyle,
+    onSelectIconStyle: (NoorAppIconStyle) -> Unit,
+    iconFeedback: String? = null
+) {
+    val noorColors = LocalNoorColors.current
+    SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = noorColors.goldPrimary.copy(alpha = 0.14f),
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = NoorIcons.PortalMihrab,
+                        contentDescription = null,
+                        tint = noorColors.goldPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "أيقونة التطبيق على الشاشة الرئيسية",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = noorColors.textPrimary
+                )
+                Text(
+                    text = "اختر الشعار المناسب لهاتفك؛ يتحدّث رمز التطبيق في القائمة تلقائياً.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = noorColors.textSecondary
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            NoorAppIconStyle.entries.forEach { style ->
+                val isSelected = style == activeIconStyle
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (isSelected) {
+                        noorColors.goldPrimary.copy(alpha = 0.14f)
+                    } else {
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
+                    },
+                    border = BorderStroke(
+                        if (isSelected) 1.5.dp else 0.8.dp,
+                        if (isSelected) noorColors.goldPrimary else noorColors.glassBorder
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { onSelectIconStyle(style) }
+                        .testTag("settings_icon_style_${style.id}")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(noorColors.emeraldSoftContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            style.previewBgRes?.let { bg ->
+                                Image(
+                                    painter = painterResource(id = bg),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.matchParentSize()
+                                )
+                            }
+                            Image(
+                                painter = painterResource(id = style.previewFgRes),
+                                contentDescription = style.titleArabic,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize()
+                            )
+                        }
+                        Text(
+                            text = style.titleArabic,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isSelected) noorColors.goldPrimary else noorColors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = style.subtitleArabic,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = noorColors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
+        if (!iconFeedback.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = iconFeedback,
+                style = MaterialTheme.typography.bodySmall,
+                color = noorColors.emeraldAccent,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
 

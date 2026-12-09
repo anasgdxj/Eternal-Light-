@@ -1,19 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="72dp"
     android:height="72dp"
     android:viewportWidth="72"
     android:viewportHeight="72">
-    <path android:fillColor="#0B1224"
-        android:pathData="M36,2 C54.8,2 70,17.2 70,36 C70,54.8 54.8,70 36,70 C17.2,70 2,54.8 2,36 C2,17.2 17.2,2 36,2 Z" />
-    <path android:fillColor="#D8AD55"
-        android:pathData="M36,10 C23.6,10 15.5,19.3 15.5,32.3 L15.5,47 L56.5,47 L56.5,32.3 C56.5,19.3 48.4,10 36,10 Z" />
-    <path android:fillColor="#0B1224"
-        android:pathData="M36,16 C27.1,16 21.7,23 21.7,33 L21.7,43 L50.3,43 L50.3,33 C50.3,23 44.9,16 36,16 Z" />
-    <path android:fillColor="#F3D995" android:pathData="M34.6,24 L37.4,24 L37.4,44 L34.6,44 Z" />
-    <path android:fillColor="#EBC978" android:pathData="M36,20 L40.2,29 L36,26.5 L31.8,29 Z" />
-    <path android:fillColor="#F3D995"
-        android:pathData="M23.5,42 C28,39.4 32,39.5 36,42 C40,39.5 44,39.4 48.5,42 L48.5,50 C43.8,47.4 39.7,47.4 36,50.4 C32.3,47.4 28.2,47.4 23.5,50 Z" />
-    <path android:fillColor="#0B1224" android:pathData="M35.2,42 L36.8,42 L36.8,50 L35.2,50 Z" />
-    <path android:fillColor="#D8AD55" android:pathData="M19,52 L53,52 L53,55 L19,55 Z" />
+    <path android:pathData="M36,2C54.8,2 70,17.2 70,36C70,54.8 54.8,70 36,70C17.2,70 2,54.8 2,36C2,17.2 17.2,2 36,2Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="10"
+                android:startY="10"
+                android:endX="62"
+                android:endY="62">
+                <item android:color="#FF07231C" android:offset="0" />
+                <item android:color="#FF0E4537" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Mihrab Pointed Arch -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFE7C472"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17,57V34C17,24.2 24.8,17 36,12.4C47.2,17 55,24.2 55,34V57Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#66E7C472"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="round"
+        android:pathData="M21.5,53V34.5C21.5,27 27.6,21.4 36,17.8C44.4,21.4 50.5,27 50.5,34.5V53" />
+    <!-- Eight-pointed Rub el Hizb Star -->
+    <path
+        android:fillColor="#26E7C472"
+        android:strokeColor="#FFF4D9"
+        android:strokeWidth="1.9"
+        android:strokeLineJoin="round"
+        android:pathData="M36,24.5L39.6,28.9L45.2,28.4L44.7,34L49.1,37.6L44.7,41.2L45.2,46.8L39.6,46.3L36,50.7L32.4,46.3L26.8,46.8L27.3,41.2L22.9,37.6L27.3,34L26.8,28.4L32.4,28.9Z" />
+    <!-- Glowing Crescent Core -->
+    <path
+        android:fillColor="#FFFFF6E0"
+        android:pathData="M37.4,32.5A5.4,5.4 0,1 0,37.4 42.7A4.2,4.2 0,1 1,37.4 32.5Z" />
 </vector>

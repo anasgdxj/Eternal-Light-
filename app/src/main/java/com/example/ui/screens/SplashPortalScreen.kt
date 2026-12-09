@@ -38,21 +38,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Brightness3
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.NightsStay
-import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Spa
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.WbTwilight
+import com.example.ui.icons.NoorIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -66,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,12 +78,14 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.engine.AmbientSoundState
 import com.example.domain.engine.QuranSearchHelper
+import com.example.domain.model.DhikrPreset
 import com.example.domain.model.PrayerSchedule
 import com.example.domain.model.Surah
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.NoorBentoTile
 import com.example.ui.components.NoorCircularProgressRing
+import com.example.ui.components.PortalQuickSearchSection
 import com.example.ui.components.RemindersBadgeButton
 import com.example.ui.components.SanctuaryCard
 import com.example.ui.components.ThemeModeToggleChip
@@ -110,17 +101,17 @@ enum class SanctuaryIntentRoute(
     val subtitleArabic: String,
     val icon: ImageVector
 ) {
-    QURAN("quran", "قراءة وتدبر", "المصحف والتفسير والتلاوة", Icons.AutoMirrored.Rounded.MenuBook),
-    DHIKR("dhikr", "مسبحة النور", "تسبيح هادئ وموجات نورانية", Icons.Rounded.RadioButtonChecked),
-    ADHKAR("adhkar", "أذكار الصباح والمساء", "الأوراد المأثورة اليومية", Icons.Rounded.WbTwilight),
-    FLOATING_ATHKAR("floating_athkar", "الجزيرة العائمة", "٣٠ نمطاً فوق التطبيقات", Icons.Rounded.Layers),
-    PRAYER("prayer", "مواقيت وقبلة", "أفق الصلاة واتجاه القبلة", Icons.Rounded.Explore),
-    LUNAR("lunar", "منازل القمر", "الهلال والأيام البيض", Icons.Rounded.NightsStay),
-    ASMA("asma", "أسماء الله الحسنى", "٩٩ اسماً ومناجاة", Icons.Rounded.Star),
-    KHATMAH("khatmah", "مدار الختمة", "خريطة الأجزاء الثلاثين", Icons.Rounded.Brightness3),
-    MIHRAB("mihrab", "محراب الخشوع", "خلوة وتنفس ومؤقت غسق", Icons.Rounded.SelfImprovement),
-    KNOWLEDGE("knowledge", "منارة العلم", "الأحاديث الموثقة والآداب", Icons.Rounded.AutoAwesome),
-    JOURNAL("journal", "دفتر الأثر", "الورد اليومي والخواطر", Icons.Rounded.EditNote)
+    QURAN("quran", "قراءة وتدبر", "المصحف والتفسير والتلاوة", NoorIcons.MushafOpen),
+    DHIKR("dhikr", "مسبحة النور", "تسبيح هادئ وموجات نورانية", NoorIcons.TasbihRosary),
+    ADHKAR("adhkar", "أذكار الصباح والمساء", "الأوراد المأثورة اليومية", NoorIcons.AdhkarSunrise),
+    FLOATING_ATHKAR("floating_athkar", "الجزيرة العائمة", "٣٠ نمطاً فوق التطبيقات", NoorIcons.FloatingIsle),
+    PRAYER("prayer", "مواقيت وقبلة", "أفق الصلاة واتجاه القبلة", NoorIcons.QiblaCompass),
+    LUNAR("lunar", "منازل القمر", "الهلال والأيام البيض", NoorIcons.LunarCrescent),
+    ASMA("asma", "أسماء الله الحسنى", "٩٩ اسماً ومناجاة", NoorIcons.AsmaStar),
+    KHATMAH("khatmah", "مدار الختمة", "خريطة الأجزاء الثلاثين", NoorIcons.KhatmahOrbit),
+    MIHRAB("mihrab", "محراب الخشوع", "خلوة وتنفس ومؤقت غسق", NoorIcons.MihrabSanctuary),
+    KNOWLEDGE("knowledge", "منارة العلم", "الأحاديث الموثقة والآداب", NoorIcons.KnowledgeLantern),
+    JOURNAL("journal", "دفتر الأثر", "الورد اليومي والخواطر", NoorIcons.JournalQuill)
 }
 
 @Composable
@@ -145,8 +136,13 @@ fun SplashAndPortalScreen(
     onOpenSettings: () -> Unit,
     dhikrCurrentCount: Int = 0,
     dhikrTargetCount: Int = 33,
+    dhikrLifetimeCount: Int = 0,
+    activeWirdDays: Int = 0,
     khatmahCompletedCount: Int = 0,
-    hasAvailableUpdate: Boolean = false
+    hasAvailableUpdate: Boolean = false,
+    onOpenQuickSearchSurah: (Int, Int) -> Unit = { surahId, _ -> onContinueLastRead(surahId) },
+    onOpenQuickSearchDhikr: (DhikrPreset) -> Unit = { onSelectIntent(SanctuaryIntentRoute.DHIKR) },
+    onOpenQuickSearchKnowledge: (String) -> Unit = { onSelectIntent(SanctuaryIntentRoute.KNOWLEDGE) }
 ) {
     var showingSplash by remember(showSplashInitially) { mutableStateOf(showSplashInitially) }
 
@@ -185,13 +181,18 @@ fun SplashAndPortalScreen(
                 totalWirdCount = totalWirdCount,
                 dhikrCurrentCount = dhikrCurrentCount,
                 dhikrTargetCount = dhikrTargetCount,
+                dhikrLifetimeCount = dhikrLifetimeCount,
+                activeWirdDays = activeWirdDays,
                 khatmahCompletedCount = khatmahCompletedCount,
                 activeRemindersCount = activeRemindersCount,
                 onOpenReminders = onOpenReminders,
                 onSelectIntent = onSelectIntent,
                 onContinueLastRead = onContinueLastRead,
                 onOpenSettings = onOpenSettings,
-                hasAvailableUpdate = hasAvailableUpdate
+                hasAvailableUpdate = hasAvailableUpdate,
+                onOpenQuickSearchSurah = onOpenQuickSearchSurah,
+                onOpenQuickSearchDhikr = onOpenQuickSearchDhikr,
+                onOpenQuickSearchKnowledge = onOpenQuickSearchKnowledge
             )
         }
     }
@@ -346,15 +347,21 @@ private fun PortalGatewayContent(
     totalWirdCount: Int,
     dhikrCurrentCount: Int,
     dhikrTargetCount: Int,
+    dhikrLifetimeCount: Int,
+    activeWirdDays: Int,
     khatmahCompletedCount: Int,
     activeRemindersCount: Int,
     onOpenReminders: () -> Unit,
     onSelectIntent: (SanctuaryIntentRoute) -> Unit,
     onContinueLastRead: (Int) -> Unit,
     onOpenSettings: () -> Unit,
-    hasAvailableUpdate: Boolean = false
+    hasAvailableUpdate: Boolean = false,
+    onOpenQuickSearchSurah: (Int, Int) -> Unit,
+    onOpenQuickSearchDhikr: (DhikrPreset) -> Unit,
+    onOpenQuickSearchKnowledge: (String) -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    var portalSearchQuery by rememberSaveable { mutableStateOf("") }
     val greeting = remember(prayerSchedule.nextPrayer?.key) { timeOfDayGreetingArabic() }
     val lastSurah = remember(lastReadSurahId, surahs) {
         surahs.firstOrNull { it.id == lastReadSurahId } ?: surahs.firstOrNull()
@@ -414,7 +421,7 @@ private fun PortalGatewayContent(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Settings,
+                                        imageVector = NoorIcons.IslamicRosetteSettings,
                                         contentDescription = if (hasAvailableUpdate) {
                                             "الإعدادات — يتوفر تحديث جديد"
                                         } else {
@@ -456,6 +463,19 @@ private fun PortalGatewayContent(
                         )
                     }
                 }
+            }
+
+            // Unified Quick Search across Quran, Adhkar, Hadith & Asma Allah
+            item {
+                PortalQuickSearchSection(
+                    query = portalSearchQuery,
+                    onQueryChange = { portalSearchQuery = it },
+                    surahs = surahs,
+                    onOpenSurahAyah = onOpenQuickSearchSurah,
+                    onOpenDhikrPreset = onOpenQuickSearchDhikr,
+                    onOpenKnowledgeSearch = onOpenQuickSearchKnowledge,
+                    onOpenAsmaAllah = { onSelectIntent(SanctuaryIntentRoute.ASMA) }
+                )
             }
 
             // 1. Living Celestial Horizon Hero (Prayer & Serenity)
@@ -506,7 +526,7 @@ private fun PortalGatewayContent(
                                 )
                                 LuminousPillBadge(
                                     text = prayerSchedule.city.nameArabic,
-                                    icon = Icons.Rounded.Explore,
+                                    icon = NoorIcons.QiblaCompass,
                                     containerColor = noorColors.emeraldAccent.copy(alpha = 0.14f),
                                     contentColor = noorColors.emeraldAccent
                                 )
@@ -599,7 +619,7 @@ private fun PortalGatewayContent(
                         subtitle = lastSurah?.let {
                             "آية ${QuranSearchHelper.toArabicIndicDigits(lastReadAyahNumber)} • الجزء ${QuranSearchHelper.lookupJuzForAyah(it.id, lastReadAyahNumber)}"
                         } ?: "ابدأ التلاوة",
-                        icon = Icons.AutoMirrored.Rounded.MenuBook,
+                        icon = NoorIcons.MushafOpen,
                         accentColor = noorColors.emeraldAccent,
                         highlighted = true,
                         onClick = { lastSurah?.let { onContinueLastRead(it.id) } ?: onSelectIntent(SanctuaryIntentRoute.QURAN) },
@@ -637,7 +657,7 @@ private fun PortalGatewayContent(
                     NoorBentoTile(
                         title = "مسبحة النور",
                         subtitle = "التسبيح: $dhikrCurrentCount / $dhikrTargetCount • الورد: $completedWirdCount/$totalWirdCount",
-                        icon = Icons.Rounded.RadioButtonChecked,
+                        icon = NoorIcons.TasbihRosary,
                         accentColor = noorColors.goldPrimary,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.DHIKR) },
                         modifier = Modifier
@@ -751,7 +771,7 @@ private fun PortalGatewayContent(
                     NoorBentoTile(
                         title = "المصحف الشريف",
                         subtitle = "${surahs.size} سورة مع التفسير والتلاوة",
-                        icon = Icons.Rounded.MenuBook,
+                        icon = NoorIcons.MushafOpen,
                         accentColor = noorColors.goldPrimary,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.QURAN) },
                         modifier = Modifier
@@ -762,7 +782,7 @@ private fun PortalGatewayContent(
                     NoorBentoTile(
                         title = "منارة العلم",
                         subtitle = "الأحاديث الموثقة والأسماء الحسنى",
-                        icon = Icons.Rounded.AutoAwesome,
+                        icon = NoorIcons.KnowledgeLantern,
                         accentColor = noorColors.emeraldAccent,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.KNOWLEDGE) },
                         modifier = Modifier
@@ -797,7 +817,7 @@ private fun PortalGatewayContent(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Rounded.EditNote,
+                                        imageVector = NoorIcons.JournalQuill,
                                         contentDescription = null,
                                         tint = noorColors.emeraldAccent
                                     )
@@ -810,8 +830,14 @@ private fun PortalGatewayContent(
                                     color = noorColors.textPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
+                                val streakSummary = buildString {
+                                    append("سلسلة المداومة: $activeWirdDays يوم")
+                                    if (dhikrLifetimeCount > 0) {
+                                        append(" • التسبيح الكلي: $dhikrLifetimeCount")
+                                    }
+                                }
                                 Text(
-                                    text = "توثيق الخواطر التدبرية وإنجاز أوراد اليوم",
+                                    text = streakSummary,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = noorColors.textSecondary
                                 )

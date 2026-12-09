@@ -103,7 +103,7 @@ jobs:
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")
 
-          for html_doc in (html_path, root / "privacy" / "index.html", root / "admin" / "index.html", root / "tv" / "index.html"):
+          for html_doc in (html_path, root / "privacy" / "index.html", root.parent / "dashboard" / "index.html", root / "tv" / "index.html"):
               if not html_doc.is_file():
                   raise SystemExit(f"Missing required HTML page: {html_doc}")
               source = html_doc.read_text(encoding="utf-8")

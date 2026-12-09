@@ -7,14 +7,38 @@ function renderStats(data) {
   $("#rating-average").textContent = data.ratingAverage == null ? "—" : Number(data.ratingAverage).toFixed(1);
   $("#rating-count").textContent = number(data.ratingCount);
   $("#reviews-count").textContent = number(data.ratingCount) + " آراء";
+  const ratingCaption = $("#rating-caption");
+  if (ratingCaption) {
+    ratingCaption.textContent = Number(data.ratingCount) > 0
+      ? number(data.ratingCount) + " تقييماً حقيقياً بعد المراجعة."
+      : "بانتظار أول تقييم حقيقي — كن أنت البداية.";
+  }
   const list = $("#reviews-list");
   list.replaceChildren();
 
   if (!Array.isArray(data.reviews) || data.reviews.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "reviews-empty";
-    empty.textContent = "لم تُنشر آراء بعد. شارك تجربتك بعد استخدام التطبيق.";
-    list.append(empty);
+    const state = document.createElement("div");
+    state.className = "reviews-empty-state";
+    const stars = document.createElement("span");
+    stars.className = "empty-stars";
+    stars.setAttribute("aria-hidden", "true");
+    stars.textContent = "★★★★★";
+    const title = document.createElement("strong");
+    title.textContent = "مساحتك أولاً… شاركنا تجربتك";
+    const message = document.createElement("p");
+    message.textContent = "لم تصلنا مراجعات منشورة بعد. كن من أوائل من يقيّمون نُور الأَبَد ويساعدوننا على تطويره.";
+    const label = document.createElement("span");
+    label.className = "suggestion-label";
+    label.textContent = "أفكار يمكنك الحديث عنها";
+    const topics = document.createElement("div");
+    topics.className = "feedback-topics";
+    ["سهولة قراءة المصحف", "مواقيت الصلاة", "الأذكار اليومية"].forEach(topic => {
+      const chip = document.createElement("span");
+      chip.textContent = topic;
+      topics.append(chip);
+    });
+    state.append(stars, title, message, label, topics);
+    list.append(state);
     return;
   }
 

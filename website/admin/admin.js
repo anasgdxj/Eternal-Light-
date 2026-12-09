@@ -170,10 +170,9 @@ function renderInstallations(installs) {
     const lastSeen = item.lastSeenAt;
     const date = lastSeen?.toDate ? lastSeen.toDate() : null;
     const active = date && Date.now() - date.getTime() < 7 * 86400000;
-    const model = [item.manufacturer, item.deviceModel].filter(Boolean).join(" ");
     return `<tr>
       <td><code>${escapeHtml((item.installId || "").slice(0, 9))}…</code></td>
-      <td>${escapeHtml(model || "Android")}</td>
+      <td>Android</td>
       <td>${escapeHtml(String(item.androidSdk || "—"))}</td>
       <td>${escapeHtml(item.appVersionName || "—")} (${escapeHtml(String(item.appVersionCode || "—"))})</td>
       <td>${escapeHtml(formatDate(lastSeen))}</td>

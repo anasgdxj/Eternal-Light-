@@ -2206,9 +2206,6 @@ p {
   font-weight: 700;
 }
 
-.admin-quiet-link {
-  opacity: 0.72;
-}
 
 .footer-bottom {
   display: flex;
@@ -3371,19 +3368,6 @@ body,
   line-height: 1.8;
 }
 
-.mobile-admin-link {
-  color: var(--green) !important;
-  border-color: color-mix(in srgb, var(--gold) 55%, var(--line)) !important;
-  font-weight: 800 !important;
-}
-
-.admin-quiet-link {
-  opacity: 1;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-}
 
 @media (max-width: 560px) {
   .preview-note {

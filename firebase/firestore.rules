@@ -87,8 +87,8 @@ service cloud.firestore {
     }
 
     match /usage_events/{eventId} {
-      // One event per anonymous installation per server-clock second.
-      // The deterministic ID prevents clients from bypassing this limit with random IDs.
+      // A companion rate-limit document is updated atomically with every event.
+      // Its rules enforce a one-second minimum interval using server timestamps.
       allow create: if installationUser()
         && request.resource.data.keys().hasAll([
           "installId", "eventName", "feature", "createdAt"

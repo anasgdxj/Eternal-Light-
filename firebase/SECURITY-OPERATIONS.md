@@ -38,6 +38,18 @@ App Check is not yet initialized/enforced by this source tree. Before enforcemen
 
 Do not enable enforcement until both the currently published Android build and website build have valid App Check integration. Otherwise valid users may lose Firestore access.
 
+## Repository protection and religious source review
+
+The repository includes `.github/CODEOWNERS` to request owner review for the canonical Qur'an assets, curated Islamic content, Firestore rules, administration code, and release workflows. To make this enforceable, protect `main` in GitHub Settings → Rules → Rulesets (or Branch protection rules):
+
+- Require pull requests before merging.
+- Require at least one approval and require Code Owner review.
+- Require successful Android CI, Website Pages, and Firestore Security Rules checks.
+- Dismiss stale approvals after new commits; restrict force pushes and branch deletion.
+- Do not grant broad write access to release automation or collaborators who do not need it.
+
+CODEOWNERS by itself requests reviews; it does not block a merge until the branch rule above is enabled.
+
 ## Admin account hardening
 
 - Enable two-factor authentication for the Cloudflare account owner.

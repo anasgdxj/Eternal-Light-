@@ -77,6 +77,7 @@ object AppUpdateChecker {
                 connectTimeout = 10_000
                 readTimeout = 10_000
                 useCaches = false
+                instanceFollowRedirects = false
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("Cache-Control", "no-cache")
             }
@@ -383,6 +384,7 @@ private class SimpleManifestJsonParser(private val src: String) {
             requireChar(':')
             skipWhitespace()
             val value = parseValue()
+            require(!map.containsKey(key)) { "Duplicate manifest field: $key" }
             map[key] = value
             skipWhitespace()
             when (peek()) {

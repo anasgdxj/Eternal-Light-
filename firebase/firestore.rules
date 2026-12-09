@@ -43,10 +43,9 @@ service cloud.firestore {
     }
 
     match /admins/{adminUid} {
-      // An administrator can verify only their own server-maintained grant.
+      // A user can verify only their own server-maintained admin grant.
       allow get: if signedIn() && request.auth.uid == adminUid;
       allow list: if false;
-      // Admin grants are created/revoked only through trusted console tooling.
       allow create, update, delete: if false;
     }
 
@@ -80,16 +79,41 @@ service cloud.firestore {
           "androidSdk", "status", "deviceModel", "manufacturer"
         ]);
 
-      // No installation identifier or telemetry document is visible to other users.
+      // Installations are private to their owner and enabled administrators.
       allow get: if isAdmin() || (installationUser() && request.auth.uid == installId);
       allow list: if isAdmin();
       allow delete: if installationUser() && request.auth.uid == installId;
     }
 
-    match /usage_events/{eventId} {
-      // A companion rate-limit document is updated atomically with every event.
-      // Its rules enforce a one-second minimum interval using server timestamps.
+    match /usage_rate_limits/{installId} {
+      function validRateLimitData(data) {
+        return data.keys().hasAll(["lastEventAt", "lastEventId"])
+          && data.keys().hasOnly(["lastEventAt", "lastEventId"])
+          && data.lastEventAt == request.time
+          && data.lastEventId is string
+          && data.lastEventId.size() == 20
+          && existsAfter(/databases/$(database)/documents/usage_events/$(data.lastEventId))
+          && getAfter(/databases/$(database)/documents/usage_events/$(data.lastEventId)).data.installId == installId
+          && getAfter(/databases/$(database)/documents/usage_events/$(data.lastEventId)).data.createdAt == request.time;
+      }
+
+      // The companion event must be created in the same atomic batch.
       allow create: if installationUser()
+        && request.auth.uid == installId
+        && validRateLimitData(request.resource.data);
+
+      allow update: if installationUser()
+        && request.auth.uid == installId
+        && resource.data.lastEventAt is timestamp
+        && request.time > resource.data.lastEventAt + duration.value(1, "s")
+        && validRateLimitData(request.resource.data);
+
+      allow get, list, delete: if false;
+    }
+
+    match /usage_events/{eventId} {
+      allow create: if installationUser()
+        && eventId.size() == 20
         && request.resource.data.keys().hasAll([
           "installId", "eventName", "feature", "createdAt"
         ])
@@ -97,7 +121,6 @@ service cloud.firestore {
           "installId", "eventName", "feature", "createdAt"
         ])
         && request.resource.data.installId == request.auth.uid
-        && eventId == request.auth.uid + "_" + string(request.time.seconds)
         && request.resource.data.eventName == "feature_opened"
         && request.resource.data.feature in [
           "home", "quran", "prayer_qibla", "adhkar",

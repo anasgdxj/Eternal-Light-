@@ -31,7 +31,7 @@ object NoorTelemetry {
     )
     private val allowedActions = setOf(
         "bookmark_added", "bookmark_removed", "audio_played",
-        "audio_paused", "dhikr_completed"
+        "audio_paused", "dhikr_completed", "tv_launcher_opened"
     )
 
     @Volatile

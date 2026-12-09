@@ -1,41 +1,63 @@
 (() => {
   "use strict";
 
-  const LATEST_APK_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk";
+  const APK_URL = "https://noor-alabad.pages.dev/downloads/app-release.apk";
   const RELEASES_API = "https://noor-alabad.pages.dev/update.json";
-
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  const yearNode = $("#current-year");
-  if (yearNode) yearNode.textContent = String(new Date().getFullYear());
+  const year = $("#current-year");
+  if (year) year.textContent = String(new Date().getFullYear());
 
-  // 1. Scroll progress & sticky header
+  const root = document.documentElement;
+  const themeButton = $("#theme-toggle");
+  const themeMeta = $('meta[name="theme-color"]');
+
+  try {
+    const savedTheme = localStorage.getItem("noor-site-theme");
+    if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
+  } catch (_) {}
+
+  const syncTheme = () => {
+    const dark = root.dataset.theme === "dark";
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#101a15" : "#f4f3ed");
+    if (themeButton) {
+      themeButton.setAttribute("aria-pressed", String(dark));
+      themeButton.setAttribute("aria-label", dark ? "تفعيل الوضع الصباحي" : "تفعيل الوضع الليلي");
+      themeButton.title = dark ? "الوضع الليلي · اضغط للتبديل" : "الوضع الصباحي · اضغط للتبديل";
+    }
+  };
+
+  if (themeButton) {
+    themeButton.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      syncTheme();
+      try { localStorage.setItem("noor-site-theme", root.dataset.theme); } catch (_) {}
+    });
+  }
+  syncTheme();
+
   const header = $(".site-header");
-  const progressBar = $("#scroll-progress");
+  const progress = $("#scroll-progress");
   let scrollQueued = false;
 
-  const updateScrollState = () => {
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
-    if (progressBar) progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
-    if (header) header.classList.toggle("is-scrolled", window.scrollY > 14);
+  const updateScroll = () => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (progress) progress.style.width = (maxScroll > 0 ? Math.min(100, window.scrollY / maxScroll * 100) : 0) + "%";
+    if (header) header.classList.toggle("is-scrolled", window.scrollY > 12);
     scrollQueued = false;
   };
 
   window.addEventListener("scroll", () => {
-    if (!scrollQueued) {
-      window.requestAnimationFrame(updateScrollState);
-      scrollQueued = true;
-    }
+    if (scrollQueued) return;
+    scrollQueued = true;
+    window.requestAnimationFrame(updateScroll);
   }, { passive: true });
-  updateScrollState();
+  updateScroll();
 
-  // 2. Mobile drawer menu
   const menuButton = $("#menu-toggle");
   const mobileNav = $("#mobile-nav");
-
-  const closeMobileMenu = () => {
+  const closeMenu = () => {
     if (!menuButton || !mobileNav) return;
     menuButton.setAttribute("aria-expanded", "false");
     menuButton.setAttribute("aria-label", "فتح القائمة");
@@ -44,58 +66,23 @@
 
   if (menuButton && mobileNav) {
     menuButton.addEventListener("click", () => {
-      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-      menuButton.setAttribute("aria-expanded", String(!isOpen));
-      mobileNav.hidden = isOpen;
+      const opening = menuButton.getAttribute("aria-expanded") !== "true";
+      menuButton.setAttribute("aria-expanded", String(opening));
+      menuButton.setAttribute("aria-label", opening ? "إغلاق القائمة" : "فتح القائمة");
+      mobileNav.hidden = !opening;
     });
-    $$("a", mobileNav).forEach(link => link.addEventListener("click", closeMobileMenu));
+    $$("a", mobileNav).forEach(link => link.addEventListener("click", closeMenu));
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeMobileMenu();
+      if (event.key === "Escape") closeMenu();
     });
-    document.addEventListener("click", event => {
-      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuButton.contains(event.target)) {
-        closeMobileMenu();
-      }
+    document.addEventListener("pointerdown", event => {
+      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
     });
   }
 
-  // 3. Theme system (Dawn Light / Sacred Night)
-  const root = document.documentElement;
-  const themeButton = $("#theme-toggle");
-  const labThemeButton = $("#lab-theme-switch");
-  const themeMeta = $('meta[name="theme-color"]');
-
-  try {
-    const savedTheme = localStorage.getItem("noor-site-theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      root.dataset.theme = savedTheme;
-    }
-  } catch (_) {}
-
-  const syncThemeState = () => {
-    const isNight = root.dataset.theme === "dark";
-    if (themeMeta) themeMeta.setAttribute("content", isNight ? "#0a1410" : "#f3efe4");
-    if (themeButton) {
-      themeButton.setAttribute("aria-label", isNight ? "تفعيل النور الصباحي" : "تفعيل الليل القدسي");
-      themeButton.setAttribute("title", isNight ? "الليل القدسي مفعّل · اضغط للنور الصباحي" : "النور الصباحي مفعّل · اضغط لليل القدسي");
-      themeButton.setAttribute("aria-pressed", String(isNight));
-    }
-  };
-
-  const toggleTheme = () => {
-    const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = nextTheme;
-    syncThemeState();
-    try { localStorage.setItem("noor-site-theme", nextTheme); } catch (_) {}
-  };
-
-  syncThemeState();
-  if (themeButton) themeButton.addEventListener("click", toggleTheme);
-  if (labThemeButton) labThemeButton.addEventListener("click", toggleTheme);
-
-  // 4. Scroll reveal animation (respecting prefers-reduced-motion)
-  const revealElements = $$("[data-reveal]");
+  const revealItems = $$("[data-reveal]");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   if ("IntersectionObserver" in window && !reduceMotion) {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -103,244 +90,78 @@
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
-    revealElements.forEach(element => observer.observe(element));
+    }, { threshold: 0.12, rootMargin: "0px 0px -28px 0px" });
+    revealItems.forEach(item => observer.observe(item));
   } else {
-    revealElements.forEach(element => element.classList.add("is-visible"));
+    revealItems.forEach(item => item.classList.add("is-visible"));
   }
 
-  // 5. Interactive Hero Phone Switcher & Live Tasbih
-  const phoneTabs = $$("[data-phone-tab]");
-  const phonePanels = $$("[data-phone-panel]");
-  phoneTabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.phoneTab;
-      phoneTabs.forEach(btn => {
-        const active = btn === tab;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-selected", String(active));
-      });
-      phonePanels.forEach(panel => {
-        const active = panel.dataset.phonePanel === target;
-        panel.classList.toggle("is-active", active);
-        panel.hidden = !active;
-      });
+  const tabs = $$("[data-preview-tab]");
+  const panels = $$("[data-preview-panel]");
+  const activatePreview = tab => {
+    const target = tab.dataset.previewTab;
+    tabs.forEach(item => {
+      const active = item === tab;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-selected", String(active));
+      item.tabIndex = active ? 0 : -1;
     });
-  });
-
-  const tasbihBtn = $("#hero-tasbih-btn");
-  const tasbihCountNode = $("#hero-tasbih-count");
-  let tasbihCount = 33;
-  if (tasbihBtn && tasbihCountNode) {
-    tasbihBtn.addEventListener("click", () => {
-      tasbihCount += 1;
-      tasbihCountNode.textContent = tasbihCount.toLocaleString("ar-EG");
+    panels.forEach(panel => {
+      const active = panel.dataset.previewPanel === target;
+      panel.hidden = !active;
+      panel.classList.toggle("is-active", active);
     });
-  }
-
-  // 6. Interactive Sanctuary Lab Tabs & Controls
-  const labTabs = $$("[data-lab-tab]");
-  const labPanels = $$("[data-lab-panel]");
-  labTabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.labTab;
-      labTabs.forEach(btn => {
-        const active = btn === tab;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-selected", String(active));
-      });
-      labPanels.forEach(panel => {
-        const active = panel.dataset.labPanel === target;
-        panel.classList.toggle("is-active", active);
-        panel.hidden = !active;
-      });
-    });
-  });
-
-  // Lab: Quran Verse & Tafsir Switcher
-  const verseSamples = [
-    {
-      surah: "سورة البقرة · آية ١٥٢",
-      arabic: "﴿ فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ﴾",
-      tafsir: "فاذكروني أيها المؤمنون بالطاعة والعبادة أذكركم بالثواب والمغفرة، واشكروا لي نعمي ولا تجحدوها."
-    },
-    {
-      surah: "سورة الشرح · الآيتان ٥–٦",
-      arabic: "﴿ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴾",
-      tafsir: "فإن مع الضيق والشدة فرجاً وسعة قريبة، إن مع الشدة يُسراً وفرجاً متجدداً للمؤمن."
-    },
-    {
-      surah: "سورة الرعد · آية ٢٨",
-      arabic: "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
-      tafsir: "ألا بذكر الله وطاعته وتلاوة كتابه تسكن القلوب المؤمنة وتأنس وتزول عنها الحيرة."
-    }
-  ];
-
-  const verseSurah = $("#verse-surah");
-  const verseText = $("#verse-text");
-  const verseTafsir = $("#verse-tafsir");
-  const tafsirText = verseTafsir ? verseTafsir.querySelector("span") : null;
-  const verseButtons = $$("[data-verse-index]");
-
-  verseButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.verseIndex);
-      const item = verseSamples[idx];
-      if (!item) return;
-      verseButtons.forEach(b => b.classList.toggle("is-active", b === btn));
-      if (verseSurah) verseSurah.textContent = item.surah;
-      if (verseText) verseText.textContent = item.arabic;
-      if (tafsirText) tafsirText.textContent = item.tafsir;
-    });
-  });
-
-  const tafsirToggle = $("#tafsir-toggle");
-  if (tafsirToggle && verseTafsir) {
-    const syncTafsirToggle = () => {
-      const showing = !verseTafsir.hidden;
-      tafsirToggle.setAttribute("aria-pressed", String(showing));
-      tafsirToggle.textContent = showing ? "إخفاء التفسير الميسّر" : "إظهار التفسير الميسّر";
-    };
-    syncTafsirToggle();
-    tafsirToggle.addEventListener("click", () => {
-      verseTafsir.hidden = !verseTafsir.hidden;
-      syncTafsirToggle();
-    });
-  }
-
-  const speedPills = $$("[data-speed]");
-  speedPills.forEach(pill => {
-    pill.addEventListener("click", () => {
-      speedPills.forEach(p => p.classList.toggle("is-active", p === pill));
-    });
-  });
-
-  // Lab: Prayer & Local Notification Simulator
-  const alertSamples = {
-    at_time: {
-      time: "الآن · دقة تامة",
-      title: "حان الآن موعد أذان الظهر",
-      body: "الصلاة عماد الدين — أقم صلاتك يطمئن قلبك وتبارك ساعتك."
-    },
-    before_10: {
-      time: "قبل الأذان بـ ١٠ دقائق",
-      title: "اقترب موعد صلاة العصر",
-      body: "استعد للوضوء والخشوع قبل رفع الأذان بعشر دقائق."
-    },
-    adhkar_fajr: {
-      time: "بعد الفجر بـ ١٥ دقيقة",
-      title: "أذكار الصباح · حصن المسلم",
-      body: "أصبحنا وأصبح الملك لله — افتح قائمة أذكار الصباح ومتابعة التكرار."
-    }
   };
 
-  const notifTime = $("#notif-time-label");
-  const notifTitle = $("#notif-title");
-  const notifBody = $("#notif-body");
-  const alertButtons = $$("[data-alert-offset]");
-
-  alertButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.alertOffset;
-      const sample = alertSamples[key];
-      if (!sample) return;
-      alertButtons.forEach(b => b.classList.toggle("is-active", b === btn));
-      if (notifTime) notifTime.textContent = sample.time;
-      if (notifTitle) notifTitle.textContent = sample.title;
-      if (notifBody) notifBody.textContent = sample.body;
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activatePreview(tab));
+    tab.addEventListener("keydown", event => {
+      let next = index;
+      if (event.key === "ArrowLeft") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowRight") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      activatePreview(tabs[next]);
+      tabs[next].focus();
     });
   });
-
-  // Lab: Floating Island Style Previewer
-  const islandPill = $("#island-preview-pill");
-  const islandButtons = $$("[data-island-style]");
-  islandButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      const style = btn.dataset.islandStyle;
-      if (!islandPill || !style) return;
-      islandButtons.forEach(b => b.classList.toggle("is-active", b === btn));
-      islandPill.classList.remove("style-emerald", "style-gold", "style-glass");
-      islandPill.classList.add(`style-${style}`);
-    });
-  });
-
-  // 7. Release Manifest Loader (Fixed selector iteration & SHA-256 verification)
-  const setReleaseInfo = (detail, status) => {
-    const detailNode = $("#download-detail");
-    const statusNode = $("#build-status");
-    if (detailNode) detailNode.textContent = detail;
-    if (statusNode) statusNode.textContent = status;
-  };
-
-  $("[data-download-link]").forEach(link => {
-    link.href = LATEST_APK_URL;
-    link.setAttribute("download", "noor-alabad.apk");
-    link.removeAttribute("target");
-    link.removeAttribute("rel");
-  });
-
-  const shaNode = $("#release-sha");
-  const copyShaBtn = $("#copy-sha");
-  let loadedSha = "";
-
-  if (copyShaBtn) {
-    copyShaBtn.addEventListener("click", async () => {
-      if (!loadedSha) return;
-      try {
-        await navigator.clipboard.writeText(loadedSha);
-        copyShaBtn.textContent = "تم النسخ ✓";
-        window.setTimeout(() => { copyShaBtn.textContent = "نسخ البصمة"; }, 2200);
-      } catch (_) {
-        copyShaBtn.textContent = "انسخ يدوياً";
-      }
-    });
-  }
-
-  const shareSiteButton = $("#share-site");
-  if (shareSiteButton) {
-    shareSiteButton.addEventListener("click", async () => {
-      const websiteUrl = window.location.origin + window.location.pathname;
-      const shareData = {
-        title: "نُور الأَبَد",
-        text: "تعرّف على نُور الأَبَد، رفيق القرآن الكريم والأذكار ومواقيت الصلاة.",
-        url: websiteUrl
-      };
-
-      if (navigator.share) {
-        try {
-          await navigator.share(shareData);
-          setReleaseInfo("تم فتح نافذة مشاركة الموقع الرسمي.", "مشاركة نُور الأَبَد");
-          return;
-        } catch (error) {
-          if (error && error.name === "AbortError") return;
-        }
-      }
-
-      try {
-        await navigator.clipboard.writeText(`${shareData.text}\n${websiteUrl}\n\nتنزيل التطبيق: ${LATEST_APK_URL}`);
-        setReleaseInfo("نُسخ رابط الموقع ورابط تنزيل التطبيق للحافظة.", "تم النسخ بنجاح");
-      } catch (_) {
-        setReleaseInfo(`رابط الموقع: ${websiteUrl} · رابط التنزيل: ${LATEST_APK_URL}`, "انسخ الروابط");
-      }
-    });
-  }
 
   const formatArabicDate = value => {
     if (!value) return "";
-    try { return new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(value)); }
-    catch (_) { return ""; }
+    try {
+      return new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(value));
+    } catch (_) {
+      return "";
+    }
+  };
+
+  const setReleaseStatus = message => {
+    const status = $("#release-status");
+    if (status) status.textContent = message;
+  };
+
+  const setDownloadUrl = url => {
+    $$("[data-download-link]").forEach(link => {
+      link.href = url;
+      link.setAttribute("download", "noor-alabad.apk");
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+    });
   };
 
   async function loadLatestRelease() {
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 7000);
+    const timeout = window.setTimeout(() => controller.abort(), 7000);
+
     try {
       const response = await fetch(RELEASES_API, {
         headers: { Accept: "application/json" },
         cache: "no-store",
         signal: controller.signal
       });
-      if (!response.ok) throw new Error(`Update manifest returned ${response.status}`);
+      if (!response.ok) throw new Error("Release manifest unavailable");
 
       const release = await response.json();
       if (!Number.isInteger(release.versionCode) ||
@@ -348,177 +169,29 @@
           typeof release.sha256 !== "string" ||
           !/^[a-f0-9]{64}$/i.test(release.sha256) ||
           typeof release.downloadUrl !== "string") {
-        throw new Error("Update manifest failed validation.");
+        throw new Error("Invalid release manifest");
       }
 
-      const downloadUrl = new URL(release.downloadUrl, window.location.origin);
-      const trustedOrigin = new URL(RELEASES_API).origin;
-      if (downloadUrl.protocol !== "https:" ||
-          (downloadUrl.origin !== window.location.origin && downloadUrl.origin !== trustedOrigin)) {
-        throw new Error("Update URL must use HTTPS on the official website origin.");
+      const download = new URL(release.downloadUrl, window.location.origin);
+      const trusted = new URL(RELEASES_API).origin;
+      if (download.protocol !== "https:" ||
+          (download.origin !== window.location.origin && download.origin !== trusted)) {
+        throw new Error("Untrusted release URL");
       }
 
-      $$("[data-download-link]").forEach(link => {
-        link.href = downloadUrl.href;
-        link.setAttribute("download", "noor-alabad.apk");
-      });
+      setDownloadUrl(download.href);
+      const version = release.versionName + " (" + release.versionCode + ")";
+      const heroVersion = $("#hero-version");
+      if (heroVersion) heroVersion.textContent = "الإصدار " + release.versionName;
 
-      const version = `${release.versionName} (${release.versionCode})`;
       const date = formatArabicDate(release.publishedAt);
-
-      const heroPill = $("#hero-version-pill");
-      if (heroPill) heroPill.textContent = `الإصدار ${release.versionName}`;
-
-      const sealVersionNode = $("#seal-version");
-      if (sealVersionNode) sealVersionNode.textContent = `الإصدار ${version}`;
-
-      const releaseVersionNode = $("#release-version");
-      if (releaseVersionNode) releaseVersionNode.textContent = version;
-
-      const releaseDateNode = $("#release-date");
-      if (releaseDateNode && date) releaseDateNode.textContent = date;
-
-      loadedSha = release.sha256.toLowerCase();
-      if (shaNode) shaNode.textContent = loadedSha;
-      if (copyShaBtn) copyShaBtn.disabled = false;
-
-      setReleaseInfo(
-        `الإصدار ${version}${date ? ` · نُشر ${date}` : ""} · تنزيل مباشر وآمن من الموقع الرسمي.`,
-        "أحدث إصدار منشور"
-      );
+      setReleaseStatus(date ? "آخر تحديث · " + date : "أحدث إصدار رسمي");
     } catch (_) {
-      const releaseVersionNode = $("#release-version");
-      if (releaseVersionNode) releaseVersionNode.textContent = "متاح عبر الرابط المباشر";
-      const sealVersionNode = $("#seal-version");
-      if (sealVersionNode) sealVersionNode.textContent = "الإصدار الرسمي";
-      setReleaseInfo("رابط APK المباشر متاح للتنزيل الآن من الموقع الرسمي.", "التنزيل المباشر متاح");
+      setDownloadUrl(APK_URL);
+      setReleaseStatus("رابط التنزيل الرسمي");
     } finally {
-      window.clearTimeout(timeoutId);
+      window.clearTimeout(timeout);
     }
-  }
-
-
-
-  // 7.1 Accessible tab semantics and keyboard navigation.
-  const wireTabSet = (tabSelector, panelSelector, idPrefix, dataKey) => {
-    const tabs = $$(tabSelector);
-    const panels = $$(panelSelector);
-    if (!tabs.length || !panels.length) return;
-
-    tabs.forEach((tab, index) => {
-      const panel = panels.find(item => item.dataset[`${dataKey}Panel`] === tab.dataset[`${dataKey}Tab`]);
-      if (!panel) return;
-
-      if (!tab.id) tab.id = `${idPrefix}-tab-${index + 1}`;
-      if (!panel.id) panel.id = `${idPrefix}-panel-${index + 1}`;
-      tab.setAttribute("aria-controls", panel.id);
-      panel.setAttribute("role", "tabpanel");
-      panel.setAttribute("aria-labelledby", tab.id);
-      panel.setAttribute("tabindex", "0");
-
-      const selected = tab.getAttribute("aria-selected") === "true" || tab.classList.contains("is-active");
-      tab.setAttribute("aria-selected", String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-    });
-
-    const activate = (index, moveFocus) => {
-      const target = tabs[index];
-      if (!target) return;
-      target.click();
-      if (moveFocus) target.focus();
-    };
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("keydown", event => {
-        let nextIndex = index;
-        if (event.key === "ArrowLeft") nextIndex = (index + 1) % tabs.length;
-        else if (event.key === "ArrowRight") nextIndex = (index - 1 + tabs.length) % tabs.length;
-        else if (event.key === "Home") nextIndex = 0;
-        else if (event.key === "End") nextIndex = tabs.length - 1;
-        else return;
-        event.preventDefault();
-        activate(nextIndex, true);
-      });
-    });
-
-    const sync = () => {
-      tabs.forEach(tab => {
-        const active = tab.classList.contains("is-active");
-        tab.setAttribute("aria-selected", String(active));
-        tab.tabIndex = active ? 0 : -1;
-      });
-    };
-    tabs.forEach(tab => tab.addEventListener("click", sync));
-  };
-
-  wireTabSet("[data-phone-tab]", "[data-phone-panel]", "phone", "phone");
-  wireTabSet("[data-lab-tab]", "[data-lab-panel]", "sanctuary", "lab");
-
-  // 7.2 Keep the navigation indicator aligned with the visible page section.
-  const sectionLinks = $$(".desktop-nav a[href^='#'], .mobile-nav a[href^='#']");
-  const sectionTargets = [...new Set(sectionLinks.map(link => {
-    const id = link.getAttribute("href").slice(1);
-    return id ? document.getElementById(id) : null;
-  }).filter(Boolean))];
-
-  if ("IntersectionObserver" in window && sectionTargets.length) {
-    const sectionObserver = new IntersectionObserver(entries => {
-      const visible = entries
-        .filter(entry => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-
-      sectionLinks.forEach(link => {
-        const active = link.getAttribute("href") === `#${visible.target.id}`;
-        if (active) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
-      });
-    }, { rootMargin: "-24% 0px -62% 0px", threshold: [0, .15, .35, .6] });
-
-    sectionTargets.forEach(section => sectionObserver.observe(section));
-  }
-
-  // Keep the mobile menu control understandable to assistive technology.
-  if (menuButton) {
-    const syncMenuLabel = () => {
-      const open = menuButton.getAttribute("aria-expanded") === "true";
-      menuButton.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
-    };
-    menuButton.addEventListener("click", syncMenuLabel);
-  }
-
-  // 8. Tactile feedback: restrained pointer ripples inspired by UI Moments.
-  // The effect is decorative only; it never delays navigation or native downloads.
-  const rippleTargets = [
-    "a.button",
-    "button.button",
-    "button.icon-button",
-    ".lab-tabs button",
-    ".phone-nav button",
-    ".screen-tasbih-btn",
-    "[data-verse-index]",
-    "[data-alert-offset]",
-    "[data-island-style]"
-  ].join(",");
-
-  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (!motionPreference.matches) {
-    document.addEventListener("pointerdown", event => {
-      if (event.button !== 0) return;
-      const target = event.target.closest(rippleTargets);
-      if (!target || target.disabled) return;
-
-      const bounds = target.getBoundingClientRect();
-      const ripple = document.createElement("span");
-      const diameter = Math.ceil(Math.hypot(bounds.width, bounds.height) * 2.2);
-      ripple.className = "ui-moment-ripple";
-      ripple.setAttribute("aria-hidden", "true");
-      ripple.style.left = `${event.clientX - bounds.left}px`;
-      ripple.style.top = `${event.clientY - bounds.top}px`;
-      ripple.style.setProperty("--ripple-scale", String(diameter / 12));
-      target.appendChild(ripple);
-      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
-    }, { passive: true });
   }
 
   loadLatestRelease();

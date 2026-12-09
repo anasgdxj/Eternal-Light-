@@ -6,6 +6,12 @@ on:
       - main
     paths:
       - "website/**"
+      - "functions/**"
+      - "migrations/noor-alabad-public-site/**"
+      - "dashboard/**"
+      - "functions/**"
+      - "migrations/noor-alabad-public-site/**"
+      - "dashboard/**"
       - ".github/workflows/website-pages.yml"
   push:
     branches:

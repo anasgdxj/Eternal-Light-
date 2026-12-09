@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3efe4">
+  <meta name="theme-color" content="#f4f3ed">
   <meta name="color-scheme" content="light dark">
-  <title>تطبيق نُور الأَبَد (نور الأبد) — المصحف العثماني ومواقيت الصلاة والأذكار</title>
-  <meta name="description" content="تطبيق نُور الأَبَد (نور الأبد، نور الابد) يجمع المصحف العثماني والقرآن الكريم والتلاوة والأذكار ومواقيت الصلاة والقبلة، بواجهة عربية لأجهزة Android والشاشات الذكية.">
-  <meta name="keywords" content="نُور الأَبَد, نور الأبد, نور الابد, تطبيق نور الأبد, تطبيق نُور الأَبَد, المصحف العثماني, القرآن الكريم, أذكار الصباح والمساء, الأذكار, مواقيت الصلاة, القبلة, Android, Android TV, Smart TV">
+  <title>تطبيق نُور الأَبَد — القرآن والأذكار ومواقيت الصلاة</title>
+  <meta name="description" content="نُور الأَبَد: المصحف العثماني والتلاوة والأذكار ومواقيت الصلاة، في تجربة عربية هادئة وسهلة.">
+  <meta name="keywords" content="نُور الأَبَد, نور الأبد, المصحف العثماني, القرآن الكريم, أذكار الصباح والمساء, مواقيت الصلاة, القبلة, Android, Android TV">
   <meta name="robots" content="index, follow">
   <meta name="author" content="anasgdxj">
   <link rel="canonical" href="https://noor-alabad.pages.dev/">
-  <meta property="og:title" content="تطبيق نُور الأَبَد (نور الأبد) — المصحف العثماني ومواقيت الصلاة والأذكار">
-  <meta property="og:description" content="تطبيق عربي مجاني يضم المصحف العثماني والتلاوة وأذكار الصباح والمساء ومواقيت الصلاة والقبلة، على Android والشاشات الذكية.">
+  <meta property="og:title" content="تطبيق نُور الأَبَد">
+  <meta property="og:description" content="قرآنك وأذكارك ومواقيت صلاتك، في مكان واحد.">
   <meta property="og:url" content="https://noor-alabad.pages.dev/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://noor-alabad.pages.dev/assets/mark.svg">
@@ -20,8 +20,8 @@
   <meta property="og:locale" content="ar_AR">
   <meta property="og:site_name" content="نُور الأَبَد">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="تطبيق نُور الأَبَد — المصحف ومواقيت الصلاة والأذكار">
-  <meta name="twitter:description" content="المصحف العثماني، الأذكار، مواقيت الصلاة والقبلة في تطبيق عربي مجاني.">
+  <meta name="twitter:title" content="تطبيق نُور الأَبَد">
+  <meta name="twitter:description" content="المصحف العثماني والتلاوة والأذكار ومواقيت الصلاة.">
   <meta name="twitter:image" content="https://noor-alabad.pages.dev/assets/mark.svg">
   <script type="application/ld+json">
   {
@@ -30,10 +30,9 @@
     "name": "نُور الأَبَد",
     "alternateName": ["نور الأبد", "نور الابد", "Noor Al-Abad"],
     "applicationCategory": "LifestyleApplication",
-    "applicationSubCategory": "المصحف العثماني والأذكار ومواقيت الصلاة",
     "operatingSystem": "Android 7.0+, Android TV, Smart TV browsers",
     "inLanguage": "ar",
-    "description": "تطبيق عربي مجاني يجمع المصحف العثماني والتفسير الميسّر والتلاوة الصوتية وأذكار الصباح والمساء ومواقيت الصلاة والقبلة، مع واجهة للشاشات الذكية.",
+    "description": "تطبيق عربي يضم المصحف العثماني والتلاوة الصوتية وأذكار الصباح والمساء ومواقيت الصلاة والقبلة.",
     "url": "https://noor-alabad.pages.dev/",
     "downloadUrl": "https://noor-alabad.pages.dev/downloads/app-release.apk",
     "image": "https://noor-alabad.pages.dev/assets/mark.svg",
@@ -44,15 +43,8 @@
       "priceCurrency": "USD",
       "availability": "https://schema.org/InStock"
     },
-    "author": {
-      "@type": "Person",
-      "name": "anasgdxj"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "نُور الأَبَد",
-      "url": "https://noor-alabad.pages.dev/"
-    }
+    "author": {"@type": "Person", "name": "anasgdxj"},
+    "publisher": {"@type": "Organization", "name": "نُور الأَبَد", "url": "https://noor-alabad.pages.dev/"}
   }
   </script>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
@@ -64,772 +56,248 @@
   <script type="module" src="./site-analytics.js"></script>
 </head>
 <body>
-  <div class="ambient-pattern" aria-hidden="true"></div>
+  <div class="page-glow" aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
 
   <header class="site-header" id="top">
-    <div class="header-inner wrap">
+    <div class="header-inner">
       <a class="brand" href="#top" aria-label="نُور الأَبَد — الرئيسية">
-        <span class="brand-mark"><img src="./assets/mark.svg" alt="شعار نُور الأَبَد"></span>
-        <span class="brand-copy">
-          <strong>نُور الأَبَد</strong>
-          <small>واحة السكينة والذِّكر والتدبّر</small>
-        </span>
+        <span class="brand-mark"><img src="./assets/mark.svg" alt=""></span>
+        <span class="brand-name">نُور الأَبَد</span>
       </a>
 
       <nav class="desktop-nav" aria-label="التنقل الرئيسي">
-        <a href="#vision">الرؤية</a>
-        <a href="#sanctuary">المنظومة التفاعلية</a>
-        <a href="#features">المزايا</a>
-        <a href="#screens">الشاشات</a>
-        <a href="#privacy">الخصوصية</a>
+        <a href="#quran">المصحف</a>
+        <a href="#how">كيف يعمل</a>
         <a href="#download">التنزيل</a>
       </nav>
 
       <div class="header-actions">
-        <button class="theme-toggle icon-button" type="button" id="theme-toggle" aria-label="تفعيل الليل القدسي" title="النور الصباحي · اضغط للتبديل" aria-pressed="false">
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
-          </svg>
+        <button class="theme-toggle icon-button" id="theme-toggle" type="button" aria-label="تفعيل الوضع الليلي" aria-pressed="false" title="تبديل المظهر">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A8.8 8.8 0 0 1 9.8 3.2 9 9 0 1 0 20.8 14.2Z"></path></svg>
         </button>
-        <a class="button button-small button-gold header-download" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
-          <span>تنزيل التطبيق</span>
-          <span class="arrow" aria-hidden="true">↗</span>
+        <a class="button button-primary header-download" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
+          <span>تحميل التطبيق</span><span aria-hidden="true">↙</span>
         </a>
         <button class="menu-toggle icon-button" id="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobile-nav">
-          <span></span>
-          <span></span>
+          <span></span><span></span>
         </button>
       </div>
     </div>
-
-    <nav class="mobile-nav wrap" id="mobile-nav" aria-label="تنقل الهاتف" hidden>
-      <a href="#vision">الرؤية</a>
-      <a href="#sanctuary">المنظومة التفاعلية</a>
-      <a href="#features">المزايا</a>
-      <a href="#quran">القرآن والتلاوة</a>
-      <a href="#screens">الشاشات الذكية</a>
-      <a href="#privacy">الخصوصية</a>
-      <a href="#download">تنزيل APK</a>
-      <a href="./tv/">نسخة التلفاز</a>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="تنقل الهاتف" hidden>
+      <a href="#quran">المصحف</a>
+      <a href="#how">كيف يعمل</a>
+      <a href="#download">التنزيل</a>
+      <a href="./tv/">نسخة الشاشة</a>
     </nav>
   </header>
 
   <main>
-    <!-- 1. Hero Sanctuary with Interactive Phone Preview -->
-    <section class="hero-band wrap" id="vision">
-      <div class="hero-card">
-        <div class="hero-orb hero-orb-a" aria-hidden="true"></div>
-        <div class="hero-orb hero-orb-b" aria-hidden="true"></div>
-
-        <div class="hero-copy">
-          <div class="hero-badges">
-            <span class="eyebrow-pill"><span class="eyebrow-dot"></span> Android + Smart TV</span>
-            <span class="version-pill" id="hero-version-pill">أحدث إصدار رسمي</span>
-          </div>
-
-          <h1>حين يهدأ<br>كل شيء…<br><em>يبدأ الأثر.</em></h1>
-
-          <p class="hero-lead">
-            تطبيق نور الأبد رفيقك اليومي؛ تتابع منه مواقيت الصلاة المحسوبة محلياً، وتضبط تنبيهات الأذان والأذكار، وتفتح المصحف العثماني من موضعك مع التفسير الميسّر والتلاوة الصوتية.
-          </p>
-
-          <div class="hero-actions">
-            <a class="button button-gold" data-download-link href="https://noor-alabad.pages.dev/downloads/app-release.apk">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg>
-              <span>تنزيل APK مباشرة</span>
-            </a>
-            <a class="button button-outline-light" href="./tv/">
-              <span>واجهة التلفاز TV</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a class="text-link text-link-light" href="#sanctuary">جرّب المعاينة الحية <span>←</span></a>
-          </div>
-
-          <div class="hero-footnote">
-            <span class="mini-star" aria-hidden="true">✦</span>
-            <span>تصميم عربي متزن بدون إعلانات مزعجة، مع وضع النور الصباحي والليل القدسي.</span>
-          </div>
+    <section class="hero section-shell" id="home">
+      <div class="hero-copy" data-reveal>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> تطبيق عربي · Android</span>
+        <h1>قريبٌ من القرآن.<br><em>قريبٌ من يومك.</em></h1>
+        <p class="hero-description">المصحف والأذكار ومواقيت الصلاة، في تجربة هادئة تجمع ما تحتاجه دون ازدحام.</p>
+        <div class="hero-actions">
+          <a class="button button-primary button-large" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg>
+            <span>تحميل التطبيق</span>
+          </a>
+          <a class="quiet-link" href="#quran">اكتشف التجربة <span aria-hidden="true">←</span></a>
         </div>
+        <div class="hero-meta">
+          <span class="version-dot"></span>
+          <span id="hero-version">الإصدار الرسمي</span>
+          <span class="meta-separator">·</span>
+          <span>مجاني</span>
+          <span class="meta-separator">·</span>
+          <span>Android 7+</span>
+        </div>
+      </div>
 
-        <div class="hero-stage" aria-label="معاينة تفاعلية لتجربة تطبيق نور الأبد">
-          <div class="stage-ring stage-ring-outer" aria-hidden="true"></div>
-          <div class="stage-ring stage-ring-inner" aria-hidden="true"></div>
+      <div class="hero-visual" data-reveal aria-label="معاينة تفاعلية لواجهات تطبيق نُور الأَبَد">
+        <div class="visual-halo visual-halo-one" aria-hidden="true"></div>
+        <div class="visual-halo visual-halo-two" aria-hidden="true"></div>
+        <div class="floating-note note-top">
+          <span class="note-icon">۞</span>
+          <span><b>المصحف العثماني</b><small>قراءة واضحة ومريحة</small></span>
+        </div>
+        <div class="phone">
+          <div class="phone-frame">
+            <div class="phone-island" aria-hidden="true"></div>
+            <div class="phone-screen">
+              <div class="phone-status"><span>٩:٤١</span><span class="status-symbols" aria-hidden="true">● ◒ ▰</span></div>
+              <div class="phone-brand-row">
+                <div><small>السلام عليكم</small><strong>نُور الأَبَد</strong></div>
+                <span class="mini-mark">ن</span>
+              </div>
 
-          <div class="floating-badge badge-top">
-            <span class="badge-glyph" aria-hidden="true">☾</span>
-            <div>
-              <strong>الليل القدسي</strong>
-              <small>قراءة مريحة دون إجهاد</small>
-            </div>
-          </div>
-
-          <div class="floating-badge badge-bottom">
-            <span class="badge-glyph badge-glyph-green" aria-hidden="true">⏰</span>
-            <div>
-              <strong>تنبيهات الصلاة والأذكار</strong>
-              <small>أذان وأذكار مخصصة</small>
-            </div>
-          </div>
-
-          <div class="phone-shell">
-            <div class="phone-bezel">
-              <div class="phone-island" aria-hidden="true"></div>
-              <div class="phone-screen">
-                <div class="screen-statusbar">
-                  <span>٩:٤١ ص</span>
-                  <span class="screen-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="preview-panel is-active" data-preview-panel="home">
+                <div class="daily-card">
+                  <div class="daily-card-top"><span>مواقيت الصلاة</span><span class="sun-mark">☼</span></div>
+                  <strong>صلاتك في وقتها</strong>
+                  <small>تُحسب المواقيت وفق موقعك</small>
+                  <div class="prayer-row"><span>الفجر</span><span>الظهر</span><span>العصر</span><span>المغرب</span><span>العشاء</span></div>
                 </div>
+                <div class="preview-section-label"><span>وردك اليوم</span><span>عرض الكل</span></div>
+                <div class="preview-mini-card"><span class="mini-card-symbol">۞</span><span><b>أذكار الصباح</b><small>ابدأ يومك بالذكر</small></span><span class="mini-chevron">←</span></div>
+                <div class="preview-mini-card"><span class="mini-card-symbol">▤</span><span><b>متابعة القراءة</b><small>عُد إلى موضعك الأخير</small></span><span class="mini-chevron">←</span></div>
+              </div>
 
-                <!-- Phone Screen 1: Home -->
-                <div class="phone-panel is-active" data-phone-panel="home">
-                  <div class="screen-head">
-                    <div>
-                      <small>التاريخ الهجري · يومك مع الله</small>
-                      <strong>نُور الأَبَد</strong>
-                    </div>
-                    <span class="screen-monogram">ن</span>
-                  </div>
-                  <div class="screen-banner">
-                    <span aria-hidden="true">☼</span>
-                    <div>
-                      <b>ضُحى النور</b>
-                      <small>المواقيت تُحسب محلياً على جهازك</small>
-                    </div>
-                  </div>
-                  <div class="screen-prayer-box">
-                    <div>
-                      <small>الصلاة القادمة · الظهر</small>
-                      <strong dir="ltr">--:--:--</strong>
-                      <span>يُحدَّد موعد الصلاة بعد اختيار موقعك</span>
-                    </div>
-                    <div class="screen-ring-badge"><span>القادمة</span></div>
-                  </div>
-                  <div class="screen-mini-row">
-                    <span>✦ أذكار الصباح</span>
-                    <span>۞ سورة البقرة ٢٨٪</span>
-                  </div>
-                  <div class="screen-wird-box">
-                    <div>
-                      <small>سُبْحَانَ اللَّهِ</small>
-                      <strong>٣٣ <small>تسبيحة</small></strong>
-                    </div>
-                    <span class="wird-pill">ورد اليوم</span>
-                  </div>
-                </div>
+              <div class="preview-panel" data-preview-panel="quran" hidden>
+                <div class="reader-topline"><span>المصحف العثماني</span><span>۞</span></div>
+                <div class="reader-title"><small>سُورَةُ البَقَرَة</small><strong>الآية ١٥٢</strong></div>
+                <div class="reader-verse">﴿ فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ﴾</div>
+                <div class="reader-divider"><span>۞</span></div>
+                <div class="reader-translation">فاذكروني بالطاعة أذكركم بالثواب والمغفرة.</div>
+                <div class="reader-audio"><span class="audio-play">▶</span><span><b>التلاوة الصوتية</b><small>استمع وتابع القراءة</small></span><span class="audio-bars">▂ ▅ ▃ ▆ ▄</span></div>
+              </div>
 
-                <!-- Phone Screen 2: Quran & Audio -->
-                <div class="phone-panel" data-phone-panel="quran" hidden>
-                  <div class="screen-head">
-                    <div>
-                      <small>المصحف العثماني · Tanzil</small>
-                      <strong>سورة البقرة</strong>
-                    </div>
-                    <span class="screen-monogram">۞</span>
-                  </div>
-                  <div class="screen-ayah-card">
-                    <small>الآية ١٥٢</small>
-                    <p>﴿ فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ﴾</p>
-                    <span>التفسير الميسّر: فاذكروني بالطاعة والعبادة أذكركم بالثواب والمغفرة.</span>
-                  </div>
-                  <div class="screen-player-bar">
-                    <div class="player-meta">
-                      <b>محمد صديق المنشاوي</b>
-                      <small>تلاوة متصلة · ١.٠x</small>
-                    </div>
-                    <span class="player-play-dot" aria-hidden="true">▶</span>
-                  </div>
-                </div>
+              <div class="preview-panel" data-preview-panel="adhkar" hidden>
+                <div class="reader-topline"><span>أذكار الصباح والمساء</span><span>✧</span></div>
+                <div class="dhikr-time">ورد الصباح</div>
+                <div class="dhikr-phrase">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
+                <div class="dhikr-counter"><strong>٣٣</strong><span>مرة</span></div>
+                <div class="dhikr-progress"><span></span></div>
+                <div class="dhikr-foot">ذكرٌ يسير، وأجرٌ عظيم</div>
+              </div>
 
-                <!-- Phone Screen 3: Local Notifications -->
-                <div class="phone-panel" data-phone-panel="alerts" hidden>
-                  <div class="screen-head">
-                    <div>
-                      <small>التنبيهات المحلية الدقيقة</small>
-                      <strong>إشعارات الدفع</strong>
-                    </div>
-                    <span class="screen-monogram">⏰</span>
-                  </div>
-                  <div class="screen-notif-item">
-                    <div>
-                      <b>مواقيت الصلاة الخمس</b>
-                      <small>قبل الأذان بـ ١٠ دقائق · قناة مستقلة</small>
-                    </div>
-                    <span class="notif-state">مفعّل</span>
-                  </div>
-                  <div class="screen-notif-item">
-                    <div>
-                      <b>أذكار الصباح والمساء</b>
-                      <small>ضبط سريع بعد الفجر وبعد العصر</small>
-                    </div>
-                    <span class="notif-state">مفعّل</span>
-                  </div>
-                  <div class="screen-notif-item">
-                    <div>
-                      <b>تأجيل ١٠ د من الإشعار</b>
-                      <small>تنبيهات مخصصة بعنوان ونص من اختيارك</small>
-                    </div>
-                    <span class="notif-state notif-gold">دقيق</span>
-                  </div>
-                </div>
-
-                <!-- Phone Screen 4: Interactive Tasbih -->
-                <div class="phone-panel" data-phone-panel="dhikr" hidden>
-                  <div class="screen-head">
-                    <div>
-                      <small>مسبحة النور التفاعلية</small>
-                      <strong>اضغط للتسبيح</strong>
-                    </div>
-                    <span class="screen-monogram">✧</span>
-                  </div>
-                  <button type="button" class="screen-tasbih-btn" id="hero-tasbih-btn" aria-label="عداد التسبيح التفاعلي">
-                    <small>سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</small>
-                    <strong id="hero-tasbih-count">٣٣</strong>
-                    <span>انقر لتجربة العدّ المباشر</span>
-                  </button>
-                  <div class="screen-mini-row">
-                    <span>الذكر: لا إله إلا الله</span>
-                    <span>الهدف: ١٠٠</span>
-                  </div>
-                </div>
-
-                <!-- Phone Screen Bottom Switcher -->
-                <div class="phone-nav" role="tablist" aria-label="تبديل شاشات معاينة الهاتف">
-                  <button type="button" class="is-active" role="tab" aria-selected="true" data-phone-tab="home">الرئيسية</button>
-                  <button type="button" role="tab" aria-selected="false" data-phone-tab="quran">القرآن</button>
-                  <button type="button" role="tab" aria-selected="false" data-phone-tab="alerts">التنبيهات</button>
-                  <button type="button" role="tab" aria-selected="false" data-phone-tab="dhikr">المسبحة</button>
-                </div>
+              <div class="phone-tabs" role="tablist" aria-label="تبديل معاينة التطبيق">
+                <button class="is-active" type="button" role="tab" aria-selected="true" data-preview-tab="home">الرئيسية</button>
+                <button type="button" role="tab" aria-selected="false" data-preview-tab="quran">المصحف</button>
+                <button type="button" role="tab" aria-selected="false" data-preview-tab="adhkar">الأذكار</button>
               </div>
             </div>
           </div>
-
-          <div class="stage-caption">معاينة تفاعلية · انقر على تبويبات الهاتف للتنقل أو للتسبيح</div>
         </div>
+        <div class="floating-note note-bottom">
+          <span class="note-icon note-icon-gold">◷</span>
+          <span><b>تذكير في وقته</b><small>تنبيهات حسب إعدادك</small></span>
+        </div>
+        <span class="visual-caption">معاينة تفاعلية · بدّل بين الشاشات</span>
       </div>
+      <a class="scroll-cue" href="#quran" aria-label="انتقل إلى الميزة الأساسية"><span></span></a>
     </section>
 
-    <!-- Trust Metrics Strip -->
-    <section class="metrics-strip wrap" aria-label="أرقام ومؤشرات المحتوى">
-      <div class="metric-cell">
-        <strong>١١٤</strong>
-        <span>سورة في المصحف العثماني</span>
-      </div>
-      <div class="metric-divider" aria-hidden="true"></div>
-      <div class="metric-cell">
-        <strong>٦٬٢٣٦</strong>
-        <span>آية بنص موثّق وتفسير ميسّر</span>
-      </div>
-      <div class="metric-divider" aria-hidden="true"></div>
-      <div class="metric-cell">
-        <strong>الأذكار</strong>
-        <span>تذكير قصير عبر الجزيرة العائمة الاختيارية</span>
-      </div>
-      <div class="metric-divider" aria-hidden="true"></div>
-      <div class="metric-cell metric-wide">
-        <strong>حساب محلي للمواقيت</strong>
-        <span>تنبيهات الصلاة والأذكار على جهازك</span>
-      </div>
-    </section>
-
-    <!-- 2. Interactive Pillars Sanctuary (Unifies Quran, Prayer/Alerts, Floating Island, Themes) -->
-    <section class="section wrap" id="sanctuary">
-      <div class="section-heading" data-reveal>
-        <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span> المنظومة التفاعلية</div>
-          <h2>تجربة متكاملة،<br><em>تستكشفها هنا مباشرة.</em></h2>
+    <section class="feature-section section-shell" id="quran">
+      <div class="section-intro" data-reveal>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> الميزة الأساسية</span>
+        <h2>افتح المصحف،<br><em>وتابع من حيث وصلت.</em></h2>
+        <p>نص عثماني واضح، تفسير ميسّر، وتلاوة صوتية في واجهة واحدة.</p>
+        <div class="feature-points">
+          <span><i>✓</i> المصحف العثماني</span>
+          <span><i>✓</i> تفسير ميسّر</span>
+          <span><i>✓</i> تلاوة صوتية</span>
         </div>
-        <p>استكشف معاينات تفاعلية توضّح شكل بعض أقسام التطبيق. هذه النماذج للتعريف بالواجهة ولا تستبدل وظائف التطبيق الفعلية.</p>
+        <a class="text-arrow" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>جرّب نُور الأَبَد <span aria-hidden="true">←</span></a>
       </div>
 
-      <div class="lab-shell" data-reveal>
-        <div class="lab-tabs" role="tablist" aria-label="أركان تطبيق نور الأبد">
-          <button type="button" class="lab-tab is-active" role="tab" aria-selected="true" data-lab-tab="quran">
-            <span>۞</span>
-            <div>
-              <strong>القرآن والتلاوة</strong>
-              <small>المصحف والتفسير والمشغّل</small>
+      <div class="feature-bento" data-reveal>
+        <div class="reader-showcase">
+          <div class="reader-window">
+            <div class="reader-window-top">
+              <span class="reader-app-mark">ن</span>
+              <span>المصحف الشريف</span>
+              <span class="reader-menu-dots" aria-hidden="true">•••</span>
             </div>
-          </button>
-          <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-tab="alerts">
-            <span>⏰</span>
-            <div>
-              <strong>المواقيت والتنبيهات</strong>
-              <small>الأذان والأذكار وإشعارات الدفع</small>
+            <div class="mushaf-page">
+              <div class="mushaf-ornament" aria-hidden="true">۞　سُورَةُ الرَّحْمَٰنِ　۞</div>
+              <div class="mushaf-basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+              <p class="mushaf-ayah">الرَّحْمَٰنُ ۝ عَلَّمَ الْقُرْآنَ ۝ خَلَقَ الْإِنسَانَ ۝ عَلَّمَهُ الْبَيَانَ</p>
+              <div class="mushaf-ornament lower-ornament" aria-hidden="true">۞　صدق الله العظيم　۞</div>
             </div>
-          </button>
-          <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-tab="floating">
-            <span>◌</span>
-            <div>
-              <strong>الجزيرة العائمة</strong>
-              <small>أذكار قصيرة مختارة</small>
+            <div class="reader-controls">
+              <span>١ – ٧٨</span>
+              <span class="reader-progress"><i></i></span>
+              <span>متابعة القراءة</span>
             </div>
-          </button>
-          <button type="button" class="lab-tab" role="tab" aria-selected="false" data-lab-tab="atmosphere">
-            <span>☾</span>
-            <div>
-              <strong>النور والليل القدسي</strong>
-              <small>تبديل المظهر الفوري</small>
-            </div>
-          </button>
+          </div>
+          <div class="reader-caption"><span class="caption-dot"></span> قراءة مريحة على شاشة هاتفك</div>
         </div>
 
-        <!-- Lab Panel 1: Quran + Tafsir + Player -->
-        <div class="lab-panel is-active" id="quran" data-lab-panel="quran">
-          <div class="lab-info">
-            <h3>النصّ العثماني كما هو، والتدبّر أقرب إليك.</h3>
-            <p>يضم التطبيق المصحف العثماني، مع إمكانية جلب التفسير الميسّر وحفظه محلياً، وتشغيل التلاوة الصوتية والتحكم في السرعة.</p>
-            <p class="preview-note">المصحف والمشغّل أدناه معاينة مرئية فقط؛ لا يتم تشغيل صوت أو تحميل سورة من هذه الصفحة.</p>
-
-            <div class="sample-controls" aria-label="اختيار آية للمعاينة">
-              <button type="button" class="chip-btn is-active" data-verse-index="0">البقرة · ١٥٢</button>
-              <button type="button" class="chip-btn" data-verse-index="1">الشرح · ٥–٦</button>
-              <button type="button" class="chip-btn" data-verse-index="2">الرعد · ٢٨</button>
-            </div>
-
-            <div class="source-cards">
-              <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">
-                <span>نص المصحف الموثّق</span>
-                <b>Tanzil · Uthmani</b>
-                <span aria-hidden="true">↗</span>
-              </a>
-              <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">
-                <span>التفسير الميسّر</span>
-                <b>QuranEnc · مجمع الملك فهد</b>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-
-          <div class="lab-stage">
-            <div class="mushaf-preview">
-              <div class="mushaf-top">
-                <span id="verse-surah">سورة البقرة · آية ١٥٢</span>
-                <button type="button" class="mini-toggle" id="tafsir-toggle" aria-pressed="true">إظهار التفسير الميسّر</button>
-              </div>
-              <p class="mushaf-arabic" id="verse-text">﴿ فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ ﴾</p>
-              <div class="mushaf-tafsir" id="verse-tafsir">
-                <strong>التفسير الميسّر:</strong>
-                <span>فاذكروني أيها المؤمنون بالطاعة والعبادة أذكركم بالثواب والمغفرة، واشكروا لي نعمي ولا تجحدوها.</span>
-              </div>
-              <div class="mushaf-player-mock">
-                <div class="player-bar-info">
-                  <strong>معاينة واجهة مشغّل التلاوة</strong>
-                  <small>عرض توضيحي · التشغيل الفعلي داخل التطبيق</small>
-                </div>
-                <div class="speed-pills" role="group" aria-label="معاينة سرعة التلاوة">
-                  <button type="button" class="speed-pill is-active" data-speed="1.0x">1.0x</button>
-                  <button type="button" class="speed-pill" data-speed="1.25x">1.25x</button>
-                  <button type="button" class="speed-pill" data-speed="1.5x">1.5x</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Lab Panel 2: Prayer + Qibla + Exact Local Notifications -->
-        <div class="lab-panel" data-lab-panel="alerts" hidden>
-          <div class="lab-info">
-            <h3>مواقيت الصلاة، القبلة، وإشعارات دقيقة على ساعتك.</h3>
-            <p>يوفر التطبيق حساب مواقيت الصلاة محلياً، واتجاه القبلة، وتنبيهات الصلوات وأذكار الصباح والمساء مع خيارات للتخصيص.</p>
-            <p class="preview-note">المثال المعروض محاكاة لشكل الإشعار فقط؛ لا يعرض مواقيت مدينتك ولا يرسل إشعاراً حقيقياً.</p>
-
-            <div class="sample-controls" aria-label="توقيت تنبيه الصلاة">
-              <button type="button" class="chip-btn is-active" data-alert-offset="at_time">عند الأذان تماماً</button>
-              <button type="button" class="chip-btn" data-alert-offset="before_10">قبل الأذان بـ ١٠ د</button>
-              <button type="button" class="chip-btn" data-alert-offset="adhkar_fajr">أذكار الصباح · بعد الفجر ١٥ د</button>
-            </div>
-
-            <div class="prayer-pills">
-              <span>الفجر</span><span>الظهر</span><span>العصر</span><span>المغرب</span><span>العشاء</span>
-            </div>
-          </div>
-
-          <div class="lab-stage lab-stage-split">
-            <div class="notif-preview-card">
-              <div class="notif-preview-head">
-                <span>نُور الأَبَد · نموذج إشعار توضيحي</span>
-                <small id="notif-time-label">مثال افتراضي</small>
-              </div>
-              <strong id="notif-title">حان الآن موعد أذان الظهر</strong>
-              <p id="notif-body">الصلاة عماد الدين — أقم صلاتك يطمئن قلبك وتبارك ساعتك.</p>
-              <div class="notif-actions-row">
-                <span class="notif-action-pill">تأجيل ١٠ د</span>
-                <span class="notif-action-pill">فتح المواقيت</span>
-              </div>
-            </div>
-
-            <div class="compass-widget">
-              <div class="compass-dial" aria-hidden="true">
-                <span class="c-dir c-n">N</span>
-                <span class="c-dir c-e">E</span>
-                <span class="c-dir c-s">S</span>
-                <span class="c-dir c-w">W</span>
-                <div class="compass-arrow"></div>
-                <div class="compass-hub">۞</div>
-              </div>
-              <strong>معاينة شكل بوصلة القبلة</strong>
-              <small>اتجاه ثابت للتوضيح فقط · ليس مستشعراً حياً</small>
-            </div>
-          </div>
-        </div>
-
-        <!-- Lab Panel 3: Floating Dhikr Island (30 Styles) -->
-        <div class="lab-panel" data-lab-panel="floating" hidden>
-          <div class="lab-info">
-            <h3>ذكرٌ لطيف يرافقك دون أن يقطع يومك.</h3>
-            <p>استكشف شكل الجزيرة العائمة للأذكار القصيرة. الميزة اختيارية في التطبيق، وتحتاج إلى إذن الظهور فوق التطبيقات في Android.</p>
-            <p class="preview-note">المعروض هنا نموذج تصميمي؛ لن تظهر فقاعة عائمة فوق التطبيقات عند تصفح الموقع.</p>
-
-            <div class="sample-controls" aria-label="تجربة نمط الجزيرة العائمة">
-              <button type="button" class="chip-btn is-active" data-island-style="emerald">زمردي هادئ</button>
-              <button type="button" class="chip-btn" data-island-style="gold">وهج ذهبي</button>
-              <button type="button" class="chip-btn" data-island-style="glass">عاجي شفاف</button>
-            </div>
-
-            <a class="text-link" href="#privacy">تعرّف على تفاصيل الإذن الاختياري <span>←</span></a>
-          </div>
-
-          <div class="lab-stage">
-            <div class="island-demo-frame">
-              <small class="demo-frame-label">نموذج تصميمي للجزيرة العائمة</small>
-              <div class="island-pill style-emerald" id="island-preview-pill">
-                <span class="island-icon">✧</span>
-                <div>
-                  <strong>سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</strong>
-                  <small>نمط هادئ قابل للسحب والإخفاء</small>
-                </div>
-              </div>
-              <div class="island-secondary-chips">
-                <span>الحَمْدُ لِلَّهِ</span>
-                <span>أَسْتَغْفِرُ اللَّهَ</span>
-                <span>اللَّهُ أَكْبَرُ</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Lab Panel 4: Dawn vs Night Atmosphere -->
-        <div class="lab-panel" data-lab-panel="atmosphere" hidden>
-          <div class="lab-info">
-            <h3>ليلٌ قدسيّ عميق، وصباحٌ عاجيّ مريح.</h3>
-            <p>يعكس الموقع الهوية البصرية المزدوجة للتطبيق: «النور الصباحي» بخلفية ورقية عاجية ولمسات خضراء وذهبية، و«الليل القدسي» بخلفية خضراء داكنة تريح العينين أثناء قيام الليل أو القراءة المسائية.</p>
-            <button type="button" class="button button-gold" id="lab-theme-switch">تبديل مظهر الموقع والتجربة الآن</button>
-          </div>
-
-          <div class="lab-stage">
-            <div class="theme-swatches-pair">
-              <div class="swatch-card swatch-dawn">
-                <span>☼</span>
-                <strong>النور الصباحي</strong>
-                <small>عاجي دافئ · أخضر زمردي · ذهبي</small>
-              </div>
-              <div class="swatch-card swatch-night">
-                <span>☾</span>
-                <strong>الليل القدسي</strong>
-                <small>أخضر عميق · توهّج ذهبي هادئ</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Streamlined Bento Features -->
-    <section class="section surface-band" id="features">
-      <div class="wrap">
-        <div class="section-heading" data-reveal>
-          <div>
-            <div class="eyebrow"><span class="eyebrow-dot"></span> أقسام التطبيق</div>
-            <h2>كل أداة في موضعها،<br><em>بلا ازدحام.</em></h2>
-          </div>
-          <p>محتوى التطبيق منظم عبر بوابة واضحة تقودك إلى المصحف، الأذكار، العبادات، والتنبيهات دون قوائم متداخلة.</p>
-        </div>
-
-        <div class="bento-grid">
-          <article class="bento-card bento-wide" data-reveal>
-            <div class="bento-top"><span class="bento-icon">۞</span><span class="bento-num">01 / القرآن والتلاوة</span></div>
-            <h3>مصحفٌ متكامل مع التفسير والحفظ الصوتي.</h3>
-            <p>١١٤ سورة و٦٬٢٣٦ آية بالنص العثماني، وتفسير الميسّر مع حفظ محلي، ومشغل تلاوة يدعم تغيير السرعة وتنزيل السور للاستماع دون إنترنت.</p>
-            <div class="bento-tags"><span>١١٤ سورة</span><span>حفظ التفسير</span><span>تنزيل صوتي</span></div>
+        <div class="feature-side">
+          <article class="mini-feature-card tafsir-card">
+            <span class="mini-feature-icon">✧</span>
+            <div><small>مع كل آية</small><strong>تفسير ميسّر</strong><p>افهم المعنى دون مغادرة المصحف.</p></div>
           </article>
-
-          <article class="bento-card" data-reveal>
-            <div class="bento-top"><span class="bento-icon">⏰</span><span class="bento-num">02 / التنبيهات الدقيقة</span></div>
-            <h3>مواقيت الصلاة والأذكار بإشعارات مخصصة.</h3>
-            <p>تنبيهات قبل الأذان بخيارات متعددة، وضبط أذكار الصباح والمساء حسب الفجر والعصر، وإضافة إشعارات دفع مخصصة مع زر تأجيل ١٠ دقائق.</p>
-            <div class="bento-tags"><span>توقيت دقيق</span><span>تأجيل سريع</span></div>
-          </article>
-
-          <article class="bento-card" data-reveal>
-            <div class="bento-top"><span class="bento-icon">☼</span><span class="bento-num">03 / الصلاة والقبلة</span></div>
-            <h3>حساب محلي وبوصلة قبلة.</h3>
-            <p>تعمل المواقيت داخل الجهاز دون الحاجة لخدمة خارجية، مع بوصلة قبلة واضحة وتنبيه تلقائي لمعايرة المستشعر.</p>
-            <div class="bento-tags"><span>حساب محلي</span><span>بوصلة دقيقة</span></div>
-          </article>
-
-          <article class="bento-card" data-reveal>
-            <div class="bento-top"><span class="bento-icon">✧</span><span class="bento-num">04 / الأذكار والمسبحة</span></div>
-            <h3>أذكار الصباح والمساء ومسبحة النور.</h3>
-            <p>قوائم مستقلة لأذكار الصباح والمساء مع متابعة التكرار، ومسبحة للاستغفار والصلاة على النبي ﷺ وأسماء الله الحسنى.</p>
-            <div class="bento-tags"><span>تكرار يومي</span><span>أسماء الله الحسنى</span></div>
-          </article>
-
-          <article class="bento-card" data-reveal>
-            <div class="bento-top"><span class="bento-icon">✦</span><span class="bento-num">05 / المعرفة والورد</span></div>
-            <h3>دفتر الأثر ومكتبة الآداب النبوية.</h3>
-            <p>أحاديث وآداب مع إظهار المراجع والدرجات، إلى جانب دفتر الورد اليومي والخواطر لمتابعة الاستمرار الهادئ.</p>
-            <div class="bento-tags"><span>مراجع ظاهرة</span><span>متابعة الورد</span></div>
-          </article>
-
-          <article class="bento-card" data-reveal>
-            <div class="bento-top"><span class="bento-icon">⌂</span><span class="bento-num">06 / البوابة والجزيرة</span></div>
-            <h3>تنقّل سريع وتذكير عائم بالأذكار.</h3>
-            <p>بوابة تجمع كل المساحات في شاشة واحدة، مع الجزيرة العائمة الاختيارية التي تذكّرك بالله أثناء استخدام الهاتف.</p>
-            <div class="bento-tags"><span>البوابة</span><span>ذكر عائم</span></div>
+          <article class="mini-feature-card audio-card">
+            <span class="mini-feature-icon">♫</span>
+            <div><small>استمع وتابع</small><strong>تلاوة متصلة</strong><p>صوتٌ يرافق قراءتك.</p></div>
+            <div class="audio-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 4. Smart TV & Big Screen Showcase -->
-    <section class="section wrap" id="screens">
-      <div class="section-heading" data-reveal>
-        <div>
-          <div class="eyebrow"><span class="eyebrow-dot"></span> تجربة الشاشة الكبيرة</div>
-          <h2>نور الأبد،<br><em>حيث تجتمع العائلة.</em></h2>
-        </div>
-        <p>واجهة أفقية مخصصة للقرآن والأذكار على التلفاز، مصممة للتحكم الكامل بالريموت من متصفح الشاشة أو عبر تطبيق Android TV.</p>
+    <section class="how-section section-shell" id="how">
+      <div class="how-heading" data-reveal>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> كيف يعمل</span>
+        <h2>ثلاث خطوات. <em>ثم ابدأ.</em></h2>
       </div>
-
-      <div class="tv-preview-banner" data-reveal>
-        <div class="tv-frame-mock">
-          <div class="tv-topbar">
-            <span>نُور الأَبَد TV · تجربة الريموت</span>
-            <small>سورة الكهف · تلاوة مسموعة</small>
-          </div>
-          <div class="tv-body-mock">
-            <p>﴿ الْحَمْدُ لِلَّهِ الَّذِي أَنزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَل لَّهُ عِوَجَا ﴾</p>
-            <div class="tv-controls-hint">
-              <span>◀ السابق</span>
-              <span class="tv-focus-pill">▶ تشغيل التلاوة</span>
-              <span>التالي ▶</span>
-            </div>
-          </div>
-        </div>
-        <div class="tv-summary">
-          <h3>جاهزة للعمل فوراً على شاشتك</h3>
-          <p>تحتوي نسخة المتصفح للشاشات على المصحف العثماني الكامل (١١٤ سورة) والأذكار المختارة مع دعم العمل دون اتصال بعد أول تحميل متى ما دعم متصفح التلفاز التخزين المحلي.</p>
-          <a class="button button-gold" href="./tv/">فتح تجربة الشاشة في المتصفح ↗</a>
-        </div>
-      </div>
-
-      <div class="platform-grid">
-        <article class="platform-card platform-card-primary" data-reveal>
-          <div class="platform-kicker">Android TV · Google TV</div>
-          <h3>تنزيل تطبيق الشاشة</h3>
-          <p>حزمة Android نفسها تتضمن مدخلاً مستقلاً يظهر في شاشات التلفاز، بعناصر واضحة متوافقة مع أزرار التنقل بالريموت.</p>
-          <a class="button button-gold" data-download-link href="https://noor-alabad.pages.dev/downloads/app-release.apk">تنزيل APK للشاشة ↓</a>
+      <div class="steps-grid" data-reveal>
+        <article class="step-item">
+          <span class="step-number">01</span>
+          <span class="step-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3"></path></svg>
+          </span>
+          <h3>حمّل التطبيق</h3>
         </article>
-
-        <article class="platform-card" data-reveal>
-          <div class="platform-kicker">Samsung · Tizen</div>
-          <h3>شاشات Samsung</h3>
-          <p>افتح رابط نسخة الشاشة مباشرة من متصفح تلفاز Samsung وأضفه للمفضلة للاستخدام العائلي اليومي.</p>
-          <a class="button button-subtle" href="./tv/">فتح نسخة الشاشة ←</a>
-          <small>حزمة متجر Tizen المستقلة قيد التجهيز المستقل.</small>
+        <article class="step-item">
+          <span class="step-number">02</span>
+          <span class="step-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7.5A2.5 2.5 0 0 0 5 22V4.5Zm0 0V20"></path></svg>
+          </span>
+          <h3>افتح مصحفك</h3>
         </article>
-
-        <article class="platform-card" data-reveal>
-          <div class="platform-kicker">LG · webOS</div>
-          <h3>شاشات LG</h3>
-          <p>تصفح السور والأذكار عبر متصفح LG باستعمال أزرار الاتجاهات والاختيار والرجوع في الريموت بسلاسة.</p>
-          <a class="button button-subtle" href="./tv/">فتح نسخة الشاشة ←</a>
-          <small>حزمة متجر webOS المستقلة تتطلب توقيعاً منفصلاً.</small>
+        <article class="step-item">
+          <span class="step-number">03</span>
+          <span class="step-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"></path><circle cx="12" cy="12" r="8.5"></circle></svg>
+          </span>
+          <h3>داوم على وِردك</h3>
         </article>
       </div>
     </section>
 
-    <!-- 5. Privacy, Permissions & FAQ -->
-    <section class="section surface-band" id="privacy">
-      <div class="wrap">
-        <div class="section-heading" data-reveal>
-          <div>
-            <div class="eyebrow"><span class="eyebrow-dot"></span> الخصوصية والشفافية</div>
-            <h2>أذونات مفهومة،<br><em>واستخدام واضح.</em></h2>
-          </div>
-          <p>كل إذن يطلبه التطبيق مرتبط بميزة محددة يمكنك قبولها أو رفضها مع استمرار عمل بقية الأقسام.</p>
+    <section class="closing-section" id="download">
+      <div class="closing-panel section-shell" data-reveal>
+        <div class="closing-copy">
+          <span class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> نُور الأَبَد</span>
+          <h2>اجعل للقرآن<br><em>موضعاً في يومك.</em></h2>
+          <p>ابدأ الآن. التطبيق مجاني، والتنزيل مباشر.</p>
+          <a class="button button-light button-large" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg>
+            <span>تحميل APK</span>
+          </a>
+          <span class="release-note" id="release-status" aria-live="polite">رابط التنزيل الرسمي</span>
         </div>
-
-        <div class="privacy-grid">
-          <article class="privacy-card" data-reveal>
-            <span class="privacy-badge">⌖</span>
-            <div>
-              <h3>الموقع التقريبي</h3>
-              <p>يُستخدم عند طلبك لحساب مواقيت الصلاة واتجاه القبلة محلياً على الجهاز، ويمكنك ضبط الموقع يدوياً من الإعدادات.</p>
-            </div>
-          </article>
-
-          <article class="privacy-card" data-reveal>
-            <span class="privacy-badge">⏰</span>
-            <div>
-              <h3>الإشعارات والمنبّهات الدقيقة</h3>
-              <p>تُستخدم لتنبيهات مواقيت الصلاة والأذكار والإشعارات المخصصة على Android 13+ مع قنوات مستقلة يمكن تخصيصها.</p>
-            </div>
-          </article>
-
-          <article class="privacy-card" data-reveal>
-            <span class="privacy-badge">◌</span>
-            <div>
-              <h3>الظهور فوق التطبيقات</h3>
-              <p>إذن اختياري مخصص فقط لعرض الجزيرة العائمة للأذكار، ولا يمنع رفضه استخدام المصحف أو الأذكار أو الصلاة.</p>
-            </div>
-          </article>
-
-          <article class="privacy-card" data-reveal>
-            <span class="privacy-badge">⌁</span>
-            <div>
-              <h3>الاتصال بالإنترنت</h3>
-              <p>يُستخدم عند جلب التفسير أو بث وتحميل التلاوة أو التحقق من وجود تحديث. نص القرآن مضمن محلياً بالكامل.</p>
-            </div>
-          </article>
-
-          <article class="privacy-card privacy-wide" data-reveal>
-            <span class="privacy-badge">◍</span>
-            <div>
-              <h3>إحصائيات مجهولة وتشخيص الأعطال</h3>
-              <p>هذا الخيار اختياري ومغلق افتراضياً؛ يمكنك تفعيله أو إيقافه من إعدادات التطبيق. عند التفعيل، يسجل التطبيق معرّف تثبيت عشوائياً وطراز الجهاز وإصدار التطبيق وأحداث استخدام الأقسام وتقارير الأعطال لتحسين الاستقرار فقط؛ لا نرسل الاسم أو البريد أو رقم الهاتف أو الموقع الدقيق أو نصوص البحث القرآني أو اليوميات.</p>
-            </div>
-          </article>
-        </div>
-
-        <div class="faq-box" data-reveal>
-          <h3>أسئلة شائعة قبل البدء</h3>
-          <div class="faq-list">
-            <details>
-              <summary>هل يعمل التطبيق بدون اتصال بالإنترنت؟</summary>
-              <p>نعم؛ نص المصحف العثماني وأذكار الصباح والمساء وحساب المواقيت والتنبيهات المحلية مضمنة بالكامل. كما يمكنك تنزيل السور الصوتية وحفظ التفسير لقراءتهما دون إنترنت.</p>
-            </details>
-            <details>
-              <summary>كيف يتم حساب مواقيت الصلاة وتوقيت التنبيهات؟</summary>
-              <p>تُحسب المواقيت محلياً على هاتفك دون خوادم خارجية، وتُجدول تنبيهات الأذان والأذكار عبر منبّهات النظام مع إعادة الجدولة تلقائياً بعد إعادة التشغيل أو التحديث.</p>
-            </details>
-            <details>
-              <summary>ما الحد الأدنى لإصدار Android وما مصادر القرآن؟</summary>
-              <p>يعمل التطبيق على Android 7.0 (API 24) فأحدث. ونص المصحف موثّق من مشروع Tanzil، والتفسير الميسّر من مجمع الملك فهد عبر QuranEnc.com.</p>
-            </details>
-          </div>
+        <div class="closing-seal" aria-hidden="true">
+          <div class="seal-ring"></div>
+          <img src="./assets/mark.svg" alt="">
+          <span>نُور الأَبَد</span>
         </div>
       </div>
-    </section>
 
-    <!-- 6. Smart Release & Verification Download Hub -->
-    <section class="section wrap" id="download">
-      <div class="download-card" data-reveal>
-        <div class="download-content">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> ابدأ رحلتك اليوم</div>
-          <h2>اجعل للسكينة<br><em>مكاناً ثابتاً في يومك.</em></h2>
-          <p>نزّل النسخة الرسمية من تطبيق نُور الأَبَد لنظام Android مباشرة من الموقع الرسمي وتحقق من رقم الإصدار وبصمة الأمان.</p>
-
-          <div class="download-actions">
-            <a class="button button-gold button-download-main" id="download-main" data-download-link href="https://noor-alabad.pages.dev/downloads/app-release.apk">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg>
-              <span data-download-label>تنزيل APK مباشرة</span>
-            </a>
-            <button class="button button-outline-light" id="share-site" type="button">
-              <span aria-hidden="true">↗</span>
-              <span>مشاركة رابط التطبيق</span>
-            </button>
-          </div>
-
-          <p class="download-detail" id="download-detail" aria-live="polite">تنزيل مباشر لأحدث إصدار Android من الموقع الرسمي.</p>
-
-          <div class="release-specs" aria-label="بيانات إصدار Android">
-            <div>
-              <span>الإصدار المنشور</span>
-              <strong id="release-version">جارٍ التحقق...</strong>
-            </div>
-            <div>
-              <span>المتطلبات</span>
-              <strong>Android 7.0 · API 24+</strong>
-            </div>
-            <div>
-              <span>التاريخ والتوزيع</span>
-              <strong id="release-date">APK مباشر</strong>
-            </div>
-          </div>
-
-          <div class="sha-bar">
-            <div class="sha-meta">
-              <span>بصمة التحقق (SHA-256)</span>
-              <code id="release-sha" dir="ltr">يتم جلب البصمة من update.json</code>
-            </div>
-            <button type="button" class="copy-sha-btn" id="copy-sha" disabled>نسخ البصمة</button>
-          </div>
-
-          <div class="install-steps">
-            <h3>خطوات التثبيت على Android</h3>
-            <ol>
-              <li>اضغط على «تنزيل APK مباشرة» وانتظر اكتمال تحميل الحزمة.</li>
-              <li>افتح الملف من إشعار التنزيل أو من مجلد التنزيلات في جهازك.</li>
-              <li>عند الطلب لأول مرة، اسمح للمتصفح بالتثبيت من هذا المصدر، ثم اختر «تثبيت».</li>
-            </ol>
-          </div>
+      <footer class="site-footer section-shell">
+        <div class="footer-brand">
+          <img src="./assets/mark.svg" alt="">
+          <span>نُور الأَبَد</span>
+          <small>ذكرٌ يبقى، وأثرٌ طيّب.</small>
         </div>
-
-        <aside class="download-seal" aria-label="ختم الإصدار الرسمي">
-          <span class="seal-ring" aria-hidden="true"></span>
-          <img src="./assets/mark.svg" alt="شعار تطبيق نُور الأَبَد الرسمي" class="seal-mark">
-          <strong>نُور الأَبَد</strong>
-          <small id="build-status">إصدار موثّق</small>
-          <span class="seal-line" aria-hidden="true"></span>
-          <span class="seal-version" id="seal-version">الإصدار الأحدث</span>
-        </aside>
-      </div>
+        <nav class="footer-links" aria-label="روابط مهمة">
+          <a href="./privacy/">الخصوصية</a>
+          <a href="./tv/">نسخة الشاشة</a>
+          <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer">تيليجرام</a>
+          <a href="https://www.instagram.com/anasgdxj?evlk=MWoyMjNkZGc2Z201Yg==" target="_blank" rel="noopener noreferrer">إنستغرام</a>
+          <a href="https://youtube.com/@anasgdxj?si=k1MASYQeh0paNHtm" target="_blank" rel="noopener noreferrer">يوتيوب</a>
+        </nav>
+        <div class="footer-bottom">
+          <span>© <span id="current-year"></span> نُور الأَبَد</span>
+          <span>تطوير <b>anasgdxj</b></span>
+        </div>
+      </footer>
     </section>
   </main>
-
-  <footer class="site-footer wrap">
-    <div class="footer-top">
-      <a class="brand" href="#top">
-        <span class="brand-mark"><img src="./assets/mark.svg" alt="شعار موقع تطبيق نُور الأَبَد"></span>
-        <span class="brand-copy">
-          <strong>نُور الأَبَد</strong>
-          <small>واحة السكينة والذِّكر والتدبّر</small>
-        </span>
-      </a>
-      <p class="footer-dua">اللهم اجعل القرآن ربيع قلوبنا، ونور صدورنا، وجلاء أحزاننا.</p>
-    </div>
-
-    <div class="footer-links-row">
-      <div class="footer-social" aria-label="حسابات المطوّر الرسمية">
-        <span>تابع المطوّر:</span>
-        <a href="https://www.instagram.com/anasgdxj/" target="_blank" rel="noopener noreferrer">إنستغرام ↗</a>
-        <a href="https://www.youtube.com/@anasgdxj" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
-        <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer">تيليغرام ↗</a>
-      </div>
-
-      <div class="footer-meta-links">
-        <a href="./tv/">تجربة التلفاز</a>
-        <a href="./sitemap.html">فهرس الموقع</a>
-        <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>
-        <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <span>© <span id="current-year">2026</span> نُور الأَبَد · تطوير <b>anasgdxj</b></span>
-      <a class="back-to-top" href="#top" aria-label="العودة إلى الأعلى">↑</a>
-    </div>
-  </footer>
-
-  <a class="mobile-download-rail" data-download-link href="https://noor-alabad.pages.dev/downloads/app-release.apk" aria-label="تنزيل أحدث إصدار من تطبيق نور الأبد">
-    <span class="mobile-rail-brand"><img src="./assets/mark.svg" alt="شعار موقع تطبيق نُور الأَبَد"><span>نُور الأَبَد</span></span>
-    <strong>تنزيل APK</strong>
-  </a>
 </body>
 </html>

@@ -23,6 +23,16 @@ object NoorTelemetry {
     private const val TAG = "NoorTelemetry"
     private const val INSTALLATIONS = "installations"
     private const val EVENTS = "usage_events"
+    private const val RATE_LIMITS = "usage_rate_limits"
+
+    private val allowedFeatures = setOf(
+        "home", "quran", "prayer_qibla", "adhkar", "islamic_library",
+        "journal", "settings", "smart_tv", "other"
+    )
+    private val allowedActions = setOf(
+        "bookmark_added", "bookmark_removed", "audio_played",
+        "audio_paused", "dhikr_completed"
+    )
 
     @Volatile
     private var initialized = false
@@ -123,17 +133,19 @@ object NoorTelemetry {
 
     fun logAction(action: String, feature: String) {
         val generation = consentGate.currentEnabledGeneration() ?: return
-        val safeAction = action.trim().take(40)
-        if (safeAction.isEmpty()) return
-        val safeFeature = feature.trim().take(40).ifEmpty { "other" }
+        val safeAction = action.trim().lowercase()
+        if (safeAction !in allowedActions) return
+        val safeFeature = feature.trim().lowercase()
+            .takeIf { it in allowedFeatures } ?: "other"
         val parameters = Bundle().apply {
             putString("action_name", safeAction)
             putString("feature_name", safeFeature)
         }
         safely {
             if (!consentGate.isCurrent(generation)) return@safely
+            // Detailed actions stay in Firebase Analytics; Firestore stores only
+            // coarse feature-open events to minimize retained user activity data.
             analytics?.logEvent("app_action", parameters)
-            recordUsageEvent(safeAction, safeFeature, generation)
         }
     }
 
@@ -187,16 +199,18 @@ object NoorTelemetry {
                 val values = hashMapOf<String, Any>(
                     "lastSeenAt" to FieldValue.serverTimestamp(),
                     "appVersionName" to versionName.take(24),
-                    "appVersionCode" to versionCode,
-                    "androidSdk" to Build.VERSION.SDK_INT,
-                    "deviceModel" to Build.MODEL.orEmpty().take(80),
-                    "manufacturer" to Build.MANUFACTURER.orEmpty().take(50),
+                    "appVersionCode" to versionCode.coerceIn(0L, Int.MAX_VALUE.toLong()),
+                    "androidSdk" to Build.VERSION.SDK_INT.coerceIn(24, 100),
                     "status" to "active"
                 )
                 if (!snapshot.exists()) {
                     values["installId"] = uid
                     values["platform"] = "android"
                     values["firstSeenAt"] = FieldValue.serverTimestamp()
+                } else {
+                    // Retire hardware identifiers collected by older app builds.
+                    values["deviceModel"] = FieldValue.delete()
+                    values["manufacturer"] = FieldValue.delete()
                 }
                 if (!consentGate.isCurrent(generation)) return@addOnSuccessListener
                 document.set(values, SetOptions.merge())
@@ -212,10 +226,9 @@ object NoorTelemetry {
     }
 
     private fun recordUsageEvent(eventName: String, feature: String, generation: Long) {
-        if (!consentGate.isCurrent(generation)) return
-        val safeEventName = eventName.trim().take(40)
-        if (safeEventName.isEmpty()) return
-        val safeFeature = feature.trim().take(40).ifEmpty { "other" }
+        if (!consentGate.isCurrent(generation) || eventName != "feature_opened") return
+        val safeFeature = feature.trim().lowercase()
+            .takeIf { it in allowedFeatures } ?: "other"
 
         val uid = auth?.currentUser?.uid
         if (uid == null) {
@@ -224,12 +237,12 @@ object NoorTelemetry {
                 while (pendingEvents.size >= MAX_PENDING_EVENTS) {
                     pendingEvents.removeFirst()
                 }
-                pendingEvents.addLast(safeEventName to safeFeature)
+                pendingEvents.addLast("feature_opened" to safeFeature)
             }
             return
         }
 
-        writeUsageEvent(uid = uid, eventName = safeEventName, feature = safeFeature, generation = generation)
+        writeUsageEvent(uid = uid, eventName = "feature_opened", feature = safeFeature, generation = generation)
     }
 
     private fun flushPendingEvents(uid: String, generation: Long) {
@@ -248,19 +261,32 @@ object NoorTelemetry {
     }
 
     private fun writeUsageEvent(uid: String, eventName: String, feature: String, generation: Long) {
-        if (!consentGate.isCurrent(generation)) return
+        if (!consentGate.isCurrent(generation) || eventName != "feature_opened") return
         val database = firestore ?: return
+        val safeFeature = feature.takeIf { it in allowedFeatures } ?: return
+        val eventRef = database.collection(EVENTS).document()
+        val rateLimitRef = database.collection(RATE_LIMITS).document(uid)
+        val timestamp = FieldValue.serverTimestamp()
         val event = hashMapOf<String, Any>(
             "installId" to uid,
-            "eventName" to eventName.take(40),
-            "feature" to feature.take(40),
-            "createdAt" to FieldValue.serverTimestamp()
+            "eventName" to "feature_opened",
+            "feature" to safeFeature,
+            "createdAt" to timestamp
+        )
+        val rateLimit = hashMapOf<String, Any>(
+            "lastEventAt" to timestamp,
+            "lastEventId" to eventRef.id
         )
         if (!consentGate.isCurrent(generation)) return
-        database.collection(EVENTS).add(event)
-            .addOnFailureListener { error ->
-                Log.w(TAG, "Usage event could not be saved.", error)
-            }
+
+        // The batch and Firestore getAfter() rules make the one-event-per-second
+        // limit atomic and independent of the device clock.
+        database.runBatch { batch ->
+            batch.set(eventRef, event)
+            batch.set(rateLimitRef, rateLimit)
+        }.addOnFailureListener { error ->
+            Log.w(TAG, "Usage event could not be saved.", error)
+        }
     }
 
     internal fun routeToFeature(route: String): String = when (route) {

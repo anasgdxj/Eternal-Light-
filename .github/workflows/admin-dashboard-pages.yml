@@ -1,0 +1,71 @@
+name: Admin Dashboard Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/admin-dashboard-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noor-admin-dashboard-production
+  cancel-in-progress: false
+
+jobs:
+  validate-and-publish:
+    name: Validate and publish private admin dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate admin dashboard assets
+        run: |
+          set -euo pipefail
+          node --check dashboard/admin.js
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          page = Path("dashboard/index.html").read_text(encoding="utf-8")
+          script = Path("dashboard/admin.js").read_text(encoding="utf-8")
+          for marker in ('lang="ar"', 'dir="rtl"', 'id="login-panel"', 'id="dashboard"', 'id="admin-reviews-list"'):
+              if marker not in page:
+                  raise SystemExit(f"Admin dashboard is missing {marker}")
+          for marker in ("refreshPendingReviews", "getIdToken()", "api/admin/reviews"):
+              if marker not in script:
+                  raise SystemExit(f"Admin review workflow is missing {marker}")
+          print("Private admin dashboard validation passed.")
+          PY
+
+      - name: Configure Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "::error::Cloudflare credentials are not configured."
+            exit 1
+          fi
+          npm install --global wrangler@4
+
+      - name: Publish to the separate admin Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          cd dashboard
+          wrangler pages deploy . --project-name noor-alabad-admin --branch main --commit-dirty=true

@@ -50,6 +50,13 @@ jobs:
           node --check dashboard/admin.js
           node --check website/firebase-config.js
           node --check website/site-analytics.js
+          node --check website/site-reviews.js
+          node --check website/functions/api/site-stats.js
+          node --check website/functions/api/reviews.js
+          node --check website/functions/_lib/admin.js
+          node --check website/functions/api/admin/reviews.js
+          node --check 'website/functions/api/admin/reviews/[id].js'
+          node --check 'website/functions/downloads/[filename].js'
 
       - name: Validate HTML, local links, JSON, SVG and CSS
         shell: bash

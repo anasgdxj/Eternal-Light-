@@ -42,13 +42,29 @@ jobs:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NOOR_FOREVER }}
           project_id: noor-forever
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v2
         with:
-          node-version: "22"
+          project_id: noor-forever
 
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
 
-      - name: Deploy Firestore rules only
+      - name: Deploy Firestore rules
         run: firebase deploy --only firestore:rules --project noor-forever --non-interactive
+
+      - name: Configure privacy retention for anonymous telemetry
+        run: |
+          gcloud firestore fields ttls update createdAt \
+            --collection-group=usage_events \
+            --enable-ttl \
+            --expiration-offset=90d \
+            --async \
+            --project=noor-forever
+
+          gcloud firestore fields ttls update lastEventAt \
+            --collection-group=usage_rate_limits \
+            --enable-ttl \
+            --expiration-offset=90d \
+            --async \
+            --project=noor-forever

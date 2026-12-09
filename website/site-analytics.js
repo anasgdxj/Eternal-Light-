@@ -30,7 +30,7 @@ async function enableAnalytics() {
     const app = appSdk.initializeApp(firebaseConfig, APP_NAME);
     analytics = analyticsModule.getAnalytics(app);
     analyticsSdk = analyticsModule;
-    analyticsModule.setConsent(analytics, { analytics_storage: "granted" });
+    analyticsModule.setConsent({ analytics_storage: "granted" });
 
     document.querySelectorAll('[data-download-link], a[href*="/downloads/app-release.apk"]').forEach(link => {
       link.addEventListener("click", () => {
@@ -55,7 +55,7 @@ async function enableAnalytics() {
 function disableAnalytics() {
   if (analytics && analyticsSdk) {
     try {
-      analyticsSdk.setConsent(analytics, { analytics_storage: "denied" });
+      analyticsSdk.setConsent({ analytics_storage: "denied" });
     } catch (error) {
       console.warn("Noor website analytics consent update failed.", error);
     }

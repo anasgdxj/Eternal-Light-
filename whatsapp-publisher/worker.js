@@ -80,8 +80,7 @@ async function route(request,env,url) {
   const path=url.pathname;
   if(path==='/api/health'&&request.method==='GET')return json({ok:true,service:'Noor Al-Abad Publisher',database:Boolean(env.DB),telegramConfigured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_CHAT_ID),timeZone:TZ});
   if(path==='/api/auth/login'&&request.method==='POST') {
-    const credential=await env.DB.prepare("SELECT password_salt,password_hash,iterations FROM admin_credentials WHERE username='owner'").first();
-    if(!credential)return json({error:'لم تُهيأ كلمة مرور المدير بعد.'},503);
+    if(!env.ADMIN_PASSWORD||env.ADMIN_PASSWORD.length<20)return json({error:'أضف سر ADMIN_PASSWORD في إعدادات الخدمة أولًا.'},503);
     const body=await request.json().catch(()=>({}));
     const ip=request.headers.get('CF-Connecting-IP')||'unknown';
     const ipHash=base64(await sha(ip+':noor-alabad-publisher'));
@@ -90,9 +89,7 @@ async function route(request,env,url) {
     if(prior&&now-Number(prior.window_started)<900000&&Number(prior.attempts)>=5)return json({error:'محاولات دخول كثيرة. أعد المحاولة بعد 15 دقيقة.'},429);
     if(prior&&now-Number(prior.window_started)<900000)await env.DB.prepare('UPDATE auth_rate_limits SET attempts=attempts+1 WHERE ip_hash=?').bind(ipHash).run();
     else await env.DB.prepare('INSERT OR REPLACE INTO auth_rate_limits(ip_hash,attempts,window_started) VALUES(?,1,?)').bind(ipHash,now).run();
-    const passwordKey=await crypto.subtle.importKey('raw',encoder.encode(String(body.password||'')),'PBKDF2',false,['deriveBits']);
-    const passwordHash=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unbase64(credential.password_salt),iterations:Number(credential.iterations),hash:'SHA-256'},passwordKey,256));
-    if(!equal(passwordHash,unbase64(credential.password_hash)))return json({error:'كلمة المرور غير صحيحة.'},401);
+    if(!equal(await sha(String(body.password||'')),await sha(env.ADMIN_PASSWORD)))return json({error:'كلمة المرور غير صحيحة.'},401);
     await env.DB.prepare('DELETE FROM auth_rate_limits WHERE ip_hash=?').bind(ipHash).run();
     const token=base64(crypto.getRandomValues(new Uint8Array(32)));
     const expiresAt=Date.now()+SESSION_SECONDS*1000;

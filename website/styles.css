@@ -113,32 +113,6 @@ textarea {
   top: 16px;
 }
 
-/* Privacy Compatibility & Progress */
-.ambient-pattern {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background: radial-gradient(circle at 50% 0%, rgba(229, 197, 123, 0.08), transparent 48%);
-}
-
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  inset-inline: 0;
-  height: 2px;
-  z-index: 100;
-  pointer-events: none;
-}
-
-.scroll-progress span {
-  display: block;
-  width: 0%;
-  height: 100%;
-  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-  transition: width 0.08s linear;
-}
-
 /* =========================================================
    MINIMAL KEYNOTE GLASS NAVBAR
    ========================================================= */
@@ -1677,17 +1651,6 @@ html[data-theme="light"] .comment-counter-row .is-ready {
   font-weight: 800;
 }
 
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
-}
-
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
-}
-
 /* =========================================================
    MOBILE & COMPACT SCREENS (<= 900px)
    ========================================================= */
@@ -2822,5 +2785,216 @@ html[data-theme="light"] .statement-band {
     justify-content: space-between;
     gap: 4px;
     font-size: 6px;
+  }
+}
+
+
+/* =========================================================
+   TASTE SKILL — MOTION LAYER
+   One hero entrance, one restrained hero loop, tactile controls.
+   No scroll reveals, no parallax, no layout-property animation.
+   ========================================================= */
+:root {
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-ease: cubic-bezier(.2, .8, .2, 1);
+  --m-ease-enter: cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes noor-hero-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes noor-hero-settle {
+  from { transform: scale(1.05); }
+  to { transform: scale(1); }
+}
+
+@keyframes noor-device-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
+}
+
+.keynote-headline-block h1 {
+  animation: noor-hero-enter 560ms var(--m-ease-enter) both;
+}
+
+.keynote-tagline {
+  animation: noor-hero-enter 520ms var(--m-ease-enter) 70ms both;
+}
+
+.keynote-actions {
+  animation: noor-hero-enter 520ms var(--m-ease-enter) 140ms both;
+}
+
+.keynote-trust-line {
+  animation: noor-hero-enter 520ms var(--m-ease-enter) 210ms both;
+}
+
+.keynote-hero-device {
+  animation: noor-hero-settle 1100ms var(--m-ease-enter) both;
+}
+
+.hero-phone {
+  animation: noor-device-drift 3.6s linear 1.1s infinite;
+  will-change: transform;
+}
+
+.motion-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid rgba(229, 197, 123, .3);
+  border-radius: 999px;
+  background: rgba(5, 22, 17, .72);
+  color: rgba(247, 243, 232, .82);
+  font: 600 12px/1.2 var(--font-ui);
+  cursor: pointer;
+  transition: color var(--m-in) var(--m-ease), border-color var(--m-in) var(--m-ease), background-color var(--m-in) var(--m-ease);
+}
+
+.motion-control:hover,
+.motion-control:focus-visible {
+  color: var(--gold-bright);
+  border-color: var(--gold-bright);
+  background: rgba(5, 22, 17, .94);
+}
+
+.motion-control:active {
+  transform: scale(.985);
+  transition-duration: var(--m-press);
+}
+
+.motion-control[hidden] {
+  display: none;
+}
+
+html[data-motion-paused="true"] .hero-phone {
+  animation-play-state: paused;
+}
+
+.desktop-nav a {
+  position: relative;
+  transition: color var(--m-in) var(--m-ease);
+}
+
+.desktop-nav a::after,
+.footer-social a::after,
+.footer-meta-links a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -5px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--m-in) var(--m-ease);
+}
+
+.desktop-nav a:hover::after,
+.desktop-nav a:focus-visible::after,
+.footer-social a:hover::after,
+.footer-social a:focus-visible::after,
+.footer-meta-links a:hover::after,
+.footer-meta-links a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.desktop-nav a::after {
+  bottom: -8px;
+}
+
+.brand-mark {
+  transition: border-color var(--m-in) var(--m-ease), transform var(--m-in) var(--m-ease);
+}
+
+.brand:hover .brand-mark,
+.brand:focus-visible .brand-mark {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.button,
+.icon-button,
+.mood-pill,
+.scene-dot,
+.mobile-nav a,
+.back-to-top {
+  transition-timing-function: var(--m-ease);
+}
+
+.button:active,
+.icon-button:active {
+  transform: translateY(1px) scale(.985);
+  transition-duration: var(--m-press);
+}
+
+.button-large:hover {
+  transform: translateY(-2px);
+}
+
+.button-small:hover,
+.icon-button:hover {
+  transform: translateY(-1px);
+}
+
+.mood-pill:active,
+.scene-dot:active,
+.mobile-nav a:active,
+.back-to-top:active {
+  transform: scale(.985);
+  transition-duration: var(--m-press);
+}
+
+.tv-glass-panel {
+  transition: border-color 180ms var(--m-ease), box-shadow 180ms var(--m-ease);
+}
+
+.tv-cta-row .button:focus-visible,
+.keynote-actions .button:focus-visible {
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-social a,
+  .footer-meta-links a {
+    position: relative;
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-phone {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keynote-headline-block h1,
+  .keynote-tagline,
+  .keynote-actions,
+  .keynote-trust-line,
+  .keynote-hero-device,
+  .hero-phone {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .motion-control {
+    display: none !important;
+  }
+
+  .desktop-nav a::after,
+  .footer-social a::after,
+  .footer-meta-links a::after {
+    transition: none;
   }
 }

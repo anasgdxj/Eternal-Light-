@@ -71,6 +71,7 @@ jobs:
           import json
           from html.parser import HTMLParser
           from pathlib import Path
+          from urllib.parse import urlsplit
           import xml.etree.ElementTree as ET
 
           root = Path("website")
@@ -111,7 +112,8 @@ jobs:
 
           missing_assets = [
               value for _, _, value in parser.links
-              if value.startswith("./") and not (root / value[2:]).exists()
+              if value.startswith("./")
+              and not (root / urlsplit(value).path[2:]).exists()
           ]
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")

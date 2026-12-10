@@ -58,8 +58,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261210-interaction-fix-v3">
-  <script defer src="./script.js?v=20261210-interaction-fix-v3"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261210-download-cta-v4">
+  <script defer src="./script.js?v=20261210-download-cta-v4"></script>
   <script type="module" src="./site-analytics.js"></script>
   <script type="module" src="./site-reviews.js"></script>
 </head>
@@ -120,10 +120,12 @@
           <p class="keynote-tagline">المصحفُ العثماني، والأذكار، ومواقيتُ الصلاة.</p>
 
           <div class="keynote-actions">
-            <a class="button button-gold button-large" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
+            <a class="button button-gold button-large download-primary-cta" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link aria-label="تنزيل تطبيق نُور الأَبَد مجاناً لأجهزة أندرويد">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg>
-              <span>تنزيل التطبيق (APK)</span>
+              <span>حمّل نُور الأَبَد مجاناً</span>
+              <span class="download-cta-arrow" aria-hidden="true">↙</span>
             </a>
+            <p class="download-cta-note">تنزيل مباشر لأندرويد <span aria-hidden="true">·</span> مجاني بالكامل <span aria-hidden="true">·</span> بلا إعلانات</p>
             <a class="button button-ghost button-large" href="#cinema">
               <span>استكشف التطبيق</span>
             </a>
@@ -292,6 +294,9 @@
       <div class="wrap">
         <header class="community-header">
           <h2 id="community-title">رأيك يُحسّن <em>نُور الأَبَد.</em></h2>
+          <a class="button button-gold button-small community-rate-cta" href="#review-form">
+            <span>قيّم تجربتك</span><span aria-hidden="true">★</span>
+          </a>
         </header>
 
         <div class="trust-ledger-flat">
@@ -445,6 +450,12 @@
          ========================================================= -->
     
   </main>
+
+  <a class="mobile-download-dock" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link aria-label="تنزيل نُور الأَبَد مجاناً">
+    <span class="mobile-download-icon" aria-hidden="true">↓</span>
+    <span class="mobile-download-copy"><strong>نزّل نُور الأَبَد الآن</strong><small>مجاني · بلا إعلانات · Android</small></span>
+    <span class="mobile-download-arrow" aria-hidden="true">←</span>
+  </a>
 
   <footer class="site-footer wrap">
     <div class="footer-download-row" id="download">

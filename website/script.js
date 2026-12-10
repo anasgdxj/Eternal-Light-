@@ -244,72 +244,8 @@
     });
   }
 
-  // Download interaction: particles scatter, gather, and reform before navigation.
-  // The percentage is link-preparation feedback, not file-transfer progress.
-  const downloadParticles = 24;
-  let activeDownload = false;
-
-  const prepareDownload = link => {
-    if (activeDownload) return;
-    const destination = link.href;
-    if (!destination || !/^https:\/\//i.test(destination)) return;
-
-    activeDownload = true;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reducedMotion ? 180 : 920;
-
-    const field = document.createElement("span");
-    field.className = "download-particle-field";
-    field.setAttribute("aria-hidden", "true");
-
-    if (!reducedMotion) {
-      for (let index = 0; index < downloadParticles; index += 1) {
-        const particle = document.createElement("i");
-        const angle = (Math.PI * 2 * index) / downloadParticles + (Math.random() - .5) * .22;
-        const radius = 24 + Math.random() * 24;
-        particle.className = "download-particle";
-        particle.style.setProperty("--particle-x", Math.cos(angle) * radius + "px");
-        particle.style.setProperty("--particle-y", Math.sin(angle) * radius + "px");
-        particle.style.setProperty("--particle-size", (2 + Math.random() * 3.2) + "px");
-        particle.style.setProperty("--particle-delay", Math.round(Math.random() * 85) + "ms");
-        field.appendChild(particle);
-      }
-    }
-
-    const feedback = document.createElement("span");
-    feedback.className = "download-feedback";
-    feedback.setAttribute("aria-hidden", "true");
-    const percentage = document.createElement("strong");
-    percentage.textContent = "0%";
-    const status = document.createElement("small");
-    status.textContent = "تهيئة رابط التنزيل";
-    feedback.append(percentage, status);
-
-    link.append(field, feedback);
-    link.classList.add("is-download-preparing");
-    link.setAttribute("aria-busy", "true");
-
-    const startedAt = performance.now();
-    const updateCounter = now => {
-      const progress = Math.min(1, (now - startedAt) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      percentage.textContent = Math.round(eased * 100) + "%";
-      if (progress < 1) {
-        window.requestAnimationFrame(updateCounter);
-        return;
-      }
-      status.textContent = "اكتمل التجهيز";
-      window.setTimeout(() => window.location.assign(destination), reducedMotion ? 40 : 100);
-    };
-    window.requestAnimationFrame(updateCounter);
-  };
-
-  document.addEventListener("click", event => {
-    const link = event.target.closest("a[data-download-link]");
-    if (!link) return;
-    event.preventDefault();
-    prepareDownload(link);
-  });
+  // Download links remain native anchors so the APK download starts immediately.
+  // Visual emphasis is handled by CSS; no artificial progress or navigation delay.
 
   // Live update.json release metadata and SHA-256 verification
   const formatArabicDate = value => {

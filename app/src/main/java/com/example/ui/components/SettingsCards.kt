@@ -872,21 +872,21 @@ fun SettingsTelemetryCard(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "هذا الخيار اختياري ومغلق افتراضياً. عند تفعيله يرسل التطبيق معرّف تثبيت عشوائياً وإصدار التطبيق ونوع الجهاز وأحداث فتح الأقسام وتقارير الأعطال، للمساعدة في تحسين الاستقرار وفهم استخدام الميزات.",
+            text = "يسجل التطبيق افتراضياً بيانات تشغيلية محدودة بمعرّف تثبيت مجهول: منصة Android وإصدار التطبيق ووقت آخر اتصال، حتى يتمكن المطوّر من معرفة أعداد التثبيتات والأجهزة النشطة. لا يفعّل ذلك التحليلات التفصيلية أو تقارير الأعطال.",
             style = MaterialTheme.typography.bodySmall,
             color = noorColors.textSecondary
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "لا يرسل اسمك أو بريدك أو رقم هاتفك أو موقعك الدقيق أو نص القرآن الذي تبحث عنه أو محتوى يومياتك. يمكنك إيقاف المشاركة في أي وقت.",
+            text = "يمكنك اختيارياً تفعيل أحداث استخدام الأقسام وتقارير الأعطال التفصيلية أو إيقافها في أي وقت. لا تُرسل هذه البيانات الاختيارية عند إيقافها، ولا يجمع القياس التشغيلي الأساسي اسمك أو بريدك أو رقم هاتفك أو موقعك الدقيق أو محتوى قراءتك ويومياتك.",
             style = MaterialTheme.typography.bodySmall,
             color = noorColors.textSecondary
         )
         Spacer(modifier = Modifier.height(12.dp))
         SettingsToggleRow(
             icon = Icons.Rounded.Security,
-            title = if (enabled) "المشاركة الاختيارية مفعّلة" else "المشاركة الاختيارية متوقفة",
-            subtitle = if (enabled) "يتم إرسال إحصاءات الاستخدام وتقارير الأعطال." else "لا يتم إرسال إحصاءات الاستخدام أو تقارير الأعطال.",
+            title = if (enabled) "التحليلات التفصيلية مفعّلة" else "التحليلات التفصيلية متوقفة",
+            subtitle = if (enabled) "تُرسل أحداث الأقسام وتقارير الأعطال." else "القياس التشغيلي الأساسي فقط؛ دون أحداث أقسام أو تقارير أعطال.",
             checked = enabled,
             onCheckedChange = onEnabledChange,
             testTag = "settings_telemetry_opt_in_switch"

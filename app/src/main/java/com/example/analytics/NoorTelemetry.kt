@@ -34,6 +34,7 @@ object NoorTelemetry {
     private var firestore: FirebaseFirestore? = null
     private var crashlytics: FirebaseCrashlytics? = null
     private var appContext: Context? = null
+    @Volatile private var operationalRegistrationInFlight = false
 
     private const val MAX_PENDING_EVENTS = 24
     private val queueLock = Any()
@@ -63,6 +64,10 @@ object NoorTelemetry {
             analytics?.setAnalyticsCollectionEnabled(false)
             crashlytics?.setCrashlyticsCollectionEnabled(false)
             consentGate.setEnabled(false)
+            // Minimal operational registration is separate from optional analytics
+            // and crash diagnostics. It records only an anonymous installation ID,
+            // platform, app version and server-generated last-seen timestamp.
+            ensureOperationalInstallation()
         } catch (error: Exception) {
             consentGate.setEnabled(false)
             Log.w(TAG, "Telemetry initialization failed; app continues normally.", error)
@@ -99,6 +104,7 @@ object NoorTelemetry {
     }
 
     fun refreshHeartbeat() {
+        ensureOperationalInstallation()
         val generation = consentGate.currentEnabledGeneration() ?: return
         val uid = auth?.currentUser?.uid ?: return
         safely {
@@ -106,6 +112,66 @@ object NoorTelemetry {
             flushPendingEvents(uid, generation)
             upsertInstallation(uid, generation)
         }
+    }
+
+    /**
+     * Registers an anonymous app installation for essential service operations.
+     * This does not enable Firebase Analytics, Crashlytics, or feature-level events.
+     * Only a random Firebase anonymous UID, Android platform, app version and
+     * server-generated last-seen timestamp are stored.
+     */
+    @Synchronized
+    private fun ensureOperationalInstallation() {
+        val currentAuth = auth ?: return
+        val existing = currentAuth.currentUser
+        if (existing != null) {
+            upsertOperationalInstallation(existing.uid)
+            return
+        }
+        if (operationalRegistrationInFlight) return
+        operationalRegistrationInFlight = true
+        currentAuth.signInAnonymously()
+            .addOnSuccessListener { result ->
+                operationalRegistrationInFlight = false
+                val uid = result.user?.uid
+                if (uid != null) upsertOperationalInstallation(uid)
+            }
+            .addOnFailureListener { error ->
+                operationalRegistrationInFlight = false
+                Log.w(TAG, "Operational installation registration failed.", error)
+            }
+    }
+
+    private fun upsertOperationalInstallation(uid: String) {
+        val context = appContext ?: return
+        val database = firestore ?: return
+        val packageInfo = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }.getOrNull()
+        val versionName = packageInfo?.versionName ?: "unknown"
+        val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            packageInfo?.longVersionCode ?: 0L
+        } else {
+            @Suppress("DEPRECATION")
+            packageInfo?.versionCode?.toLong() ?: 0L
+        }
+        val values = hashMapOf<String, Any>(
+            "installId" to uid,
+            "platform" to "android",
+            "lastSeenAt" to FieldValue.serverTimestamp(),
+            "appVersionName" to versionName.take(24),
+            "appVersionCode" to versionCode,
+            "status" to "active"
+        )
+        database.collection(INSTALLATIONS)
+            .document(uid)
+            .set(values, SetOptions.merge())
+            .addOnSuccessListener {
+                Log.i(TAG, "Operational installation heartbeat synced.")
+            }
+            .addOnFailureListener { error ->
+                Log.e(TAG, "Operational installation heartbeat failed.", error)
+            }
     }
 
     fun logFeatureOpened(route: String) {

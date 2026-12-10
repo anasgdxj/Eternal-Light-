@@ -113,62 +113,38 @@
     });
   });
 
-  // Full-Bleed Pinned Apple Cinema Theater Scroll Sync
+  // Compact interactive cinema gallery: one viewport, five selectable scenes.
   const cinemaRoot = $("#cinema");
-  const triggers = $$("[data-scene-trigger]");
   const titles = $$("[data-scene-title]");
-  const stageImages = $$("[data-scene-img]");
+  const stageImages = $$(".cinema-screen-img[data-scene-img]");
   const dots = $$("[data-scene-jump]");
 
-  if (cinemaRoot && triggers.length > 0) {
-    let activeScene = "0";
-
+  if (cinemaRoot && titles.length && dots.length) {
     const activateScene = idx => {
-      activeScene = String(idx);
-      const triggerEl = triggers.find(t => t.dataset.sceneTrigger === activeScene);
-      const tone = (triggerEl && triggerEl.dataset.tone) || "dark";
+      const activeScene = String(idx);
+      const tone = activeScene === "1" || activeScene === "3" ? "ivory" : "dark";
 
       cinemaRoot.dataset.cinemaScene = activeScene;
       cinemaRoot.dataset.cinemaTone = tone;
 
       titles.forEach(el => {
-        el.classList.toggle("is-active", el.dataset.sceneTitle === activeScene);
+        const active = el.dataset.sceneTitle === activeScene;
+        el.classList.toggle("is-active", active);
+        el.setAttribute("aria-hidden", String(!active));
       });
       stageImages.forEach(img => {
         img.classList.toggle("is-active", img.dataset.sceneImg === activeScene);
       });
       dots.forEach(dot => {
-        dot.classList.toggle("is-active", dot.dataset.sceneJump === activeScene);
+        const active = dot.dataset.sceneJump === activeScene;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-current", active ? "step" : "false");
       });
     };
 
     dots.forEach(dot => {
-      dot.addEventListener("click", () => {
-        const idx = dot.dataset.sceneJump || "0";
-        const target = triggers.find(t => t.dataset.sceneTrigger === idx);
-        activateScene(idx);
-        if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      });
+      dot.addEventListener("click", () => activateScene(dot.dataset.sceneJump || "0"));
     });
-
-    if ("IntersectionObserver" in window) {
-      const cinemaObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          const idx = entry.target.dataset.sceneTrigger;
-          if (idx != null && idx !== activeScene) {
-            activateScene(idx);
-          }
-        });
-      }, {
-        rootMargin: "-42% 0px -42% 0px",
-        threshold: 0.01
-      });
-
-      triggers.forEach(trigger => cinemaObserver.observe(trigger));
-    }
 
     activateScene("0");
   }

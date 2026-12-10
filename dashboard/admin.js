@@ -355,3 +355,22 @@ function escapeHtml(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 }
+
+const themeToggle = $("theme-toggle");
+function applyTheme(theme) {
+  const selected = theme === "light" ? "light" : "dark";
+  document.body.dataset.theme = selected;
+  if (themeToggle) {
+    themeToggle.textContent = selected === "dark" ? "☼" : "☾";
+    themeToggle.setAttribute("aria-label", selected === "dark" ? "التبديل إلى الوضع النهاري" : "التبديل إلى الوضع الداكن");
+    themeToggle.title = selected === "dark" ? "الوضع النهاري" : "الوضع الداكن";
+  }
+}
+let savedTheme = "dark";
+try { savedTheme = localStorage.getItem("noor-admin-theme") || "dark"; } catch {}
+applyTheme(savedTheme);
+themeToggle?.addEventListener("click", () => {
+  const next = document.body.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(next);
+  try { localStorage.setItem("noor-admin-theme", next); } catch {}
+});

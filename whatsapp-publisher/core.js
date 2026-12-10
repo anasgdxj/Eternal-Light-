@@ -24,10 +24,7 @@ export function sortContentByUsage(items) {
 }
 
 export function buildPublicationText(post) {
-  const parts = [post.title, post.body];
-  if (post.source_label) parts.push('📚 المصدر: ' + post.source_label + (post.source_url ? '\n' + post.source_url : ''));
-  parts.push('🌿 تطبيق نُور الأَبَد\nhttps://noor-alabad.pages.dev');
-  return parts.filter(Boolean).join('\n\n').trim();
+  return [post.title, post.body].filter(Boolean).join('\n\n').trim();
 }
 
 export function escapeHtml(value) {

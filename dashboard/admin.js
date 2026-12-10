@@ -185,18 +185,20 @@ async function refreshDashboard() {
   try {
     const installs = collection(db, "installations");
     const events = collection(db, "usage_events");
-    const [total, active7, active30, recentEvents, recentInstalls] = await Promise.all([
+    const eventsCutoff = Timestamp.fromDate(new Date(Date.now() - 30 * 86400000));
+    const [total, active7, active30, usageCount, recentEvents, recentInstalls] = await Promise.all([
       getCountFromServer(installs),
       countSince("lastSeenAt", 7),
       countSince("lastSeenAt", 30),
-      getDocs(query(events, where("createdAt", ">=", Timestamp.fromDate(new Date(Date.now() - 30 * 86400000))), orderBy("createdAt", "desc"), limit(500))),
+      getCountFromServer(query(events, where("createdAt", ">=", eventsCutoff))),
+      getDocs(query(events, where("createdAt", ">=", eventsCutoff), orderBy("createdAt", "desc"), limit(500))),
       getDocs(query(installs, orderBy("lastSeenAt", "desc"), limit(100)))
     ]);
 
     $("total-installs").textContent = formatNumber(total.data().count);
     $("active-seven").textContent = formatNumber(active7);
     $("active-thirty").textContent = formatNumber(active30);
-    $("usage-total").textContent = formatNumber(recentEvents.size);
+    $("usage-total").textContent = formatNumber(usageCount.data().count);
     $("updated-at").textContent = formatDate(new Date());
     const eventData = recentEvents.docs.map(item => item.data());
     renderFeatures(eventData);

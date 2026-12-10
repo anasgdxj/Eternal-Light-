@@ -2550,3 +2550,75 @@ html[data-theme="light"] .statement-band {
     transition: none;
   }
 }
+
+
+/* FOUR-SECTION INFORMATION ARCHITECTURE — integrated download footer */
+.footer-download-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 30px 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.footer-download-copy {
+  display: grid;
+  gap: 7px;
+}
+
+.footer-download-copy h2 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.2vw, 2.65rem);
+  line-height: 1.25;
+}
+
+.footer-download-copy h2 em {
+  color: var(--gold);
+  font-style: normal;
+}
+
+.footer-download-copy p,
+.footer-download-copy small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.footer-download-button {
+  flex: 0 0 auto;
+}
+
+.footer-source-note {
+  margin: 0;
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.footer-source-note a {
+  color: var(--gold);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .footer-download-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    padding-block: 26px 22px;
+  }
+
+  .footer-download-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .footer-source-note {
+    padding-top: 0;
+  }
+}

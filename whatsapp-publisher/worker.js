@@ -97,7 +97,7 @@ async function runDueManualPosts(env,timestamp) {
 }
 
 async function notifyPost(env,post) {
-  const text='🌿 منشور جاهز لقناة نُور الأَبَد\n\n'+buildPublicationText(post)+'\n\nانسخ النص من لوحة النشر ثم انشره يدويًا في قناة واتساب.';
+  const text=buildPublicationText(post);
   try { const result=await sendTelegram(env,text); await logTelegram(env,post.id,result); return result; }
   catch(error) { const result={status:'failed',detail:String(error?.message||error).slice(0,250)}; await logTelegram(env,post.id,result); return result; }
 }

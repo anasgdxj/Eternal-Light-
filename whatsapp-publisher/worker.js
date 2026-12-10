@@ -249,7 +249,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{min-heigh
  <div class="card w-full max-w-md p-8">
   <div class="brand justify-center"><div class="brand-mark">ن</div><div><strong>نُور الأبد</strong><small>Publisher Studio · مساحة خاصة</small></div></div>
   <h1 class="text-xl font-bold text-center mt-3">تسجيل دخول المدير</h1><p class="text-center muted text-xs mt-2 mb-6">بوابة إدارة النشر والجدولة لقناة تيليجرام</p>
-  <form id="loginForm"><div class="field"><label>كلمة المرور</label><input id="password" class="input" type="password" autocomplete="current-password" required placeholder="أدخل كلمة مرور المدير"></div><button id="loginButton" class="btn btn-primary w-full" type="submit">دخول إلى المنصة <span>←</span></button></form>
+  <form id="loginForm"><div class="field"><label>كلمة المرور</label><input id="password" class="input" type="password" autocomplete="current-password" required placeholder="أدخل كلمة مرور المدير"></div><button id="loginButton" class="btn btn-primary w-full" type="button">دخول إلى المنصة <span>←</span></button></form>
   <div id="loginError" class="error text-xs mt-3" role="alert"></div><p class="muted text-center text-[10px] mt-6">جلسة آمنة · لا يتم تخزين كلمة المرور في المتصفح</p>
  </div>
 </div>
@@ -315,13 +315,16 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{min-heigh
 <script>
 const SESSION='noorPublisherSession',DRAFT='noorPublisherDraftV2';let token=()=>sessionStorage.getItem(SESSION)||'',posts=[],editingId=null,toastTimer=null;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function submitLogin(e){if(e)e.preventDefault();const b=$('loginButton');if(b.disabled)return;b.disabled=true;b.textContent='جارٍ التحقق…';$('loginError').textContent='';try{const d=await api('/api/auth/login',{method:'POST',body:JSON.stringify({password:$('password').value})});if(!d.token)throw Error('لم يتم إنشاء جلسة.');sessionStorage.setItem(SESSION,d.token);$('password').value='';showApp();await boot()}catch(x){$('loginError').textContent=x.message}finally{b.disabled=false;b.textContent='دخول إلى المنصة ←'}}
+$('loginButton').addEventListener('click',submitLogin);
+$('loginForm').addEventListener('submit',submitLogin);
 function toast(msg,error=false){const t=$('toast');t.textContent=msg;t.style.borderColor=error?'#ef444455':'#4ade8044';t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200)}
 async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token())headers.Authorization='Bearer '+token();const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);let r;try{r=await fetch(path,{...options,headers,signal:c.signal})}catch(e){throw Error(e.name==='AbortError'?'انتهت مهلة الاتصال بالخادم.':'تعذر الاتصال: '+e.message)}finally{clearTimeout(timer)}const d=await r.json().catch(()=>({error:'استجابة غير صالحة من الخادم.'}));if(r.status===401){sessionStorage.removeItem(SESSION);showLogin()}if(!r.ok)throw Error(d.error||d.detail||'HTTP '+r.status);return d}
 function showLogin(){$('loginView').classList.remove('hidden');$('appView').classList.add('hidden')}
 function showApp(){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden')}
 function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('pageTitle').textContent=({dashboard:'نظرة عامة',composer:'محرر المنشورات',queue:'طابور النشر',settings:'الإعدادات والاتصال'})[page];if(page==='queue')loadQueue();if(page==='dashboard')refreshOverview()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));$('quickCompose').onclick=()=>newComposer();$('logoutButton').onclick=()=>{sessionStorage.removeItem(SESSION);showLogin()};
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;b.textContent='جارٍ التحقق…';$('loginError').textContent='';try{const d=await api('/api/auth/login',{method:'POST',body:JSON.stringify({password:$('password').value})});if(!d.token)throw Error('لم يتم إنشاء جلسة.');sessionStorage.setItem(SESSION,d.token);$('password').value='';showApp();await boot()}catch(x){$('loginError').textContent=x.message}finally{b.disabled=false;b.textContent='دخول إلى المنصة ←'}});
+
 function statusClass(s){return s==='sent'||s==='published'?'sent':s==='failed'?'failed':s==='sending'?'sending':s==='cancelled'||s==='skipped'?'':'scheduled'}
 function statusName(s){return ({scheduled:'مجدول',pending:'مجدول',sending:'قيد الإرسال',sent:'تم الإرسال',published:'تم النشر',failed:'فشل الإرسال',cancelled:'ملغي',skipped:'تم التجاوز'})[s]||s}
 function localDateInput(date){const d=new Date(date.getTime()-date.getTimezoneOffset()*60000);return d.toISOString().slice(0,16)}

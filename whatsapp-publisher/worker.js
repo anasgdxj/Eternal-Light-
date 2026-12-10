@@ -159,7 +159,7 @@ async function route(request,env,url) {
       env.DB.prepare('SELECT * FROM scheduled_posts ORDER BY local_date DESC,slot ASC LIMIT 60').all()
     ]);
     const hours={morning:'08:00:00',midday:'14:00:00',evening:'20:00:00'};
-    const auto=(automatic.results||[]).map(p=>({...p,kind:'automatic',publish_at:new Date(p.local_date+'T'+(hours[p.slot]||'08:00:00')+'+03:00').toISOString(),repeat_rule:'auto',telegram_status:p.telegram_status,buttons_json:'[]'}));
+    const auto=(automatic.results||[]).map(p=>({...p,kind:'automatic',status:p.status==='pending'?'scheduled':p.status,publish_at:new Date(p.local_date+'T'+(hours[p.slot]||'08:00:00')+'+03:00').toISOString(),repeat_rule:'auto',telegram_status:p.telegram_status,buttons_json:'[]'}));
     const posts=[...(manual.results||[]).map(p=>({...p,kind:'manual'})),...auto].sort((a,b)=>String(a.publish_at).localeCompare(String(b.publish_at)));
     return json({posts});
   }

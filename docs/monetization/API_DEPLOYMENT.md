@@ -43,6 +43,12 @@ The connected Cloudflare account was inspected read-only:
 
 The preview database and `FIREBASE_PROJECT_ID=noor-forever` are configured. Before deploying the API to production, add the same variable to the production Pages environment and redeploy. Add `noor-alabad.pages.dev` to Firebase Authentication's authorized domains so Google sign-in can return to the public account page. Do not add service-account credentials.
 
+## Preview deployment limitation
+
+The current Pages project deployment history shows ad-hoc Direct Upload deployments, not Git-triggered deployments. A PR branch therefore does not automatically produce a preview URL for the current project. The isolated preview D1 binding is ready, but it must not be treated as proof that the new Pages code has been deployed.
+
+To obtain a safe runtime preview, first connect the Pages project to the GitHub repository (or create a separate preview Pages project using Direct Upload), then deploy the feature branch with the preview D1 binding. Do not switch production settings or point production at the preview database.
+
 ## Deployment sequence
 
 1. Keep the changes on the feature branch until reviewed.

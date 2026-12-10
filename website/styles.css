@@ -3318,10 +3318,15 @@ a:has(> .photo-frame img):hover .photo-frame img {
 .ui-tap-ripple {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
+}
+
+.ui-motion-target > :not(.ui-tap-ripple) {
+  position: relative;
+  z-index: 1;
 }
 
 .ui-tap-ripple i {

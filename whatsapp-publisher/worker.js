@@ -250,6 +250,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{min-heigh
   <div class="brand justify-center"><div class="brand-mark">ن</div><div><strong>نُور الأبد</strong><small>Publisher Studio · مساحة خاصة</small></div></div>
   <h1 class="text-xl font-bold text-center mt-3">تسجيل دخول المدير</h1><p class="text-center muted text-xs mt-2 mb-6">بوابة إدارة النشر والجدولة لقناة تيليجرام</p>
   <form id="loginForm"><div class="field"><label>كلمة المرور</label><input id="password" class="input" type="password" autocomplete="current-password" required placeholder="أدخل كلمة مرور المدير"></div><button id="loginButton" class="btn btn-primary w-full" type="button">دخول إلى المنصة <span>←</span></button></form>
+  <div id="loginError" class="error text-xs mt-3" role="alert"></div>
   <script>
   (() => {
     const form = document.getElementById('loginForm');
@@ -305,7 +306,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{min-heigh
     });
   })();
   </script>
-  <div id="loginError" class="error text-xs mt-3" role="alert"></div><p class="muted text-center text-[10px] mt-6">جلسة آمنة · لا يتم تخزين كلمة المرور في المتصفح</p>
+  <p class="muted text-center text-[10px] mt-6">جلسة آمنة · لا يتم تخزين كلمة المرور في المتصفح</p>
  </div>
 </div>
 <div id="appView" class="shell hidden">
@@ -370,9 +371,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{min-heigh
 <script>
 const SESSION='noorPublisherSession',DRAFT='noorPublisherDraftV2';let token=()=>sessionStorage.getItem(SESSION)||'',posts=[],editingId=null,toastTimer=null;
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function submitLogin(e){if(e)e.preventDefault();const b=$('loginButton');if(b.disabled)return;b.disabled=true;b.textContent='جارٍ التحقق…';$('loginError').textContent='';try{const d=await api('/api/auth/login',{method:'POST',body:JSON.stringify({password:$('password').value})});if(!d.token)throw Error('لم يتم إنشاء جلسة.');sessionStorage.setItem(SESSION,d.token);$('password').value='';showApp();await boot()}catch(x){$('loginError').textContent=x.message}finally{b.disabled=false;b.textContent='دخول إلى المنصة ←'}}
-$('loginButton').addEventListener('click',submitLogin);
-$('loginForm').addEventListener('submit',submitLogin);
 function toast(msg,error=false){const t=$('toast');t.textContent=msg;t.style.borderColor=error?'#ef444455':'#4ade8044';t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200)}
 async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token())headers.Authorization='Bearer '+token();const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);let r;try{r=await fetch(path,{...options,headers,signal:c.signal})}catch(e){throw Error(e.name==='AbortError'?'انتهت مهلة الاتصال بالخادم.':'تعذر الاتصال: '+e.message)}finally{clearTimeout(timer)}const d=await r.json().catch(()=>({error:'استجابة غير صالحة من الخادم.'}));if(r.status===401){sessionStorage.removeItem(SESSION);showLogin()}if(!r.ok)throw Error(d.error||d.detail||'HTTP '+r.status);return d}
 function showLogin(){$('loginView').classList.remove('hidden');$('appView').classList.add('hidden')}

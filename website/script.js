@@ -9,7 +9,7 @@
 
   // Universal interaction layer: every actionable element gets the same tactile language.
   const interactiveSelector = "button, a[href], [role='button']";
-  $(interactiveSelector).forEach(control => {
+  $$(interactiveSelector).forEach(control => {
     control.classList.add("ui-motion-target");
   });
 

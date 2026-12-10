@@ -2569,7 +2569,7 @@ html[data-theme="light"] .statement-band {
 
 .footer-download-copy h2 {
   margin: 0;
-  color: var(--text);
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3.2vw, 2.65rem);
   line-height: 1.25;

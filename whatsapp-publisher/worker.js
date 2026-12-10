@@ -12,6 +12,7 @@ const base64 = bytes => {
 };
 const unbase64 = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=')), c=>c.charCodeAt(0));
 async function sha(value) { return new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(value))); }
+function equal(a,b) { if(a.length!==b.length)return false; let diff=0; for(let i=0;i<a.length;i++) diff|=a[i]^b[i]; return diff===0; }
 function isAuthorized(request,env) {
   return (async () => {
     const token=(request.headers.get('authorization')||'').replace(/^Bearer\\s+/i,'').trim();

@@ -42,26 +42,15 @@
   }
   syncTheme();
 
-  // Scroll progress bar & sticky navbar state
+  // Header depth follows the hero boundary without a scroll listener.
   const header = $(".site-header");
-  const progress = $("#scroll-progress");
-  let scrollQueued = false;
-
-  const updateScroll = () => {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (progress) {
-      progress.style.width = (maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0) + "%";
-    }
-    if (header) header.classList.toggle("is-scrolled", window.scrollY > 12);
-    scrollQueued = false;
-  };
-
-  window.addEventListener("scroll", () => {
-    if (scrollQueued) return;
-    scrollQueued = true;
-    window.requestAnimationFrame(updateScroll);
-  }, { passive: true });
-  updateScroll();
+  const heroSection = $(".keynote-hero");
+  if (header && heroSection && "IntersectionObserver" in window) {
+    const headerObserver = new IntersectionObserver(([entry]) => {
+      header.classList.toggle("is-scrolled", !entry.isIntersecting);
+    }, { threshold: 0, rootMargin: "-66px 0px 0px 0px" });
+    headerObserver.observe(heroSection);
+  }
 
   // Accessible mobile drawer menu
   const menuButton = $("#menu-toggle");
@@ -149,21 +138,20 @@
     activateScene("0");
   }
 
-  // Intersection Observer for clean entrance reveals
-  const revealItems = $$("[data-reveal]");
+  // Taste Skill motion layer: one calm hero loop with an explicit pause control.
+  const motionToggle = $("[data-motion-toggle]");
+  const heroMotion = $(".hero-phone");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if ("IntersectionObserver" in window && !reduceMotion) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-    revealItems.forEach(item => observer.observe(item));
-  } else {
-    revealItems.forEach(item => item.classList.add("is-visible"));
+  if (motionToggle && heroMotion && !reduceMotion) {
+    motionToggle.hidden = false;
+    motionToggle.addEventListener("click", () => {
+      const paused = document.documentElement.dataset.motionPaused !== "true";
+      document.documentElement.dataset.motionPaused = String(paused);
+      motionToggle.setAttribute("aria-pressed", String(paused));
+      motionToggle.textContent = paused ? "تشغيل الحركة" : "إيقاف الحركة";
+      motionToggle.setAttribute("aria-label", paused ? "تشغيل حركة الجهاز" : "إيقاف حركة الجهاز");
+    });
   }
 
   // Live update.json release metadata and SHA-256 verification

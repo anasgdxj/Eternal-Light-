@@ -1881,3 +1881,96 @@ html[data-theme="light"] .comment-counter-row .is-ready {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* =========================================================
+   CINEMA EXPERIENCE — MOBILE FULL-SCREEN REFINEMENT
+   Keep each feature as a distinct viewport-sized scene,
+   synchronize its real screenshot with the desktop scene
+   controller, and preserve horizontal containment.
+   ========================================================= */
+@media (max-width: 900px) {
+  .cinema-step {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: clamp(52px, 7svh, 76px) 0;
+    overflow: clip;
+  }
+
+  .mobile-slide {
+    width: 100%;
+    min-height: calc(100svh - 104px);
+    align-content: center;
+    gap: clamp(10px, 2.2svh, 18px);
+    padding-inline: 0;
+  }
+
+  .mobile-slide h2 {
+    max-width: 15ch;
+    margin: 0;
+    font-size: clamp(1.7rem, 6.2vw, 2.55rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .mobile-slide p {
+    max-width: 34ch;
+    margin: 0;
+    font-size: clamp(13px, 3.6vw, 15px);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+
+  .mobile-slide-phone {
+    width: min(70vw, 286px);
+    margin-top: clamp(4px, 1.2svh, 12px);
+    flex: 0 0 auto;
+  }
+
+  .mobile-slide-phone img {
+    transform: scale(1.025);
+    transition: transform 900ms cubic-bezier(.2,.7,.2,1);
+    will-change: transform;
+  }
+
+  .mobile-slide-phone img.is-active {
+    transform: scale(1.09);
+  }
+
+  .cinema-step[data-tone="ivory"] .mobile-slide-phone {
+    border-color: #D8CFBA;
+    box-shadow: 0 24px 70px rgba(18, 36, 29, .16);
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-slide h2 {
+    font-size: clamp(1.55rem, 6vw, 2rem);
+  }
+
+  .mobile-slide-phone {
+    width: min(66vw, 250px);
+  }
+}
+
+@media (max-height: 720px) and (max-width: 900px) {
+  .cinema-step {
+    padding-block: 38px;
+  }
+
+  .mobile-slide {
+    min-height: auto;
+    gap: 10px;
+  }
+
+  .mobile-slide-phone {
+    width: min(58vw, 230px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-slide-phone img {
+    transition: none;
+    transform: none;
+  }
+}

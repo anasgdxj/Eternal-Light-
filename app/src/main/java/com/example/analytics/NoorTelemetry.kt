@@ -169,6 +169,7 @@ object NoorTelemetry {
         if (!consentGate.isCurrent(generation)) return
         val context = appContext ?: return
         val database = firestore ?: return
+
         val packageInfo = runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0)
         }.getOrNull()
@@ -180,33 +181,48 @@ object NoorTelemetry {
             packageInfo?.versionCode?.toLong() ?: 0L
         }
 
-        val document = database.collection(INSTALLATIONS).document(uid)
-        document.get()
-            .addOnSuccessListener { snapshot ->
-                if (!consentGate.isCurrent(generation)) return@addOnSuccessListener
-                val values = hashMapOf<String, Any>(
-                    "lastSeenAt" to FieldValue.serverTimestamp(),
-                    "appVersionName" to versionName.take(24),
-                    "appVersionCode" to versionCode,
-                    "androidSdk" to Build.VERSION.SDK_INT,
-                    "deviceModel" to Build.MODEL.orEmpty().take(80),
-                    "manufacturer" to Build.MANUFACTURER.orEmpty().take(50),
-                    "status" to "active"
-                )
-                if (!snapshot.exists()) {
-                    values["installId"] = uid
-                    values["platform"] = "android"
-                    values["firstSeenAt"] = FieldValue.serverTimestamp()
+        /*
+         * Use an idempotent merge write instead of reading the document first.
+         * A read-before-write adds an extra permission/network dependency and can
+         * prevent a new installation from ever being registered. The document ID
+         * is the Firebase anonymous UID, so retries update the same installation.
+         *
+         * firstSeenAt is intentionally not rewritten here; existing values remain
+         * intact. New records are counted by the collection itself and use
+         * lastSeenAt for active-device windows.
+         */
+        val values = hashMapOf<String, Any>(
+            "installId" to uid,
+            "platform" to "android",
+            "lastSeenAt" to FieldValue.serverTimestamp(),
+            "appVersionName" to versionName.take(24),
+            "appVersionCode" to versionCode,
+            "androidSdk" to Build.VERSION.SDK_INT,
+            "deviceModel" to Build.MODEL.orEmpty().take(80),
+            "manufacturer" to Build.MANUFACTURER.orEmpty().take(50),
+            "status" to "active"
+        )
+
+        if (!consentGate.isCurrent(generation)) return
+        database.collection(INSTALLATIONS)
+            .document(uid)
+            .set(values, SetOptions.merge())
+            .addOnSuccessListener {
+                if (consentGate.isCurrent(generation)) {
+                    Log.i(TAG, "Installation heartbeat synced to Firestore.")
                 }
-                if (!consentGate.isCurrent(generation)) return@addOnSuccessListener
-                document.set(values, SetOptions.merge())
-                    .addOnFailureListener { error ->
-                        Log.w(TAG, "Installation heartbeat could not be saved.", error)
-                    }
             }
             .addOnFailureListener { error ->
-                if (consentGate.isCurrent(generation)) {
-                    Log.w(TAG, "Installation record could not be read.", error)
+                if (!consentGate.isCurrent(generation)) return@addOnFailureListener
+                Log.e(
+                    TAG,
+                    "Installation heartbeat write failed: ${error.javaClass.simpleName}: ${error.message}",
+                    error
+                )
+                safely {
+                    if (consentGate.isCurrent(generation)) {
+                        crashlytics?.recordException(error)
+                    }
                 }
             }
     }

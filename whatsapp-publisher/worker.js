@@ -54,7 +54,7 @@ async function runSchedule(env,timestamp) {
   if(!slot.slot)return {created:false,reason:'outside_schedule'};
   const existing=await env.DB.prepare('SELECT id FROM scheduled_posts WHERE local_date=? AND slot=?').bind(slot.localDate,slot.slot).first();
   if(existing)return {created:false,reason:'already_created'};
-  const choices=await env.DB.prepare('SELECT id,title,body,source_label,source_url,times_used,last_used FROM content_library WHERE slot=? AND enabled=1').bind(slot.slot).all();
+  const choices=await env.DB.prepare('SELECT id,title,body,source_label,source_url,times_used,last_used FROM content_library WHERE slot=? AND enabled=1 AND body NOT IN (SELECT body FROM scheduled_posts WHERE local_date=?)').bind(slot.slot,slot.localDate).all();
   const item=sortContentByUsage(choices.results||[])[0];
   if(!item)return {created:false,reason:'content_unavailable'};
   const post={id:crypto.randomUUID(),local_date:slot.localDate,slot:slot.slot,title:item.title,body:item.body,source_label:item.source_label,source_url:item.source_url};

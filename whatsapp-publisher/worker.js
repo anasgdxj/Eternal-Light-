@@ -81,7 +81,7 @@ async function route(request,env,url) {
   const path=url.pathname;
   if(path==='/api/health'&&request.method==='GET')return json({ok:true,service:'Noor Al-Abad Publisher',database:Boolean(env.DB),telegramConfigured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_CHAT_ID),timeZone:TZ});
   if(path==='/api/auth/login'&&request.method==='POST') {
-    if(!env.ADMIN_PASSWORD||env.ADMIN_PASSWORD.length<20)return json({error:'أضف سر ADMIN_PASSWORD في إعدادات الخدمة أولًا.'},503);
+    if(typeof env.ADMIN_PASSWORD!=='string'||env.ADMIN_PASSWORD.length===0)return json({error:'قيمة ADMIN_PASSWORD غير متاحة وقت التشغيل. أعد حفظ السر في Variables and Secrets.'},503);\n    if(env.ADMIN_PASSWORD.length<20)return json({error:'قيمة ADMIN_PASSWORD موجودة لكنها أقصر من 20 حرفًا. استخدم 20 حرفًا على الأقل.'},503);
     const body=await request.json().catch(()=>({}));
     const ip=request.headers.get('CF-Connecting-IP')||'unknown';
     const ipHash=base64(await sha(ip+':noor-alabad-publisher'));

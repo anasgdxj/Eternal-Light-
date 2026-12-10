@@ -250,6 +250,61 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{min-heigh
   <div class="brand justify-center"><div class="brand-mark">ن</div><div><strong>نُور الأبد</strong><small>Publisher Studio · مساحة خاصة</small></div></div>
   <h1 class="text-xl font-bold text-center mt-3">تسجيل دخول المدير</h1><p class="text-center muted text-xs mt-2 mb-6">بوابة إدارة النشر والجدولة لقناة تيليجرام</p>
   <form id="loginForm"><div class="field"><label>كلمة المرور</label><input id="password" class="input" type="password" autocomplete="current-password" required placeholder="أدخل كلمة مرور المدير"></div><button id="loginButton" class="btn btn-primary w-full" type="button">دخول إلى المنصة <span>←</span></button></form>
+  <script>
+  (() => {
+    const form = document.getElementById('loginForm');
+    const button = document.getElementById('loginButton');
+    const password = document.getElementById('password');
+    const errorBox = document.getElementById('loginError');
+    if (!form || !button || !password || !errorBox) return;
+    let busy = false;
+    const showError = message => { errorBox.textContent = message || 'تعذر تسجيل الدخول. حاول مجددًا.'; };
+    const login = async event => {
+      if (event) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); }
+      if (busy) return false;
+      if (!password.value) { showError('أدخل كلمة مرور المدير أولًا.'); password.focus(); return false; }
+      busy = true;
+      button.disabled = true;
+      button.textContent = 'جارٍ التحقق…';
+      errorBox.textContent = '';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ password: password.value }),
+          signal: controller.signal
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || ('تعذر تسجيل الدخول (HTTP ' + response.status + ').'));
+        if (!data.token || typeof data.token !== 'string') throw new Error('الخادم لم يُرجع رمز جلسة صالحًا.');
+        sessionStorage.setItem('noorPublisherSession', data.token);
+        password.value = '';
+        button.textContent = 'تم التحقق، جارٍ فتح المنصة…';
+        location.reload();
+      } catch (error) {
+        showError(error.name === 'AbortError' ? 'انتهت مهلة الاتصال بالخادم. تحقق من الاتصال ثم حاول مجددًا.' : (error.message || 'تعذر الاتصال بالخادم.'));
+        button.disabled = false;
+        button.textContent = 'دخول إلى المنصة ←';
+        busy = false;
+      } finally {
+        clearTimeout(timer);
+      }
+      return false;
+    };
+    button.addEventListener('click', login, true);
+    form.addEventListener('submit', login, true);
+    window.addEventListener('error', event => {
+      if (errorBox && !sessionStorage.getItem('noorPublisherSession')) showError('خطأ JavaScript: ' + (event.message || 'تعذر تشغيل الواجهة.'));
+    });
+    window.addEventListener('unhandledrejection', event => {
+      if (errorBox && !sessionStorage.getItem('noorPublisherSession')) showError('خطأ في تشغيل الصفحة: ' + String(event.reason && event.reason.message || event.reason || 'سبب غير معروف'));
+    });
+  })();
+  </script>
   <div id="loginError" class="error text-xs mt-3" role="alert"></div><p class="muted text-center text-[10px] mt-6">جلسة آمنة · لا يتم تخزين كلمة المرور في المتصفح</p>
  </div>
 </div>

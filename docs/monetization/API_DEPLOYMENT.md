@@ -1,0 +1,69 @@
+# Noor Plus — API Deployment Notes
+
+## Added read-only endpoint
+
+`GET /api/membership/entitlement`
+
+Implementation:
+- `functions/_lib/firebase-auth.js`
+- `functions/api/membership/entitlement.js`
+- `functions/api/membership/orders.js`
+
+The endpoint verifies the Firebase ID token signature using Google's published Secure Token JWK set and validates the Firebase project audience, issuer, token expiry, issue time, and subject. The authenticated UID is taken from the verified token only.
+
+The endpoint reads only the matching `membership_entitlements.user_uid` row from D1. It returns the free entitlement when no currently valid Plus entitlement exists. It does not accept a UID, plan, status, or price from the client.
+
+## Read account purchase history
+
+`GET /api/membership/orders` returns a paginated list of the authenticated user's own orders. It selects only display-safe fields (order ID, plan, provider label, amount, currency, status, created time, and paid time); it does not return provider checkout IDs or payment credentials. Pagination uses the `before` and `beforeId` cursor pair. Both must be supplied together.
+
+The query is scoped to the UID from the verified Firebase token. A caller cannot request another account's history by changing a query parameter.
+
+## Required Cloudflare Pages configuration
+
+Configure these in the public Pages project's server-side settings:
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `SITE_DB` | D1 binding | The public site's D1 database |
+| `FIREBASE_PROJECT_ID` | Environment variable | `noor-forever` |
+
+`FIREBASE_PROJECT_ID` is configuration, not a private secret. Do not expose service-account credentials in the website or APK. The entitlement read endpoint does not need a Firebase service-account private key.
+
+Do not configure provider API keys yet. No checkout or webhook handler exists in this phase.
+
+## Cloudflare configuration inspection (2026-12-11)
+
+The connected Cloudflare account was inspected read-only:
+- Pages project `noor-alabad` uses `website/` as its static output and has Pages Functions enabled.
+- `SITE_DB` is already bound to the `noor-alabad-public-site` D1 database in both preview and production.
+- `FIREBASE_PROJECT_ID=noor-forever` is now configured as a non-secret variable in the Pages preview environment. Production remains unchanged and does not yet have this variable.
+- The production D1 database currently contains `site_metrics` and `site_reviews`; the Noor Plus migration has not been applied.
+- The separate `noor-alabad-admin` Pages project remains separate.
+
+Before deploying the API to production, add `FIREBASE_PROJECT_ID=noor-forever` to the production Pages environment and redeploy. The preview environment variable is already configured. Add `noor-alabad.pages.dev` to Firebase Authentication's authorized domains so Google sign-in can return to the public account page. Do not add service-account credentials.
+
+## Deployment sequence
+
+1. Keep the changes on the feature branch until reviewed.
+2. Confirm the Pages project builds Functions from the repository root and deploys static assets from `website/`.
+3. Back up the production D1 database.
+4. Back up the production D1 database and apply `migrations/noor-alabad-public-site/0002_memberships.sql` only after confirming the exact target database. The production database currently has only the existing site metrics/reviews tables.
+5. Configure `FIREBASE_PROJECT_ID` in Pages environment settings and confirm the `SITE_DB` binding.
+6. Deploy a preview and test:
+   - no token -> 401;
+   - malformed/expired/wrong-project token -> 401;
+   - valid user with no entitlement -> free response;
+   - valid user with active entitlement -> Plus response;
+   - user A cannot read user B's entitlement or order history;
+   - order history returns at most 25 rows and paginates without duplicates;
+   - missing D1/config -> controlled 503, not a stack trace.
+7. Promote only after the pull request checks pass and an explicit production release decision.
+
+## Current limitations
+
+- These membership endpoints are read-only. There is no checkout, order creation, payment verification, webhook, refund, cancellation, or entitlement-write endpoint.
+- No production migration or deployment has been performed by this change.
+- The Android app is not yet calling this endpoint.
+- A valid Firebase ID token is checked cryptographically; immediate account-disable/revocation checks require an additional trusted revocation strategy and are not claimed by this endpoint.
+- Plus feature names are provisional and must be reconciled with features actually shipped in the Android app before enabling entitlements.

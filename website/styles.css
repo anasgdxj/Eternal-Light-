@@ -1806,3 +1806,52 @@ html[data-theme="light"] .comment-counter-row .is-ready {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* =========================================================
+   VIEWPORT WIDTH SAFETY — prevent a narrow right-aligned page
+   ========================================================= */
+html {
+  width: 100%;
+  min-width: 320px;
+  background: var(--bg);
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.site-header,
+#main-content,
+#main-content > section {
+  width: 100%;
+  max-width: none;
+}
+
+#main-content {
+  display: block;
+  min-width: 0;
+}
+
+.site-header,
+.keynote-hero,
+.statement-band,
+.tv-cinema-band,
+.community-band,
+.closing-keynote {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  html,
+  body,
+  .site-header,
+  #main-content,
+  #main-content > section {
+    width: 100%;
+    max-width: 100%;
+  }
+}

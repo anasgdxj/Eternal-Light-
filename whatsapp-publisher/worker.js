@@ -234,7 +234,7 @@ const PAGE = `<!doctype html>
 <meta name="theme-color" content="#09090B"><title>نُور الأبد — Publisher Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.tailwindcss.com"></script>
 <style>
 :root{color-scheme:dark;--bg:#09090B;--panel:rgba(255,255,255,.035);--panel2:#111114;--line:rgba(255,255,255,.08);--muted:#8b8b98;--text:#f4f4f5;--green:#4ade80;--gold:#d7b76d;--purple:#a78bfa}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 76% -18%,rgba(124,58,237,.13),transparent 38%),radial-gradient(ellipse at 10% 5%,rgba(34,197,94,.07),transparent 30%),var(--bg);color:var(--text);font:14px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:100vh}

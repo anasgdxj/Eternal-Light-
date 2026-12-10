@@ -1,0 +1,113 @@
+# Noor Plus — Implementation Readiness
+
+## Current status
+
+This work is on `feature/noor-membership-foundation` and is proposed through draft PR #44. It is not merged or deployed.
+
+- [x] Define the free-core / optional-Plus product boundary.
+- [x] Add a D1 migration draft for entitlements, orders, webhook idempotency, and referrals.
+- [x] Add a public membership information page with explicit "not available for purchase" status.
+- [x] Document server-authoritative entitlement and secret-handling rules.
+- [ ] Review and validate the migration against the actual D1 schema and backup.
+- [x] Inspect Cloudflare Pages: `SITE_DB` is bound in preview and production; Functions are enabled.
+- [ ] Add `FIREBASE_PROJECT_ID=noor-forever` to Pages preview and production settings and redeploy.
+- [ ] Review the production D1 schema, back up, and apply the migration only after approval.
+- [x] Implement server-side Firebase ID-token verification and entitlement read API (preview deployment and runtime tests still pending).
+- [x] Implement authenticated, paginated order-history API scoped to the verified UID.
+- [x] Add a Firebase sign-in account portal for membership status and order history; checkout remains disabled.
+- [x] Add automated SQLite migration constraint smoke tests and CI syntax checks.
+- [ ] Implement provider adapter only after written provider capability confirmation.
+- [ ] Complete privacy, cancellation, refund, and digital-service terms.
+- [ ] Run automated tests and end-to-end sandbox tests.
+- [ ] Deploy and publish only after review and explicit release approval.
+
+## Payment-provider constraint: individual iyzico application
+
+The public iyzico Help Center says an individual without a company may apply for the Link payment product, while Virtual POS and Marketplace Payment Solution require a company. The Link product is created and managed through the iyzico control panel and does not itself require a technical integration.
+
+Therefore:
+
+1. Do not assume an individual Link account includes API credentials, recurring subscription billing, signed webhooks, or automated refunds.
+2. Do not represent a one-time payment link as an automatically renewing subscription.
+3. If Link is approved, the first supported launch may be a clearly disclosed one-time/manual payment flow, subject to iyzico's written approval for this digital membership model.
+4. Do not grant membership from a browser return URL, screenshot, customer claim, or unverified email.
+5. If a payment cannot be verified server-to-server, keep the order pending until an authorized, auditable reconciliation confirms it.
+6. Keep monthly/yearly recurring plans disabled unless the provider confirms recurring billing for this exact seller account and provides a supported server-verifiable event or API.
+7. Keep lifetime purchase disabled until refund, service duration, and consumer-law terms are confirmed.
+
+## Backend contract (provider-neutral)
+
+All private endpoints must verify a Firebase ID token on the server. The UID is taken only from the verified token, never from a request body.
+
+### Read current entitlement
+
+`GET /api/membership/entitlement`
+
+Authenticated response:
+
+```json
+{
+  "plan": "free",
+  "status": "inactive",
+  "features": [],
+  "expiresAt": null
+}
+```
+
+The server derives the response from D1. The client cannot submit or override plan/status.
+
+### Read account orders
+
+`GET /api/membership/orders`
+
+Authenticated response contains only the caller's own orders. Never accept a UID query parameter as authorization.
+
+### Checkout
+
+No checkout endpoint is enabled in this foundation. When a provider is approved, checkout creation must:
+- accept only an allowlisted plan code;
+- derive the price and currency from server-side configuration;
+- create a pending order before redirecting;
+- bind the order to the verified Firebase UID;
+- never accept amount, currency, provider status, or entitlement from the browser;
+- apply rate limits and request idempotency.
+
+### Provider event processing
+
+A provider adapter must verify the provider's signature using the raw request body and a server-only secret, reject stale/replayed events where supported, and persist provider event IDs under a unique constraint before changing entitlement state. Duplicate deliveries must be harmless.
+
+## Entitlement state rules
+
+- `active`: grant only after server-verifiable successful payment or a separately audited administrative grant.
+- `pending`: no Plus access.
+- `grace_period`: only if the approved provider's renewal contract and grace policy are explicitly implemented.
+- `canceled`: access remains only until a verified paid-through date, if the provider contract supports it.
+- `expired`, `refunded`, `disputed`, `revoked`: no paid access, subject to a documented dispute policy.
+- `plus_lifetime`: no expiry only after a verified one-time payment and approved terms.
+
+Free Quran, essential adhkar, prayer times, qibla, and core reading must remain usable if authentication, network, payment, or entitlement services fail.
+
+## Required legal and customer-facing pages
+
+Before accepting money, verify that the public site has accurate, accessible pages for:
+- Privacy Policy;
+- About;
+- Contact;
+- Digital service delivery / access policy;
+- Cancellation and refund policy;
+- Distance Sales / Pre-Information terms where applicable;
+- membership renewal and cancellation details for any recurring plan.
+
+Do not publish fictitious company details, a false physical address, unapproved provider logos, or claims that a plan is available before it is.
+
+## Release gates
+
+A release is blocked until all of these are true:
+- provider confirms seller eligibility and the exact digital-membership business model;
+- supported payment method, currencies, settlement, fees, refunds, disputes, and customer countries are documented;
+- recurring billing and webhook/API capabilities are confirmed if recurring plans are offered;
+- D1 migration has been reviewed, backed up, and applied to the correct database;
+- authentication, authorization, webhook signature, replay, idempotency, and ownership tests pass;
+- cancellation, refund, privacy, and consumer-law wording is reviewed;
+- a complete test purchase and refund have been completed in the provider's supported test process;
+- no payment secret is present in public website assets, Android assets, or client-side configuration.

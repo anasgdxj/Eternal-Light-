@@ -9,7 +9,7 @@
   const yearEl = $("#current-year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // Theme preference synchronization
+  // Theme preference synchronization (defaults to dark keynote atmosphere)
   const root = document.documentElement;
   const themeButton = $("#theme-toggle");
   const themeMeta = $('meta[name="theme-color"]');
@@ -23,7 +23,7 @@
 
   const syncTheme = () => {
     const dark = root.dataset.theme === "dark";
-    if (themeMeta) themeMeta.setAttribute("content", dark ? "#051611" : "#06241D");
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#020D0A" : "#F6F2E7");
     if (themeButton) {
       themeButton.setAttribute("aria-pressed", String(dark));
       themeButton.setAttribute("aria-label", dark ? "تفعيل أصيل دافئ" : "تفعيل الليل القدسي");
@@ -42,7 +42,7 @@
   }
   syncTheme();
 
-  // Scroll progress bar & frosted sticky header state
+  // Scroll progress bar & sticky navbar state
   const header = $(".site-header");
   const progress = $("#scroll-progress");
   let scrollQueued = false;
@@ -91,78 +91,90 @@
     });
   }
 
-  // Hero device appearance switcher (الليل القدسي <-> أصيل دافئ)
+  // Hero keynote device appearance switcher (الليل القدسي <-> أصيل دافئ)
   const heroModeButtons = $$("[data-hero-mode]");
   const heroScreens = $$("[data-hero-screen]");
   const heroAura = $("#hero-device-aura");
 
-  const setHeroAppearance = mode => {
-    heroModeButtons.forEach(btn => {
-      const active = btn.dataset.heroMode === mode;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
-    heroScreens.forEach(img => {
-      img.classList.toggle("is-active", img.dataset.heroScreen === mode);
-    });
-    if (heroAura) {
-      heroAura.classList.toggle("is-light-mode", mode === "light");
-    }
-  };
-
   heroModeButtons.forEach(btn => {
     btn.addEventListener("click", () => {
-      setHeroAppearance(btn.dataset.heroMode || "dark");
+      const mode = btn.dataset.heroMode || "dark";
+      heroModeButtons.forEach(item => {
+        const active = item === btn;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      heroScreens.forEach(img => {
+        img.classList.toggle("is-active", img.dataset.heroScreen === mode);
+      });
+      if (heroAura) {
+        heroAura.classList.toggle("is-light-mode", mode === "light");
+      }
     });
   });
 
-  // Interactive Tasbih studio counter (0..33 preview loop)
-  const tasbihTrigger = $("#tasbih-trigger");
-  const tasbihCountEl = $("#tasbih-count");
-  const tasbihArc = $("#tasbih-arc");
-  const tasbihReset = $("#tasbih-reset");
-  const tasbihPhraseLabel = $("#tasbih-phrase-label");
-  const tasbihPhraseButtons = $$("[data-tasbih-phrase]");
+  // Full-Bleed Pinned Apple Cinema Theater Scroll Sync
+  const cinemaRoot = $("#cinema");
+  const triggers = $$("[data-scene-trigger]");
+  const titles = $$("[data-scene-title]");
+  const stageImages = $$("[data-scene-img]");
+  const dots = $$("[data-scene-jump]");
 
-  if (tasbihTrigger && tasbihCountEl && tasbihArc) {
-    const TASBIH_GOAL = 33;
-    const ARC_CIRCUMFERENCE = 2 * Math.PI * 76; // 477.52
-    let tasbihCount = 0;
+  if (cinemaRoot && triggers.length > 0) {
+    let activeScene = "0";
 
-    const paintTasbih = () => {
-      tasbihCountEl.textContent = String(tasbihCount);
-      const ratio = tasbihCount / TASBIH_GOAL;
-      tasbihArc.style.strokeDashoffset = (ARC_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+    const activateScene = idx => {
+      activeScene = String(idx);
+      const triggerEl = triggers.find(t => t.dataset.sceneTrigger === activeScene);
+      const tone = (triggerEl && triggerEl.dataset.tone) || "dark";
+
+      cinemaRoot.dataset.cinemaScene = activeScene;
+      cinemaRoot.dataset.cinemaTone = tone;
+
+      titles.forEach(el => {
+        el.classList.toggle("is-active", el.dataset.sceneTitle === activeScene);
+      });
+      stageImages.forEach(img => {
+        img.classList.toggle("is-active", img.dataset.sceneImg === activeScene);
+      });
+      dots.forEach(dot => {
+        dot.classList.toggle("is-active", dot.dataset.sceneJump === activeScene);
+      });
     };
 
-    tasbihTrigger.addEventListener("click", () => {
-      tasbihCount = tasbihCount >= TASBIH_GOAL ? 1 : tasbihCount + 1;
-      paintTasbih();
+    dots.forEach(dot => {
+      dot.addEventListener("click", () => {
+        const idx = dot.dataset.sceneJump || "0";
+        const target = triggers.find(t => t.dataset.sceneTrigger === idx);
+        activateScene(idx);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
     });
 
-    if (tasbihReset) {
-      tasbihReset.addEventListener("click", () => {
-        tasbihCount = 0;
-        paintTasbih();
+    if ("IntersectionObserver" in window) {
+      const cinemaObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const idx = entry.target.dataset.sceneTrigger;
+          if (idx != null && idx !== activeScene) {
+            activateScene(idx);
+          }
+        });
+      }, {
+        rootMargin: "-42% 0px -42% 0px",
+        threshold: 0.01
       });
+
+      triggers.forEach(trigger => cinemaObserver.observe(trigger));
     }
 
-    tasbihPhraseButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        tasbihPhraseButtons.forEach(item => item.classList.toggle("is-active", item === btn));
-        if (tasbihPhraseLabel) {
-          tasbihPhraseLabel.textContent = btn.dataset.tasbihPhrase || "";
-        }
-        tasbihCount = 0;
-        paintTasbih();
-      });
-    });
-
-    paintTasbih();
+    activateScene("0");
   }
 
-  // Intersection Observer for subtle editorial reveals
-  const revealItems = $$("[data-reveal]:not([data-reveal='immediate'])");
+  // Intersection Observer for clean entrance reveals
+  const revealItems = $$("[data-reveal]");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if ("IntersectionObserver" in window && !reduceMotion) {
@@ -172,7 +184,7 @@
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
     revealItems.forEach(item => observer.observe(item));
   } else {
     revealItems.forEach(item => item.classList.add("is-visible"));

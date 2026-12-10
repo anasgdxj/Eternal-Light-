@@ -2148,3 +2148,405 @@ html[data-theme="light"] .comment-counter-row .is-ready {
     min-height: 0;
   }
 }
+
+
+/* =========================================================
+   NOOR — EDITORIAL PRODUCT DESIGN
+   Applied from Taste Skill + Impeccable design principles.
+   Real product screens lead; typography and restraint carry the brand.
+   ========================================================= */
+:root {
+  --radius-xl: 18px;
+  --radius-lg: 12px;
+  --hero-grad: #061A14;
+}
+
+::selection {
+  background: #D8AE56;
+  color: #071A14;
+}
+
+html {
+  scrollbar-color: #9B7A3D #071A14;
+}
+
+.keynote-hero {
+  min-height: min(860px, 88svh);
+  padding: clamp(54px, 7vw, 88px) 0;
+  background: #061A14;
+}
+
+.keynote-halo {
+  display: none;
+}
+
+.keynote-hero-inner {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, .72fr);
+  justify-items: stretch;
+  align-items: center;
+  gap: clamp(38px, 7vw, 112px);
+  text-align: right;
+}
+
+.keynote-headline-block {
+  max-width: 660px;
+  justify-items: start;
+  text-align: right;
+}
+
+.keynote-kicker,
+.scene-num,
+.statement-stats {
+  display: none !important;
+}
+
+.keynote-headline-block h1 {
+  font-size: clamp(3.5rem, 7vw, 6.1rem);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.keynote-tagline {
+  max-width: 20ch;
+  margin-top: 18px;
+  font-family: var(--font-ui);
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.7;
+  color: #D9C89E;
+}
+
+.keynote-actions {
+  justify-content: flex-start;
+  margin-top: 30px;
+  gap: 16px;
+}
+
+.keynote-actions .button-ghost {
+  border: 0;
+  border-bottom: 1px solid rgba(247,243,232,.48);
+  border-radius: 0;
+  padding-inline: 4px;
+  min-height: 44px;
+}
+
+.keynote-trust-line {
+  justify-content: flex-start;
+  margin-top: 26px;
+  gap: 10px 14px;
+  font-size: 13px;
+}
+
+.keynote-hero-device {
+  justify-self: center;
+  gap: 14px;
+}
+
+.keynote-hero-device .cinema-phone-bezel {
+  width: min(29vw, 300px);
+  padding: 7px;
+  border-radius: 28px;
+  background: #101C17;
+  border: 1px solid rgba(232, 213, 165, .24);
+  box-shadow: 0 26px 64px rgba(0,0,0,.42);
+}
+
+.cinema-phone-screen {
+  border-radius: 20px;
+}
+
+.keynote-mood-switch {
+  display: flex;
+  gap: 8px;
+}
+
+.mood-pill {
+  border-radius: 8px;
+  padding: 7px 12px;
+  border-color: rgba(232,213,165,.22);
+  background: transparent;
+  font-size: 12px;
+}
+
+.mood-pill.is-active {
+  background: #D8AE56;
+  border-color: #D8AE56;
+  color: #081B14;
+}
+
+.button {
+  border-radius: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.button-gold {
+  background: #D8AE56;
+  color: #081B14;
+  box-shadow: none;
+}
+
+.button-gold:hover {
+  background: #E8C779;
+  box-shadow: none;
+}
+
+.button-ghost {
+  border-radius: 10px;
+}
+
+.cinema-sticky-stage {
+  background: #071A14;
+}
+
+.cinema-title-slide h2,
+.mobile-slide h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cinema-title-slide p,
+.mobile-slide p {
+  max-width: 44ch;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.cinema-scene-dots {
+  gap: 9px;
+}
+
+.scene-dot {
+  border-radius: 2px;
+  width: 18px;
+  height: 3px;
+  border: 0;
+  background: rgba(242,218,153,.35);
+}
+
+.scene-dot.is-active {
+  width: 34px;
+  height: 3px;
+  background: #E6C77D;
+}
+
+.cinema-theater[data-cinema-tone="ivory"] .scene-dot {
+  background: rgba(10,59,46,.25);
+}
+
+.cinema-theater[data-cinema-tone="ivory"] .scene-dot.is-active {
+  background: #0A3B2E;
+}
+
+.statement-band {
+  padding: clamp(48px, 6vw, 76px) 0;
+  border-block: 0;
+  background: #F4F0E6;
+  color: #14271F;
+}
+
+html[data-theme="light"] .statement-band {
+  background: #F4F0E6;
+}
+
+.statement-inner {
+  gap: 16px;
+}
+
+.statement-verse {
+  max-width: 18ch;
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  line-height: 1.55;
+  color: #14271F;
+}
+
+.statement-sub {
+  max-width: 62ch;
+  color: #53645B;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.tv-cinema-band {
+  padding: clamp(58px, 7vw, 88px) 0;
+  background: #09231A;
+}
+
+.tv-cinema-wrap {
+  gap: 28px;
+}
+
+.tv-headline h2 {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+}
+
+.tv-headline p {
+  max-width: 48ch;
+  margin-inline: auto;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.tv-glass-panel {
+  border-radius: 8px;
+  padding: clamp(16px, 2.5vw, 28px);
+  background: #06160F;
+  border: 1px solid rgba(232,213,165,.3);
+  box-shadow: 0 24px 52px rgba(0,0,0,.35);
+}
+
+.tv-topbar {
+  color: #D8AE56;
+  opacity: 1;
+}
+
+.tv-menu-strip span {
+  border-radius: 4px;
+  background: rgba(255,255,255,.045);
+}
+
+.tv-menu-strip span.is-active {
+  background: #D8AE56;
+}
+
+.tv-reflection {
+  display: none;
+}
+
+.tv-cta-row {
+  gap: 18px;
+}
+
+.community-band {
+  padding: clamp(54px, 6vw, 82px) 0;
+}
+
+.community-header {
+  margin-bottom: 26px;
+}
+
+.community-header h2 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+}
+
+.trust-ledger-flat {
+  gap: 22px;
+  padding-block: 24px;
+}
+
+.community-split {
+  margin-top: 30px;
+  gap: 34px;
+}
+
+.filter-pill,
+.sort-pill {
+  border-radius: 7px;
+}
+
+.review-form {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.closing-keynote {
+  padding: clamp(58px, 7vw, 88px) 0;
+  background: #061A14;
+}
+
+.closing-emblem img {
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.closing-keynote p {
+  max-width: 56ch;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.site-footer {
+  padding-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .keynote-hero {
+    min-height: 0;
+    padding: 48px 0 40px;
+  }
+
+  .keynote-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 26px;
+    text-align: center;
+  }
+
+  .keynote-headline-block {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .keynote-headline-block h1 {
+    font-size: clamp(3rem, 12vw, 4.6rem);
+  }
+
+  .keynote-tagline {
+    max-width: 24ch;
+    font-size: clamp(1.05rem, 4.4vw, 1.3rem);
+  }
+
+  .keynote-actions {
+    justify-content: center;
+    width: 100%;
+    margin-top: 20px;
+    gap: 10px;
+  }
+
+  .keynote-actions .button-ghost {
+    width: auto;
+    padding-inline: 12px;
+  }
+
+  .keynote-trust-line {
+    justify-content: center;
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .keynote-hero-device .cinema-phone-bezel {
+    width: min(52vw, 230px);
+  }
+
+  .statement-band {
+    padding: 44px 0;
+  }
+
+  .tv-cinema-band {
+    padding: 52px 0;
+  }
+
+  .community-band {
+    padding: 48px 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .keynote-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .keynote-actions .button-ghost {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keynote-hero-device .cinema-phone-bezel,
+  .cinema-title-slide {
+    transition: none;
+  }
+}

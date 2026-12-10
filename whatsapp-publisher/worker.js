@@ -44,6 +44,53 @@ async function logTelegram(env,postId,result) {
   await env.DB.prepare('UPDATE scheduled_posts SET telegram_status=?,telegram_message_id=? WHERE id=?').bind(result.status,result.messageId||null,postId).run();
   await env.DB.prepare('INSERT INTO delivery_log(id,post_id,channel,status,detail,created_at) VALUES(?,?,?,?,?,?)').bind(crypto.randomUUID(),postId,'telegram',result.status,result.detail||result.messageId||null,new Date().toISOString()).run();
 }
+
+function telegramHtml(value) {
+  return String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/_(.+?)_/gs,'<i>$1</i>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2">$1</a>');
+}
+function validateManualPost(body) {
+  const title=String(body.title||'').trim(),text=String(body.body||'').trim();
+  if(!title||title.length>180)throw new Error('العنوان مطلوب وبحد أقصى 180 حرفًا.');
+  if(!text||text.length>4096)throw new Error('نص المنشور مطلوب وبحد أقصى 4096 حرفًا.');
+  const date=new Date(body.publishAt);
+  if(!Number.isFinite(date.getTime()))throw new Error('موعد النشر غير صالح.');
+  const repeat=['none','daily','weekly'].includes(body.repeatRule)?body.repeatRule:'none';
+  let buttons=Array.isArray(body.buttons)?body.buttons:[];
+  if(buttons.length>8)throw new Error('الحد الأقصى 8 أزرار.');
+  buttons=buttons.map(x=>{const label=String(x.text||'').trim(),url=String(x.url||'').trim();if(!label||label.length>40||!/^https:\/\//i.test(url))throw new Error('كل زر يحتاج عنوانًا ورابط HTTPS صالحًا.');return {text:label,url};});
+  const mediaUrl=String(body.mediaUrl||'').trim();
+  if(mediaUrl&&(!/^https:\/\//i.test(mediaUrl)||mediaUrl.length>1500))throw new Error('رابط الوسائط يجب أن يكون HTTPS.');
+  return {title,body:text,publishAt:date.toISOString(),repeatRule:repeat,buttons,mediaUrl:mediaUrl||null};
+}
+async function sendManualTelegram(env,post) {
+  if(!env.TELEGRAM_BOT_TOKEN||!env.TELEGRAM_CHAT_ID)return {status:'not_configured',detail:'إعدادات تيليجرام غير مكتملة.'};
+  const buttons=JSON.parse(post.buttons_json||'[]');
+  const reply_markup=buttons.length?{inline_keyboard:buttons.map(x=>[{text:x.text,url:x.url}])}:undefined;
+  const text='<b>'+telegramHtml(post.title)+'</b>\n\n'+telegramHtml(post.body);
+  const endpoint=post.media_url?'sendPhoto':'sendMessage';
+  if(post.media_url&&text.length>1024)return {status:'failed',detail:'عند إرفاق صورة يجب ألا يتجاوز العنوان والنص 1024 حرفًا.'};
+  const payload=post.media_url?{chat_id:env.TELEGRAM_CHAT_ID,photo:post.media_url,caption:text,parse_mode:'HTML',reply_markup}:{chat_id:env.TELEGRAM_CHAT_ID,text,parse_mode:'HTML',reply_markup,disable_web_page_preview:true};
+  const response=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  return response.ok&&data.ok?{status:'sent',messageId:String(data.result?.message_id||'')}:{status:'failed',detail:String(data.description||('Telegram HTTP '+response.status)).slice(0,250)};
+}
+async function deliverManualPost(env,post) {
+  const claimed=await env.DB.prepare("UPDATE manual_posts SET status='sending',last_error=NULL WHERE id=? AND status IN ('scheduled','failed')").bind(post.id).run();
+  if(!claimed.meta?.changes)return {status:'skipped'};
+  let result;try{result=await sendManualTelegram(env,post);}catch(e){result={status:'failed',detail:String(e?.message||e).slice(0,250)};}
+  const now=new Date();
+  if(result.status==='sent'&&post.repeat_rule!=='none'){const next=new Date(post.publish_at);next.setUTCDate(next.getUTCDate()+(post.repeat_rule==='daily'?1:7));await env.DB.prepare("UPDATE manual_posts SET status='scheduled',publish_at=?,sent_at=?,last_error=NULL WHERE id=?").bind(next.toISOString(),now.toISOString(),post.id).run();}
+  else await env.DB.prepare('UPDATE manual_posts SET status=?,sent_at=?,last_error=? WHERE id=?').bind(result.status==='sent'?'sent':'failed',result.status==='sent'?now.toISOString():null,result.detail||null,post.id).run();
+  return result;
+}
+async function runDueManualPosts(env,timestamp) {
+  const due=await env.DB.prepare("SELECT * FROM manual_posts WHERE status='scheduled' AND publish_at<=? ORDER BY publish_at ASC LIMIT 20").bind(new Date(timestamp).toISOString()).all();
+  const results=[];for(const post of due.results||[])results.push({id:post.id,...await deliverManualPost(env,post)});return results;
+}
+
 async function notifyPost(env,post) {
   const text='🌿 منشور جاهز لقناة نُور الأَبَد\n\n'+buildPublicationText(post)+'\n\nانسخ النص من لوحة النشر ثم انشره يدويًا في قناة واتساب.';
   try { const result=await sendTelegram(env,text); await logTelegram(env,post.id,result); return result; }
@@ -100,14 +147,49 @@ async function route(request,env,url) {
     return json({token,expiresIn:SESSION_SECONDS});
   }
   if(path.startsWith('/api/admin/')&&!await isAuthorized(request,env))return json({error:'الجلسة غير صالحة. سجّل الدخول مجددًا.'},401);
+
+  if(path==='/api/admin/queue'&&request.method==='GET') {
+    const result=await env.DB.prepare('SELECT * FROM manual_posts ORDER BY publish_at ASC LIMIT 100').all();
+    return json({posts:result.results||[]});
+  }
+  if(path==='/api/admin/queue'&&request.method==='POST') {
+    const body=await request.json().catch(()=>({}));let value;try{value=validateManualPost(body);}catch(e){return json({error:e.message},400);}
+    if(new Date(value.publishAt).getTime()<Date.now()-60000)return json({error:'موعد النشر يجب أن يكون في المستقبل. استخدم النشر الفوري للمنشور الآن.'},400);
+    const id=crypto.randomUUID(),now=new Date().toISOString();
+    await env.DB.prepare("INSERT INTO manual_posts(id,title,body,publish_at,repeat_rule,status,buttons_json,media_url,created_at) VALUES(?,?,?,?,?,'scheduled',?,?,?)").bind(id,value.title,value.body,value.publishAt,value.repeatRule,JSON.stringify(value.buttons),value.mediaUrl,now).run();
+    return json({ok:true,id},201);
+  }
+  if(path.startsWith('/api/admin/queue/')&&request.method==='PUT') {
+    const id=path.split('/').pop(),body=await request.json().catch(()=>({}));
+    const old=await env.DB.prepare("SELECT id FROM manual_posts WHERE id=? AND status IN ('scheduled','failed')").bind(id).first();
+    if(!old)return json({error:'المنشور غير موجود أو بدأ إرساله بالفعل.'},404);
+    let value;try{value=validateManualPost(body);}catch(e){return json({error:e.message},400);}
+    if(new Date(value.publishAt).getTime()<Date.now()-60000)return json({error:'موعد النشر يجب أن يكون في المستقبل.'},400);
+    await env.DB.prepare("UPDATE manual_posts SET title=?,body=?,publish_at=?,repeat_rule=?,buttons_json=?,media_url=?,status='scheduled',last_error=NULL WHERE id=?").bind(value.title,value.body,value.publishAt,value.repeatRule,JSON.stringify(value.buttons),value.mediaUrl,id).run();
+    return json({ok:true});
+  }
+  if(path.startsWith('/api/admin/queue/')&&request.method==='DELETE') {
+    const id=path.split('/').pop(),result=await env.DB.prepare("DELETE FROM manual_posts WHERE id=? AND status IN ('scheduled','failed')").bind(id).run();
+    return result.meta?.changes?json({ok:true}):json({error:'لا يمكن حذف منشور بدأ إرساله أو أُرسل.'},409);
+  }
+  if(path.startsWith('/api/admin/queue/')&&path.endsWith('/send-now')&&request.method==='POST') {
+    const id=path.split('/')[4],post=await env.DB.prepare("SELECT * FROM manual_posts WHERE id=? AND status IN ('scheduled','failed')").bind(id).first();
+    if(!post)return json({error:'المنشور غير موجود أو غير قابل للإرسال.'},404);
+    const result=await deliverManualPost(env,{...post,publish_at:new Date().toISOString()});
+    return json(result,result.status==='failed'?502:200);
+  }
+
   if(path==='/api/admin/overview'&&request.method==='GET') {
-    const [total,today,pending,sent]=await Promise.all([
+    const [total,today,pending,sent,manualPending,manualSent,next]=await Promise.all([
       env.DB.prepare('SELECT COUNT(*) AS n FROM scheduled_posts').first(),
       env.DB.prepare('SELECT COUNT(*) AS n FROM scheduled_posts WHERE local_date=?').bind(localDate(Date.now())).first(),
       env.DB.prepare("SELECT COUNT(*) AS n FROM scheduled_posts WHERE status='pending'").first(),
-      env.DB.prepare("SELECT COUNT(*) AS n FROM scheduled_posts WHERE telegram_status='sent'").first()
+      env.DB.prepare("SELECT COUNT(*) AS n FROM scheduled_posts WHERE telegram_status='sent'").first(),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM manual_posts WHERE status='scheduled'").first(),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM manual_posts WHERE status='sent' AND date(sent_at)=date('now')").first(),
+      env.DB.prepare("SELECT publish_at FROM manual_posts WHERE status='scheduled' ORDER BY publish_at ASC LIMIT 1").first()
     ]);
-    return json({total:total.n,today:today.n,pending:pending.n,telegramSent:sent.n,telegramConfigured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_CHAT_ID)});
+    return json({total:Number(total.n)+Number(manualPending.n)+Number(manualSent.n),today:Number(today.n)+Number(manualSent.n),pending:Number(pending.n)+Number(manualPending.n),telegramSent:Number(sent.n)+Number(manualSent.n),telegramConfigured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_CHAT_ID),nextPublishAt:next?.publish_at||null});
   }
   if(path==='/api/admin/posts'&&request.method==='GET') {
     const posts=await env.DB.prepare('SELECT * FROM scheduled_posts ORDER BY created_at DESC LIMIT 40').all();
@@ -127,8 +209,8 @@ async function route(request,env,url) {
     return json(result,result.status==='failed'?502:200);
   }
   if(path==='/api/admin/test-telegram'&&request.method==='POST') {
-    const result=await sendTelegram(env,'✅ اختبار إشعارات النشر لقناة نُور الأَبَد.');
-    return json(result,result.status==='failed'?502:200);
+    const result=await sendTelegram(env,'✅ اختبار اتصال منصة نُور الأَبَد. تم تأكيد الاتصال بنجاح.');
+    return result.status==='failed'?json({error:result.detail||'فشل اختبار تيليجرام.',detail:result.detail,status:result.status},502):json({ok:true,status:result.status});
   }
   return path.startsWith('/api/')?json({error:'المسار غير موجود.'},404):page();
 }
@@ -264,6 +346,6 @@ export default {
     }
   },
   async scheduled(controller,env,context) {
-    context.waitUntil(runSchedule(env,controller.scheduledTime).then(result=>console.log('scheduled_result',JSON.stringify(result))));
+    context.waitUntil(Promise.all([runSchedule(env,controller.scheduledTime),runDueManualPosts(env,controller.scheduledTime)]).then(results=>console.log('scheduled_and_queue_result',JSON.stringify(results))));
   }
 };

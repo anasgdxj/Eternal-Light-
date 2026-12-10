@@ -58,14 +58,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261210-impeccable-tv-authentic">
-  <script defer src="./script.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261210-motion-layer">
+  <script defer src="./script.js?v=20261210-motion-layer"></script>
   <script type="module" src="./site-analytics.js"></script>
   <script type="module" src="./site-reviews.js"></script>
 </head>
 <body>
-  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
-
   <!-- MINIMAL FLOATING KEYNOTE BAR -->
   <header class="site-header" id="top">
     <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
@@ -113,7 +111,7 @@
     <!-- =========================================================
          SCENE 1: FULL-BLEED APPLE KEYNOTE OPENING (100svh)
          ========================================================= -->
-    <section class="keynote-hero" id="home" aria-labelledby="hero-title">
+    <section class="keynote-hero" id="home" data-enter aria-labelledby="hero-title">
       <div class="keynote-halo" id="hero-device-aura" aria-hidden="true"></div>
 
       <div class="wrap keynote-hero-inner">
@@ -154,6 +152,7 @@
           <figcaption class="keynote-mood-switch" role="group" aria-label="اختر مظهر شاشة التطبيق">
             <button type="button" class="mood-pill is-active" data-hero-mode="dark" aria-pressed="true">☾ الليل القدسي</button>
             <button type="button" class="mood-pill" data-hero-mode="light" aria-pressed="false">☀ أصيل دافئ</button>
+            <button type="button" class="motion-control" data-motion-toggle aria-pressed="false" hidden>إيقاف الحركة</button>
           </figcaption>
         </figure>
       </div>
@@ -238,7 +237,7 @@
          SCENE 4: SMART TV CINEMA STAGE
          ========================================================= -->
     <section class="tv-cinema-band" id="tv-experience" aria-labelledby="tv-title">
-      <div class="wrap tv-cinema-wrap" data-reveal>
+      <div class="wrap tv-cinema-wrap">
         <div class="tv-headline">
           <h2 id="tv-title">المصحفُ في <em>مجلسِ بيتك.</em></h2>
           <p>تجربةٌ صُمّمت من الصفر للشاشات الكبيرة والتحكم الكامل بالريموت.</p>
@@ -291,11 +290,11 @@
          ========================================================= -->
     <section class="community-band" id="community" aria-labelledby="community-title">
       <div class="wrap">
-        <header class="community-header" data-reveal>
+        <header class="community-header">
           <h2 id="community-title">رأيك يُحسّن <em>نُور الأَبَد.</em></h2>
         </header>
 
-        <div class="trust-ledger-flat" data-reveal>
+        <div class="trust-ledger-flat">
           <div class="ledger-score">
             <div class="score-value-wrap">
               <strong class="score-big" id="rating-average" dir="ltr">—</strong>
@@ -350,7 +349,7 @@
           </div>
         </div>
 
-        <div class="community-split" data-reveal>
+        <div class="community-split">
           <div class="reviews-stream">
             <div class="reviews-head">
               <h3>آراء القرّاء</h3>

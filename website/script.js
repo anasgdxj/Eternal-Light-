@@ -42,6 +42,28 @@
   }
   syncTheme();
 
+  // One hero-only cursor spotlight: a soft light follows fine pointers.
+  const heroSpotlight = $(".keynote-hero");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (heroSpotlight && finePointer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let spotlightFrame = 0;
+    heroSpotlight.addEventListener("pointermove", event => {
+      if (spotlightFrame) return;
+      spotlightFrame = window.requestAnimationFrame(() => {
+        const rect = heroSpotlight.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width) * 100;
+        const y = ((event.clientY - rect.top) / rect.height) * 100;
+        heroSpotlight.style.setProperty("--pointer-x", x + "%");
+        heroSpotlight.style.setProperty("--pointer-y", y + "%");
+        heroSpotlight.classList.add("has-pointer-focus");
+        spotlightFrame = 0;
+      });
+    }, { passive: true });
+    heroSpotlight.addEventListener("pointerleave", () => {
+      heroSpotlight.classList.remove("has-pointer-focus");
+    }, { passive: true });
+  }
+
   // Header depth follows the hero boundary without a scroll listener.
   const header = $(".site-header");
   const heroSection = $(".keynote-hero");

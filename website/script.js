@@ -143,7 +143,8 @@
   const heroMotion = $(".hero-phone");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if (motionToggle && heroMotion && !reduceMotion) {
+  const desktopMotion = !window.matchMedia("(max-width: 900px)").matches;
+  if (motionToggle && heroMotion && !reduceMotion && desktopMotion) {
     motionToggle.hidden = false;
     motionToggle.addEventListener("click", () => {
       const paused = document.documentElement.dataset.motionPaused !== "true";

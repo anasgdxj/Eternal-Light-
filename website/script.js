@@ -6,6 +6,73 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
+
+  // Universal interaction layer: every actionable element gets the same tactile language.
+  const interactiveSelector = "button, a[href], [role='button']";
+  $(interactiveSelector).forEach(control => {
+    control.classList.add("ui-motion-target");
+  });
+
+  const triggerControlRipple = (control, clientX, clientY) => {
+    if (!control || control.matches(":disabled, [aria-disabled='true']")) return;
+    const rect = control.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const oldRipple = control.querySelector(":scope > .ui-tap-ripple");
+    if (oldRipple) oldRipple.remove();
+
+    if (getComputedStyle(control).position === "static") {
+      control.style.position = "relative";
+    }
+
+    const ripple = document.createElement("span");
+    ripple.className = "ui-tap-ripple";
+    ripple.setAttribute("aria-hidden", "true");
+    const particle = document.createElement("i");
+    const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    particle.style.setProperty("--ripple-x", x + "px");
+    particle.style.setProperty("--ripple-y", y + "px");
+    particle.style.setProperty("--ripple-size", Math.ceil(Math.max(rect.width, rect.height) * 1.9) + "px");
+    ripple.appendChild(particle);
+    control.appendChild(ripple);
+    particle.addEventListener("animationend", () => ripple.remove(), { once: true });
+  };
+
+  document.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    const control = event.target.closest(interactiveSelector);
+    if (!control) return;
+    control.classList.add("is-pressed");
+    triggerControlRipple(control, event.clientX, event.clientY);
+  }, { passive: true });
+
+  const releasePressedControl = event => {
+    const control = event.target.closest?.(interactiveSelector);
+    if (control) control.classList.remove("is-pressed");
+  };
+  document.addEventListener("pointerup", releasePressedControl, { passive: true });
+  document.addEventListener("pointercancel", releasePressedControl, { passive: true });
+
+  document.addEventListener("keydown", event => {
+    if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
+    const control = event.target.closest(interactiveSelector);
+    if (!control || control.matches("a[href]") && event.key === " ") return;
+    const rect = control.getBoundingClientRect();
+    control.classList.add("is-pressed");
+    triggerControlRipple(control, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  });
+
+  document.addEventListener("keyup", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const control = event.target.closest(interactiveSelector);
+    if (control) control.classList.remove("is-pressed");
+  });
+
+  window.addEventListener("blur", () => {
+    $(".ui-motion-target.is-pressed").forEach(control => control.classList.remove("is-pressed"));
+  });
+
   const yearEl = $("#current-year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
@@ -238,7 +305,7 @@
   };
 
   document.addEventListener("click", event => {
-    const link = event.target.closest("a.button[data-download-link]");
+    const link = event.target.closest("a[data-download-link]");
     if (!link) return;
     event.preventDefault();
     prepareDownload(link);

@@ -3296,3 +3296,159 @@ a:has(> .photo-frame img):hover .photo-frame img {
     transition-duration: 1ms !important;
   }
 }
+
+
+/* =========================================================
+   NOOR — UNIVERSAL INTERACTION SYSTEM
+   Taste Skill motion language: step, press, draw, acknowledge.
+   Every real control responds to pointer, touch and keyboard.
+   ========================================================= */
+.ui-motion-target {
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms cubic-bezier(.2,.8,.2,1),
+    color 150ms cubic-bezier(.2,.8,.2,1),
+    background-color 150ms cubic-bezier(.2,.8,.2,1),
+    border-color 150ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 150ms cubic-bezier(.2,.8,.2,1),
+    filter 150ms cubic-bezier(.2,.8,.2,1);
+}
+
+.ui-tap-ripple {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ui-tap-ripple i {
+  position: absolute;
+  left: var(--ripple-x, 50%);
+  top: var(--ripple-y, 50%);
+  width: var(--ripple-size, 80px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,246,218,.34) 0%, rgba(229,197,123,.18) 38%, rgba(229,197,123,0) 72%);
+  transform: translate(-50%, -50%) scale(.08);
+  opacity: 0;
+  animation: noor-control-ripple 520ms cubic-bezier(.2,.8,.2,1) forwards;
+}
+
+@keyframes noor-control-ripple {
+  0% { opacity: .78; transform: translate(-50%, -50%) scale(.08); }
+  72% { opacity: .42; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-motion-target:not(.scene-dot):not(.histogram-row):not(.brand):not(.skip-link):not([data-download-link]):hover {
+    transform: translateY(-1px);
+  }
+
+  .ui-motion-target.button-large:hover {
+    transform: translateY(-2px);
+  }
+
+  .ui-motion-target.icon-button:hover,
+  .ui-motion-target.theme-toggle:hover,
+  .ui-motion-target.menu-toggle:hover {
+    border-color: var(--gold-bright);
+    background-color: var(--gold-soft);
+  }
+
+  .ui-motion-target.filter-pill:hover,
+  .ui-motion-target.sort-pill:hover,
+  .ui-motion-target.topic-starter:hover,
+  .ui-motion-target.mood-pill:hover {
+    border-color: var(--gold);
+    background-color: var(--gold-soft);
+  }
+
+  .ui-motion-target.scene-dot:hover {
+    transform: scale(1.22);
+    filter: brightness(1.22);
+  }
+
+  .ui-motion-target.scene-dot.is-active:hover {
+    transform: scale(1.1, 2.4);
+  }
+
+  .ui-motion-target.histogram-row:hover {
+    transform: translateX(2px);
+    filter: brightness(1.08);
+  }
+
+  .ui-motion-target.back-to-top:hover {
+    transform: translateY(-3px);
+  }
+
+  .ui-motion-target.brand:hover {
+    filter: brightness(1.12);
+  }
+
+  a.ui-motion-target:not(.button):not(.brand):not(.skip-link):not([data-download-link]):hover {
+    color: var(--gold-bright);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+}
+
+.ui-motion-target:active,
+.ui-motion-target.is-pressed {
+  transform: translateY(1px) scale(.985);
+  filter: brightness(.97);
+  transition-duration: 90ms;
+}
+
+.ui-motion-target.scene-dot:active {
+  transform: scale(.88);
+}
+
+.ui-motion-target.histogram-row:active {
+  transform: translateX(1px) scale(.99);
+}
+
+.ui-motion-target:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.ui-motion-target:disabled,
+.ui-motion-target[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: saturate(.45);
+  opacity: .58;
+  transform: none;
+}
+
+.ui-motion-target[aria-pressed="true"]:not(.theme-toggle):not(.menu-toggle) {
+  transition:
+    transform 150ms cubic-bezier(.2,.8,.2,1),
+    background-color 150ms cubic-bezier(.2,.8,.2,1),
+    border-color 150ms cubic-bezier(.2,.8,.2,1),
+    color 150ms cubic-bezier(.2,.8,.2,1);
+}
+
+a.ui-motion-target:not(.button):not(.brand):not(.skip-link):not([data-download-link]) {
+  transition:
+    color 150ms cubic-bezier(.2,.8,.2,1),
+    text-decoration-color 150ms cubic-bezier(.2,.8,.2,1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-motion-target,
+  .ui-tap-ripple i {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+  .ui-motion-target:active,
+  .ui-motion-target.is-pressed,
+  .ui-motion-target:hover {
+    transform: none !important;
+  }
+}

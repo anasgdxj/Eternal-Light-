@@ -36,12 +36,12 @@ Do not configure provider API keys yet. No checkout or webhook handler exists in
 
 The connected Cloudflare account was inspected read-only:
 - Pages project `noor-alabad` uses `website/` as its static output and has Pages Functions enabled.
-- `SITE_DB` is already bound to the `noor-alabad-public-site` D1 database in both preview and production.
+- Production `SITE_DB` remains bound to `noor-alabad-public-site`. Preview `SITE_DB` has been separated and now points to `noor-alabad-membership-preview` (EU jurisdiction).
 - `FIREBASE_PROJECT_ID=noor-forever` is now configured as a non-secret variable in the Pages preview environment. Production remains unchanged and does not yet have this variable.
-- The production D1 database currently contains `site_metrics` and `site_reviews`; the Noor Plus migration has not been applied.
+- The preview D1 database has both public-site migrations applied and was verified to contain all seven expected tables (`site_metrics`, `site_reviews`, and the five membership/referral tables). The production D1 database still contains only `site_metrics` and `site_reviews`; migration 0002 has not been applied there.
 - The separate `noor-alabad-admin` Pages project remains separate.
 
-Before deploying the API to production, add `FIREBASE_PROJECT_ID=noor-forever` to the production Pages environment and redeploy. The preview environment variable is already configured. Add `noor-alabad.pages.dev` to Firebase Authentication's authorized domains so Google sign-in can return to the public account page. Do not add service-account credentials.
+The preview database and `FIREBASE_PROJECT_ID=noor-forever` are configured. Before deploying the API to production, add the same variable to the production Pages environment and redeploy. Add `noor-alabad.pages.dev` to Firebase Authentication's authorized domains so Google sign-in can return to the public account page. Do not add service-account credentials.
 
 ## Deployment sequence
 

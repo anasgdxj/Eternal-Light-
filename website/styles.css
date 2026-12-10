@@ -3304,7 +3304,6 @@ a:has(> .photo-frame img):hover .photo-frame img {
    Every real control responds to pointer, touch and keyboard.
    ========================================================= */
 .ui-motion-target {
-  position: relative;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   transition:

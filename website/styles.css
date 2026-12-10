@@ -2142,3 +2142,9 @@ html[data-theme="light"] .comment-counter-row .is-ready {
     width: min(32svh, 190px);
   }
 }
+
+@media (max-width: 900px) {
+  .cinema-sticky-stage {
+    min-height: 0;
+  }
+}

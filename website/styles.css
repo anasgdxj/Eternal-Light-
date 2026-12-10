@@ -2790,14 +2790,15 @@ html[data-theme="light"] .statement-band {
 
 
 /* =========================================================
-   TASTE SKILL — MOTION LAYER
-   One hero entrance, one restrained hero loop, tactile controls.
-   No scroll reveals, no parallax, no layout-property animation.
+   TASTE SKILL — COMPLETE INTERACTION LAYER
+   The hero has one pointer spotlight and one quiet timed loop.
+   Every control answers hover, focus and press without layout shift.
    ========================================================= */
 :root {
   --m-in: 150ms;
   --m-out: 120ms;
   --m-press: 90ms;
+  --m-panel: 200ms;
   --m-ease: cubic-bezier(.2, .8, .2, 1);
   --m-ease-enter: cubic-bezier(.22, 1, .36, 1);
 }
@@ -2842,47 +2843,145 @@ html[data-theme="light"] .statement-band {
   will-change: transform;
 }
 
-.motion-control {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 5px 12px;
-  border: 1px solid rgba(229, 197, 123, .3);
-  border-radius: 999px;
-  background: rgba(5, 22, 17, .72);
-  color: rgba(247, 243, 232, .82);
-  font: 600 12px/1.2 var(--font-ui);
-  cursor: pointer;
-  transition: color var(--m-in) var(--m-ease), border-color var(--m-in) var(--m-ease), background-color var(--m-in) var(--m-ease);
-}
-
-.motion-control:hover,
-.motion-control:focus-visible {
-  color: var(--gold-bright);
-  border-color: var(--gold-bright);
-  background: rgba(5, 22, 17, .94);
-}
-
-.motion-control:active {
-  transform: scale(.985);
-  transition-duration: var(--m-press);
-}
-
-.motion-control[hidden] {
-  display: none;
-}
-
 html[data-motion-paused="true"] .hero-phone {
   animation-play-state: paused;
 }
 
-.desktop-nav a {
+/* A single pointer-following light, limited to the opening scene. */
+.keynote-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--pointer-x, 50%) var(--pointer-y, 44%),
+    rgba(229, 197, 123, .12),
+    rgba(15, 83, 64, .045) 38%,
+    transparent 72%
+  );
+  transition: opacity 220ms var(--m-ease);
+}
+
+.keynote-hero.has-pointer-focus::after {
+  opacity: 1;
+}
+
+/* Buttons: one-step lift, deliberate fill response and tactile press. */
+.button {
+  transition:
+    transform var(--m-in) var(--m-ease),
+    box-shadow var(--m-in) var(--m-ease),
+    background-color var(--m-in) var(--m-ease),
+    border-color var(--m-in) var(--m-ease),
+    color var(--m-in) var(--m-ease);
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button-large:hover {
+  transform: translateY(-2px);
+}
+
+.button:active {
+  transform: translateY(1px) scale(.985);
+  transition-duration: var(--m-press);
+}
+
+.button-gold:hover {
+  background: linear-gradient(180deg, #EBD18A 0%, #BC8F3D 100%);
+  box-shadow: 0 16px 36px rgba(207, 162, 71, .31);
+}
+
+.button-ghost:hover,
+.button-subtle:hover {
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+}
+
+.button[data-download-link] svg,
+.button[data-download-link] .arrow {
+  transition: transform var(--m-in) var(--m-ease);
+}
+
+.button[data-download-link]:hover svg,
+.button[data-download-link]:hover .arrow {
+  transform: translateY(2px);
+}
+
+/* The theme icon cross-fades and turns instead of abruptly swapping. */
+.theme-toggle {
   position: relative;
+  overflow: hidden;
+}
+
+.theme-toggle .icon-sun,
+.theme-toggle .icon-moon {
+  position: absolute;
+  display: block;
+  opacity: 1;
+  transform: rotate(0) scale(1);
+  transition:
+    opacity 180ms var(--m-ease),
+    transform 240ms var(--m-ease);
+}
+
+html[data-theme="dark"] .theme-toggle .icon-moon {
+  opacity: 0;
+  transform: rotate(-70deg) scale(.65);
+}
+
+html[data-theme="dark"] .theme-toggle .icon-sun {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+html[data-theme="light"] .theme-toggle .icon-sun {
+  opacity: 0;
+  transform: rotate(70deg) scale(.65);
+}
+
+html[data-theme="light"] .theme-toggle .icon-moon {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+.icon-button {
+  transition:
+    border-color var(--m-in) var(--m-ease),
+    background-color var(--m-in) var(--m-ease),
+    color var(--m-in) var(--m-ease),
+    transform var(--m-in) var(--m-ease);
+}
+
+.icon-button:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold);
+  background-color: var(--gold-soft);
+}
+
+.icon-button:active {
+  transform: translateY(1px) scale(.985);
+  transition-duration: var(--m-press);
+}
+
+/* Links draw a hairline; the line never shifts surrounding content. */
+.desktop-nav a,
+.keynote-trust-line a,
+.ledger-action-link,
+.footer-social a,
+.footer-meta-links a {
+  position: relative;
+  text-decoration: none;
   transition: color var(--m-in) var(--m-ease);
 }
 
 .desktop-nav a::after,
+.keynote-trust-line a::after,
+.ledger-action-link::after,
 .footer-social a::after,
 .footer-meta-links a::after {
   content: "";
@@ -2898,6 +2997,10 @@ html[data-motion-paused="true"] .hero-phone {
 
 .desktop-nav a:hover::after,
 .desktop-nav a:focus-visible::after,
+.keynote-trust-line a:hover::after,
+.keynote-trust-line a:focus-visible::after,
+.ledger-action-link:hover::after,
+.ledger-action-link:focus-visible::after,
 .footer-social a:hover::after,
 .footer-social a:focus-visible::after,
 .footer-meta-links a:hover::after,
@@ -2909,6 +3012,64 @@ html[data-motion-paused="true"] .hero-phone {
   bottom: -8px;
 }
 
+.ledger-action-link::after {
+  bottom: -3px;
+}
+
+/* The app's two appearance choices respond as a single tactile control. */
+.mood-pill {
+  transition:
+    color var(--m-in) var(--m-ease),
+    background-color var(--m-in) var(--m-ease),
+    transform var(--m-in) var(--m-ease);
+}
+
+.mood-pill:hover {
+  color: var(--gold-bright);
+}
+
+.mood-pill.is-active:hover {
+  color: #06211A;
+  filter: brightness(.97);
+}
+
+.mood-pill:active {
+  transform: scale(.985);
+  transition-duration: var(--m-press);
+}
+
+/* Scene indicators change state without changing their layout footprint. */
+.scene-dot {
+  height: 10px;
+  transform: scaleY(1);
+  transform-origin: center;
+  transition:
+    transform var(--m-in) var(--m-ease),
+    background-color var(--m-in) var(--m-ease),
+    border-color var(--m-in) var(--m-ease);
+}
+
+.scene-dot.is-active {
+  height: 10px;
+  transform: scaleY(2.4);
+}
+
+.scene-dot:hover,
+.scene-dot:focus-visible {
+  transform: scale(1.18);
+}
+
+.scene-dot.is-active:hover,
+.scene-dot.is-active:focus-visible {
+  transform: scale(1.08, 2.4);
+}
+
+.scene-dot:active {
+  transform: scale(.92);
+  transition-duration: var(--m-press);
+}
+
+/* Brand mark and menu links get a small, stable response. */
 .brand-mark {
   transition: border-color var(--m-in) var(--m-ease), transform var(--m-in) var(--m-ease);
 }
@@ -2919,59 +3080,62 @@ html[data-motion-paused="true"] .hero-phone {
   transform: translateY(-1px);
 }
 
-.button,
-.icon-button,
-.mood-pill,
-.scene-dot,
-.mobile-nav a,
-.back-to-top {
-  transition-timing-function: var(--m-ease);
+.mobile-nav a {
+  transition:
+    color var(--m-in) var(--m-ease),
+    background-color var(--m-in) var(--m-ease),
+    transform var(--m-in) var(--m-ease);
 }
 
-.button:active,
-.icon-button:active {
-  transform: translateY(1px) scale(.985);
+.mobile-nav a:hover,
+.mobile-nav a:focus-visible {
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.mobile-nav a:active {
+  transform: translateX(-2px);
   transition-duration: var(--m-press);
 }
 
-.button-large:hover {
-  transform: translateY(-2px);
+/* Only linked photos zoom inside their own clipped frame. */
+a:has(> img),
+a:has(> .photo-frame img) {
+  overflow: hidden;
 }
 
-.button-small:hover,
-.icon-button:hover {
-  transform: translateY(-1px);
+a:has(> img) > img,
+a:has(> .photo-frame img) .photo-frame img {
+  transition: transform 600ms var(--m-ease);
 }
 
-.mood-pill:active,
-.scene-dot:active,
-.mobile-nav a:active,
-.back-to-top:active {
-  transform: scale(.985);
-  transition-duration: var(--m-press);
+a:has(> img):hover > img,
+a:has(> .photo-frame img):hover .photo-frame img {
+  transform: scale(1.025);
 }
 
 .tv-glass-panel {
   transition: border-color 180ms var(--m-ease), box-shadow 180ms var(--m-ease);
 }
 
-.tv-cta-row .button:focus-visible,
-.keynote-actions .button:focus-visible {
-  outline-offset: 4px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .footer-social a,
-  .footer-meta-links a {
-    position: relative;
-    text-decoration: none;
-  }
+.button:focus-visible,
+.icon-button:focus-visible,
+.mood-pill:focus-visible,
+.scene-dot:focus-visible,
+.mobile-nav a:focus-visible,
+.desktop-nav a:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
 }
 
 @media (max-width: 900px) {
   .hero-phone {
     animation: none;
     will-change: auto;
+  }
+
+  .keynote-hero::after {
+    display: none;
   }
 }
 
@@ -2988,13 +3152,20 @@ html[data-motion-paused="true"] .hero-phone {
     will-change: auto !important;
   }
 
-  .motion-control {
+  .keynote-hero::after {
     display: none !important;
   }
 
+  .theme-toggle .icon-sun,
+  .theme-toggle .icon-moon {
+    transition: none !important;
+  }
+
   .desktop-nav a::after,
+  .keynote-trust-line a::after,
+  .ledger-action-link::after,
   .footer-social a::after,
   .footer-meta-links a::after {
-    transition: none;
+    transition: none !important;
   }
 }

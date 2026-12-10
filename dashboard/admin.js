@@ -12,6 +12,42 @@ const dashboardError = $("dashboard-error");
 let auth;
 let db;
 let refreshInProgress = false;
+let cachedInstallations = [];
+let currentView = "overview";
+
+const viewMeta = {
+  overview: { title: "نظرة عامة", heading: "صباح النور، هذه حالة نور للأبد.", description: "نظرة دقيقة على نشاط التطبيق والأجهزة المتصلة خلال آخر 30 يوماً.", eyebrow: "OVERVIEW" },
+  installations: { title: "الأجهزة والتثبيتات", heading: "الأجهزة والتثبيتات", description: "تابع آخر الأجهزة التي اتصلت بالخدمة وابحث في بياناتها التقنية.", eyebrow: "DEVICES" },
+  reviews: { title: "مراجعة الآراء", heading: "مراجعة آراء المستخدمين", description: "راجع التقييمات الواردة واتخذ قرار النشر للموقع العام.", eyebrow: "MODERATION" }
+};
+
+function activateView(view) {
+  if (!viewMeta[view]) return;
+  currentView = view;
+  document.querySelectorAll("[data-view]").forEach(button => {
+    const active = button.dataset.view === view;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "page" : "false");
+  });
+  document.querySelectorAll("[data-panel]").forEach(panel => {
+    const active = panel.dataset.panel === view;
+    panel.hidden = !active;
+    panel.classList.toggle("active", active);
+  });
+  const meta = viewMeta[view];
+  $("breadcrumb-current").textContent = meta.title;
+  $("page-title").textContent = meta.heading;
+  $("page-description").textContent = meta.description;
+  $("page-eyebrow").textContent = meta.eyebrow;
+  $("sidebar").classList.remove("open");
+}
+
+document.querySelectorAll("[data-view]").forEach(button => {
+  button.addEventListener("click", () => activateView(button.dataset.view));
+});
+
+$("mobile-menu")?.addEventListener("click", () => $("sidebar").classList.toggle("open"));
+$("current-date").textContent = new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date());
 
 if (!firebaseConfigured) {
   configWarning.hidden = false;
@@ -34,9 +70,12 @@ if (!firebaseConfigured) {
         loginError.textContent = "هذا الحساب غير مخوّل للوصول إلى لوحة الإدارة.";
         return;
       }
-      $("admin-email").textContent = user.email || "مدير معتمد";
+      const email = user.email || "مدير معتمد";
+      $("admin-email")?.replaceChildren(document.createTextNode(email));
+      $("sidebar-admin-email").textContent = email;
       loginPanel.hidden = true;
       dashboard.hidden = false;
+      activateView(currentView);
       await refreshDashboard();
     } catch (error) {
       dashboard.hidden = true;
@@ -59,12 +98,28 @@ $("login-form").addEventListener("submit", async event => {
     loginError.textContent = friendlyError(error);
   } finally {
     button.disabled = false;
-    button.textContent = "تسجيل الدخول الآمن";
+    button.innerHTML = 'دخول إلى مساحة الإدارة <span>←</span>';
   }
 });
 
-$("logout-button").addEventListener("click", () => auth && signOut(auth));
+$("logout-button").addEventListener("click", async () => {
+  if (!auth) return;
+  try { await signOut(auth); } catch (error) { loginError.textContent = friendlyError(error); }
+});
 $("refresh-button").addEventListener("click", refreshDashboard);
+
+$("installation-search")?.addEventListener("input", event => {
+  renderInstallations(cachedInstallations, event.target.value);
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "/" && !dashboard.hidden && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
+    event.preventDefault();
+    activateView("installations");
+    $("installation-search")?.focus();
+  }
+  if (event.key === "Escape") $("sidebar")?.classList.remove("open");
+});
 
 const adminReviewsList = $("admin-reviews-list");
 if (adminReviewsList) {
@@ -73,14 +128,15 @@ if (adminReviewsList) {
     if (!button || !auth?.currentUser) return;
     const id = button.dataset.reviewId;
     const status = button.dataset.reviewStatus;
+    if (!id || !["approved", "rejected"].includes(status)) return;
     button.disabled = true;
     $("admin-reviews-status").textContent = "جارٍ حفظ القرار…";
     try {
       const token = await auth.currentUser.getIdToken();
       const response = await fetch("https://noor-alabad.pages.dev/api/admin/reviews/" + encodeURIComponent(id), {
-        method:"PATCH",
-        headers:{"Authorization":"Bearer " + token,"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({status})
+        method: "PATCH",
+        headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ status })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "تعذر تحديث التقييم.");
@@ -95,9 +151,10 @@ if (adminReviewsList) {
 
 function friendlyError(error) {
   const code = error?.code || "";
-  if (code.includes("auth/invalid-credential")) return "بيانات الدخول غير صحيحة.";
+  if (code.includes("auth/invalid-credential") || code.includes("auth/wrong-password") || code.includes("auth/user-not-found")) return "بيانات الدخول غير صحيحة.";
   if (code.includes("auth/too-many-requests")) return "محاولات كثيرة. حاول لاحقاً.";
   if (code.includes("permission-denied")) return "رفضت قواعد Firestore الوصول. تحقق من صلاحية المدير.";
+  if (code.includes("unavailable")) return "الخدمة غير متاحة مؤقتاً. تحقق من الاتصال.";
   return "تعذر إكمال العملية. تحقق من الاتصال وإعدادات Firebase.";
 }
 
@@ -108,6 +165,7 @@ function formatNumber(value) {
 function formatDate(value) {
   if (!value) return "غير متاح";
   const date = value.toDate ? value.toDate() : new Date(value);
+  if (Number.isNaN(date.getTime())) return "غير متاح";
   return new Intl.DateTimeFormat("ar", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
@@ -120,7 +178,9 @@ async function countSince(field, days) {
 async function refreshDashboard() {
   if (!db || refreshInProgress || dashboard.hidden) return;
   refreshInProgress = true;
-  $("refresh-button").disabled = true;
+  const refreshButton = $("refresh-button");
+  refreshButton.disabled = true;
+  refreshButton.innerHTML = '<span class="refresh-icon">↻</span> جارٍ التحديث…';
   dashboardError.hidden = true;
   try {
     const installs = collection(db, "installations");
@@ -137,10 +197,12 @@ async function refreshDashboard() {
     $("active-seven").textContent = formatNumber(active7);
     $("active-thirty").textContent = formatNumber(active30);
     $("usage-total").textContent = formatNumber(recentEvents.size);
-    $("updated-at").textContent = "آخر تحديث: " + formatDate(new Date());
-    renderFeatures(recentEvents.docs.map(item => item.data()));
+    $("updated-at").textContent = formatDate(new Date());
+    const eventData = recentEvents.docs.map(item => item.data());
+    renderFeatures(eventData);
     renderVersions(recentInstalls.docs.map(item => item.data()));
-    renderInstallations(recentInstalls.docs.map(item => item.data()));
+    cachedInstallations = recentInstalls.docs.map(item => item.data());
+    renderInstallations(cachedInstallations, $("installation-search")?.value || "");
     $("device-count").textContent = formatNumber(recentInstalls.size) + " جهاز";
     await refreshPendingReviews();
   } catch (error) {
@@ -151,7 +213,8 @@ async function refreshDashboard() {
     );
   } finally {
     refreshInProgress = false;
-    $("refresh-button").disabled = false;
+    refreshButton.disabled = false;
+    refreshButton.innerHTML = '<span class="refresh-icon">↻</span> تحديث البيانات';
   }
 }
 
@@ -178,7 +241,7 @@ function renderFeatures(events) {
   const max = Math.max(1, ...sorted.map(item => item[1]));
   $("feature-chart").innerHTML = sorted.length ? sorted.map(([feature, count]) => `
     <div class="bar-row"><span>${escapeHtml(featureNames[feature] || feature)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(count / max * 100)}%"></div></div><strong class="bar-value">${formatNumber(count)}</strong></div>
-  `).join("") : '<p class="muted">لا توجد أحداث استخدام خلال هذه الفترة بعد.</p>';
+  `).join("") : '<div class="empty-state">لا توجد أحداث فتح أقسام خلال هذه الفترة بعد.</div>';
 }
 
 function renderVersions(installs) {
@@ -190,11 +253,16 @@ function renderVersions(installs) {
   const rows = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   $("version-list").innerHTML = rows.length ? rows.map(([version, count]) => `
     <div class="version-row"><span>الإصدار ${escapeHtml(version)}</span><strong>${formatNumber(count)} جهاز</strong></div>
-  `).join("") : '<p class="muted">لا توجد بيانات إصدارات بعد.</p>';
+  `).join("") : '<div class="empty-state">لا توجد بيانات إصدارات بعد.</div>';
 }
 
-function renderInstallations(installs) {
-  const rows = installs.map(item => {
+function renderInstallations(installs, search = "") {
+  const term = String(search).trim().toLocaleLowerCase("ar");
+  const filtered = installs.filter(item => {
+    const searchable = [item.installId, item.manufacturer, item.deviceModel, item.androidSdk, item.appVersionName, item.appVersionCode].join(" ").toLocaleLowerCase("ar");
+    return searchable.includes(term);
+  });
+  const rows = filtered.map(item => {
     const lastSeen = item.lastSeenAt;
     const date = lastSeen?.toDate ? lastSeen.toDate() : null;
     const active = date && Date.now() - date.getTime() < 7 * 86400000;
@@ -208,7 +276,8 @@ function renderInstallations(installs) {
       <td><span class="status-pill ${active ? "" : "inactive"}">${active ? "نشط" : "غير نشط"}</span></td>
     </tr>`;
   });
-  $("installations-body").innerHTML = rows.length ? rows.join("") : '<tr><td colspan="6" class="empty-cell">لا توجد اتصالات مسجلة حتى الآن.</td></tr>';
+  $("installations-body").innerHTML = rows.length ? rows.join("") : '<tr><td colspan="6" class="empty-cell">لا توجد اتصالات تطابق البحث.</td></tr>';
+  $("installation-empty").hidden = true;
 }
 
 async function refreshPendingReviews() {
@@ -217,17 +286,21 @@ async function refreshPendingReviews() {
   try {
     const token = await auth.currentUser.getIdToken();
     const response = await fetch("https://noor-alabad.pages.dev/api/admin/reviews?status=pending", {
-      headers:{"Authorization":"Bearer " + token,"Accept":"application/json"},
-      cache:"no-store"
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+      cache: "no-store"
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "تعذر تحميل التقييمات.");
     const reviews = Array.isArray(result.reviews) ? result.reviews : [];
     $("pending-review-count").textContent = formatNumber(reviews.length) + " بانتظار المراجعة";
+    $("reviews-nav-count").textContent = formatNumber(reviews.length);
+    $("reviews-nav-count").hidden = reviews.length === 0;
+    $("reviews-api-state").textContent = "يعمل";
+    $("reviews-api-state").classList.remove("neutral");
     list.replaceChildren();
     if (!reviews.length) {
       const empty = document.createElement("p");
-      empty.className = "muted";
+      empty.className = "empty-state";
       empty.textContent = "لا توجد آراء بانتظار المراجعة حالياً.";
       list.append(empty);
       $("admin-reviews-status").textContent = "تم تحديث قائمة المراجعة.";
@@ -242,12 +315,13 @@ async function refreshPendingReviews() {
       identity.textContent = review.display_name || "زائر نُور الأَبَد";
       const date = document.createElement("small");
       date.textContent = formatDate(review.created_at);
-      header.append(identity,date);
+      header.append(identity, date);
       const stars = document.createElement("div");
       stars.className = "admin-review-stars";
-      stars.textContent = "★".repeat(Number(review.rating)) + "☆".repeat(5 - Number(review.rating));
+      const rating = Math.max(0, Math.min(5, Number(review.rating) || 0));
+      stars.textContent = "★".repeat(rating) + "☆".repeat(5 - rating);
       const comment = document.createElement("p");
-      comment.textContent = review.comment;
+      comment.textContent = review.comment || "";
       const actions = document.createElement("div");
       actions.className = "admin-review-actions";
       const approve = document.createElement("button");
@@ -262,13 +336,16 @@ async function refreshPendingReviews() {
       reject.textContent = "رفض";
       reject.dataset.reviewStatus = "rejected";
       reject.dataset.reviewId = review.id;
-      actions.append(approve,reject);
-      card.append(header,stars,comment,actions);
+      actions.append(approve, reject);
+      card.append(header, stars, comment, actions);
       list.append(card);
     });
     $("admin-reviews-status").textContent = "تُعرض الآراء التي تنتظر قرار المراجعة.";
   } catch (error) {
     $("pending-review-count").textContent = "غير متاح";
+    $("reviews-nav-count").hidden = true;
+    $("reviews-api-state").textContent = "غير متاح";
+    $("reviews-api-state").classList.add("neutral");
     $("admin-reviews-status").textContent = error.message || "تعذر تحميل قائمة المراجعة.";
   }
 }

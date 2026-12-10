@@ -82,7 +82,11 @@ async function deliverManualPost(env,post) {
   if(!claimed.meta?.changes)return {status:'skipped'};
   let result;try{result=await sendManualTelegram(env,post);}catch(e){result={status:'failed',detail:String(e?.message||e).slice(0,250)};}
   const now=new Date();
-  if(result.status==='sent'&&post.repeat_rule!=='none'){const next=new Date(post.publish_at);next.setUTCDate(next.getUTCDate()+(post.repeat_rule==='daily'?1:7));await env.DB.prepare("UPDATE manual_posts SET status='scheduled',publish_at=?,sent_at=?,last_error=NULL WHERE id=?").bind(next.toISOString(),now.toISOString(),post.id).run();}
+  if(result.status==='sent'&&post.repeat_rule!=='none'){
+    const next=new Date(post.publish_at),step=post.repeat_rule==='daily'?1:7;
+    do { next.setUTCDate(next.getUTCDate()+step); } while(next<=now);
+    await env.DB.prepare("UPDATE manual_posts SET status='scheduled',publish_at=?,sent_at=?,last_error=NULL WHERE id=?").bind(next.toISOString(),now.toISOString(),post.id).run();
+  }
   else await env.DB.prepare('UPDATE manual_posts SET status=?,sent_at=?,last_error=? WHERE id=?').bind(result.status==='sent'?'sent':'failed',result.status==='sent'?now.toISOString():null,result.detail||null,post.id).run();
   return result;
 }
@@ -186,7 +190,7 @@ async function route(request,env,url) {
       env.DB.prepare("SELECT COUNT(*) AS n FROM scheduled_posts WHERE status='pending'").first(),
       env.DB.prepare("SELECT COUNT(*) AS n FROM scheduled_posts WHERE telegram_status='sent'").first(),
       env.DB.prepare("SELECT COUNT(*) AS n FROM manual_posts WHERE status='scheduled'").first(),
-      env.DB.prepare("SELECT COUNT(*) AS n FROM manual_posts WHERE status='sent' AND date(sent_at)=date('now')").first(),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM manual_posts WHERE status='sent'").first(),
       env.DB.prepare("SELECT publish_at FROM manual_posts WHERE status='scheduled' ORDER BY publish_at ASC LIMIT 1").first()
     ]);
     return json({total:Number(total.n)+Number(manualPending.n)+Number(manualSent.n),today:Number(today.n)+Number(manualSent.n),pending:Number(pending.n)+Number(manualPending.n),telegramSent:Number(sent.n)+Number(manualSent.n),telegramConfigured:Boolean(env.TELEGRAM_BOT_TOKEN&&env.TELEGRAM_CHAT_ID),nextPublishAt:next?.publish_at||null});

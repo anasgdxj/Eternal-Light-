@@ -1,6 +1,6 @@
 export const TIME_ZONE = 'Europe/Istanbul';
 export const SLOT_HOURS = Object.freeze({ morning: 8, midday: 14, evening: 20 });
-export const CRON_SCHEDULES = Object.freeze(['0 5,11,17 * * *']);
+export const CRON_SCHEDULES = Object.freeze(['* * * * *']);
 
 export function getIstanbulSlot(timestamp) {
   const date = new Date(timestamp);

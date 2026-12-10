@@ -10,8 +10,11 @@ This work is on `feature/noor-membership-foundation` and is proposed through dra
 - [x] Document server-authoritative entitlement and secret-handling rules.
 - [ ] Review and validate the migration against the actual D1 schema and backup.
 - [x] Inspect Cloudflare Pages: `SITE_DB` is bound in preview and production; Functions are enabled.
-- [ ] Add `FIREBASE_PROJECT_ID=noor-forever` to Pages preview and production settings and redeploy.
-- [ ] Review the production D1 schema, back up, and apply the migration only after approval.
+- [x] Configure `FIREBASE_PROJECT_ID=noor-forever` in the Pages preview environment.
+- [x] Create an isolated EU D1 preview database, bind preview `SITE_DB` to it, and apply migrations 0001 and 0002.
+- [x] Verify the preview database contains the expected seven tables; production D1 remains untouched.
+- [ ] Add `FIREBASE_PROJECT_ID=noor-forever` to production Pages settings only when the release is approved.
+- [ ] Review, back up, and apply the membership migration to production only after explicit release approval.
 - [x] Implement server-side Firebase ID-token verification and entitlement read API (preview deployment and runtime tests still pending).
 - [x] Implement authenticated, paginated order-history API scoped to the verified UID.
 - [x] Add a Firebase sign-in account portal for membership status and order history; checkout remains disabled.

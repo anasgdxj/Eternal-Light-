@@ -15,7 +15,7 @@ async function sha(value) { return new Uint8Array(await crypto.subtle.digest('SH
 function equal(a,b) { if(a.length!==b.length)return false; let diff=0; for(let i=0;i<a.length;i++) diff|=a[i]^b[i]; return diff===0; }
 function isAuthorized(request,env) {
   return (async () => {
-    const token=(request.headers.get('authorization')||'').replace(/^Bearer\\s+/i,'').trim();
+    const token=(request.headers.get('authorization')||'').replace(/^Bearer\s+/i,'').trim();
     if(!token||token.length<30)return false;
     const tokenHash=base64(await sha(token));
     const session=await env.DB.prepare('SELECT expires_at FROM admin_sessions WHERE token_hash=?').bind(tokenHash).first();

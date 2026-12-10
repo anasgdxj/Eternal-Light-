@@ -214,7 +214,7 @@ async function route(request,env,url) {
   }
   return path.startsWith('/api/')?json({error:'المسار غير موجود.'},404):page();
 }
-const PAGE = \`<!doctype html>
+const PAGE = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -332,7 +332,7 @@ async function testTelegram(){const el=$('testResult');el.textContent='جارٍ 
 $('settingsTest').onclick=testTelegram;$('dashboardTest').onclick=testTelegram;$('queueRefresh').onclick=loadQueue;
 async function boot(){go('dashboard');restoreDraft();await refreshOverview();tick();}if(token()){showApp();boot().catch(e=>toast(e.message,true))}else showLogin();
 </script>
-</body></html>\`;
+</body></html>`;
 
 export default {
   async fetch(request,env) {

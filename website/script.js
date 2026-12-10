@@ -6,9 +6,10 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  const year = $("#current-year");
-  if (year) year.textContent = String(new Date().getFullYear());
+  const yearEl = $("#current-year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
+  // Theme preference synchronization
   const root = document.documentElement;
   const themeButton = $("#theme-toggle");
   const themeMeta = $('meta[name="theme-color"]');
@@ -22,11 +23,11 @@
 
   const syncTheme = () => {
     const dark = root.dataset.theme === "dark";
-    if (themeMeta) themeMeta.setAttribute("content", dark ? "#071914" : "#f3efe4");
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#051611" : "#06241D");
     if (themeButton) {
       themeButton.setAttribute("aria-pressed", String(dark));
-      themeButton.setAttribute("aria-label", dark ? "تفعيل الوضع الصباحي" : "تفعيل الوضع الليلي");
-      themeButton.title = dark ? "الوضع الليلي · اضغط للتبديل" : "الوضع الصباحي · اضغط للتبديل";
+      themeButton.setAttribute("aria-label", dark ? "تفعيل أصيل دافئ" : "تفعيل الليل القدسي");
+      themeButton.title = dark ? "الليل القدسي · اضغط للتبديل" : "أصيل دافئ · اضغط للتبديل";
     }
   };
 
@@ -41,6 +42,7 @@
   }
   syncTheme();
 
+  // Scroll progress bar & frosted sticky header state
   const header = $(".site-header");
   const progress = $("#scroll-progress");
   let scrollQueued = false;
@@ -61,6 +63,7 @@
   }, { passive: true });
   updateScroll();
 
+  // Accessible mobile drawer menu
   const menuButton = $("#menu-toggle");
   const mobileNav = $("#mobile-nav");
   const closeMenu = () => {
@@ -88,7 +91,78 @@
     });
   }
 
-  const revealItems = $$("[data-reveal]");
+  // Hero device appearance switcher (الليل القدسي <-> أصيل دافئ)
+  const heroModeButtons = $$("[data-hero-mode]");
+  const heroScreens = $$("[data-hero-screen]");
+  const heroAura = $("#hero-device-aura");
+
+  const setHeroAppearance = mode => {
+    heroModeButtons.forEach(btn => {
+      const active = btn.dataset.heroMode === mode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    heroScreens.forEach(img => {
+      img.classList.toggle("is-active", img.dataset.heroScreen === mode);
+    });
+    if (heroAura) {
+      heroAura.classList.toggle("is-light-mode", mode === "light");
+    }
+  };
+
+  heroModeButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      setHeroAppearance(btn.dataset.heroMode || "dark");
+    });
+  });
+
+  // Interactive Tasbih studio counter (0..33 preview loop)
+  const tasbihTrigger = $("#tasbih-trigger");
+  const tasbihCountEl = $("#tasbih-count");
+  const tasbihArc = $("#tasbih-arc");
+  const tasbihReset = $("#tasbih-reset");
+  const tasbihPhraseLabel = $("#tasbih-phrase-label");
+  const tasbihPhraseButtons = $$("[data-tasbih-phrase]");
+
+  if (tasbihTrigger && tasbihCountEl && tasbihArc) {
+    const TASBIH_GOAL = 33;
+    const ARC_CIRCUMFERENCE = 2 * Math.PI * 76; // 477.52
+    let tasbihCount = 0;
+
+    const paintTasbih = () => {
+      tasbihCountEl.textContent = String(tasbihCount);
+      const ratio = tasbihCount / TASBIH_GOAL;
+      tasbihArc.style.strokeDashoffset = (ARC_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+    };
+
+    tasbihTrigger.addEventListener("click", () => {
+      tasbihCount = tasbihCount >= TASBIH_GOAL ? 1 : tasbihCount + 1;
+      paintTasbih();
+    });
+
+    if (tasbihReset) {
+      tasbihReset.addEventListener("click", () => {
+        tasbihCount = 0;
+        paintTasbih();
+      });
+    }
+
+    tasbihPhraseButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tasbihPhraseButtons.forEach(item => item.classList.toggle("is-active", item === btn));
+        if (tasbihPhraseLabel) {
+          tasbihPhraseLabel.textContent = btn.dataset.tasbihPhrase || "";
+        }
+        tasbihCount = 0;
+        paintTasbih();
+      });
+    });
+
+    paintTasbih();
+  }
+
+  // Intersection Observer for subtle editorial reveals
+  const revealItems = $$("[data-reveal]:not([data-reveal='immediate'])");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if ("IntersectionObserver" in window && !reduceMotion) {
@@ -98,44 +172,13 @@
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.1, rootMargin: "0px 0px -24px 0px" });
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
     revealItems.forEach(item => observer.observe(item));
   } else {
     revealItems.forEach(item => item.classList.add("is-visible"));
   }
 
-  const tabs = $$("[data-preview-tab]");
-  const panels = $$("[data-preview-panel]");
-  const activatePreview = tab => {
-    const target = tab.dataset.previewTab;
-    tabs.forEach(item => {
-      const active = item === tab;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-selected", String(active));
-      item.tabIndex = active ? 0 : -1;
-    });
-    panels.forEach(panel => {
-      const active = panel.dataset.previewPanel === target;
-      panel.hidden = !active;
-      panel.classList.toggle("is-active", active);
-    });
-  };
-
-  tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => activatePreview(tab));
-    tab.addEventListener("keydown", event => {
-      let next = index;
-      if (event.key === "ArrowLeft") next = (index + 1) % tabs.length;
-      else if (event.key === "ArrowRight") next = (index - 1 + tabs.length) % tabs.length;
-      else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = tabs.length - 1;
-      else return;
-      event.preventDefault();
-      activatePreview(tabs[next]);
-      tabs[next].focus();
-    });
-  });
-
+  // Live update.json release metadata and SHA-256 verification
   const formatArabicDate = value => {
     if (!value) return "";
     try {

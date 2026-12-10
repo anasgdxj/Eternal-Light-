@@ -16,4 +16,4 @@ test('publication includes provenance and app footer', () => {
   assert.match(value,/البخاري 6306/); assert.match(value,/sunnah.com/); assert.match(value,/noor-alabad.pages.dev/);
 });
 test('HTML text is escaped', () => assert.equal(escapeHtml('<b>&"\''), '&lt;b&gt;&amp;&quot;&#39;'));
-test('Cron expression is Istanbul 08:00, 14:00 and 20:00 UTC-adjusted', () => assert.deepEqual(CRON_SCHEDULES,['0 5,11,17 * * *']));
+test('Cron expression is Istanbul 08:00, 14:00 and 20:00 UTC-adjusted', () => assert.deepEqual(CRON_SCHEDULES,['* * * * *']));

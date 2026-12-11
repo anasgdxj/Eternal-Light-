@@ -436,7 +436,7 @@
     <string name="orb_dock_active_content_desc">Gezinme kapısı • %1$s</string>
     <string name="portal_search_content_desc">Kapsamlı arama</string>
     <string name="portal_search_clear_content_desc">Aramayı temizle</string>
-    <string name="portal_search_placeholder">Sure, ayet, zikir veya Esmâü'l-Hüsnâ ara…</string>
+    <string name="portal_search_placeholder">Sure, ayet, zikir veya Esmâü\'l-Hüsnâ ara…</string>
     <string name="portal_search_no_results">“%1$s” için eşleşen sonuç bulunamadı.</string>
     <string name="ambient_mute_content_desc">Ortam sesini kapat</string>
     <string name="ambient_unmute_content_desc">Hafif ortam sesini aç</string>

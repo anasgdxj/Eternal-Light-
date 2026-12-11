@@ -48,14 +48,14 @@
 
     nativeButton?.addEventListener("click", async () => {
       if (!navigator.share) {
-        setStatus(panel, "المشاركة المباشرة غير مدعومة في هذا المتصفح. استخدم WhatsApp أو Telegram أو انسخ الرابط.");
+        setStatus(panel, t("share.unavailable", "Direct sharing is not supported in this browser. Use WhatsApp, Telegram, or copy the link."));
         return;
       }
       try {
         await navigator.share({ title: pageTitle, text: shareText, url: makeUrl("native_share") });
-        setStatus(panel, "تم فتح نافذة المشاركة في جهازك.");
+        setStatus(panel, t("share.opened", "Your device share sheet was opened."));
       } catch (error) {
-        if (error?.name !== "AbortError") setStatus(panel, "تعذرت المشاركة من هذا الجهاز. استخدم أحد الروابط أو انسخ الرابط.", true);
+        if (error?.name !== "AbortError") setStatus(panel, t("share.error", "Sharing failed on this device. Use another share link or copy the URL."), true);
       }
     });
 
@@ -76,9 +76,9 @@
           field.remove();
           if (!copied) throw new Error("clipboard_unavailable");
         }
-        setStatus(panel, "نُسخ الرابط. أرسله لمن قد ينتفع بهذه الأداة.");
+        setStatus(panel, t("share.copied", "Link copied. Send it to someone who may find it useful."));
       } catch (_) {
-        setStatus(panel, "لم نتمكن من النسخ تلقائياً. انسخ رابط الصفحة من شريط المتصفح.", true);
+        setStatus(panel, t("share.copyFailed", "Automatic copy failed. Copy the page URL from your browser bar."), true);
       }
     });
   });

@@ -45,5 +45,20 @@
     <string name="language_id_english">Indonesian</string>
     <string name="language_ur">اردو</string>
     <string name="language_ur_english">Urdu</string>
+    <string name="settings_back">العودة إلى البوابة</string>
+    <string name="settings_title">الإعدادات وعن التطبيق</string>
+    <string name="settings_subtitle">التحديث الآمن، المظهر، الخطوط، وتفضيلات الذكر</string>
+    <string name="settings_share_title">شارك نُور الأَبَد</string>
+    <string name="settings_share_desc">أرسل الموقع الرسمي ورابط تنزيل أحدث نسخة مباشرة إلى العائلة والأصدقاء.</string>
+    <string name="settings_about">عن التطبيق</string>
+    <string name="settings_ongoing_charity">صدقة جارية</string>
+    <string name="settings_developer">المطوّر: أنس الشيخ (anasgdxj)</string>
+    <string name="settings_follow_developer">تابع قنوات المطوّر الرسمية لمعرفة التحديثات والإضافات الجديدة.</string>
+    <string name="settings_share_download">مشاركة رابط التطبيق والتنزيل</string>
+    <string name="settings_open_website">فتح الموقع الرسمي</string>
+    <string name="settings_privacy">سياسة الخصوصية</string>
+    <string name="settings_instagram">إنستغرام</string>
+    <string name="settings_youtube">يوتيوب</string>
+    <string name="settings_telegram">تيليغرام</string>
 </resources>
 

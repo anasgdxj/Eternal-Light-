@@ -115,3 +115,29 @@ A release is blocked until all of these are true:
 - cancellation, refund, privacy, and consumer-law wording is reviewed;
 - a complete test purchase and refund have been completed in the provider's supported test process;
 - no payment secret is present in public website assets, Android assets, or client-side configuration.
+
+
+## Verification update — 2026-12-11 (supersedes stale preview checklist items above)
+
+The isolated Git-connected preview project is now active and the current immutable deployment is:
+- Project: `noor-alabad-preview`
+- Branch: `feature/noor-membership-foundation`
+- Commit: `befd16b611367699ef05d7cf1ce0bea1aa01ff2d`
+- Deployment: `fe29420c-e7b3-4ec7-bcb3-28e3db1d7da3`
+- URL: `https://fe29420c.noor-alabad-preview.pages.dev`
+
+Verified after deployment:
+- [x] Preview home, `/membership/`, and `/membership/account/` return HTTP 200.
+- [x] Both private membership APIs return HTTP 401 without an Authorization bearer token.
+- [x] User manually confirmed successful Google sign-in after adding the immutable deployment hostname to Firebase Authorized Domains.
+- [x] Website Pages CI and Android CI completed successfully on the tested commit.
+- [x] Preview uses isolated D1 `noor-alabad-membership-preview`; production Pages project `noor-alabad` and production D1 remain unchanged.
+
+Still not verified:
+- [ ] Authenticated API response using a real signed-in browser session. The user confirmed Google sign-in, but no ID token was collected or exposed to external tools (intentionally).
+- [ ] A valid-token free-entitlement response and cross-account authorization test.
+- [ ] Active-Plus entitlement test with controlled test data.
+- [ ] Android app integration with the entitlement API.
+- [ ] Provider approval, payment verification, refunds, legal terms, and end-to-end sandbox purchase.
+
+Use the immutable deployment URL above for this test build. The branch alias previously configured in Firebase currently returned Cloudflare Pages 404 and must not be treated as the working preview address. No production release or payment activation is authorized by these tests.

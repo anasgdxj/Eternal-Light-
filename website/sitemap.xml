@@ -17,27 +17,59 @@
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/tools/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/?lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/?lang=en"/>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/tools/prayer-times/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=en"/>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/tools/qibla/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/qibla/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/qibla/?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/qibla/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/qibla/?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/qibla/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/qibla/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/qibla/?lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/qibla/?lang=en"/>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/tools/tasbih/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=de"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=ur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=en"/>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/privacy/</loc>

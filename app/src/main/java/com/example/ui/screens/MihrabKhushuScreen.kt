@@ -308,7 +308,7 @@ fun MihrabKhushuScreen(
             // Single Selected Contemplation Ayah
             item {
                 SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
-                    val reflectionHint = reflectionHint
+                    val reflectionHint = stringResource(activeVerse.tafsirHintRes)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -338,7 +338,7 @@ fun MihrabKhushuScreen(
                                         categoryLabel = mihrabShareLabel,
                                         mainTextArabic = activeVerse.ayahText,
                                         attributionArabic = activeVerse.surahRef,
-                                        reflectionHint = stringResource(activeVerse.tafsirHintRes)
+                                        reflectionHint = reflectionHint
                                     )
                                 },
                                 modifier = Modifier

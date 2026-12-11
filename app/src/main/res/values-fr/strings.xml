@@ -222,4 +222,25 @@
     <string name="widget_desc_tasbih">Compteur interactif sur l’écran d’accueil pour le tasbih et le changement de dhikr sans ouvrir l’application</string>
     <string name="widget_name_adhkar">Noor Al-Abad • Adhkar du jour</string>
     <string name="widget_desc_adhkar">Affiche automatiquement les adhkar du matin, du soir ou du coucher selon l’heure</string>
+    <string name="mihrab_title">Le sanctuaire du recueillement</string>
+    <string name="mihrab_subtitle">Un espace calme de méditation et de respiration avec minuterie nocturne</string>
+    <string name="mihrab_breath_start">Touchez pour commencer une séance de sérénité</string>
+    <string name="mihrab_breath_idle">Respirez profondément et méditez le verset en paix</string>
+    <string name="mihrab_breath_inhale">Inspirez doucement en accueillant la sérénité...</string>
+    <string name="mihrab_breath_still">Calme et recueillement dans le cœur...</string>
+    <string name="mihrab_breath_exhale">Expirez en laissant partir l’inquiétude et la détresse...</string>
+    <string name="mihrab_open_session">Séance libre</string>
+    <string name="mihrab_focus">Recueillement</string>
+    <string name="mihrab_stillness">Quiétude</string>
+    <string name="mihrab_pause_session">Mettre la séance en pause</string>
+    <string name="mihrab_start_session">Commencer la méditation et la respiration</string>
+    <string name="mihrab_previous_ayah">Verset précédent</string>
+    <string name="mihrab_next_ayah">Verset suivant</string>
+    <string name="mihrab_share_ayah">Partager le verset</string>
+    <string name="mihrab_share_label">Méditation depuis le sanctuaire</string>
+    <string name="mihrab_dusk_timer">Minuterie nocturne pour couper le son automatiquement</string>
+    <string name="mihrab_open">Libre</string>
+    <string name="mihrab_minutes_short">%1$d min</string>
+    <string name="mihrab_night_dimming">Atténuer l’éclairage nocturne</string>
+    <string name="mihrab_dimming_percent">Assombrissement nocturne : %1$d%%</string>
 </resources>

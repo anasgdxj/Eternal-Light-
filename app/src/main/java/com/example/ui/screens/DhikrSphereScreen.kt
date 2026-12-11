@@ -245,6 +245,7 @@ private fun TasbihSphereContent(
     onSelectTarget: (Int) -> Unit,
     onJumpToFloatingAthkar: () -> Unit
 ) {
+    val counterContentDescription = stringResource(R.string.dhikr_counter_cd, currentCount, targetCount)
     val noorColors = LocalNoorColors.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -367,7 +368,7 @@ private fun TasbihSphereContent(
                             }
                             .clip(CircleShape)
                             .semantics {
-                                contentDescription = stringResource(R.string.dhikr_counter_cd, currentCount, targetCount)
+                                contentDescription = counterContentDescription
                             }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },

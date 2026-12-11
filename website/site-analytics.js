@@ -36,7 +36,7 @@ if (firebaseConfigured) {
       }
 
       document.addEventListener("click", event => {
-        const control = event.target.closest("[data-share-native], [data-share-whatsapp], [data-share-telegram], [data-share-copy]");
+        const control = event.target?.closest?.("[data-share-native], [data-share-whatsapp], [data-share-telegram], [data-share-copy]");
         if (!control) return;
         let method = "system";
         if (control.hasAttribute("data-share-whatsapp")) method = "whatsapp";

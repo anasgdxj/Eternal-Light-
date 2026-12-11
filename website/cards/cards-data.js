@@ -104,7 +104,7 @@
       excerpt: false,
       referenceCode: "2:201",
       sourceUrl: "https://quran.com/ar/al-baqarah/201",
-      imagePath: "/assets/cards/dua-rabbana-201.png",
+      downloadFileName: "dua-rabbana-201.png",
       arabicText: "رَبَّنَآ ءَاتِنَا فِي ٱلدُّنْيَا حَسَنَةٗ وَفِي ٱلْأٓخِرَةِ حَسَنَةٗ وَقِنَا عَذَابَ ٱلنَّارِ",
       title: {
         ar: "دعاء خير الدنيا والآخرة", tr: "Dünya ve ahiret için hayır duası",
@@ -134,7 +134,7 @@
       excerpt: false,
       referenceCode: "3:8",
       sourceUrl: "https://quran.com/3:8",
-      imagePath: "/assets/cards/dua-steadfast-hearts-3-8.png",
+      downloadFileName: "dua-steadfast-hearts-3-8.png",
       arabicText: "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ ٱلْوَهَّابُ",
       title: {
         ar: "دعاء الثبات على الهداية", tr: "Hidayette sabit kalma duası",
@@ -163,7 +163,7 @@
       excerpt: false,
       referenceCode: "14:40–41",
       sourceUrl: "https://quran.com/ibrahim/40-41",
-      imagePath: "/assets/cards/dua-prayer-and-family-14-40-41.png",
+      downloadFileName: "dua-prayer-and-family-14-40-41.png",
       arabicText: "رَبِّ ٱجْعَلْنِى مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِى ۚ رَبَّنَا وَتَقَبَّلْ دُعَآءِ\nرَبَّنَا ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
       title: {
         ar: "دعاء إقامة الصلاة والذرية", tr: "Namazı ve nesli için dua",
@@ -192,7 +192,7 @@
       excerpt: false,
       referenceCode: "59:10",
       sourceUrl: "https://quran.com/al-hashr/10",
-      imagePath: "/assets/cards/dua-for-believers-59-10.png",
+      downloadFileName: "dua-for-believers-59-10.png",
       arabicText: "وَٱلَّذِينَ جَآءُو مِنۢ بَعْدِهِمْ يَقُولُونَ رَبَّنَا ٱغْفِرْ لَنَا وَلِإِخْوَٰنِنَا ٱلَّذِينَ سَبَقُونَا بِٱلْإِيمَٰنِ وَلَا تَجْعَلْ فِى قُلُوبِنَا غِلًّۭا لِّلَّذِينَ ءَامَنُواْ رَبَّنَآ إِنَّكَ رَءُوفٌۭ رَّحِيمٌ",
       title: {
         ar: "دعاء المغفرة للمؤمنين وسلامة القلب", tr: "Müminler için bağışlanma ve temiz kalp duası",
@@ -222,7 +222,7 @@
       excerpt: true,
       referenceCode: "2:286",
       sourceUrl: "https://quran.com/ar/al-baqarah/286",
-      imagePath: "/assets/cards/dua-rabbana-286.png",
+      downloadFileName: "dua-rabbana-286.png",
       arabicText: "رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرٗا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ",
       title: {
         ar: "دعاء العفو والمغفرة والرحمة", tr: "Af, bağışlanma ve merhamet duası",
@@ -254,7 +254,7 @@
       excerpt: false,
       referenceCode: "Sahih al-Bukhari 6384",
       sourceUrl: "https://sunnah.com/bukhari:6384",
-      imagePath: "/assets/cards/dhikr-la-hawla-bukhari-6384.png",
+      downloadFileName: "dhikr-la-hawla-bukhari-6384.png",
       arabicText: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
       title: {
         ar: "ذكر لا حول ولا قوة إلا بالله", tr: "La havle ve la kuvvete illa billah",

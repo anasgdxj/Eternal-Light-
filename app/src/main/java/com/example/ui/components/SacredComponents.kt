@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -390,7 +392,7 @@ fun AmbientSoundControlPill(
             ) {
                 Icon(
                     imageVector = if (isLive) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
-                    contentDescription = if (isLive) "كتم الصوت المحيطي" else "تشغيل الصوت المحيطي الهادئ",
+                    contentDescription = if (isLive) stringResource(R.string.ambient_mute_content_desc) else stringResource(R.string.ambient_unmute_content_desc),
                     tint = if (isLive) noorColors.emeraldAccent else noorColors.textSecondary,
                     modifier = Modifier
                         .size(18.dp)
@@ -403,7 +405,7 @@ fun AmbientSoundControlPill(
                 )
                 if (!compact) {
                     Text(
-                        text = if (isLive) soundState.soundscape.titleArabic else "صوت هادئ",
+                        text = if (isLive) soundState.soundscape.titleArabic else stringResource(R.string.ambient_quiet_label),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (isLive) noorColors.emeraldAccent else noorColors.textPrimary
                     )
@@ -429,12 +431,12 @@ fun AmbientSoundControlPill(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.GraphicEq,
-                        contentDescription = "تبديل المشهد الصوتي",
+                        contentDescription = stringResource(R.string.ambient_cycle_content_desc),
                         tint = noorColors.goldPrimary,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "تبديل",
+                        text = stringResource(R.string.ambient_cycle_label),
                         style = MaterialTheme.typography.labelMedium,
                         color = noorColors.goldPrimary
                     )
@@ -553,7 +555,7 @@ fun ThemeModeToggleChip(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = "تبديل إضاءة المشهد",
+                contentDescription = stringResource(R.string.ambient_lighting_content_desc),
                 tint = noorColors.goldPrimary,
                 modifier = Modifier.size(18.dp)
             )

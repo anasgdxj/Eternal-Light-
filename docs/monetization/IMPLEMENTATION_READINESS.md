@@ -13,7 +13,7 @@ This work is on `feature/noor-membership-foundation` and is proposed through dra
 - [x] Configure `FIREBASE_PROJECT_ID=noor-forever` in the Pages preview environment.
 - [x] Create an isolated EU D1 preview database, bind preview `SITE_DB` to it, and apply migrations 0001 and 0002.
 - [x] Verify the preview database contains the expected seven tables; production D1 remains untouched.
-- [ ] Establish a feature-branch Pages preview deployment. The current Pages project history uses ad-hoc Direct Upload deployments, so the PR branch has not yet produced a preview URL.
+- [ ] Establish a feature-branch Pages preview deployment. The current `noor-alabad` project is Direct Upload and Cloudflare does not support converting it to Git integration later. Create a separate Git-connected preview Pages project after the Cloudflare GitHub App is installed/authorized, or provision a separate Direct Upload preview with a complete Functions bundle. The production project remains unchanged.
 - [ ] Add `FIREBASE_PROJECT_ID=noor-forever` to production Pages settings only when the release is approved.
 - [ ] Review, back up, and apply the membership migration to production only after explicit release approval.
 - [x] Implement server-side Firebase ID-token verification and entitlement read API (preview deployment and runtime tests still pending).

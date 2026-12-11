@@ -2,3 +2,15 @@
 .free-share-band{padding:26px 0 52px}
 .free-share-band .share-panel{margin:0}
 .free-share-band .share-copy p{max-width:650px}
+
+.free-share-band .share-panel{width:100%;max-width:100%;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:12px 28px;padding:clamp(22px,4vw,34px);border:1px solid var(--line);border-radius:24px;background:var(--surface)}
+.free-share-band .share-copy h2{font-family:var(--font-display);font-size:clamp(27px,3.4vw,38px);line-height:1.3;margin:8px 0}
+.free-share-band .share-copy p{max-width:560px;color:var(--muted);font-size:14px;margin:0}
+.free-share-band .share-actions{display:flex;flex-wrap:wrap;gap:9px}
+.free-share-band .share-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:inherit;font:700 13px inherit;text-decoration:none;cursor:pointer}
+.free-share-band .share-action-primary{background:var(--gold);border-color:transparent;color:#102018}
+.free-share-band .share-action-muted{background:transparent}
+.free-share-band .share-status{grid-column:1/-1;min-height:20px;margin:0;color:var(--muted);font-size:12px}
+.free-share-band .share-status[data-state="error"]{color:#b7473c}
+.free-share-band .share-action:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:700px){.free-share-band .share-panel{grid-template-columns:1fr;gap:16px}.free-share-band .share-actions{display:grid;grid-template-columns:1fr 1fr}.free-share-band .share-action{padding-inline:8px}}

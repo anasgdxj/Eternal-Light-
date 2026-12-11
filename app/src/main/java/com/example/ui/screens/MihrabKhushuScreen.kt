@@ -55,6 +55,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -120,23 +122,29 @@ fun MihrabKhushuScreen(
     var remainingSeconds by remember { mutableIntStateOf(10 * 60) }
     var duskDimming by remember { mutableFloatStateOf(0.12f) }
     var verseIndex by remember { mutableIntStateOf(0) }
-    var breathCue by remember { mutableStateOf("اضغط للبدء في جلسة السكينة") }
+    val breathStart = stringResource(R.string.mihrab_breath_start)
+    val breathIdle = stringResource(R.string.mihrab_breath_idle)
+    val breathInhale = stringResource(R.string.mihrab_breath_inhale)
+    val breathStill = stringResource(R.string.mihrab_breath_still)
+    val breathExhale = stringResource(R.string.mihrab_breath_exhale)
+    val mihrabShareLabel = stringResource(R.string.mihrab_share_label)
+    var breathCue by remember { mutableStateOf(breathStart) }
     var sharePayload by remember { mutableStateOf<ShareCardPayload?>(null) }
 
     val breathProgress = remember { Animatable(0.35f) }
 
     LaunchedEffect(sessionActive) {
         if (!sessionActive) {
-            breathCue = "تنفّس بعمق وتأمّل الآية بهدوء"
+            breathCue = breathIdle
             breathProgress.animateTo(0.35f, tween(700))
             return@LaunchedEffect
         }
         while (sessionActive) {
-            breathCue = "شهيق هادئ مع استحضار الطمأنينة..."
+            breathCue = breathInhale
             breathProgress.animateTo(1f, tween(4000, easing = FastOutSlowInEasing))
-            breathCue = "سكونٌ ووقارٌ في القلب..."
+            breathCue = breathStill
             delay(2000L)
-            breathCue = "زفيرٌ يُذهب القلق والضيق..."
+            breathCue = breathExhale
             breathProgress.animateTo(0.25f, tween(6000, easing = FastOutSlowInEasing))
         }
     }
@@ -172,8 +180,8 @@ fun MihrabKhushuScreen(
             if (showHeader) {
                 item {
                     ArabicSectionHeader(
-                        title = "مِحْرَابُ الْخُشُوع",
-                        subtitle = "خلوة تدبر وتنفس هادئ مع مؤقت الغسق الليلي",
+                        title = stringResource(R.string.mihrab_title),
+                        subtitle = stringResource(R.string.mihrab_subtitle),
                         trailing = {
                             AmbientSoundControlPill(
                                 soundState = ambientSoundState,
@@ -205,7 +213,7 @@ fun MihrabKhushuScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val timerLabel = if (selectedDurationMin == 0) {
-                                "جلسة مفتوحة"
+                                stringResource(R.string.mihrab_open_session)
                             } else {
                                 String.format(Locale.US, "%02d:%02d", remainingSeconds / 60, remainingSeconds % 60)
                             }
@@ -253,7 +261,7 @@ fun MihrabKhushuScreen(
                                 )
                             }
                             Text(
-                                text = if (sessionActive) "خشوع" else "سكون",
+                                text = if (sessionActive) stringResource(R.string.mihrab_focus) else stringResource(R.string.mihrab_stillness),
                                 style = MaterialTheme.typography.headlineMedium.copy(fontFamily = AmiriFontFamily),
                                 color = noorColors.goldPrimary,
                                 fontWeight = FontWeight.Bold
@@ -289,7 +297,7 @@ fun MihrabKhushuScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (sessionActive) "إيقاف الجلسة مؤقتاً" else "بدء جلسة التدبر والتنفس",
+                                text = if (sessionActive) stringResource(R.string.mihrab_pause_session) else stringResource(R.string.mihrab_start_session),
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -313,7 +321,7 @@ fun MihrabKhushuScreen(
                                 },
                                 modifier = Modifier.minimumInteractiveComponentSize()
                             ) {
-                                Icon(Icons.Rounded.NavigateNext, contentDescription = "الآية السابقة", tint = noorColors.textPrimary)
+                                Icon(Icons.Rounded.NavigateNext, contentDescription = stringResource(R.string.mihrab_previous_ayah), tint = noorColors.textPrimary)
                             }
                             IconButton(
                                 onClick = {
@@ -321,12 +329,12 @@ fun MihrabKhushuScreen(
                                 },
                                 modifier = Modifier.minimumInteractiveComponentSize()
                             ) {
-                                Icon(Icons.Rounded.NavigateBefore, contentDescription = "الآية التالية", tint = noorColors.textPrimary)
+                                Icon(Icons.Rounded.NavigateBefore, contentDescription = stringResource(R.string.mihrab_next_ayah), tint = noorColors.textPrimary)
                             }
                             IconButton(
                                 onClick = {
                                     sharePayload = ShareCardPayload(
-                                        categoryLabel = "تدبر من محراب الخشوع",
+                                        categoryLabel = mihrabShareLabel,
                                         mainTextArabic = activeVerse.ayahText,
                                         attributionArabic = activeVerse.surahRef,
                                         reflectionHint = activeVerse.tafsirHint
@@ -336,7 +344,7 @@ fun MihrabKhushuScreen(
                                     .minimumInteractiveComponentSize()
                                     .testTag("mihrab_share_verse_button")
                             ) {
-                                Icon(Icons.Rounded.Share, contentDescription = "مشاركة الآية", tint = noorColors.goldPrimary)
+                                Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.mihrab_share_ayah), tint = noorColors.goldPrimary)
                             }
                         }
                     }
@@ -364,14 +372,14 @@ fun MihrabKhushuScreen(
             item {
                 SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "مؤقت الغسق لإطفاء الصوت تلقائياً",
+                        text = stringResource(R.string.mihrab_dusk_timer),
                         style = MaterialTheme.typography.titleMedium,
                         color = noorColors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(duskTimerMinutesOptions) { mins ->
-                            val label = if (mins == 0) "مفتوح" else "$mins د"
+                            val label = if (mins == 0) stringResource(R.string.mihrab_open) else stringResource(R.string.mihrab_minutes_short, mins)
                             FilterChip(
                                 selected = selectedDurationMin == mins,
                                 onClick = {
@@ -395,12 +403,12 @@ fun MihrabKhushuScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.BrightnessMedium,
-                            contentDescription = "تخفيت الإضاءة الليلية",
+                            contentDescription = stringResource(R.string.mihrab_night_dimming),
                             tint = noorColors.goldPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "تعتيم الغسق: ${(duskDimming * 100).toInt()}%",
+                            text = stringResource(R.string.mihrab_dimming_percent, (duskDimming * 100).toInt()),
                             style = MaterialTheme.typography.labelLarge,
                             color = noorColors.textPrimary
                         )

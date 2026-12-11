@@ -1,10 +1,12 @@
 package com.example
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.local.CuratedIslamicRepository
 import com.example.domain.engine.PrayerTimeCalculator
 import com.example.domain.model.PrayerCalculationMethod
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +21,11 @@ class ExampleRobolectricTest {
   @Test
   fun `app name matches Noor Al Abad`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
-    val appName = context.getString(R.string.app_name)
+    val arabicConfiguration = Configuration(context.resources.configuration).apply {
+      setLocale(Locale.forLanguageTag("ar"))
+    }
+    val arabicContext = context.createConfigurationContext(arabicConfiguration)
+    val appName = arabicContext.getString(R.string.app_name)
     assertEquals("نُور الأَبَد", appName)
   }
 

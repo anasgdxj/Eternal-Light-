@@ -73,6 +73,9 @@ jobs:
       - name: Run tools localization contract tests
         run: node --test website/tests/tools-locales.test.mjs
 
+      - name: Run shareable cards catalog tests
+        run: node --test website/tests/cards-catalog.test.mjs
+
       - name: Test Cloudflare deployment workflow contract
         run: node --test website/tests/cloudflare-deploy-workflow.test.mjs
 

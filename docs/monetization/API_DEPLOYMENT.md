@@ -73,3 +73,7 @@ Cloudflare's current Pages documentation explicitly states that a project create
 - The Android app is not yet calling this endpoint.
 - A valid Firebase ID token is checked cryptographically; immediate account-disable/revocation checks require an additional trusted revocation strategy and are not claimed by this endpoint.
 - Plus feature names are provisional and must be reconciled with features actually shipped in the Android app before enabling entitlements.
+
+## Isolated Git-connected preview project (2026-12-11)
+
+A separate Cloudflare Pages project, `noor-alabad-preview`, is connected to this repository. It watches only `feature/noor-membership-foundation` for preview deployments. Automatic production-branch deployments are disabled. Its preview environment uses the isolated EU D1 database `noor-alabad-membership-preview` and `FIREBASE_PROJECT_ID=noor-forever`. The original Direct Upload project `noor-alabad` remains unchanged and continues to serve production. Do not promote this preview project or add a production custom domain; it exists only for branch validation.

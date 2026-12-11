@@ -30,10 +30,11 @@ The membership foundation is being reconstructed on `feature/noor-plus-mainline-
 
 ## Preview environment update — 2026-12-11
 
-- Cloudflare Pages project `noor-alabad-preview` now explicitly includes `feature/noor-plus-mainline-v2-2026-12-11` in its custom preview-branch allowlist.
-- Preview remains bound to D1 `noor-alabad-membership-preview` and `FIREBASE_PROJECT_ID=noor-forever`.
+- Cloudflare Pages project `noor-alabad-preview` now includes `feature/noor-plus-mainline-v2-2026-12-11` in its custom preview-branch allowlist.
+- Preview remains bound to isolated D1 `noor-alabad-membership-preview` and `FIREBASE_PROJECT_ID=noor-forever`.
 - Preview deployments remain enabled; production deployments are explicitly disabled for this project.
-- A new push to this branch is required to trigger and verify a fresh deployment. Until that deployment reaches a successful terminal state, no new preview URL or runtime API test is claimed.
+- A new push on this branch will trigger the dedicated preview deployment. Until it reaches a successful terminal state, do not treat the earlier v1 preview URL as the current test build.
+- This new branch is based on latest main commit `b22062d3a8888d80c9f546aa8a4a22886c44523e`, preserving the free growth tools and share controls already merged there.
 
 ## Infrastructure boundary
 

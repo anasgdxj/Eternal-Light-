@@ -42,7 +42,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.coroutines.resume
 
-private const val NOOR_MEMBERSHIP_API = "https://noor-alabad.pages.dev/api/membership/entitlement"
 
 internal data class NoorEntitlementUi(
     val plan: String = "free",
@@ -97,7 +96,7 @@ private suspend fun fetchNoorEntitlement(auth: FirebaseAuth): NoorEntitlementUi 
         ?: throw IllegalStateException("Firebase ID token is unavailable")
 
     return withContext(Dispatchers.IO) {
-        val connection = (URL(NOOR_MEMBERSHIP_API).openConnection() as HttpURLConnection).apply {
+        val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = 8000
             readTimeout = 8000

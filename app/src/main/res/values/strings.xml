@@ -546,5 +546,24 @@
     <string name="quran_player_delete_download">حذف</string>
     <string name="quran_player_resume_download">استكمال التنزيل</string>
     <string name="quran_player_download_surah">تنزيل السورة</string>
+    <string name="settings_updates_content_desc">تحديثات التطبيق</string>
+    <string name="settings_install_permission_button">فتح إذن التثبيت في النظام</string>
+    <string name="settings_selected_font">الخط المحدد</string>
+    <string name="settings_quran_font_decrease">تصغير خط القرآن</string>
+    <string name="settings_quran_font_increase">تكبير خط القرآن</string>
+    <string name="settings_quran_continuous_title">وضع المصحف المتصل</string>
+    <string name="settings_quran_continuous_summary">عرض الآيات متتابعة على نسق صفحة المصحف بدل البطاقات</string>
+    <string name="settings_quran_warm_title">وضع الورق الدافئ للمصحف</string>
+    <string name="settings_quran_warm_summary">خلفية مريحة للعين تحاكي صفحات المصحف الورقي للقراءة الطويلة</string>
+    <string name="settings_smart_haptics_title">الاهتزاز الذكي للتسبيح</string>
+    <string name="settings_smart_haptics_summary">نبضة لطيفة عند كل تسبيحة ونبضة إتمام عند بلوغ الهدف</string>
+    <string name="settings_manage_reminders">إدارة التذكيرات</string>
+    <string name="settings_reminders_count">التذكيرات (%1$d)</string>
+    <string name="settings_telemetry_enabled_title">التحليلات التفصيلية مفعّلة</string>
+    <string name="settings_telemetry_disabled_title">التحليلات التفصيلية متوقفة</string>
+    <string name="settings_telemetry_enabled_summary">تُرسل أحداث الأقسام وتقارير الأعطال.</string>
+    <string name="settings_telemetry_disabled_summary">القياس التشغيلي الأساسي فقط؛ دون أحداث أقسام أو تقارير أعطال.</string>
+    <string name="settings_backup_export">حفظ نسخة</string>
+    <string name="settings_backup_import">استعادة نسخة</string>
 </resources>
 

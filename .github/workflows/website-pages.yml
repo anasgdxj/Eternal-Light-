@@ -150,6 +150,12 @@ jobs:
                   if not target.exists():
                       raise SystemExit(f"Broken tool-page asset/link in {html_doc}: {value}")
 
+          for share_doc in (html_path, root / "tools" / "index.html", root / "tools" / "prayer-times" / "index.html", root / "tools" / "qibla" / "index.html", root / "tools" / "tasbih" / "index.html"):
+              share_html = share_doc.read_text(encoding="utf-8")
+              for marker in ('data-share-panel', 'data-share-whatsapp', 'data-share-telegram', 'data-share-copy'):
+                  if marker not in share_html:
+                      raise SystemExit(f"Sharing controls are missing {marker} in {share_doc}")
+
           sitemap = ET.parse(root / "sitemap.xml")
           sitemap_urls = {
               node.text for node in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")
@@ -163,7 +169,7 @@ jobs:
           if not expected_tool_urls.issubset(sitemap_urls):
               raise SystemExit("The public tools pages are missing from sitemap.xml")
 
-          for required in (css_path, root / "tools.css", root / "tools-home.css", root / "tools.js", root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
+          for required in (css_path, root / "tools.css", root / "tools-home.css", root / "tools.js", root / "share.js", root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
               if not required.is_file():
                   raise SystemExit(f"Required file is missing: {required}")
               if required.suffix == ".css":

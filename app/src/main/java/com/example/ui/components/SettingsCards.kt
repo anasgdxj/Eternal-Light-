@@ -792,7 +792,7 @@ fun SettingsReadingAndDhikrCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.settings_reminders_count, activeRemindersCount),
+                    text = if (activeRemindersCount > 0) stringResource(R.string.settings_reminders_count, activeRemindersCount) else stringResource(R.string.reminders_button_title),
                     color = noorColors.textPrimary
                 )
             }

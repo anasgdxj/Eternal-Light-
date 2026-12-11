@@ -18,4 +18,19 @@
     <string name="language_id_english">Indonesian</string>
     <string name="language_ur">اردو</string>
     <string name="language_ur_english">Urdu</string>
+    <string name="settings_back">Ana ekrana dön</string>
+    <string name="settings_title">Ayarlar ve uygulama hakkında</string>
+    <string name="settings_subtitle">Güvenli güncellemeler, görünüm, yazı tipleri ve zikir tercihleri</string>
+    <string name="settings_share_title">Nûr al-Abad'ı paylaş</string>
+    <string name="settings_share_desc">Resmî web sitesini ve en yeni sürümün indirme bağlantısını aileniz ve arkadaşlarınızla paylaşın.</string>
+    <string name="settings_about">Uygulama hakkında</string>
+    <string name="settings_ongoing_charity">Sürekli sadaka</string>
+    <string name="settings_developer">Geliştirici: Anas Al-Sheikh (anasgdxj)</string>
+    <string name="settings_follow_developer">Güncellemeler ve yenilikler için geliştiricinin resmî kanallarını takip edin.</string>
+    <string name="settings_share_download">Uygulama ve indirme bağlantısını paylaş</string>
+    <string name="settings_open_website">Resmî siteyi aç</string>
+    <string name="settings_privacy">Gizlilik politikası</string>
+    <string name="settings_instagram">Instagram</string>
+    <string name="settings_youtube">YouTube</string>
+    <string name="settings_telegram">Telegram</string>
 </resources>

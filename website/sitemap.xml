@@ -1,16 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://noor-alabad.pages.dev/</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/?lang=en"/>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -20,95 +11,39 @@
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/?lang=en"/>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/tools/prayer-times/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/prayer-times/?lang=en"/>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/tools/qibla/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/qibla/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/qibla/?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/qibla/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/qibla/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/qibla/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/qibla/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/qibla/?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/qibla/?lang=en"/>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/tools/tasbih/</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=en"/>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/privacy/</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/privacy/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/privacy/?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/privacy/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/privacy/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/privacy/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/privacy/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/privacy/?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/privacy/?lang=en"/>
     <lastmod>2026-12-11</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/tv/</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tv/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tv/?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tv/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tv/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tv/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tv/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tv/?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tv/?lang=en"/>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/sitemap.html</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/sitemap.html?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/sitemap.html?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/sitemap.html?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/sitemap.html?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/sitemap.html?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/sitemap.html?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/sitemap.html?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/sitemap.html?lang=en"/>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>

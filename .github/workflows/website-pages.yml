@@ -18,6 +18,8 @@ on:
       - main
     paths:
       - "website/**"
+      - "functions/**"
+      - "migrations/noor-alabad-public-site/**"
       - ".github/workflows/website-pages.yml"
   workflow_dispatch:
   workflow_run:
@@ -57,6 +59,10 @@ jobs:
           node --check website/firebase-config.js
           node --check website/site-analytics.js
           node --check website/site-reviews.js
+          node --check website/membership/account/account.js
+          node --check functions/_lib/firebase-auth.js
+          node --check functions/api/membership/entitlement.js
+          node --check functions/api/membership/orders.js
           node --check functions/api/site-stats.js
           node --check functions/api/reviews.js
           node --check functions/_lib/admin.js
@@ -118,7 +124,7 @@ jobs:
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")
 
-          for html_doc in (html_path, root / "privacy" / "index.html", root.parent / "dashboard" / "index.html", root / "tv" / "index.html"):
+          for html_doc in (html_path, root / "privacy" / "index.html", root.parent / "dashboard" / "index.html", root / "tv" / "index.html", root / "membership" / "index.html", root / "membership" / "account" / "index.html"):
               if not html_doc.is_file():
                   raise SystemExit(f"Missing required HTML page: {html_doc}")
               source = html_doc.read_text(encoding="utf-8")
@@ -196,6 +202,9 @@ jobs:
 
           print("Smart TV page, Quran records, 114 surahs and Tanzil attribution validated.")
           PY
+
+      - name: Test Noor membership D1 migration constraints
+        run: python tests/noor-membership-migration.test.py
 
       - name: Check whitespace errors
         run: git diff --check

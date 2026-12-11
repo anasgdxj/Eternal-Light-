@@ -19,7 +19,7 @@
       try {
         const date = new Intl.DateTimeFormat("en-GB", {day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date()).replaceAll("/","-");
         const url = new URL("https://api.aladhan.com/v1/timingsByCity/" + date);
-        url.search = new URLSearchParams({city,country,method:"4"}).toString();
+        url.search = new URLSearchParams({city,country,method:$("#method")?.value || "13"}).toString();
         const response = await fetch(url, {headers:{Accept:"application/json"},cache:"no-store"});
         if (!response.ok) throw new Error("تعذر الاتصال بمصدر المواقيت.");
         const payload = await response.json();

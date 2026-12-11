@@ -13,12 +13,14 @@ on:
       - "migrations/noor-alabad-public-site/**"
       - "dashboard/**"
       - ".github/workflows/website-pages.yml"
+      - ".github/workflows/cloudflare-pages-deploy.yml"
   push:
     branches:
       - main
     paths:
       - "website/**"
       - ".github/workflows/website-pages.yml"
+      - ".github/workflows/cloudflare-pages-deploy.yml"
   workflow_dispatch:
   workflow_run:
     workflows:
@@ -70,6 +72,12 @@ jobs:
 
       - name: Run tools localization contract tests
         run: node --test website/tests/tools-locales.test.mjs
+
+      - name: Test Cloudflare deployment workflow contract
+        run: node --test website/tests/cloudflare-deploy-workflow.test.mjs
+
+      - name: Validate Cloudflare deployment workflow YAML
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/cloudflare-pages-deploy.yml")'
 
       - name: Validate HTML, local links, JSON, SVG and CSS
         shell: bash

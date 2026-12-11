@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -191,7 +193,7 @@ fun PortalQuickSearchSection(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.Search,
-                    contentDescription = "بحث شامل",
+                    contentDescription = stringResource(R.string.portal_search_content_desc),
                     tint = noorColors.goldPrimary
                 )
             },
@@ -205,7 +207,7 @@ fun PortalQuickSearchSection(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Clear,
-                            contentDescription = "مسح البحث",
+                            contentDescription = stringResource(R.string.portal_search_clear_content_desc),
                             tint = noorColors.textSecondary
                         )
                     }
@@ -213,7 +215,7 @@ fun PortalQuickSearchSection(
             },
             placeholder = {
                 Text(
-                    text = "ابحث في السور، الآيات، الأذكار، أو الأسماء الحسنى…",
+                    text = stringResource(R.string.portal_search_placeholder),
                     style = MaterialTheme.typography.bodySmall,
                     color = noorColors.textSecondary,
                     maxLines = 1,
@@ -241,7 +243,7 @@ fun PortalQuickSearchSection(
             ) {
                 if (results.isEmpty()) {
                     Text(
-                        text = "لم يُعثر على نتائج مطابقة لـ «${query.trim()}».",
+                        text = stringResource(R.string.portal_search_no_results, query.trim()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = noorColors.textSecondary
                     )

@@ -1,0 +1,69 @@
+name: Desloppify Code Health Audit
+
+on:
+  push:
+    branches:
+      - "desloppify/**"
+    paths:
+      - "app/**"
+      - "website/**"
+      - ".github/workflows/desloppify-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desloppify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: android-app
+            path: app
+          - project: public-website
+            path: website
+    defaults:
+      run:
+        working-directory: ${{ matrix.path }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run Desloppify scan
+        id: scan
+        shell: bash
+        run: |
+          set +e
+          uvx --from git+https://github.com/peteromallet/desloppify.git desloppify scan --path . 2>&1 | tee "$RUNNER_TEMP/scan.log"
+          scan_status=${PIPESTATUS[0]}
+          uvx --from git+https://github.com/peteromallet/desloppify.git desloppify status 2>&1 | tee "$RUNNER_TEMP/status.log"
+          status_status=${PIPESTATUS[0]}
+          uvx --from git+https://github.com/peteromallet/desloppify.git desloppify next 2>&1 | tee "$RUNNER_TEMP/next.log"
+          next_status=${PIPESTATUS[0]}
+          mkdir -p "$GITHUB_WORKSPACE/audit-output/${{ matrix.project }}"
+          cp "$RUNNER_TEMP/scan.log" "$GITHUB_WORKSPACE/audit-output/${{ matrix.project }}/scan.log"
+          cp "$RUNNER_TEMP/status.log" "$GITHUB_WORKSPACE/audit-output/${{ matrix.project }}/status.log"
+          cp "$RUNNER_TEMP/next.log" "$GITHUB_WORKSPACE/audit-output/${{ matrix.project }}/next.log"
+          if [ "$scan_status" -ne 0 ] || [ "$status_status" -ne 0 ] || [ "$next_status" -ne 0 ]; then
+            echo "Desloppify returned a non-zero exit code (scan=$scan_status, status=$status_status, next=$next_status)."
+            exit 1
+          fi
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desloppify-${{ matrix.project }}
+          path: audit-output/${{ matrix.project }}/
+          if-no-files-found: warn
+          retention-days: 14

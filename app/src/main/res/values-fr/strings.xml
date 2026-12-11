@@ -33,4 +33,6 @@
     <string name="settings_instagram">Instagram</string>
     <string name="settings_youtube">YouTube</string>
     <string name="settings_telegram">Telegram</string>
+    <string name="portal_tagline">Une oasis de sérénité, de rappel et de méditation</string>
+    <string name="portal_enter">Entrer dans le sanctuaire</string>
 </resources>

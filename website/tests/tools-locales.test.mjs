@@ -11,12 +11,12 @@ const locales = sandbox.window.NoorToolLocales;
 const supported = ["ar", "tr", "en", "de", "fr", "id", "ur"];
 const requiredKeys = [
   "common.languageLabel", "common.toolsNav", "common.toolsFooter", "common.brand", "common.backSite", "common.backTools", "common.privacy",
-  "share.messagePrefix", "share.eyebrow", "share.title", "share.description", "share.native", "share.whatsapp", "share.telegram",
+  "share.messagePrefix", "share.eyebrow", "share.optionsLabel", "share.title", "share.description", "share.native", "share.whatsapp", "share.telegram",
   "share.copy", "share.unavailable", "share.opened", "share.copied", "share.copyFailed",
   "home.toolsEyebrow", "home.toolsTitle", "home.toolsDescription",
   "home.prayerTitle", "home.prayerDescription", "home.qiblaTitle", "home.qiblaDescription",
   "home.tasbihTitle", "home.tasbihDescription", "home.allTools",
-  "directory.eyebrow", "directory.title", "directory.description", "directory.prayerTitle",
+  "directory.eyebrow", "directory.gridLabel", "directory.title", "directory.description", "directory.prayerTitle",
   "directory.prayerDescription", "directory.prayerAction", "directory.qiblaTitle",
   "directory.qiblaDescription", "directory.qiblaAction", "directory.tasbihTitle",
   "directory.tasbihDescription", "directory.tasbihAction",
@@ -26,7 +26,7 @@ const requiredKeys = [
   "prayer.initialStatus", "prayer.loading", "prayer.cityRequired", "prayer.networkError", "prayer.genericError",
   "prayer.invalidResponse", "prayer.noCity", "prayer.resultTitle", "prayer.sourceNote",
   "prayer.fajr", "prayer.sunrise", "prayer.dhuhr", "prayer.asr", "prayer.maghrib", "prayer.isha",
-  "qibla.eyebrow", "qibla.title", "qibla.intro", "qibla.button", "qibla.permissionStatus",
+  "qibla.eyebrow", "qibla.compassLabel", "qibla.title", "qibla.intro", "qibla.button", "qibla.permissionStatus",
   "qibla.unsupported", "qibla.waiting", "qibla.success", "qibla.permissionDenied",
   "qibla.positionUnavailable", "qibla.timeout", "qibla.genericError", "qibla.footnote",
   "tasbih.eyebrow", "tasbih.title", "tasbih.intro", "tasbih.dhikrLabel", "tasbih.increment",

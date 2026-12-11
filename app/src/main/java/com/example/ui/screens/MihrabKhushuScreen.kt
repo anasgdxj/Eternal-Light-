@@ -308,6 +308,7 @@ fun MihrabKhushuScreen(
             // Single Selected Contemplation Ayah
             item {
                 SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
+                    val reflectionHint = reflectionHint
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

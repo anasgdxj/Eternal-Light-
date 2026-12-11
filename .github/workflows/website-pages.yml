@@ -119,14 +119,50 @@ jobs:
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")
 
-          for html_doc in (html_path, root / "privacy" / "index.html", root.parent / "dashboard" / "index.html", root / "tv" / "index.html"):
+          required_html = (
+              html_path,
+              root / "privacy" / "index.html",
+              root.parent / "dashboard" / "index.html",
+              root / "tv" / "index.html",
+              root / "tools" / "index.html",
+              root / "tools" / "prayer-times" / "index.html",
+              root / "tools" / "qibla" / "index.html",
+              root / "tools" / "tasbih" / "index.html",
+          )
+          for html_doc in required_html:
               if not html_doc.is_file():
                   raise SystemExit(f"Missing required HTML page: {html_doc}")
               source = html_doc.read_text(encoding="utf-8")
               if 'lang="ar"' not in source or 'dir="rtl"' not in source:
                   raise SystemExit(f"Document must declare Arabic and RTL direction: {html_doc}")
 
-          for required in (css_path, root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
+          for html_doc in required_html[4:]:
+              parser = SiteParser()
+              parser.feed(html_doc.read_text(encoding="utf-8"))
+              for _, _, value in parser.links:
+                  parsed = urlsplit(value)
+                  if not parsed.path or parsed.scheme or parsed.netloc:
+                      continue
+                  target = (html_doc.parent / parsed.path).resolve()
+                  if target.is_dir():
+                      target = target / "index.html"
+                  if not target.exists():
+                      raise SystemExit(f"Broken tool-page asset/link in {html_doc}: {value}")
+
+          sitemap = ET.parse(root / "sitemap.xml")
+          sitemap_urls = {
+              node.text for node in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")
+          }
+          expected_tool_urls = {
+              "https://noor-alabad.pages.dev/tools/",
+              "https://noor-alabad.pages.dev/tools/prayer-times/",
+              "https://noor-alabad.pages.dev/tools/qibla/",
+              "https://noor-alabad.pages.dev/tools/tasbih/",
+          }
+          if not expected_tool_urls.issubset(sitemap_urls):
+              raise SystemExit("The public tools pages are missing from sitemap.xml")
+
+          for required in (css_path, root / "tools.css", root / "tools-home.css", root / "tools.js", root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
               if not required.is_file():
                   raise SystemExit(f"Required file is missing: {required}")
               if required.suffix == ".css":
@@ -143,7 +179,7 @@ jobs:
                   json.loads(json_file.read_text(encoding="utf-8"))
 
           ET.parse(svg_path)
-          print("Website validation passed: HTML anchors/assets, admin/TV RTL, JSON configs, CSS braces and SVG.")
+          print("Website validation passed: HTML anchors/assets, tools links and sitemap, admin/TV RTL, JSON configs, CSS braces and SVG.")
           PY
 
 

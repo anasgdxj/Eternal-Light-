@@ -10,8 +10,8 @@ const locales = sandbox.window.NoorToolLocales;
 
 const supported = ["ar", "tr", "en", "de", "fr", "id", "ur"];
 const requiredKeys = [
-  "common.languageLabel", "common.brand", "common.backSite", "common.backTools", "common.privacy",
-  "share.title", "share.description", "share.native", "share.whatsapp", "share.telegram",
+  "common.languageLabel", "common.toolsNav", "common.brand", "common.backSite", "common.backTools", "common.privacy",
+  "share.messagePrefix", "share.title", "share.description", "share.native", "share.whatsapp", "share.telegram",
   "share.copy", "share.unavailable", "share.opened", "share.copied", "share.copyFailed",
   "home.toolsEyebrow", "home.toolsTitle", "home.toolsDescription",
   "home.prayerTitle", "home.prayerDescription", "home.qiblaTitle", "home.qiblaDescription",

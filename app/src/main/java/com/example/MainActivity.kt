@@ -1,5 +1,6 @@
 package com.example
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import com.example.ui.icons.NoorIcons
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -38,6 +42,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.analytics.NoorTelemetry
+import com.example.i18n.NoorLocaleManager
 import com.example.data.local.CuratedIslamicRepository
 import com.example.data.update.UpdateCheckResult
 import com.example.domain.model.DhikrCategory
@@ -82,6 +87,10 @@ private const val ROUTE_FLOATING_ATHKAR = "floating_athkar"
 private const val ROUTE_SETTINGS = "settings"
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(NoorLocaleManager.wrapContext(newBase))
+    }
+
     private var noorViewModel: NoorViewModel? = null
     private var pendingNotificationTarget by mutableStateOf<String?>(null)
 
@@ -99,11 +108,15 @@ class MainActivity : ComponentActivity() {
             val prefs by viewModel.preferences.collectAsStateWithLifecycle()
 
             NoorAlAbadTheme(lightingMode = prefs.lightingMode, uiFontId = prefs.uiFontId) {
-                NoorAppShell(
-                    viewModel = viewModel,
-                    pendingNotificationTarget = pendingNotificationTarget,
-                    onConsumeNotificationTarget = { pendingNotificationTarget = null }
-                )
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (NoorLocaleManager.isRtl(this@MainActivity)) LayoutDirection.Rtl else LayoutDirection.Ltr
+                ) {
+                    NoorAppShell(
+                        viewModel = viewModel,
+                        pendingNotificationTarget = pendingNotificationTarget,
+                        onConsumeNotificationTarget = { pendingNotificationTarget = null }
+                    )
+                }
             }
         }
     }
@@ -414,6 +427,11 @@ private fun NoorAppShell(
                         selectedFontId = prefs.uiFontId,
                         onSelectFont = viewModel::selectUiFont,
                         onNavigateBack = { navController.popBackStack() },
+                        selectedLanguageTag = NoorLocaleManager.getSelectedLanguage(context),
+                        onSelectLanguage = { languageTag ->
+                            NoorLocaleManager.setLanguage(context, languageTag)
+                            activity?.recreate()
+                        },
                         updateState = appUpdateState,
                         onCheckUpdates = { viewModel.checkForAppUpdates(silent = false) },
                         onDownloadUpdate = viewModel::downloadVerifiedAppUpdate,

@@ -222,4 +222,25 @@
     <string name="widget_desc_tasbih">Uygulamayı açmadan tesbih çekmeyi ve zikir değiştirmeyi sağlayan etkileşimli ana ekran sayacı</string>
     <string name="widget_name_adhkar">Nûr al-Abad • Günlük zikirler</string>
     <string name="widget_desc_adhkar">Saate göre sabah, akşam veya uyku zikirlerini otomatik gösterir ve aralarında geçiş sağlar</string>
+    <string name="mihrab_title">Hușû Mihrabı</string>
+    <string name="mihrab_subtitle">Gece zamanlayıcısıyla sakin tefekkür ve nefes molası</string>
+    <string name="mihrab_breath_start">Huzur seansını başlatmak için dokunun</string>
+    <string name="mihrab_breath_idle">Derin nefes alın ve ayeti sakince tefekkür edin</string>
+    <string name="mihrab_breath_inhale">Huzuru hissederek yavaşça nefes alın...</string>
+    <string name="mihrab_breath_still">Kalpte sükûnet ve vakar...</string>
+    <string name="mihrab_breath_exhale">Kaygı ve sıkıntıyı bırakarak nefes verin...</string>
+    <string name="mihrab_open_session">Süresiz seans</string>
+    <string name="mihrab_focus">Hușû</string>
+    <string name="mihrab_stillness">Sükûnet</string>
+    <string name="mihrab_pause_session">Seansı duraklat</string>
+    <string name="mihrab_start_session">Tefekkür ve nefes seansını başlat</string>
+    <string name="mihrab_previous_ayah">Önceki ayet</string>
+    <string name="mihrab_next_ayah">Sonraki ayet</string>
+    <string name="mihrab_share_ayah">Ayeti paylaş</string>
+    <string name="mihrab_share_label">Hușû Mihrabından tefekkür</string>
+    <string name="mihrab_dusk_timer">Sesi otomatik kapatma zamanlayıcısı</string>
+    <string name="mihrab_open">Süresiz</string>
+    <string name="mihrab_minutes_short">%1$d dk</string>
+    <string name="mihrab_night_dimming">Gece ışığını kıs</string>
+    <string name="mihrab_dimming_percent">Gece karartması: %1$d%%</string>
 </resources>

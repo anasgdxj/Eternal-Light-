@@ -80,7 +80,7 @@ test("preserves every approved Arabic passage and exact source reference", () =>
     }
     const source = new URL(card.sourceUrl);
     assert.ok(["quran.com", "sunnah.com"].includes(source.hostname), slug + " must use a primary source");
-    assert.ok(card.imagePath.endsWith("/" + slug + ".png"), slug + " must have its own branded image");
+    assert.equal(card.downloadFileName, slug + ".png", slug + " must have a stable PNG download name");
   }
 });
 

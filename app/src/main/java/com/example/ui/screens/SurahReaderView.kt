@@ -310,7 +310,7 @@ fun SurahReaderView(
     fun copyAyahWithAttribution(ayah: Ayah) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val text = "﴿${ayah.arabicText}﴾ [${surah.nameArabic}: ${ayah.numberInSurah}]"
-        clipboard?.setPrimaryClip(ClipData.newPlainText("آية قرآنية", text))
+        clipboard?.setPrimaryClip(ClipData.newPlainText(stringResource(R.string.reader_ayah_accessibility), text))
         showTransientFeedback("تم نسخ الآية ${ayah.numberInSurah} من ${surah.nameArabic}")
     }
 
@@ -1040,7 +1040,7 @@ fun SurahReaderView(
                                     ) {
                                         Icon(
                                             imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                            contentDescription = if (isBookmarked) "إزالة العلامة" else "حفظ الآية",
+                                            contentDescription = if (isBookmarked) stringResource(R.string.reader_remove_bookmark) else stringResource(R.string.reader_save_ayah),
                                             tint = if (isBookmarked) noorColors.goldPrimary else noorColors.textSecondary,
                                             modifier = Modifier.size(19.dp)
                                         )
@@ -1123,7 +1123,7 @@ fun SurahReaderView(
                                         }
                                         Icon(
                                             imageVector = icon,
-                                            contentDescription = "تلاوة الآية",
+                                            contentDescription = stringResource(R.string.reader_play_ayah),
                                             tint = if (isPlayingThis) MaterialTheme.colorScheme.onPrimary else noorColors.goldPrimary,
                                             modifier = Modifier.size(17.dp)
                                         )
@@ -1251,7 +1251,7 @@ fun SurahReaderView(
                                 ) {
                                     Icon(
                                         imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                        contentDescription = "حفظ الآية",
+                                        contentDescription = stringResource(R.string.reader_save_ayah),
                                         tint = noorColors.goldPrimary,
                                         modifier = Modifier.size(18.dp)
                                     )

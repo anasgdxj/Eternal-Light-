@@ -27,5 +27,23 @@
     <string name="widget_desc_tasbih">مسبحة تفاعلية على الشاشة الرئيسية تتيح التسبيح الفوري وتبديل الأذكار دون فتح التطبيق</string>
     <string name="widget_name_adhkar">نُور الأَبَد • أذكار اليوم</string>
     <string name="widget_desc_adhkar">يعرض تلقائياً أذكار الصباح أو المساء أو النوم حسب وقتك مع إمكانية التقليب بينها</string>
+    <string name="language_title">لغة التطبيق</string>
+    <string name="language_description">اختر لغة الواجهة أو اتركها تتبع لغة جهازك. يتغير اتجاه العرض تلقائياً حسب اللغة.</string>
+    <string name="language_system">لغة الجهاز</string>
+    <string name="language_system_english">System</string>
+    <string name="language_ar">العربية</string>
+    <string name="language_ar_english">Arabic</string>
+    <string name="language_tr">Türkçe</string>
+    <string name="language_tr_english">Turkish</string>
+    <string name="language_en">English</string>
+    <string name="language_en_english">English</string>
+    <string name="language_de">Deutsch</string>
+    <string name="language_de_english">German</string>
+    <string name="language_fr">Français</string>
+    <string name="language_fr_english">French</string>
+    <string name="language_id">Bahasa Indonesia</string>
+    <string name="language_id_english">Indonesian</string>
+    <string name="language_ur">اردو</string>
+    <string name="language_ur_english">Urdu</string>
 </resources>
 

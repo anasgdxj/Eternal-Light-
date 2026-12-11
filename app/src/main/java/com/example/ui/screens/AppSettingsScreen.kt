@@ -75,6 +75,7 @@ import com.example.ui.components.SettingsBackupCard
 import com.example.ui.components.SettingsReadingAndDhikrCard
 import com.example.ui.components.SettingsUpdateCard
 import com.example.ui.components.SettingsTelemetryCard
+import com.example.ui.components.LanguageSettingsCard
 import com.example.ui.icons.NoorIcons
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
@@ -94,6 +95,8 @@ fun AppSettingsScreen(
     selectedFontId: String,
     onSelectFont: (String) -> Unit,
     onNavigateBack: () -> Unit,
+    selectedLanguageTag: String = "system",
+    onSelectLanguage: (String) -> Unit = {},
     updateState: AppUpdateUiState = AppUpdateUiState(),
     onCheckUpdates: () -> Unit = {},
     onDownloadUpdate: () -> Unit = {},
@@ -369,6 +372,13 @@ fun AppSettingsScreen(
                 contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                item {
+                    LanguageSettingsCard(
+                        selectedLanguageTag = selectedLanguageTag,
+                        onSelectLanguage = onSelectLanguage
+                    )
+                }
+
                 item {
                     SettingsUpdateCard(
                         updateState = updateState,

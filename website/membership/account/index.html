@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071914">
+<meta name="robots" content="noindex,nofollow">
+<title>حسابي — نُور الأَبَد</title>
+<link rel="icon" href="../../assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#071914;--panel:#10271f;--gold:#dfc27e;--muted:#bdc8bf;--line:#3c4d3d;--danger:#f0a6a6;--ok:#b9d8ad}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1d4935,transparent 55%),var(--bg);color:#f7f2e7;font-family:Cairo,sans-serif;line-height:1.8}
+.wrap{width:min(920px,calc(100% - 32px));margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}a{color:var(--gold)}.brand{color:#fff;text-decoration:none;font-weight:800}
+main{padding:40px 0 70px}.intro{text-align:center;margin-bottom:28px}.intro h1{font:700 46px Amiri;margin:0}.intro p{color:var(--muted);margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0}.panel h2{font:700 28px Amiri;color:var(--gold);margin:0 0 12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;color:var(--muted)}input{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#081b14;color:#fff;padding:10px 13px;font:inherit;direction:ltr;text-align:left}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:46px;padding:9px 16px;font-weight:700}.primary{background:var(--gold);color:#142117}.secondary{background:#1c382b;color:#fff;border:1px solid var(--line)}.danger{background:#452a2a;color:#ffe1e1;border:1px solid #754747}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.muted{color:var(--muted);font-size:13px}.error{color:var(--danger);min-height:24px}.success{color:var(--ok);min-height:24px}.hidden{display:none!important}.account-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px 12px;color:var(--gold);font-size:12px}.data-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #2c4035}.data-row:last-child{border:0}.order{padding:14px 0;border-bottom:1px solid #2c4035}.order:last-child{border:0}.order-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.order-meta{color:var(--muted);font-size:13px}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}footer{border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.intro h1{font-size:38px}.panel{padding:16px}.account-head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="../../">نُور الأَبَد</a><a href="../">العودة إلى PLUS ←</a></header>
+<main class="wrap">
+<section class="intro"><h1>حسابي</h1><p>إدارة حسابك والاطلاع على حالة العضوية والطلبات.</p></section>
+<section class="panel" id="auth-panel">
+<h2>تسجيل الدخول</h2>
+<p class="muted">استخدم الحساب نفسه الذي ستربطه بعضوية نُور الأَبَد.</p>
+<div class="form-grid">
+<div class="field full"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com"></div>
+<div class="field full"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+</div>
+<div class="actions">
+<button class="primary" id="email-signin" type="button">تسجيل الدخول بالبريد</button>
+<button class="secondary" id="email-signup" type="button">إنشاء حساب</button>
+<button class="secondary" id="google-signin" type="button">المتابعة باستخدام Google</button>
+<button class="secondary" id="reset-password" type="button">نسيت كلمة المرور؟</button>
+</div>
+<p class="error" id="auth-error" role="alert"></p>
+<p class="success" id="auth-success" role="status"></p>
+</section>
+<section class="hidden" id="account-panel">
+<div class="panel">
+<div class="account-head"><div><span class="pill">تم التحقق من الحساب</span><h2 style="margin:8px 0 0">مرحباً بك</h2><div id="account-email" class="muted"></div></div><button class="danger" id="signout" type="button">تسجيل الخروج</button></div>
+</div>
+<div class="panel">
+<h2>حالة عضويتك</h2>
+<div class="data-row"><span>الخطة</span><strong id="plan-value">—</strong></div>
+<div class="data-row"><span>الحالة</span><strong id="status-value">—</strong></div>
+<div class="data-row"><span>تاريخ البداية</span><strong id="start-value">—</strong></div>
+<div class="data-row"><span>تاريخ الانتهاء</span><strong id="expiry-value">—</strong></div>
+<p class="muted" id="membership-note">لا توجد عضوية مدفوعة مفعلة على هذا الحساب حالياً.</p>
+</div>
+<div class="panel">
+<h2>سجل الطلبات</h2>
+<div id="orders-list"><div class="empty">جارٍ تحميل سجل الطلبات…</div></div>
+<button class="secondary hidden" id="orders-more" type="button">تحميل المزيد</button>
+<p class="error" id="account-error" role="alert"></p>
+</div>
+</section>
+</main>
+<footer class="wrap">نُور الأَبَد · لا يتم تحصيل أي مدفوعات من هذه الصفحة حالياً.</footer>
+<script type="module" src="./account.js"></script>
+</body>
+</html>

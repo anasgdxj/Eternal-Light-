@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -155,7 +157,7 @@ fun DeveloperDuaFloatingCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 LuminousPillBadge(
-                    text = "دعاءٌ بظهر الغيب • لأنس الشيخ",
+                    text = stringResource(R.string.developer_dua_badge),
                     icon = Icons.Rounded.Favorite,
                     containerColor = noorColors.goldPrimary.copy(alpha = 0.14f),
                     contentColor = noorColors.goldPrimary
@@ -168,7 +170,7 @@ fun DeveloperDuaFloatingCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "إخفاء تذكير الدعاء لليوم",
+                        contentDescription = stringResource(R.string.developer_dua_dismiss_content_desc),
                         tint = noorColors.textSecondary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -193,7 +195,7 @@ fun DeveloperDuaFloatingCard(
                     modifier = Modifier.minimumInteractiveComponentSize()
                 ) {
                     Text(
-                        text = "إخفاء لليوم",
+                        text = stringResource(R.string.developer_dua_hide_today),
                         style = MaterialTheme.typography.labelMedium,
                         color = noorColors.textSecondary
                     )
@@ -206,7 +208,7 @@ fun DeveloperDuaFloatingCard(
                 ) { confirmed ->
                     if (confirmed) {
                         LuminousPillBadge(
-                            text = "تقبّل الله منكم 🤍",
+                            text = stringResource(R.string.developer_dua_accepted),
                             containerColor = noorColors.emeraldAccent.copy(alpha = 0.18f),
                             contentColor = noorColors.emeraldAccent
                         )
@@ -278,9 +280,9 @@ fun DeveloperDuaSettingsSection(
                 ) {
                     Text(
                         text = if (ameenCount > 0) {
-                            "ردّدتَ الدعاء $ameenCount مرة"
+                            stringResource(R.string.developer_dua_count, ameenCount)
                         } else {
-                            "اذكر أخاك بدعوة صادقة"
+                            stringResource(R.string.developer_dua_encourage)
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = noorColors.textSecondary
@@ -321,13 +323,13 @@ fun DeveloperDuaSettingsSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "بطاقة الدعاء اليومية في البوابة",
+                        text = stringResource(R.string.developer_dua_settings_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = noorColors.textPrimary
                     )
                     Text(
-                        text = "تظهر مرة واحدة يومياً بهدوء دون مقاطعة التلاوة",
+                        text = stringResource(R.string.developer_dua_settings_summary),
                         style = MaterialTheme.typography.bodySmall,
                         color = noorColors.textSecondary
                     )

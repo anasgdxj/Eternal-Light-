@@ -77,3 +77,22 @@ Cloudflare's current Pages documentation explicitly states that a project create
 ## Isolated Git-connected preview project (2026-12-11)
 
 A separate Cloudflare Pages project, `noor-alabad-preview`, is connected to this repository. It watches only `feature/noor-membership-foundation` for preview deployments. Automatic production-branch deployments are disabled. Its preview environment uses the isolated EU D1 database `noor-alabad-membership-preview` and `FIREBASE_PROJECT_ID=noor-forever`. Its current stable branch alias is `https://feature-noor-membership-foun.noor-alabad-preview.pages.dev`. Add the hostname (without `https://`) to Firebase Authentication > Settings > Authorized domains before testing Google sign-in in preview. The original Direct Upload project `noor-alabad` remains unchanged and continues to serve production. Do not promote this preview project or add a production custom domain; it exists only for branch validation.
+
+
+## Live preview verification update (2026-12-11)
+
+The separate Git-connected Pages preview project `noor-alabad-preview` is now deploying the feature branch. Current immutable deployment:
+`https://fe29420c.noor-alabad-preview.pages.dev`
+
+Observed live responses:
+- `/`: HTTP 200.
+- `/membership/`: HTTP 200.
+- `/membership/account/`: HTTP 200.
+- `/api/membership/entitlement` without a bearer token: HTTP 401, expected.
+- `/api/membership/orders` without a bearer token: HTTP 401, expected.
+
+The user manually confirmed that Google sign-in succeeded after adding the immutable deployment hostname to Firebase Authentication Authorized Domains. This confirms the interactive Firebase Google sign-in flow reached success in the user's browser. It does **not** by itself verify authenticated API calls, because no signed ID token was supplied to the external smoke-test client. Do not ask the user to paste an ID token or other credentials into chat.
+
+The stable branch alias `feature-noor-alabad-membership-foun.noor-alabad-preview.pages.dev` returned HTTP 404 during the latest check. Use the immutable deployment URL for this test build and do not assume the branch alias is healthy. The immutable deployment hostname changes on each deployment; a stable custom preview hostname or verified alias is still needed for repeatable Firebase Authorized Domains configuration.
+
+The previous section above describing the Git-connected preview as not yet established is historical and superseded by this update. The original production project `noor-alabad` and its production D1 database remain unchanged.

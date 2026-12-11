@@ -1,5 +1,6 @@
 package com.example
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.analytics.NoorTelemetry
+import com.example.i18n.NoorLocaleManager
 import com.example.data.local.PreferencesManager
 import com.example.data.local.UserPreferencesState
 import com.example.domain.engine.QuranSearchHelper
@@ -59,6 +61,10 @@ import com.example.ui.theme.NoorAlAbadTheme
 import com.example.ui.theme.NoorLightingMode
 
 class TvLauncherActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(NoorLocaleManager.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NoorTelemetry.initialize(applicationContext)
@@ -78,7 +84,9 @@ class TvLauncherActivity : ComponentActivity() {
                 }
             }
             NoorAlAbadTheme(lightingMode = NoorLightingMode.SACRED_NIGHT, uiFontId = prefs.uiFontId) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (NoorLocaleManager.isRtl(this@TvLauncherActivity)) LayoutDirection.Rtl else LayoutDirection.Ltr
+                ) {
                     TvLauncherScreen(
                         prefs = prefs,
                         onOpen = { route ->

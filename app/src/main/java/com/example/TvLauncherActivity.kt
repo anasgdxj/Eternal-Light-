@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -117,32 +119,28 @@ private fun TvLauncherScreen(
     onOpen: (String) -> Unit
 ) {
     val noorColors = LocalNoorColors.current
-    val primarySections = remember(prefs.favoriteSurahIds.size) {
-        val favBadge = if (prefs.favoriteSurahIds.isNotEmpty()) {
-            "${QuranSearchHelper.toArabicIndicDigits(prefs.favoriteSurahIds.size)} مفضلة"
-        } else {
-            "محفوظات"
-        }
-        listOf(
-            TvDestination("quran", "المصحف والسور", "القراءة المتصلة بالخط العثماني والتفسير", "quran", "۞", "١١٤ سورة"),
-            TvDestination("juz", "الأجزاء الثلاثون", "تصفح الأجزاء والانتقال الفوري لأول آية", "quran_juz", "◈", "٣٠ جزءاً"),
-            TvDestination("recitations", "التلاوات الصوتية", "استماع متصل بين السور بـ ٧ قراء وتتبع للآية", "quran_recitations", "♫", "بث مباشر"),
-            TvDestination("morning", "أذكار الصباح", "الأوراد والأذكار المأثورة لبداية اليوم", "adhkar_morning", "☀", "حصن المسلم"),
-            TvDestination("evening", "أذكار المساء", "تحصينات المساء والأدعية الثابتة", "adhkar_evening", "☾", "المساء"),
-            TvDestination("prayer_sleep", "أذكار الصلاة والنوم", "أذكار دبر الصلاة وسنن النوم", "adhkar_prayer", "❖", "مأثورات"),
-            TvDestination("dua", "الأدعية المأثورة", "جوامع الدعاء من الكتاب والسنة", "adhkar_dua", "✦", "دعاء"),
-            TvDestination("favorites", "المفضلة والأثر", "سورك المفضلة ومواضع التلاوة المحفوظة", "quran_favorites", "★", favBadge),
-            TvDestination("prayer", "المواقيت والقبلة", "مواقيت الصلوات الخمس واتجاه القبلة", "prayer", "◉", "المواقيت")
-        )
+    val favoriteBadge = if (prefs.favoriteSurahIds.isNotEmpty()) {
+        stringResource(R.string.tv_favorites_badge, QuranSearchHelper.toArabicIndicDigits(prefs.favoriteSurahIds.size))
+    } else {
+        stringResource(R.string.tv_favorites_saved)
     }
+    val primarySections = listOf(
+        TvDestination("quran", stringResource(R.string.tv_quran_title), stringResource(R.string.tv_quran_description), "quran", "۞", stringResource(R.string.tv_surah_count, 114)),
+        TvDestination("juz", stringResource(R.string.tv_juz_title), stringResource(R.string.tv_juz_description), "quran_juz", "◈", stringResource(R.string.tv_juz_count, 30)),
+        TvDestination("recitations", stringResource(R.string.tv_recitations_title), stringResource(R.string.tv_recitations_description), "quran_recitations", "♫", stringResource(R.string.tv_reciters_count, 7)),
+        TvDestination("morning", stringResource(R.string.tv_morning_title), stringResource(R.string.tv_morning_description), "adhkar_morning", "☀", stringResource(R.string.tv_morning_badge)),
+        TvDestination("evening", stringResource(R.string.tv_evening_title), stringResource(R.string.tv_evening_description), "adhkar_evening", "☾", stringResource(R.string.tv_evening_badge)),
+        TvDestination("prayer_sleep", stringResource(R.string.tv_prayer_sleep_title), stringResource(R.string.tv_prayer_sleep_description), "adhkar_prayer", "❖", stringResource(R.string.tv_traditions_badge)),
+        TvDestination("dua", stringResource(R.string.tv_dua_title), stringResource(R.string.tv_dua_description), "adhkar_dua", "✦", stringResource(R.string.tv_dua_badge)),
+        TvDestination("favorites", stringResource(R.string.tv_favorites_title), stringResource(R.string.tv_favorites_description), "quran_favorites", "★", favoriteBadge),
+        TvDestination("prayer", stringResource(R.string.tv_prayer_title), stringResource(R.string.tv_prayer_description), "prayer", "◉", stringResource(R.string.tv_prayer_badge))
+    )
 
-    val utilitySections = remember {
-        listOf(
-            TvDestination("sleep_direct", "أذكار النوم", "الأوراد الثابتة قبل المنام", "adhkar_sleep", "☽"),
-            TvDestination("dhikr", "المسبحة والذكر", "التسبيح والاستغفار بتفاعل مريح", "dhikr", "✧"),
-            TvDestination("journal_settings", "الورد والإعدادات", "خطوط القراءة والمظهر والتحديث", "settings", "⚙")
-        )
-    }
+    val utilitySections = listOf(
+        TvDestination("sleep_direct", stringResource(R.string.tv_sleep_title), stringResource(R.string.tv_sleep_description), "adhkar_sleep", "☽"),
+        TvDestination("dhikr", stringResource(R.string.tv_dhikr_title), stringResource(R.string.tv_dhikr_description), "dhikr", "✧"),
+        TvDestination("journal_settings", stringResource(R.string.tv_settings_title), stringResource(R.string.tv_settings_description), "settings", "⚙")
+    )
 
     val firstFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -180,13 +178,13 @@ private fun TvLauncherScreen(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "نُور الأَبَد",
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.displayMedium.copy(fontFamily = AmiriFontFamily),
                             color = noorColors.goldPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "واحة القرآن الكريم والأذكار والتلاوات • واجهة الشاشة الذكية",
+                            text = stringResource(R.string.tv_tagline),
                             style = MaterialTheme.typography.titleMedium,
                             color = noorColors.textPrimary
                         )
@@ -198,7 +196,7 @@ private fun TvLauncherScreen(
                         modifier = Modifier.border(1.dp, noorColors.glassBorder, CircleShape)
                     ) {
                         Text(
-                            text = "↑ ↓ ← → للتنقل • OK للاختيار • Back للرجوع",
+                            text = stringResource(R.string.tv_navigation_help),
                             style = MaterialTheme.typography.labelLarge,
                             color = noorColors.goldSoft,
                             modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
@@ -223,7 +221,7 @@ private fun TvLauncherScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
-                        text = "الأقسام الرئيسية للقرآن والأذكار",
+                        text = stringResource(R.string.tv_main_sections),
                         style = MaterialTheme.typography.titleLarge,
                         color = noorColors.goldPrimary,
                         fontWeight = FontWeight.Bold
@@ -252,7 +250,7 @@ private fun TvLauncherScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        text = "أدوات ومراجع إضافية",
+                        text = stringResource(R.string.tv_tools_sections),
                         style = MaterialTheme.typography.titleMedium,
                         color = noorColors.textSecondary,
                         fontWeight = FontWeight.SemiBold
@@ -314,13 +312,13 @@ private fun TvResumeHeroCard(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
             Text(
-                text = "متابعة آخر قراءة وتلاوة متصلة",
+                text = stringResource(R.string.tv_resume_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = noorColors.goldPrimary,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "السورة رقم $surahDigits • الآية $ayahDigits • السور المفضلة: ${QuranSearchHelper.toArabicIndicDigits(favoritesCount)}",
+                text = stringResource(R.string.tv_resume_metadata, surahDigits, ayahDigits, QuranSearchHelper.toArabicIndicDigits(favoritesCount)),
                 style = MaterialTheme.typography.bodyLarge,
                 color = noorColors.textPrimary
             )
@@ -331,7 +329,7 @@ private fun TvResumeHeroCard(
             color = noorColors.goldPrimary
         ) {
             Text(
-                text = "فتح المصحف الآن",
+                text = stringResource(R.string.tv_open_mushaf),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.Bold,

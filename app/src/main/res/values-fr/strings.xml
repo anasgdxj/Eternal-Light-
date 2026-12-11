@@ -546,4 +546,23 @@
     <string name="quran_player_delete_download">Supprimer</string>
     <string name="quran_player_resume_download">Reprendre le téléchargement</string>
     <string name="quran_player_download_surah">Télécharger la sourate</string>
+    <string name="settings_updates_content_desc">Mises à jour de l’application</string>
+    <string name="settings_install_permission_button">Ouvrir l’autorisation d’installation du système</string>
+    <string name="settings_selected_font">Police sélectionnée</string>
+    <string name="settings_quran_font_decrease">Réduire la taille du texte coranique</string>
+    <string name="settings_quran_font_increase">Augmenter la taille du texte coranique</string>
+    <string name="settings_quran_continuous_title">Mode Mushaf continu</string>
+    <string name="settings_quran_continuous_summary">Afficher les versets à la suite, selon la mise en page d’une page du Mushaf, plutôt qu’en cartes</string>
+    <string name="settings_quran_warm_title">Mode papier chaud du Mushaf</string>
+    <string name="settings_quran_warm_summary">Fond reposant pour les yeux, inspiré des pages imprimées du Mushaf, pour une lecture prolongée</string>
+    <string name="settings_smart_haptics_title">Vibrations intelligentes du tasbih</string>
+    <string name="settings_smart_haptics_summary">Une légère vibration à chaque tasbih et une vibration de fin lorsque l’objectif est atteint</string>
+    <string name="settings_manage_reminders">Gérer les rappels</string>
+    <string name="settings_reminders_count">Rappels (%1$d)</string>
+    <string name="settings_telemetry_enabled_title">Analyses détaillées activées</string>
+    <string name="settings_telemetry_disabled_title">Analyses détaillées désactivées</string>
+    <string name="settings_telemetry_enabled_summary">Les événements d’utilisation des sections et les rapports de plantage sont envoyés.</string>
+    <string name="settings_telemetry_disabled_summary">Mesures opérationnelles de base uniquement ; aucun événement de section ni rapport de plantage.</string>
+    <string name="settings_backup_export">Créer une sauvegarde</string>
+    <string name="settings_backup_import">Restaurer la sauvegarde</string>
 </resources>

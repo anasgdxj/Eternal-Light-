@@ -156,8 +156,8 @@ fun MorningEveningAdhkarScreen(
                         }
                         Box(modifier = Modifier.weight(1f)) {
                             ArabicSectionHeader(
-                                title = "الأَذْكَارُ وَالأَدْعِيَةُ الْمَأْثُورَةُ",
-                                subtitle = "الصباح، المساء، الصلاة، النوم، والأدعية الجامعة في بطاقات تركيز أو قائمة"
+                                title = stringResource(R.string.section_adhkar_title),
+                                subtitle = stringResource(R.string.section_adhkar_subtitle)
                             )
                         }
                     }

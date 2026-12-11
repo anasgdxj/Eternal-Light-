@@ -222,4 +222,25 @@
     <string name="widget_desc_tasbih">Interaktiver Zähler auf dem Startbildschirm für Tasbih und Dhikr-Wechsel ohne App-Start</string>
     <string name="widget_name_adhkar">Noor Al-Abad • Tägliche Adhkar</string>
     <string name="widget_desc_adhkar">Zeigt je nach Uhrzeit automatisch Morgen-, Abend- oder Schlafenszeit-Adhkar mit Navigation</string>
+    <string name="mihrab_title">Raum der inneren Andacht</string>
+    <string name="mihrab_subtitle">Ein ruhiger Ort für Besinnung und Atemübungen mit Nachttimer</string>
+    <string name="mihrab_breath_start">Tippen, um eine ruhige Sitzung zu beginnen</string>
+    <string name="mihrab_breath_idle">Atme tief und betrachte den Vers in Ruhe</string>
+    <string name="mihrab_breath_inhale">Atme ruhig ein und nimm die Gelassenheit wahr...</string>
+    <string name="mihrab_breath_still">Stille und Ehrfurcht im Herzen...</string>
+    <string name="mihrab_breath_exhale">Atme aus und lass Sorge und Enge los...</string>
+    <string name="mihrab_open_session">Offene Sitzung</string>
+    <string name="mihrab_focus">Andacht</string>
+    <string name="mihrab_stillness">Stille</string>
+    <string name="mihrab_pause_session">Sitzung pausieren</string>
+    <string name="mihrab_start_session">Besinnungs- und Atemsitzung starten</string>
+    <string name="mihrab_previous_ayah">Vorheriger Vers</string>
+    <string name="mihrab_next_ayah">Nächster Vers</string>
+    <string name="mihrab_share_ayah">Vers teilen</string>
+    <string name="mihrab_share_label">Besinnung aus dem Andachtsraum</string>
+    <string name="mihrab_dusk_timer">Nachttimer zum automatischen Ausschalten des Tons</string>
+    <string name="mihrab_open">Offen</string>
+    <string name="mihrab_minutes_short">%1$d Min.</string>
+    <string name="mihrab_night_dimming">Nachtbeleuchtung dimmen</string>
+    <string name="mihrab_dimming_percent">Nachtabdunklung: %1$d%%</string>
 </resources>

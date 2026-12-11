@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -65,7 +67,7 @@ import com.example.ui.theme.LocalNoorColors
 
 data class LuminousRealmDestination(
     val route: String,
-    val labelArabic: String,
+    val labelRes: Int,
     val icon: ImageVector
 )
 
@@ -89,6 +91,7 @@ fun FloatingLuminousOrbDock(
     val activeDest = remember(destinations, currentRoute) {
         destinations.firstOrNull { it.route == currentRoute } ?: destinations.first()
     }
+    val activeLabel = stringResource(activeDest.labelRes)
 
     val infinite = rememberInfiniteTransition(label = "orb_dock_breath")
     val haloBreath by infinite.animateFloat(
@@ -184,14 +187,14 @@ fun FloatingLuminousOrbDock(
                         ) {
                             Icon(
                                 imageVector = activeDest.icon,
-                                contentDescription = "بوابة التنقل • ${activeDest.labelArabic}",
+                                contentDescription = stringResource(R.string.orb_dock_active_content_desc, activeLabel),
                                 tint = noorColors.goldPrimary,
                                 modifier = Modifier
                                     .size(20.dp)
                                     .graphicsLayer { rotationZ = (ringAngle % 360f) * 0.02f }
                             )
                             Text(
-                                text = activeDest.labelArabic,
+                                text = activeLabel,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = noorColors.textPrimary
@@ -225,7 +228,7 @@ fun FloatingLuminousOrbDock(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "عَوَالِمُ نُورِ الأَبَد",
+                                text = stringResource(R.string.orb_dock_title),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = noorColors.goldPrimary,
                                 fontWeight = FontWeight.Bold
@@ -238,7 +241,7 @@ fun FloatingLuminousOrbDock(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = "طيّ بوابة التنقل",
+                                    contentDescription = stringResource(R.string.orb_dock_collapse),
                                     tint = noorColors.textSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -280,12 +283,12 @@ fun FloatingLuminousOrbDock(
                                     ) {
                                         Icon(
                                             imageVector = dest.icon,
-                                            contentDescription = dest.labelArabic,
+                                            contentDescription = stringResource(dest.labelRes),
                                             tint = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.goldPrimary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
-                                            text = dest.labelArabic,
+                                            text = stringResource(dest.labelRes),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.textPrimary,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium

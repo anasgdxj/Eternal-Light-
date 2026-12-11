@@ -133,14 +133,12 @@ fun DhikrSphereScreen(
         selectedTab = initialTab.coerceIn(0, 3)
     }
 
-    val tabs = remember {
-        listOf(
-            "مسبحة النور" to Icons.Rounded.RadioButtonChecked,
-            "الأذكار المأثورة" to Icons.Rounded.AutoAwesome,
-            "الجزيرة العائمة" to Icons.Rounded.Layers,
-            "محراب الخشوع" to Icons.Rounded.SelfImprovement
-        )
-    }
+    val tabs = listOf(
+        stringResource(R.string.tab_tasbih) to Icons.Rounded.RadioButtonChecked,
+        stringResource(R.string.tab_adhkar) to Icons.Rounded.AutoAwesome,
+        stringResource(R.string.tab_floating_island) to Icons.Rounded.Layers,
+        stringResource(R.string.tab_mihrab) to Icons.Rounded.SelfImprovement
+    )
 
     Column(
         modifier = Modifier

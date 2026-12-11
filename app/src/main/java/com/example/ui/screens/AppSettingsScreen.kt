@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +77,7 @@ import com.example.ui.components.SettingsReadingAndDhikrCard
 import com.example.ui.components.SettingsUpdateCard
 import com.example.ui.components.SettingsTelemetryCard
 import com.example.ui.components.LanguageSettingsCard
+import com.example.R
 import com.example.ui.icons.NoorIcons
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
@@ -331,7 +333,7 @@ fun AppSettingsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "العودة إلى البوابة",
+                            contentDescription = stringResource(R.string.settings_back),
                             tint = noorColors.goldPrimary
                         )
                     }
@@ -354,13 +356,13 @@ fun AppSettingsScreen(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "الإعدادات وعن التطبيق",
+                        text = stringResource(R.string.settings_title),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = noorColors.textPrimary
                     )
                     Text(
-                        text = "التحديث الآمن، المظهر، الخطوط، وتفضيلات الذكر",
+                        text = stringResource(R.string.settings_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = noorColors.textSecondary
                     )
@@ -468,14 +470,14 @@ fun AppSettingsScreen(
                 item {
                     SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "شارك نُور الأَبَد",
+                            text = stringResource(R.string.settings_share_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = noorColors.textPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "أرسل الموقع الرسمي ورابط تنزيل أحدث نسخة مباشرة إلى العائلة والأصدقاء.",
+                            text = stringResource(R.string.settings_share_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = noorColors.textSecondary
                         )
@@ -494,7 +496,7 @@ fun AppSettingsScreen(
                         ) {
                             Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("مشاركة رابط التطبيق والتنزيل", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.settings_share_download), fontWeight = FontWeight.Bold)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedButton(
@@ -508,7 +510,7 @@ fun AppSettingsScreen(
                         ) {
                             Icon(Icons.Rounded.Language, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("فتح الموقع الرسمي")
+                            Text(stringResource(R.string.settings_open_website))
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedButton(
@@ -522,7 +524,7 @@ fun AppSettingsScreen(
                         ) {
                             Icon(Icons.Rounded.PrivacyTip, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("سياسة الخصوصية (/privacy)")
+                            Text(stringResource(R.string.settings_privacy))
                         }
                     }
                 }
@@ -535,12 +537,12 @@ fun AppSettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "عن التطبيق",
+                                text = stringResource(R.string.settings_about),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = noorColors.textPrimary
                             )
-                            LuminousPillBadge(text = "صدقة جارية")
+                            LuminousPillBadge(text = stringResource(R.string.settings_ongoing_charity))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -550,7 +552,7 @@ fun AppSettingsScreen(
                             color = noorColors.goldPrimary
                         )
                         Text(
-                            text = "المطوّر: أنس الشيخ (anasgdxj)",
+                            text = stringResource(R.string.settings_developer),
                             style = MaterialTheme.typography.bodyMedium,
                             color = noorColors.textPrimary
                         )
@@ -568,7 +570,7 @@ fun AppSettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "تابع قنوات المطوّر الرسمية لمعرفة التحديثات والإضافات الجديدة.",
+                            text = stringResource(R.string.settings_follow_developer),
                             style = MaterialTheme.typography.bodySmall,
                             color = noorColors.textSecondary
                         )
@@ -586,7 +588,7 @@ fun AppSettingsScreen(
                                 shape = CircleShape,
                                 border = BorderStroke(1.dp, noorColors.glassBorder)
                             ) {
-                                Text("إنستغرام", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.settings_instagram), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(
                                 onClick = { openExternalUrl(DEVELOPER_YOUTUBE_URL) },
@@ -597,7 +599,7 @@ fun AppSettingsScreen(
                                 shape = CircleShape,
                                 border = BorderStroke(1.dp, noorColors.glassBorder)
                             ) {
-                                Text("يوتيوب", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.settings_youtube), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(
                                 onClick = { openExternalUrl(DEVELOPER_TELEGRAM_URL) },
@@ -608,7 +610,7 @@ fun AppSettingsScreen(
                                 shape = CircleShape,
                                 border = BorderStroke(1.dp, noorColors.glassBorder)
                             ) {
-                                Text("تيليغرام", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.settings_telegram), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }

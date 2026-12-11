@@ -29,6 +29,14 @@ android {
       "GOOGLE_WEB_CLIENT_ID",
       "\"${googleWebClientId.replace("\\", "\\\\").replace("\"", "\\\"")}\""
     )
+    val membershipApiUrl = providers.gradleProperty("NOOR_MEMBERSHIP_API_URL")
+      .orElse(providers.environmentVariable("NOOR_MEMBERSHIP_API_URL"))
+      .getOrElse("")
+    buildConfigField(
+      "String",
+      "NOOR_MEMBERSHIP_API_URL",
+      "\"${membershipApiUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+    )
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,

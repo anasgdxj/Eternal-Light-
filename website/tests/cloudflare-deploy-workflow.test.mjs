@@ -16,7 +16,7 @@ test("Cloudflare production deploy is restricted to main website changes", () =>
 test("deployment uses Wrangler v4 from the repository root", () => {
   const workflow = readFileSync(workflowPath, "utf8");
   assert.match(workflow, /cloudflare\/wrangler-action@v4/);
-  assert.match(workflow, /workingDirectory:\s*\.\s*$/m);
+  assert.match(workflow, /workingDirectory:\s*["']?\.\s*["']?$/m);
   assert.match(workflow, /pages deploy website --project-name=noor-alabad --branch=main/);
 });
 

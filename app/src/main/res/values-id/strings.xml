@@ -222,4 +222,25 @@
     <string name="widget_desc_tasbih">Penghitung interaktif di layar utama untuk tasbih dan mengganti zikir tanpa membuka aplikasi</string>
     <string name="widget_name_adhkar">Noor Al-Abad • Zikir harian</string>
     <string name="widget_desc_adhkar">Menampilkan zikir pagi, petang, atau sebelum tidur sesuai waktu secara otomatis</string>
+    <string name="mihrab_title">Mihrab Kekhusyukan</string>
+    <string name="mihrab_subtitle">Ruang tenang untuk tadabur dan pernapasan dengan pengatur waktu malam</string>
+    <string name="mihrab_breath_start">Ketuk untuk memulai sesi ketenangan</string>
+    <string name="mihrab_breath_idle">Tarik napas dalam dan renungkan ayat dengan tenang</string>
+    <string name="mihrab_breath_inhale">Tarik napas perlahan sambil menghadirkan ketenteraman...</string>
+    <string name="mihrab_breath_still">Hening dan khidmat di dalam hati...</string>
+    <string name="mihrab_breath_exhale">Hembuskan napas dan lepaskan kecemasan serta kesempitan...</string>
+    <string name="mihrab_open_session">Sesi tanpa batas waktu</string>
+    <string name="mihrab_focus">Khusyuk</string>
+    <string name="mihrab_stillness">Hening</string>
+    <string name="mihrab_pause_session">Jeda sesi</string>
+    <string name="mihrab_start_session">Mulai sesi tadabur dan pernapasan</string>
+    <string name="mihrab_previous_ayah">Ayat sebelumnya</string>
+    <string name="mihrab_next_ayah">Ayat berikutnya</string>
+    <string name="mihrab_share_ayah">Bagikan ayat</string>
+    <string name="mihrab_share_label">Tadabur dari Mihrab Kekhusyukan</string>
+    <string name="mihrab_dusk_timer">Pengatur waktu malam untuk mematikan suara otomatis</string>
+    <string name="mihrab_open">Terbuka</string>
+    <string name="mihrab_minutes_short">%1$d mnt</string>
+    <string name="mihrab_night_dimming">Redupkan cahaya malam</string>
+    <string name="mihrab_dimming_percent">Peredupan malam: %1$d%%</string>
 </resources>

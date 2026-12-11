@@ -41,7 +41,7 @@ The connected Cloudflare account was inspected read-only:
 - The preview D1 database has both public-site migrations applied and was verified to contain all seven expected tables (`site_metrics`, `site_reviews`, and the five membership/referral tables). The production D1 database still contains only `site_metrics` and `site_reviews`; migration 0002 has not been applied there.
 - The separate `noor-alabad-admin` Pages project remains separate.
 
-The preview database and `FIREBASE_PROJECT_ID=noor-forever` are configured. Before deploying the API to production, add the same variable to the production Pages environment and redeploy. Add `noor-alabad.pages.dev` to Firebase Authentication's authorized domains so Google sign-in can return to the public account page. Do not add service-account credentials.
+The preview database and `FIREBASE_PROJECT_ID=noor-forever` are configured. Before deploying the API to production, add the same variable to the production Pages environment and redeploy. Add `noor-alabad.pages.dev` to Firebase Authentication's authorized domains for the public account page. For preview sign-in testing, also add the stable branch alias `feature-noor-membership-foun.noor-alabad-preview.pages.dev`. Do not add the per-deployment hash hostname because it changes on each deployment. Do not add service-account credentials.
 
 ## Preview deployment limitation
 
@@ -76,4 +76,4 @@ Cloudflare's current Pages documentation explicitly states that a project create
 
 ## Isolated Git-connected preview project (2026-12-11)
 
-A separate Cloudflare Pages project, `noor-alabad-preview`, is connected to this repository. It watches only `feature/noor-membership-foundation` for preview deployments. Automatic production-branch deployments are disabled. Its preview environment uses the isolated EU D1 database `noor-alabad-membership-preview` and `FIREBASE_PROJECT_ID=noor-forever`. The original Direct Upload project `noor-alabad` remains unchanged and continues to serve production. Do not promote this preview project or add a production custom domain; it exists only for branch validation.
+A separate Cloudflare Pages project, `noor-alabad-preview`, is connected to this repository. It watches only `feature/noor-membership-foundation` for preview deployments. Automatic production-branch deployments are disabled. Its preview environment uses the isolated EU D1 database `noor-alabad-membership-preview` and `FIREBASE_PROJECT_ID=noor-forever`. Its current stable branch alias is `https://feature-noor-membership-foun.noor-alabad-preview.pages.dev`. Add the hostname (without `https://`) to Firebase Authentication > Settings > Authorized domains before testing Google sign-in in preview. The original Direct Upload project `noor-alabad` remains unchanged and continues to serve production. Do not promote this preview project or add a production custom domain; it exists only for branch validation.

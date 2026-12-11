@@ -3,11 +3,8 @@ package com.example.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +35,31 @@ import kotlin.coroutines.resume
 
 private const val NOOR_MEMBERSHIP_API = "https://noor-alabad.pages.dev/api/membership/entitlement"
 
-private data class NoorEntitlementUi(
+internal data class NoorEntitlementUi(
     val plan: String = "free",
     val status: String = "inactive",
     val expiresAt: String? = null
 )
+
+internal fun parseNoorEntitlementResponse(body: String): NoorEntitlementUi {
+    return try {
+        val json = JSONObject(body)
+        val plan = json.optString("plan", "free")
+        val status = json.optString("status", "inactive")
+        if (plan !in setOf("plus_monthly", "plus_yearly", "plus_lifetime") || status != "active") {
+            NoorEntitlementUi()
+        } else {
+            val expiry = json.opt("expiresAt") as? String
+            NoorEntitlementUi(
+                plan = plan,
+                status = status,
+                expiresAt = expiry?.takeIf { it.isNotBlank() && it != "null" }
+            )
+        }
+    } catch (_: Exception) {
+        NoorEntitlementUi()
+    }
+}
 
 private suspend fun <T> com.google.android.gms.tasks.Task<T>.awaitResult(): T =
     suspendCancellableCoroutine { continuation ->
@@ -73,14 +90,7 @@ private suspend fun fetchNoorEntitlement(auth: FirebaseAuth): NoorEntitlementUi 
             val code = connection.responseCode
             if (code !in 200..299) return@withContext NoorEntitlementUi()
             val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val json = JSONObject(body)
-            val plan = json.optString("plan", "free")
-            val status = json.optString("status", "inactive")
-            if (plan !in setOf("plus_monthly", "plus_yearly", "plus_lifetime") || status != "active") {
-                NoorEntitlementUi()
-            } else {
-                NoorEntitlementUi(plan, status, json.optString("expiresAt").takeIf { it.isNotBlank() && it != "null" })
-            }
+            parseNoorEntitlementResponse(body)
         } finally {
             connection.disconnect()
         }

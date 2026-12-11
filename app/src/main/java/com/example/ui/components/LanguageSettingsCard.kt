@@ -11,6 +11,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,13 +28,13 @@ fun LanguageSettingsCard(
     val noorColors = LocalNoorColors.current
     SanctuaryCard(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "لغة التطبيق",
+            text = stringResource(R.string.language_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = noorColors.textPrimary
         )
         Text(
-            text = "اختر لغة الواجهة أو اتركها تتبع لغة جهازك. يتغير اتجاه العرض تلقائياً للغات من اليمين إلى اليسار.",
+            text = stringResource(R.string.language_description),
             style = MaterialTheme.typography.bodySmall,
             color = noorColors.textSecondary
         )
@@ -40,10 +42,17 @@ fun LanguageSettingsCard(
         val choices = listOf(
             NoorLocaleManager.SupportedLanguage(
                 NoorLocaleManager.SYSTEM_LANGUAGE,
-                "لغة الجهاز",
-                "System"
-            )
-        ) + NoorLocaleManager.supportedLanguages
+                stringResource(R.string.language_system),
+                stringResource(R.string.language_system_english)
+            ),
+            NoorLocaleManager.SupportedLanguage("ar", stringResource(R.string.language_ar), stringResource(R.string.language_ar_english)),
+            NoorLocaleManager.SupportedLanguage("tr", stringResource(R.string.language_tr), stringResource(R.string.language_tr_english)),
+            NoorLocaleManager.SupportedLanguage("en", stringResource(R.string.language_en), stringResource(R.string.language_en_english)),
+            NoorLocaleManager.SupportedLanguage("de", stringResource(R.string.language_de), stringResource(R.string.language_de_english)),
+            NoorLocaleManager.SupportedLanguage("fr", stringResource(R.string.language_fr), stringResource(R.string.language_fr_english)),
+            NoorLocaleManager.SupportedLanguage("id", stringResource(R.string.language_id), stringResource(R.string.language_id_english)),
+            NoorLocaleManager.SupportedLanguage("ur", stringResource(R.string.language_ur), stringResource(R.string.language_ur_english))
+        )
 
         choices.chunked(2).forEach { rowChoices ->
             Row(

@@ -72,6 +72,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -91,6 +94,15 @@ import com.example.ui.components.SanctuaryCard
 import com.example.ui.theme.LocalNoorColors
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+
+@StringRes
+private fun OverlayCategory.titleRes(): Int = when (this) {
+    OverlayCategory.DYNAMIC_ISLAND -> R.string.floating_category_dynamic_island
+    OverlayCategory.SIDE_TABS -> R.string.floating_category_side_tabs
+    OverlayCategory.SMART_BUBBLES -> R.string.floating_category_smart_bubbles
+    OverlayCategory.FRAMELESS_TEXT -> R.string.floating_category_frameless_text
+    OverlayCategory.BOTTOM_SMART -> R.string.floating_category_bottom_smart
+}
 
 @Composable
 fun FloatingAthkarScreen(
@@ -230,7 +242,7 @@ fun FloatingAthkarScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "العودة",
+                                contentDescription = stringResource(R.string.floating_back),
                                 tint = noorColors.textPrimary
                             )
                         }
@@ -238,8 +250,8 @@ fun FloatingAthkarScreen(
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     ArabicSectionHeader(
-                        title = "الجزيرة العائمة للأذكار",
-                        subtitle = "٣٠ نمطاً فوق التطبيقات بأسلوب ديناميكي"
+                        title = stringResource(R.string.floating_title),
+                        subtitle = stringResource(R.string.floating_subtitle)
                     )
                 }
             }
@@ -300,14 +312,14 @@ fun FloatingAthkarScreen(
                             .testTag("overlay_permission_card")
                     ) {
                         Text(
-                            text = "صلاحية الظهور فوق التطبيقات",
+                            text = stringResource(R.string.floating_permission_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = noorColors.goldPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "لإظهار جزيرة الأذكار العائمة فوق التطبيقات الأخرى، يلزم تفعيل خيار «الظهور في الأعلى» لتطبيق نُور الأَبَد في النظام.",
+                            text = stringResource(R.string.floating_permission_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = noorColors.textSecondary
                         )
@@ -324,14 +336,14 @@ fun FloatingAthkarScreen(
                                     .minimumInteractiveComponentSize()
                                     .testTag("open_overlay_settings_button")
                             ) {
-                                Text("منح الصلاحية الآن", style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.floating_grant_permission), style = MaterialTheme.typography.labelLarge)
                             }
                             OutlinedButton(
                                 onClick = { showPermissionPrompt = false },
                                 shape = CircleShape,
                                 modifier = Modifier.minimumInteractiveComponentSize()
                             ) {
-                                Text("لاحقاً", style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.floating_later), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }
@@ -365,7 +377,7 @@ fun FloatingAthkarScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (settings.isOverlayActive) "إظهار ذكر الآن" else "تشغيل فوق التطبيقات",
+                            text = if (settings.isOverlayActive) stringResource(R.string.floating_show_dhikr_now) else stringResource(R.string.floating_run_over_apps),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -385,13 +397,13 @@ fun FloatingAthkarScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Stop,
-                                contentDescription = "إيقاف الخدمة العائمة",
+                                contentDescription = stringResource(R.string.floating_stop_service),
                                 tint = noorColors.goldPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "إيقاف",
+                                text = stringResource(R.string.floating_stop),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = noorColors.goldPrimary
                             )
@@ -414,7 +426,7 @@ fun FloatingAthkarScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Tune,
-                                contentDescription = "تخصيص الجزيرة",
+                                contentDescription = stringResource(R.string.floating_customize),
                                 tint = noorColors.goldPrimary
                             )
                         }
@@ -427,15 +439,15 @@ fun FloatingAthkarScreen(
                 AnimatedVisibility(visible = showTuningPanel) {
                     SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "تخصيص الجزيرة والسلوك الذكي",
+                            text = stringResource(R.string.floating_tuning_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = noorColors.textPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         SliderControlRow(
-                            label = "درجة الشفافية",
-                            valueLabel = "${(settings.opacity * 100).roundToInt()}٪",
+                            label = stringResource(R.string.floating_opacity),
+                            valueLabel = stringResource(R.string.floating_percent_value, (settings.opacity * 100).roundToInt()),
                             value = settings.opacity,
                             valueRange = 0.45f..1.0f,
                             onValueChange = onSetOpacity,
@@ -443,8 +455,8 @@ fun FloatingAthkarScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         SliderControlRow(
-                            label = "حجم خط الذكر",
-                            valueLabel = "${settings.fontSizeSp.roundToInt()} نقطة",
+                            label = stringResource(R.string.floating_font_size),
+                            valueLabel = stringResource(R.string.floating_points_value, settings.fontSizeSp.roundToInt()),
                             value = settings.fontSizeSp,
                             valueRange = 12f..22f,
                             onValueChange = onSetFontSize,
@@ -452,8 +464,8 @@ fun FloatingAthkarScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         SliderControlRow(
-                            label = "مدة ظهور الذكر",
-                            valueLabel = "${settings.autoDismissSeconds} ثوانٍ",
+                            label = stringResource(R.string.floating_duration),
+                            valueLabel = stringResource(R.string.floating_seconds_value, settings.autoDismissSeconds),
                             value = settings.autoDismissSeconds.toFloat(),
                             valueRange = 4f..10f,
                             steps = 5,
@@ -462,8 +474,8 @@ fun FloatingAthkarScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         SliderControlRow(
-                            label = "الفاصل بين الأذكار المتتابعة",
-                            valueLabel = "${settings.repeatIntervalSeconds} ثانية",
+                            label = stringResource(R.string.floating_repeat_interval),
+                            valueLabel = stringResource(R.string.floating_seconds_value, settings.repeatIntervalSeconds),
                             value = settings.repeatIntervalSeconds.toFloat(),
                             valueRange = 15f..120f,
                             steps = 6,
@@ -478,12 +490,12 @@ fun FloatingAthkarScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "اهتزاز لمسي لطيف",
+                                    text = stringResource(R.string.floating_haptic_title),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = noorColors.textPrimary
                                 )
                                 Text(
-                                    text = "نبضة خفيفة عند النقر أو السحب للإخفاء",
+                                    text = stringResource(R.string.floating_haptic_description),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = noorColors.textSecondary
                                 )
@@ -511,12 +523,12 @@ fun FloatingAthkarScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "معرض الأنماط الـ ٣٠",
+                            text = stringResource(R.string.floating_gallery_title),
                             style = MaterialTheme.typography.titleLarge,
                             color = noorColors.textPrimary
                         )
                         LuminousPillBadge(
-                            text = "${filteredStyles.size} نمط",
+                            text = stringResource(R.string.floating_style_count, filteredStyles.size),
                             icon = Icons.Rounded.Layers
                         )
                     }
@@ -529,7 +541,7 @@ fun FloatingAthkarScreen(
                             FilterChip(
                                 selected = selectedCategory == null,
                                 onClick = { selectedCategory = null },
-                                label = { Text("الكل (٣٠)") },
+                                label = { Text(stringResource(R.string.floating_all_styles)) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.2f),
                                     selectedLabelColor = noorColors.goldPrimary
@@ -541,7 +553,7 @@ fun FloatingAthkarScreen(
                             FilterChip(
                                 selected = selectedCategory == cat,
                                 onClick = { selectedCategory = cat },
-                                label = { Text("${cat.titleArabic} (${cat.rangeLabel})") },
+                                label = { Text(stringResource(R.string.floating_category_with_range, stringResource(cat.titleRes()), cat.rangeLabel)) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.2f),
                                     selectedLabelColor = noorColors.goldPrimary
@@ -614,7 +626,7 @@ private fun LiveMiniPreviewStage(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 LuminousPillBadge(
-                    text = "نمط #${style.id} • ${style.category.titleArabic}",
+                    text = stringResource(R.string.floating_style_badge, style.id, stringResource(style.category.titleRes())),
                     icon = Icons.Rounded.AutoAwesome
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -636,7 +648,7 @@ private fun LiveMiniPreviewStage(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = "تبديل الذكر",
+                        contentDescription = stringResource(R.string.floating_next_dhikr),
                         tint = noorColors.emeraldAccent
                     )
                 }
@@ -648,7 +660,7 @@ private fun LiveMiniPreviewStage(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
-                        contentDescription = "إعادة تشغيل الحركة",
+                        contentDescription = stringResource(R.string.floating_replay_animation),
                         tint = noorColors.goldPrimary
                     )
                 }
@@ -658,7 +670,7 @@ private fun LiveMiniPreviewStage(
                 ) {
                     Icon(
                         imageVector = if (stageExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        contentDescription = if (stageExpanded) "طي المعاينة الحية" else "إظهار المعاينة الحية",
+                        contentDescription = if (stageExpanded) stringResource(R.string.floating_collapse_preview) else stringResource(R.string.floating_expand_preview),
                         tint = noorColors.textSecondary
                     )
                 }
@@ -713,7 +725,7 @@ private fun LiveMiniPreviewStage(
                                     .background(Color.White.copy(alpha = 0.06f))
                             )
                             Text(
-                                text = if (visible) "انقر على الجزيرة للتوسيع أو اسحبها للإخفاء" else "تم الإخفاء • اضغط إعادة التشغيل",
+                                text = if (visible) stringResource(R.string.floating_preview_instruction) else stringResource(R.string.floating_preview_hidden),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White.copy(alpha = 0.52f)
                             )
@@ -766,7 +778,7 @@ private fun LiveMiniPreviewStage(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Icon(Icons.Rounded.Refresh, null, tint = noorColors.goldPrimary, modifier = Modifier.size(14.dp))
-                                    Text("إظهار", style = MaterialTheme.typography.labelSmall, color = noorColors.goldPrimary)
+                                    Text(stringResource(R.string.floating_show), style = MaterialTheme.typography.labelSmall, color = noorColors.goldPrimary)
                                 }
                             }
                         }
@@ -855,7 +867,7 @@ private fun OverlayStyleGridCard(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = "نمط مختار",
+                    contentDescription = stringResource(R.string.floating_selected_style),
                     tint = noorColors.emeraldAccent,
                     modifier = Modifier.size(18.dp)
                 )

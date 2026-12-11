@@ -119,6 +119,8 @@ import com.example.ui.theme.quranVerseTextStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 @Composable
 fun SurahReaderView(
@@ -372,7 +374,7 @@ fun SurahReaderView(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "العودة لقائمة السور",
+                                    contentDescription = stringResource(R.string.reader_back_surahs),
                                     tint = noorColors.textPrimary
                                 )
                             }
@@ -418,12 +420,12 @@ fun SurahReaderView(
                                 ) {
                                     Icon(
                                         imageVector = if (continuousMushafMode) Icons.Rounded.MenuBook else Icons.Rounded.ViewAgenda,
-                                        contentDescription = "تبديل نمط العرض",
+                                        contentDescription = stringResource(R.string.reader_display_mode),
                                         tint = noorColors.goldPrimary,
                                         modifier = Modifier.size(15.dp)
                                     )
                                     Text(
-                                        text = if (continuousMushafMode) "المصحف" else "البطاقات",
+                                        text = stringResource(if (continuousMushafMode) R.string.reader_mushaf else R.string.reader_cards),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = noorColors.goldPrimary,
                                         fontWeight = FontWeight.Bold
@@ -439,7 +441,7 @@ fun SurahReaderView(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.FindInPage,
-                                    contentDescription = "انتقال سريع لآية",
+                                    contentDescription = stringResource(R.string.reader_quick_ayah),
                                     tint = noorColors.emeraldAccent
                                 )
                             }
@@ -455,7 +457,7 @@ fun SurahReaderView(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Fullscreen,
-                                    contentDescription = "وضع القراءة الخالصة",
+                                    contentDescription = stringResource(R.string.reader_focus_mode),
                                     tint = noorColors.goldPrimary
                                 )
                             }
@@ -468,7 +470,7 @@ fun SurahReaderView(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Tune,
-                                    contentDescription = "أدوات القراءة",
+                                    contentDescription = stringResource(R.string.reader_tools),
                                     tint = if (showReadingToolsTray) noorColors.goldPrimary else noorColors.textPrimary
                                 )
                             }
@@ -493,7 +495,7 @@ fun SurahReaderView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "آية $visibleAyahNumber من ${surah.ayahCount} (${(readingProgressFraction * 100).toInt()}٪)",
+                            text = stringResource(R.string.reader_ayah_progress, visibleAyahNumber, surah.ayahCount, (readingProgressFraction * 100).toInt()),
                             style = MaterialTheme.typography.labelSmall,
                             color = noorColors.textSecondary
                         )
@@ -539,7 +541,7 @@ fun SurahReaderView(
                                             modifier = Modifier.size(13.dp)
                                         )
                                         Text(
-                                            text = "المحفوظات (${bookmarkedAyahKeys.size})",
+                                            text = stringResource(R.string.reader_bookmarks, bookmarkedAyahKeys.size),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = noorColors.textPrimary
                                         )
@@ -569,10 +571,10 @@ fun SurahReaderView(
                                             .minimumInteractiveComponentSize()
                                             .testTag("quran_font_decrease")
                                     ) {
-                                        Icon(Icons.Rounded.Remove, contentDescription = "تصغير الخط", tint = noorColors.textPrimary)
+                                        Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.reader_decrease_font), tint = noorColors.textPrimary)
                                     }
                                     Text(
-                                        text = "الخط ${quranFontSizeSp.toInt()}",
+                                        text = stringResource(R.string.reader_font_size, quranFontSizeSp.toInt()),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = noorColors.goldPrimary
                                     )
@@ -582,7 +584,7 @@ fun SurahReaderView(
                                             .minimumInteractiveComponentSize()
                                             .testTag("quran_font_increase")
                                     ) {
-                                        Icon(Icons.Rounded.Add, contentDescription = "تكبير الخط", tint = noorColors.textPrimary)
+                                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.reader_increase_font), tint = noorColors.textPrimary)
                                     }
                                 }
 
@@ -619,7 +621,7 @@ fun SurahReaderView(
                                     },
                                     label = {
                                         Text(
-                                            text = if (hideWordsForHifzTest) "إظهار الحفظ" else "اختبار الحفظ",
+                                            text = stringResource(if (hideWordsForHifzTest) R.string.reader_show_hifz else R.string.reader_hifz_test),
                                             style = MaterialTheme.typography.labelSmall
                                         )
                                     },
@@ -641,7 +643,7 @@ fun SurahReaderView(
                                     },
                                     label = {
                                         Text(
-                                            text = "ورقي دافئ",
+                                            text = stringResource(R.string.reader_warm_paper),
                                             style = MaterialTheme.typography.labelSmall
                                         )
                                     },
@@ -747,12 +749,12 @@ fun SurahReaderView(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.FullscreenExit,
-                                    contentDescription = "إظهار أدوات السورة",
+                                    contentDescription = stringResource(R.string.reader_show_tools),
                                     tint = noorColors.goldPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = "إظهار الأدوات",
+                                    text = stringResource(R.string.reader_show_tools_label),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = noorColors.goldPrimary
                                 )
@@ -792,7 +794,7 @@ fun SurahReaderView(
                 if (surah.ayahs.isEmpty()) {
                     item {
                         Text(
-                            text = "تعذر عرض آيات هذه السورة حالياً. أغلق المصحف ثم افتحه مجدداً.",
+                            text = stringResource(R.string.reader_load_error),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("quran_empty_ayahs"),
@@ -969,10 +971,10 @@ fun SurahReaderView(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     if (isBookmarked) {
-                                        LuminousPillBadge(text = "محفوظة", icon = Icons.Rounded.Bookmark)
+                                        LuminousPillBadge(text = stringResource(R.string.reader_saved), icon = Icons.Rounded.Bookmark)
                                     }
                                     if (isInHifzRange) {
-                                        LuminousPillBadge(text = "ضمن حلقة الحفظ", icon = Icons.Rounded.Repeat)
+                                        LuminousPillBadge(text = stringResource(R.string.reader_hifz_circle), icon = Icons.Rounded.Repeat)
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -1052,7 +1054,7 @@ fun SurahReaderView(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.ContentCopy,
-                                            contentDescription = "نسخ الآية",
+                                            contentDescription = stringResource(R.string.reader_copy_ayah),
                                             tint = noorColors.textSecondary,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -1066,7 +1068,7 @@ fun SurahReaderView(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Share,
-                                            contentDescription = "مشاركة بطاقة الآية",
+                                            contentDescription = stringResource(R.string.reader_share_ayah),
                                             tint = noorColors.emeraldAccent,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -1093,7 +1095,7 @@ fun SurahReaderView(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.Repeat,
-                                            contentDescription = "تضمين في حلقة الحفظ",
+                                            contentDescription = stringResource(R.string.reader_add_hifz),
                                             tint = if (isInHifzRange) noorColors.goldPrimary else noorColors.textSecondary,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -1126,7 +1128,7 @@ fun SurahReaderView(
                                             modifier = Modifier.size(17.dp)
                                         )
                                         Text(
-                                            text = if (isPlayingThis && recitationState.status == AudioPlaybackStatus.PLAYING) "إيقاف" else "تلاوة",
+                                            text = stringResource(if (isPlayingThis && recitationState.status == AudioPlaybackStatus.PLAYING) R.string.reader_stop else R.string.reader_play),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = if (isPlayingThis) MaterialTheme.colorScheme.onPrimary else noorColors.goldPrimary
                                         )
@@ -1234,14 +1236,14 @@ fun SurahReaderView(
                                     onClick = { onPlayOrToggleAyah(surah, ayah.numberInSurah) }
                                 ) {
                                     Text(
-                                        text = if (isSelectedPlaying) "إيقاف" else "تلاوة",
+                                        text = stringResource(if (isSelectedPlaying) R.string.reader_stop else R.string.reader_play),
                                         color = noorColors.goldPrimary
                                     )
                                 }
                                 TextButton(
                                     onClick = { selectedTafsirAyahNumber = ayah.numberInSurah }
                                 ) {
-                                    Text("تفسير", color = noorColors.emeraldAccent)
+                                    Text(stringResource(R.string.reader_tafsir), color = noorColors.emeraldAccent)
                                 }
                                 IconButton(
                                     onClick = { onToggleBookmarkAyah(ayah.numberInSurah) },
@@ -1260,7 +1262,7 @@ fun SurahReaderView(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.ContentCopy,
-                                        contentDescription = "نسخ",
+                                        contentDescription = stringResource(R.string.reader_copy),
                                         tint = noorColors.textSecondary,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -1271,7 +1273,7 @@ fun SurahReaderView(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
-                                        contentDescription = "بطاقة",
+                                        contentDescription = stringResource(R.string.reader_card),
                                         tint = noorColors.emeraldAccent,
                                         modifier = Modifier.size(18.dp)
                                     )

@@ -64,6 +64,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -133,14 +135,14 @@ fun QuranTafsirBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "تفسير الآية السابقة",
+                        contentDescription = stringResource(R.string.tafsir_previous_ayah),
                         tint = if (ayah.numberInSurah > 1) noorColors.goldPrimary else noorColors.textSecondary.copy(alpha = 0.35f)
                     )
                 }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     LuminousPillBadge(
-                        text = "${surah.nameArabic} • الآية ${ayah.numberInSurah} • الجزء $juzNumber"
+                        text = stringResource(R.string.tafsir_ayah_metadata, surah.nameArabic, ayah.numberInSurah, juzNumber)
                     )
                 }
 
@@ -155,7 +157,7 @@ fun QuranTafsirBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = "تفسير الآية التالية",
+                        contentDescription = stringResource(R.string.tafsir_next_ayah),
                         tint = if (ayah.numberInSurah < surah.ayahCount) noorColors.goldPrimary else noorColors.textSecondary.copy(alpha = 0.35f)
                     )
                 }
@@ -187,7 +189,7 @@ fun QuranTafsirBottomSheet(
                         ) {
                             Icon(
                                 imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                contentDescription = if (isBookmarked) "إزالة العلامة" else "حفظ علامة الآية",
+                                contentDescription = if (isBookmarked) stringResource(R.string.tafsir_remove_bookmark) else stringResource(R.string.tafsir_save_bookmark),
                                 tint = if (isBookmarked) noorColors.goldPrimary else noorColors.textSecondary
                             )
                         }
@@ -199,7 +201,7 @@ fun QuranTafsirBottomSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.ContentCopy,
-                                contentDescription = "نسخ الآية",
+                                contentDescription = stringResource(R.string.tafsir_copy_ayah),
                                 tint = noorColors.textSecondary
                             )
                         }
@@ -211,7 +213,7 @@ fun QuranTafsirBottomSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Share,
-                                contentDescription = "مشاركة الآية كبطاقة",
+                                contentDescription = stringResource(R.string.tafsir_share_ayah_card),
                                 tint = noorColors.emeraldAccent
                             )
                         }
@@ -227,7 +229,7 @@ fun QuranTafsirBottomSheet(
                                 tint = noorColors.goldPrimary
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("خاطرة تدبرية", color = noorColors.goldPrimary)
+                            Text(stringResource(R.string.tafsir_reflection_note), color = noorColors.goldPrimary)
                         }
                     }
                 }
@@ -246,7 +248,7 @@ fun QuranTafsirBottomSheet(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "تدوين خاطرة في دفتر الأثر",
+                            text = stringResource(R.string.tafsir_write_reflection),
                             style = MaterialTheme.typography.titleSmall,
                             color = noorColors.emeraldAccent,
                             fontWeight = FontWeight.Bold
@@ -257,7 +259,7 @@ fun QuranTafsirBottomSheet(
                                 reflectionDraft = it
                                 reflectionSaved = false
                             },
-                            placeholder = { Text("اكتب ما فتح الله به على قلبك من هذه الآية...") },
+                            placeholder = { Text(stringResource(R.string.tafsir_reflection_placeholder)) },
                             minLines = 2,
                             maxLines = 4,
                             shape = RoundedCornerShape(14.dp),
@@ -286,7 +288,7 @@ fun QuranTafsirBottomSheet(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = "حُفظت الخاطرة في دفتر الأثر",
+                                        text = stringResource(R.string.tafsir_reflection_saved),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = noorColors.emeraldAccent
                                     )
@@ -310,7 +312,7 @@ fun QuranTafsirBottomSheet(
                                 ),
                                 modifier = Modifier.testTag("tafsir_save_reflection_btn")
                             ) {
-                                Text("حفظ في الدفتر")
+                                Text(stringResource(R.string.tafsir_save_to_journal))
                             }
                         }
                     }
@@ -331,12 +333,12 @@ fun QuranTafsirBottomSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                    Text("جارٍ تحميل التفسير الميسر من المصدر الرسمي...")
+                    Text(stringResource(R.string.tafsir_loading))
                 }
             } else {
                 Text(
                     text = tafsirLoadError
-                        ?: "لم يتم تحميل تفسير هذه السورة بعد. يلزم الاتصال بالإنترنت للتنزيل الأول.",
+                        ?: stringResource(R.string.tafsir_not_downloaded),
                     style = MaterialTheme.typography.bodyMedium,
                     color = noorColors.textSecondary
                 )
@@ -345,14 +347,14 @@ fun QuranTafsirBottomSheet(
                     enabled = !isTafsirLoading,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("إعادة تحميل التفسير")
+                    Text(stringResource(R.string.tafsir_retry_download))
                 }
             }
 
             ayah.tafsirFootnotes?.takeIf { it.isNotBlank() }?.let { footnotes ->
                 HorizontalDivider(color = noorColors.subtleDivider)
                 Text(
-                    text = "الحواشي: $footnotes",
+                    text = stringResource(R.string.tafsir_footnotes, footnotes),
                     style = MaterialTheme.typography.bodySmall,
                     color = noorColors.textSecondary
                 )
@@ -360,7 +362,7 @@ fun QuranTafsirBottomSheet(
 
             ayah.tafsirSource?.takeIf { it.isNotBlank() }?.let { source ->
                 Text(
-                    text = "المصدر: $source",
+                    text = stringResource(R.string.tafsir_source, source),
                     style = MaterialTheme.typography.labelMedium,
                     color = noorColors.emeraldAccent
                 )
@@ -379,7 +381,7 @@ fun QuranTafsirBottomSheet(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("عرض المصدر الرسمي وشروط إعادة النشر — QuranEnc.com")
+                Text(stringResource(R.string.tafsir_official_source_terms))
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -428,12 +430,12 @@ fun JumpToAyahBottomSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "انتقال سريع في ${surah.nameArabic}",
+                text = stringResource(R.string.tafsir_quick_jump_title, surah.nameArabic),
                 style = MaterialTheme.typography.headlineMedium,
                 color = noorColors.textPrimary
             )
             Text(
-                text = "اختر رقم الآية للانتقال المباشر (من ١ إلى ${surah.ayahCount})",
+                text = stringResource(R.string.tafsir_quick_jump_description, surah.ayahCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = noorColors.textSecondary
             )
@@ -452,7 +454,7 @@ fun JumpToAyahBottomSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "الآية المختارة: $previewNum • الجزء ${QuranSearchHelper.lookupJuzForAyah(surah.id, previewNum)}",
+                                text = stringResource(R.string.tafsir_selected_ayah, previewNum, QuranSearchHelper.lookupJuzForAyah(surah.id, previewNum)),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = noorColors.goldPrimary
                             )
@@ -468,7 +470,7 @@ fun JumpToAyahBottomSheet(
                                 ),
                                 modifier = Modifier.testTag("jump_slider_confirm")
                             ) {
-                                Text("انتقال")
+                                Text(stringResource(R.string.tafsir_jump))
                             }
                         }
                         Slider(
@@ -508,7 +510,7 @@ fun JumpToAyahBottomSheet(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = "آية $num",
+                                text = stringResource(R.string.tafsir_ayah_number, num),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (num == currentAyahNumber) MaterialTheme.colorScheme.onPrimary else noorColors.textPrimary
                             )
@@ -593,13 +595,13 @@ fun BookmarkedAyahsBottomSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "الآيات المحفوظة (${resolvedEntries.size})",
+                text = stringResource(R.string.tafsir_saved_ayahs_count, resolvedEntries.size),
                 style = MaterialTheme.typography.headlineMedium,
                 color = noorColors.textPrimary
             )
             if (resolvedEntries.isEmpty()) {
                 Text(
-                    text = "لم تحفظ أي آية بعد. اضغط على أيقونة العلامة المرجعية في أي آية لإضافتها هنا للرجوع السريع.",
+                    text = stringResource(R.string.tafsir_saved_ayahs_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = noorColors.textSecondary,
                     modifier = Modifier.padding(vertical = 16.dp)
@@ -627,7 +629,7 @@ fun BookmarkedAyahsBottomSheet(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "${surah.nameArabic} • الآية ${ayah.numberInSurah}",
+                                        text = stringResource(R.string.tafsir_bookmark_ayah_label, surah.nameArabic, ayah.numberInSurah),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = noorColors.goldPrimary
                                     )
@@ -646,7 +648,7 @@ fun BookmarkedAyahsBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.DeleteOutline,
-                                        contentDescription = "حذف العلامة",
+                                        contentDescription = stringResource(R.string.tafsir_delete_bookmark),
                                         tint = noorColors.textSecondary
                                     )
                                 }

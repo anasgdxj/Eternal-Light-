@@ -28,7 +28,7 @@ The endpoint is supplied through `BuildConfig.NOOR_MEMBERSHIP_API_URL`. The defa
 ## Required verification before release
 
 1. Run the latest Android unit tests and debug/release smoke builds on this rebased branch.
-2. Install and test the latest Android APK on a physical device using the intended signing configuration.
+2. Install and test the latest Android APK on a physical Android device using the intended signing configuration.
 3. Test Google sign-in, cancellation, no Google account, offline behavior, sign-out, and switching accounts.
 4. Compare the Firebase UID for the same Google account on the website and Android through trusted diagnostics. Never expose ID tokens.
 5. Test authenticated entitlement responses, account switching, expired sessions, API outage, and free-feature availability.

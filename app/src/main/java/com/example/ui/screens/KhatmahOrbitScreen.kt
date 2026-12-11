@@ -78,6 +78,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -125,8 +127,8 @@ fun KhatmahOrbitScreen(
             if (showHeader) {
                 item {
                     ArabicSectionHeader(
-                        title = "مَدَارُ الْخَتْمَة",
-                        subtitle = "خريطة نجمية للأجزاء الثلاثين وتتبع الورد اليومي",
+                        title = stringResource(R.string.khatmah_title),
+                        subtitle = stringResource(R.string.khatmah_subtitle),
                         trailing = {
                             AmbientSoundControlPill(
                                 soundState = ambientSoundState,
@@ -154,11 +156,11 @@ fun KhatmahOrbitScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             LuminousPillBadge(
-                                text = "$completedCount / ٣٠ جزءاً",
+                                text = stringResource(R.string.khatmah_parts, completedCount),
                                 icon = Icons.Rounded.AutoAwesome
                             )
                             Text(
-                                text = if (completedCount == 30) "تمّت الختمة بحمد الله!" else "الورد اليومي: $dailyPages صفحة",
+                                text = if (completedCount == 30) stringResource(R.string.khatmah_complete) else stringResource(R.string.khatmah_daily, dailyPages),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = noorColors.emeraldAccent,
                                 fontWeight = FontWeight.Bold
@@ -193,7 +195,7 @@ fun KhatmahOrbitScreen(
             // Plan Duration Selector
             item {
                 Text(
-                    text = "خطة الختمة المستهدفة",
+                    text = stringResource(R.string.khatmah_plan),
                     style = MaterialTheme.typography.titleLarge,
                     color = noorColors.textPrimary
                 )
@@ -240,15 +242,15 @@ fun KhatmahOrbitScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            LuminousPillBadge(text = "الجزء ${focusedJuz.number}")
+                            LuminousPillBadge(text = stringResource(R.string.khatmah_juz, focusedJuz.number))
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "جزء «${focusedJuz.titleArabic}»",
+                                text = stringResource(R.string.khatmah_part_title, focusedJuz.titleArabic),
                                 style = MaterialTheme.typography.headlineSmall.copy(fontFamily = AmiriFontFamily),
                                 color = noorColors.goldPrimary
                             )
                             Text(
-                                text = "${focusedJuz.startSurahArabic} • ${focusedJuz.pageCount} صفحة",
+                                text = stringResource(R.string.khatmah_pages, focusedJuz.startSurahArabic, focusedJuz.pageCount),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = noorColors.textSecondary
                             )
@@ -262,7 +264,7 @@ fun KhatmahOrbitScreen(
                         ) {
                             Icon(
                                 imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                                contentDescription = if (isDone) "تمت قراءة الجزء" else "تحديد كمقروء",
+                                contentDescription = stringResource(if (isDone) R.string.khatmah_done_cd else R.string.khatmah_mark_cd),
                                 tint = if (isDone) noorColors.emeraldAccent else noorColors.goldPrimary,
                                 modifier = Modifier.size(32.dp)
                             )
@@ -287,7 +289,7 @@ fun KhatmahOrbitScreen(
                                 .testTag("khatmah_mark_done_button")
                         ) {
                             Text(
-                                text = if (isDone) "مكتمل (اضغط للتراجع)" else "إتمام الجزء ${focusedJuz.number}",
+                                text = if (isDone) stringResource(R.string.khatmah_undo) else stringResource(R.string.khatmah_finish, focusedJuz.number),
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -305,7 +307,7 @@ fun KhatmahOrbitScreen(
                             ) {
                                 Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("اقرأ الآن", style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.khatmah_read), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }
@@ -320,7 +322,7 @@ fun KhatmahOrbitScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "الأجزاء الثلاثون (اضغط للاختيار أو الإتمام)",
+                        text = stringResource(R.string.khatmah_all),
                         style = MaterialTheme.typography.titleMedium,
                         color = noorColors.textPrimary
                     )
@@ -331,7 +333,7 @@ fun KhatmahOrbitScreen(
                         ) {
                             Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("تصفير", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.khatmah_reset), style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }

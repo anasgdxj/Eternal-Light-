@@ -33,4 +33,6 @@
     <string name="settings_instagram">Instagram</string>
     <string name="settings_youtube">YouTube</string>
     <string name="settings_telegram">Telegram</string>
+    <string name="portal_tagline">Huzur, zikir ve tefekkür vahası</string>
+    <string name="portal_enter">Huzura gir</string>
 </resources>

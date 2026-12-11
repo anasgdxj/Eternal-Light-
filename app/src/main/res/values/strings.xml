@@ -283,5 +283,32 @@
     <string name="floating_preview_hidden">تم الإخفاء • اضغط إعادة التشغيل</string>
     <string name="floating_show">إظهار</string>
     <string name="floating_selected_style">نمط مختار</string>
+    <string name="tafsir_previous_ayah">تفسير الآية السابقة</string>
+    <string name="tafsir_ayah_metadata">%1$s • الآية %2$d • الجزء %3$d</string>
+    <string name="tafsir_next_ayah">تفسير الآية التالية</string>
+    <string name="tafsir_remove_bookmark">إزالة العلامة</string>
+    <string name="tafsir_save_bookmark">حفظ علامة الآية</string>
+    <string name="tafsir_copy_ayah">نسخ الآية</string>
+    <string name="tafsir_share_ayah_card">مشاركة الآية كبطاقة</string>
+    <string name="tafsir_reflection_note">خاطرة تدبرية</string>
+    <string name="tafsir_write_reflection">تدوين خاطرة في دفتر الأثر</string>
+    <string name="tafsir_reflection_placeholder">اكتب ما فتح الله به على قلبك من هذه الآية...</string>
+    <string name="tafsir_reflection_saved">حُفظت الخاطرة في دفتر الأثر</string>
+    <string name="tafsir_save_to_journal">حفظ في الدفتر</string>
+    <string name="tafsir_loading">جارٍ تحميل التفسير الميسر من المصدر الرسمي...</string>
+    <string name="tafsir_not_downloaded">لم يتم تحميل تفسير هذه السورة بعد. يلزم الاتصال بالإنترنت للتنزيل الأول.</string>
+    <string name="tafsir_retry_download">إعادة تحميل التفسير</string>
+    <string name="tafsir_footnotes">الحواشي: %1$s</string>
+    <string name="tafsir_source">المصدر: %1$s</string>
+    <string name="tafsir_official_source_terms">عرض المصدر الرسمي وشروط إعادة النشر — QuranEnc.com</string>
+    <string name="tafsir_quick_jump_title">انتقال سريع في %1$s</string>
+    <string name="tafsir_quick_jump_description">اختر رقم الآية للانتقال المباشر (من ١ إلى %1$d)</string>
+    <string name="tafsir_selected_ayah">الآية المختارة: %1$d • الجزء %2$d</string>
+    <string name="tafsir_jump">انتقال</string>
+    <string name="tafsir_ayah_number">آية %1$d</string>
+    <string name="tafsir_saved_ayahs_count">الآيات المحفوظة (%1$d)</string>
+    <string name="tafsir_saved_ayahs_empty">لم تحفظ أي آية بعد. اضغط على أيقونة العلامة المرجعية في أي آية لإضافتها هنا للرجوع السريع.</string>
+    <string name="tafsir_bookmark_ayah_label">%1$s • الآية %2$d</string>
+    <string name="tafsir_delete_bookmark">حذف العلامة</string>
 </resources>
 

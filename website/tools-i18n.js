@@ -6,7 +6,6 @@
   const root = document.documentElement;
   const page = document.body?.dataset.toolsPage || root.dataset.toolsPage || "";
   const pageMetaKeys = {
-    home: ["homeTitle", "homeDescription"],
     directory: ["directoryTitle", "directoryDescription"],
     prayer: ["prayerTitle", "prayerDescription"],
     qibla: ["qiblaTitle", "qiblaDescription"],

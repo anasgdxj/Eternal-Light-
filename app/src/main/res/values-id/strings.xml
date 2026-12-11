@@ -546,4 +546,23 @@
     <string name="quran_player_delete_download">Hapus</string>
     <string name="quran_player_resume_download">Lanjutkan unduhan</string>
     <string name="quran_player_download_surah">Unduh surah</string>
+    <string name="settings_updates_content_desc">Pembaruan aplikasi</string>
+    <string name="settings_install_permission_button">Buka izin pemasangan sistem</string>
+    <string name="settings_selected_font">Font yang dipilih</string>
+    <string name="settings_quran_font_decrease">Perkecil ukuran huruf Al-Qur’an</string>
+    <string name="settings_quran_font_increase">Perbesar ukuran huruf Al-Qur’an</string>
+    <string name="settings_quran_continuous_title">Mode Mushaf berkelanjutan</string>
+    <string name="settings_quran_continuous_summary">Tampilkan ayat secara berurutan seperti halaman Mushaf, bukan dalam kartu</string>
+    <string name="settings_quran_warm_title">Mode kertas hangat Mushaf</string>
+    <string name="settings_quran_warm_summary">Latar yang nyaman di mata, menyerupai halaman Mushaf cetak untuk membaca lebih lama</string>
+    <string name="settings_smart_haptics_title">Getaran tasbih cerdas</string>
+    <string name="settings_smart_haptics_summary">Getaran lembut pada setiap tasbih dan getaran selesai saat target tercapai</string>
+    <string name="settings_manage_reminders">Kelola pengingat</string>
+    <string name="settings_reminders_count">Pengingat (%1$d)</string>
+    <string name="settings_telemetry_enabled_title">Analitik terperinci aktif</string>
+    <string name="settings_telemetry_disabled_title">Analitik terperinci nonaktif</string>
+    <string name="settings_telemetry_enabled_summary">Peristiwa penggunaan bagian dan laporan kerusakan dikirim.</string>
+    <string name="settings_telemetry_disabled_summary">Hanya pengukuran operasional dasar; tanpa peristiwa bagian atau laporan kerusakan.</string>
+    <string name="settings_backup_export">Cadangkan</string>
+    <string name="settings_backup_import">Pulihkan cadangan</string>
 </resources>

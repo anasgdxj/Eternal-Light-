@@ -393,5 +393,29 @@
     <string name="overlay_remember_allah">اذكر الله</string>
     <string name="overlay_tasbih_count">تسبيح (%1$d) +</string>
     <string name="overlay_collapse">طي</string>
+    <string name="section_asma_title">أَسْمَاءُ اللَّهِ الْحُسْنَى</string>
+    <string name="section_asma_subtitle">٩٩ اسماً بمعانيها الميسرة، أدلتها، والمناجاة بها</string>
+    <string name="section_adhkar_title">الأَذْكَارُ وَالأَدْعِيَةُ الْمَأْثُورَةُ</string>
+    <string name="section_adhkar_subtitle">الصباح، المساء، الصلاة، النوم، والأدعية الجامعة في بطاقات تركيز أو قائمة</string>
+    <string name="section_prayer_title">المَوَاقِيتُ وَالأَفْلَاك</string>
+    <string name="section_quran_title">المُصْحَفُ وَالتَّدَبُّر</string>
+    <string name="section_quran_subtitle">المصحف الشريف كاملاً، تلاوة خاشعة، وحفظ موضع القراءة</string>
+    <string name="tab_tasbih">مسبحة النور</string>
+    <string name="tab_adhkar">الأذكار المأثورة</string>
+    <string name="tab_floating_island">الجزيرة العائمة</string>
+    <string name="tab_mihrab">محراب الخشوع</string>
+    <string name="portal_sanctuary_alt">أفق السكينة</string>
+    <string name="portal_mushaf_title">المصحف الشريف</string>
+    <string name="portal_start_recitation">ابدأ التلاوة</string>
+    <string name="portal_continue_recitation">متابعة التلاوة</string>
+    <string name="portal_tasbih_title">مسبحة النور</string>
+    <string name="portal_tasbih_summary">التسبيح: %1$d / %2$d • الورد: %3$d/%4$d</string>
+    <string name="portal_mushaf_summary">%1$d سورة مع التفسير والتلاوة</string>
+    <string name="portal_knowledge_title">منارة العلم</string>
+    <string name="portal_knowledge_summary">الأحاديث الموثقة والأسماء الحسنى</string>
+    <string name="reader_ayah_accessibility">آية قرآنية</string>
+    <string name="reader_remove_bookmark">إزالة العلامة</string>
+    <string name="reader_save_ayah">حفظ الآية</string>
+    <string name="reader_play_ayah">تلاوة الآية</string>
 </resources>
 

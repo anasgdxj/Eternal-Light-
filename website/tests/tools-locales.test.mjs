@@ -23,7 +23,7 @@ const requiredKeys = [
   "prayer.eyebrow", "prayer.title", "prayer.intro", "prayer.city", "prayer.country",
   "prayer.method", "prayer.methodDiyanet", "prayer.methodUmmAlQura",
   "prayer.methodMuslimWorldLeague", "prayer.methodISNA", "prayer.submit",
-  "prayer.initialStatus", "prayer.loading", "prayer.cityRequired", "prayer.networkError",
+  "prayer.initialStatus", "prayer.loading", "prayer.cityRequired", "prayer.networkError", "prayer.genericError",
   "prayer.invalidResponse", "prayer.noCity", "prayer.resultTitle", "prayer.sourceNote",
   "prayer.fajr", "prayer.sunrise", "prayer.dhuhr", "prayer.asr", "prayer.maghrib", "prayer.isha",
   "qibla.eyebrow", "qibla.title", "qibla.intro", "qibla.button", "qibla.permissionStatus",

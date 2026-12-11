@@ -81,6 +81,8 @@ jobs:
 
       - name: Build debug APK and release-signing smoke APK
         run: ./gradlew --no-daemon assembleDebug assembleRelease
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
 
       - name: Verify temporary release APK signature
         shell: bash

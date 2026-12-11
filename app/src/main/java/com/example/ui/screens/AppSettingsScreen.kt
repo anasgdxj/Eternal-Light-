@@ -468,6 +468,10 @@ fun AppSettingsScreen(
                 }
 
                 item {
+                    NoorPlusAccountSection()
+                }
+
+                item {
                     SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = stringResource(R.string.settings_share_title),

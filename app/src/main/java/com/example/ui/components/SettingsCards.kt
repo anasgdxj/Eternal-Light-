@@ -88,13 +88,13 @@ fun SettingsUpdateCard(
     val hasUpdate = result is UpdateCheckResult.Available
 
     val statusBadgeText = when {
-        updateState.isDownloading -> "جارٍ التنزيل"
-        updateState.isChecking -> "جارٍ الفحص"
-        hasUpdate && updateState.verifiedApkFile != null -> "جاهز للتثبيت"
-        hasUpdate -> "يتوفر تحديث"
-        result is UpdateCheckResult.UpToDate -> "محدّث"
-        result is UpdateCheckResult.Failed -> "غير متصل"
-        else -> "تلقائي وآمن"
+        updateState.isDownloading -> stringResource(R.string.update_status_downloading)
+        updateState.isChecking -> stringResource(R.string.update_status_checking)
+        hasUpdate && updateState.verifiedApkFile != null -> stringResource(R.string.update_status_ready)
+        hasUpdate -> stringResource(R.string.update_status_available)
+        result is UpdateCheckResult.UpToDate -> stringResource(R.string.update_status_current)
+        result is UpdateCheckResult.Failed -> stringResource(R.string.update_status_offline)
+        else -> stringResource(R.string.update_status_safe)
     }
 
     SanctuaryCard(
@@ -127,13 +127,13 @@ fun SettingsUpdateCard(
                 }
                 Column {
                     Text(
-                        text = "التحديثات والإصدار",
+                        text = stringResource(R.string.settings_updates_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = noorColors.textPrimary
                     )
                     Text(
-                        text = "الإصدار المثبّت: ${BuildConfig.VERSION_NAME} • بناء ${BuildConfig.VERSION_CODE}",
+                        text = stringResource(R.string.settings_installed_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                         style = MaterialTheme.typography.bodySmall,
                         color = noorColors.textSecondary
                     )
@@ -155,9 +155,9 @@ fun SettingsUpdateCard(
         when (result) {
             null -> Text(
                 text = if (updateState.isChecking) {
-                    "يجري التحقق من وجود تحديث موقّع عبر القناة الرسمية…"
+                    stringResource(R.string.settings_update_verifying)
                 } else {
-                    "اضغط «التحقق الآن» لفحص أحدث إصدار متاح ومطابقة بصمته الرقمية."
+                    stringResource(R.string.settings_update_check_hint)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = noorColors.textSecondary
@@ -181,7 +181,7 @@ fun SettingsUpdateCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "أنت تستخدم أحدث إصدار رسمي متاح من نُور الأَبَد.",
+                        text = stringResource(R.string.settings_update_latest),
                         style = MaterialTheme.typography.bodyMedium,
                         color = noorColors.emeraldAccent,
                         fontWeight = FontWeight.SemiBold
@@ -207,7 +207,7 @@ fun SettingsUpdateCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "إصدار جديد: ${result.versionName} (${result.versionCode})",
+                                    text = stringResource(R.string.settings_update_new_version, result.versionName, result.versionCode),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = noorColors.emeraldAccent
@@ -229,7 +229,7 @@ fun SettingsUpdateCard(
 
                             if (result.forceUpdate) {
                                 Text(
-                                    text = "هذا التحديث إلزامي لضمان استمرار العمل السليم وتحسينات الأمان.",
+                                    text = stringResource(R.string.settings_update_required),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.error,
                                     fontWeight = FontWeight.SemiBold
@@ -247,7 +247,7 @@ fun SettingsUpdateCard(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
-                                    text = "يتحقق التطبيق تلقائياً من بصمة SHA-256 قبل التثبيت لحماية بياناتك.",
+                                    text = stringResource(R.string.settings_update_sha),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = noorColors.textSecondary
                                 )
@@ -267,7 +267,7 @@ fun SettingsUpdateCard(
                                 trackColor = noorColors.subtleDivider
                             )
                             Text(
-                                text = "تم تنزيل ${AppUpdateChecker.formatMegabytesArabic(updateState.downloadedBytes)} من ${AppUpdateChecker.formatMegabytesArabic(updateState.totalBytes)} (${(updateState.downloadProgress * 100).toInt()}٪)",
+                                text = stringResource(R.string.settings_update_progress, AppUpdateChecker.formatMegabytesArabic(updateState.downloadedBytes), AppUpdateChecker.formatMegabytesArabic(updateState.totalBytes), (updateState.downloadProgress * 100).toInt()),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = noorColors.textSecondary
                             )
@@ -297,9 +297,9 @@ fun SettingsUpdateCard(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (updateState.isDownloading) {
-                                    "جارٍ التنزيل والتحقق…"
+                                    stringResource(R.string.settings_update_downloading_verify)
                                 } else {
-                                    "تنزيل التحديث والتحقق من سلامته"
+                                    stringResource(R.string.settings_update_download_verify)
                                 },
                                 fontWeight = FontWeight.Bold
                             )
@@ -324,7 +324,7 @@ fun SettingsUpdateCard(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "تثبيت التحديث الجاهز (${result.versionName})",
+                                text = stringResource(R.string.settings_update_install, result.versionName),
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -350,7 +350,7 @@ fun SettingsUpdateCard(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "يرجى السماح لـ«نُور الأَبَد» بتثبيت التحديثات من إعدادات النظام، وسيُستأنف التثبيت تلقائياً عند الرجوع.",
+                                    text = stringResource(R.string.settings_update_permission_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = noorColors.textPrimary
                                 )
@@ -370,7 +370,7 @@ fun SettingsUpdateCard(
 
                     if (installLaunchFailed) {
                         Text(
-                            text = "تعذر فتح مثبت Android تلقائياً. يمكنك التنزيل والتثبيت مباشرة من المتصفح عبر الزر أدناه.",
+                            text = stringResource(R.string.settings_update_installer_error),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.error
                         )
@@ -402,7 +402,7 @@ fun SettingsUpdateCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (updateState.isChecking) "جارٍ التحقق…" else "التحقق الآن",
+                    text = if (updateState.isChecking) stringResource(R.string.settings_update_checking) else stringResource(R.string.settings_update_check_now),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -424,7 +424,7 @@ fun SettingsUpdateCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "صفحة التنزيل",
+                    text = stringResource(R.string.settings_download_page),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -445,21 +445,21 @@ fun SettingsAppearanceAndFontsCard(
 
     SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "المظهر والإضاءة والخطوط",
+            text = stringResource(R.string.settings_appearance_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = noorColors.textPrimary
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "اضبط إضاءة السماء الروحانية وخط الواجهة. يبقى نص القرآن الكريم بالرسم العثماني وخط المصحف (أميري).",
+            text = stringResource(R.string.settings_appearance_summary),
             style = MaterialTheme.typography.bodySmall,
             color = noorColors.textSecondary
         )
 
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "نمط الإضاءة",
+            text = stringResource(R.string.settings_lighting_mode),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = noorColors.goldPrimary
@@ -528,7 +528,7 @@ fun SettingsAppearanceAndFontsCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "نُور الأَبَد • سكينةٌ وَذِكْرٌ وَتَدَبُّر",
+                    text = stringResource(R.string.settings_brand_tagline),
                     fontFamily = resolveNoorUiFontFamily(selectedFont.id),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontFamily = resolveNoorUiFontFamily(selectedFont.id)
@@ -537,7 +537,7 @@ fun SettingsAppearanceAndFontsCard(
                     color = noorColors.textPrimary
                 )
                 Text(
-                    text = "الخط النشط: ${selectedFont.labelArabic}",
+                    text = stringResource(R.string.settings_active_font, selectedFont.labelArabic),
                     style = MaterialTheme.typography.bodySmall,
                     color = noorColors.textSecondary
                 )
@@ -623,7 +623,7 @@ fun SettingsReadingAndDhikrCard(
 
     SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "تجربة القراءة والذكر",
+            text = stringResource(R.string.settings_reading_dhikr_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = noorColors.textPrimary
@@ -648,13 +648,13 @@ fun SettingsReadingAndDhikrCard(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "حجم خط المصحف الشريف",
+                            text = stringResource(R.string.settings_quran_font_size),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = noorColors.textPrimary
                         )
                         Text(
-                            text = "${quranFontSizeSp.toInt()} نقطة",
+                            text = stringResource(R.string.settings_font_points, quranFontSizeSp.toInt()),
                             style = MaterialTheme.typography.bodySmall,
                             color = noorColors.goldPrimary
                         )
@@ -867,20 +867,20 @@ fun SettingsTelemetryCard(
     val noorColors = LocalNoorColors.current
     SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "الخصوصية وتشخيص الأعطال",
+            text = stringResource(R.string.settings_privacy_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = noorColors.textPrimary
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "يسجل التطبيق افتراضياً بيانات تشغيلية محدودة بمعرّف تثبيت مجهول: منصة Android وإصدار التطبيق ووقت آخر اتصال، حتى يتمكن المطوّر من معرفة أعداد التثبيتات والأجهزة النشطة. لا يفعّل ذلك التحليلات التفصيلية أو تقارير الأعطال.",
+            text = stringResource(R.string.settings_privacy_basic),
             style = MaterialTheme.typography.bodySmall,
             color = noorColors.textSecondary
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "يمكنك اختيارياً تفعيل أحداث استخدام الأقسام وتقارير الأعطال التفصيلية أو إيقافها في أي وقت. لا تُرسل هذه البيانات الاختيارية عند إيقافها، ولا يجمع القياس التشغيلي الأساسي اسمك أو بريدك أو رقم هاتفك أو موقعك الدقيق أو محتوى قراءتك ويومياتك.",
+            text = stringResource(R.string.settings_privacy_optional),
             style = MaterialTheme.typography.bodySmall,
             color = noorColors.textSecondary
         )
@@ -925,13 +925,13 @@ fun SettingsBackupCard(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "النسخ الاحتياطي واستعادة الأثر",
+                    text = stringResource(R.string.settings_backup_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = noorColors.textPrimary
                 )
                 Text(
-                    text = "احفظ خواطرك وتقدم الختمة والمحفوظات في ملف محلي آمن لاستعادته في أي وقت.",
+                    text = stringResource(R.string.settings_backup_summary),
                     style = MaterialTheme.typography.bodySmall,
                     color = noorColors.textSecondary
                 )
@@ -1024,13 +1024,13 @@ fun SettingsAppIconCard(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "أيقونة التطبيق على الشاشة الرئيسية",
+                    text = stringResource(R.string.settings_app_icon_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = noorColors.textPrimary
                 )
                 Text(
-                    text = "اختر الشعار المناسب لهاتفك؛ يتحدّث رمز التطبيق في القائمة تلقائياً.",
+                    text = stringResource(R.string.settings_app_icon_summary),
                     style = MaterialTheme.typography.bodySmall,
                     color = noorColors.textSecondary
                 )

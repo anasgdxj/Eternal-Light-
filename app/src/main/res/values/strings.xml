@@ -222,5 +222,26 @@
     <string name="dhikr_target">الهدف: %1$d • %2$s</string>
     <string name="dhikr_island">الجزيرة العائمة للأذكار (٣٠ نمطاً)</string>
     <string name="dhikr_try_island">جرّب الجزيرة التفاعلية فوق التطبيقات مباشرة</string>
+    <string name="mihrab_title">مِحْرَابُ الْخُشُوع</string>
+    <string name="mihrab_subtitle">خلوة تدبر وتنفس هادئ مع مؤقت الغسق الليلي</string>
+    <string name="mihrab_breath_start">اضغط للبدء في جلسة السكينة</string>
+    <string name="mihrab_breath_idle">تنفّس بعمق وتأمّل الآية بهدوء</string>
+    <string name="mihrab_breath_inhale">شهيق هادئ مع استحضار الطمأنينة...</string>
+    <string name="mihrab_breath_still">سكونٌ ووقارٌ في القلب...</string>
+    <string name="mihrab_breath_exhale">زفيرٌ يُذهب القلق والضيق...</string>
+    <string name="mihrab_open_session">جلسة مفتوحة</string>
+    <string name="mihrab_focus">خشوع</string>
+    <string name="mihrab_stillness">سكون</string>
+    <string name="mihrab_pause_session">إيقاف الجلسة مؤقتاً</string>
+    <string name="mihrab_start_session">بدء جلسة التدبر والتنفس</string>
+    <string name="mihrab_previous_ayah">الآية السابقة</string>
+    <string name="mihrab_next_ayah">الآية التالية</string>
+    <string name="mihrab_share_ayah">مشاركة الآية</string>
+    <string name="mihrab_share_label">تدبر من محراب الخشوع</string>
+    <string name="mihrab_dusk_timer">مؤقت الغسق لإطفاء الصوت تلقائياً</string>
+    <string name="mihrab_open">مفتوح</string>
+    <string name="mihrab_minutes_short">%1$d د</string>
+    <string name="mihrab_night_dimming">تخفيت الإضاءة الليلية</string>
+    <string name="mihrab_dimming_percent">تعتيم الغسق: %1$d%%</string>
 </resources>
 

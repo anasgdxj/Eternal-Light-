@@ -73,6 +73,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import com.example.ui.components.localizedNameRes
+import com.example.ui.components.localizedLabelRes
 import androidx.annotation.StringRes
 import com.example.R
 import androidx.compose.ui.text.font.FontWeight
@@ -631,7 +633,7 @@ private fun LiveMiniPreviewStage(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = style.nameAr,
+                    text = stringResource(style.localizedNameRes()),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = noorColors.textPrimary,
@@ -884,7 +886,7 @@ private fun OverlayStyleGridCard(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "${style.shapeType.labelArabic} • ${style.position.labelArabic}",
+            text = "${stringResource(style.shapeType.localizedLabelRes())} • ${stringResource(style.position.localizedLabelRes())}",
             style = MaterialTheme.typography.labelSmall,
             color = noorColors.textSecondary,
             maxLines = 1,

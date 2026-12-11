@@ -81,6 +81,8 @@ import com.example.ui.components.NoorCircularProgressRing
 import com.example.ui.components.SanctuaryCard
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 @Composable
 fun MorningEveningAdhkarScreen(
@@ -147,7 +149,7 @@ fun MorningEveningAdhkarScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "العودة",
+                                    contentDescription = stringResource(R.string.adhkar_back),
                                     tint = noorColors.goldPrimary
                                 )
                             }
@@ -221,7 +223,7 @@ fun MorningEveningAdhkarScreen(
                                 modifier = Modifier.testTag("adhkar_section_title")
                             )
                             Text(
-                                text = "أُنجز $completedCount من ${adhkar.size} أذكار",
+                                text = stringResource(R.string.adhkar_completed, completedCount, adhkar.size),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = noorColors.emeraldAccent
                             )
@@ -234,7 +236,7 @@ fun MorningEveningAdhkarScreen(
                                 leadingIcon = {
                                     Icon(Icons.Rounded.Style, null, modifier = Modifier.size(15.dp))
                                 },
-                                label = { Text("تركيز") },
+                                label = { Text(stringResource(R.string.adhkar_focus)) },
                                 modifier = Modifier.testTag("adhkar_mode_focus")
                             )
                             FilterChip(
@@ -243,7 +245,7 @@ fun MorningEveningAdhkarScreen(
                                 leadingIcon = {
                                     Icon(Icons.Rounded.FormatListBulleted, null, modifier = Modifier.size(15.dp))
                                 },
-                                label = { Text("القائمة") },
+                                label = { Text(stringResource(R.string.adhkar_list)) },
                                 modifier = Modifier.testTag("adhkar_mode_list")
                             )
                         }
@@ -294,7 +296,7 @@ fun MorningEveningAdhkarScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 LuminousPillBadge(
-                                    text = "الذكر ${idx + 1} من ${adhkar.size}",
+                                    text = stringResource(R.string.adhkar_number, idx + 1, adhkar.size),
                                     icon = Icons.Rounded.AutoAwesome
                                 )
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -307,7 +309,7 @@ fun MorningEveningAdhkarScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.NavigateNext,
-                                            contentDescription = "الذكر السابق",
+                                            contentDescription = stringResource(R.string.adhkar_previous),
                                             tint = if (safeDeckIndex > 0) noorColors.textPrimary else noorColors.textSecondary.copy(alpha = 0.35f)
                                         )
                                     }
@@ -320,7 +322,7 @@ fun MorningEveningAdhkarScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.NavigateBefore,
-                                            contentDescription = "الذكر التالي",
+                                            contentDescription = stringResource(R.string.adhkar_next),
                                             tint = if (safeDeckIndex < adhkar.lastIndex) noorColors.textPrimary else noorColors.textSecondary.copy(alpha = 0.35f)
                                         )
                                     }
@@ -345,7 +347,7 @@ fun MorningEveningAdhkarScreen(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "المصدر: ${preset.sourceArabic}",
+                                text = stringResource(R.string.adhkar_source, preset.sourceArabic),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = noorColors.emeraldAccent,
                                 textAlign = TextAlign.Center,
@@ -391,12 +393,12 @@ fun MorningEveningAdhkarScreen(
                                             if (left == 0) {
                                                 Icon(
                                                     imageVector = Icons.Rounded.CheckCircle,
-                                                    contentDescription = "اكتمل الذكر",
+                                                    contentDescription = stringResource(R.string.adhkar_done),
                                                     tint = noorColors.emeraldAccent,
                                                     modifier = Modifier.size(28.dp)
                                                 )
                                                 Text(
-                                                    text = "تم بحمد الله",
+                                                    text = stringResource(R.string.adhkar_done),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = noorColors.emeraldAccent
                                                 )
@@ -408,7 +410,7 @@ fun MorningEveningAdhkarScreen(
                                                     color = noorColors.goldPrimary
                                                 )
                                                 Text(
-                                                    text = "من ${preset.defaultTarget}",
+                                                    text = stringResource(R.string.adhkar_of, preset.defaultTarget),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = noorColors.textSecondary
                                                 )
@@ -435,7 +437,7 @@ fun MorningEveningAdhkarScreen(
                                     ) {
                                         Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("إعادة قراءة الأذكار")
+                                        Text(stringResource(R.string.adhkar_restart))
                                     }
                                 }
                             }
@@ -487,7 +489,7 @@ private fun AdhkarReadingCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = if (isDone) "اكتمل الذكر" else "اضغط للعد ($currentTaps / ${preset.defaultTarget})",
+                text = if (isDone) stringResource(R.string.adhkar_done) else stringResource(R.string.adhkar_tap_count, currentTaps, preset.defaultTarget),
                 style = MaterialTheme.typography.labelMedium,
                 color = if (isDone) noorColors.emeraldAccent else noorColors.textSecondary
             )
@@ -496,7 +498,7 @@ private fun AdhkarReadingCard(
                 color = (if (isDone) noorColors.emeraldAccent else noorColors.goldPrimary).copy(alpha = 0.14f)
             ) {
                 Text(
-                    text = "يُقرأ ${preset.defaultTarget} ${if (preset.defaultTarget == 1) "مرة" else "مرات"}",
+                    text = "${preset.defaultTarget} ${stringResource(if (preset.defaultTarget == 1) R.string.adhkar_once else R.string.adhkar_many)}",
                     modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isDone) noorColors.emeraldAccent else noorColors.goldPrimary,

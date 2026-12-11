@@ -1,16 +1,23 @@
 (() => {
   "use strict";
-  const panels = document.querySelectorAll("[data-share-panel]");
+
+  const panels = Array.from(document.querySelectorAll("[data-share-panel]"));
   if (!panels.length) return;
 
-  const canonical = document.querySelector('link[rel="canonical"]')?.href || window.location.href.split("#")[0];
-  const pageTitle = document.querySelector('meta[property="og:title"]')?.content || document.title;
-  const pageDescription = document.querySelector('meta[property="og:description"]')?.content
-    || document.querySelector('meta[name="description"]')?.content
-    || "أدوات مجانية من نُور الأَبَد.";
-  const shareText = "أشاركك " + pageTitle + " — " + pageDescription + " من نُور الأَبَد، مجاناً ودون إعلانات.";
+  const translate = (key, fallback) => window.NoorToolsI18n?.t(key, fallback) || fallback;
 
-  const makeUrl = (source) => {
+  const getShareContext = () => {
+    const canonical = document.querySelector('link[rel="canonical"]')?.href || window.location.href.split("#")[0];
+    const title = document.querySelector('meta[property="og:title"]')?.content || document.title;
+    const description = document.querySelector('meta[property="og:description"]')?.content
+      || document.querySelector('meta[name="description"]')?.content
+      || translate("share.description", "Free tools from Noor Al-Abad.");
+    const messagePrefix = translate("share.messagePrefix", "Sharing");
+    const text = messagePrefix + " " + title + " — " + description + " | Noor Al-Abad.";
+    return { canonical, title, description, text };
+  };
+
+  const makeUrl = (canonical, source) => {
     const url = new URL(canonical, window.location.origin);
     url.hash = "";
     url.searchParams.set("utm_source", source);
@@ -26,41 +33,55 @@
     output.dataset.state = error ? "error" : "success";
   };
 
+  const refreshShareLinks = () => {
+    const context = getShareContext();
+    panels.forEach((panel) => {
+      const whatsapp = panel.querySelector("[data-share-whatsapp]");
+      const telegram = panel.querySelector("[data-share-telegram]");
+
+      if (whatsapp) {
+        whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(context.text + " " + makeUrl(context.canonical, "whatsapp"));
+        whatsapp.target = "_blank";
+        whatsapp.rel = "noopener noreferrer";
+      }
+      if (telegram) {
+        telegram.href = "https://t.me/share/url?" + new URLSearchParams({
+          url: makeUrl(context.canonical, "telegram"),
+          text: context.text
+        }).toString();
+        telegram.target = "_blank";
+        telegram.rel = "noopener noreferrer";
+      }
+    });
+  };
+
   panels.forEach((panel) => {
-    const whatsapp = panel.querySelector("[data-share-whatsapp]");
-    const telegram = panel.querySelector("[data-share-telegram]");
     const nativeButton = panel.querySelector("[data-share-native]");
     const copyButton = panel.querySelector("[data-share-copy]");
 
-    if (whatsapp) {
-      whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(shareText + " " + makeUrl("whatsapp"));
-      whatsapp.target = "_blank";
-      whatsapp.rel = "noopener noreferrer";
-    }
-    if (telegram) {
-      telegram.href = "https://t.me/share/url?" + new URLSearchParams({
-        url: makeUrl("telegram"),
-        text: shareText
-      }).toString();
-      telegram.target = "_blank";
-      telegram.rel = "noopener noreferrer";
-    }
-
     nativeButton?.addEventListener("click", async () => {
+      const context = getShareContext();
       if (!navigator.share) {
-        setStatus(panel, t("share.unavailable", "Direct sharing is not supported in this browser. Use WhatsApp, Telegram, or copy the link."));
+        setStatus(panel, translate("share.unavailable", "Direct sharing is not supported in this browser. Use WhatsApp, Telegram, or copy the link."));
         return;
       }
       try {
-        await navigator.share({ title: pageTitle, text: shareText, url: makeUrl("native_share") });
-        setStatus(panel, t("share.opened", "Your device share sheet was opened."));
+        await navigator.share({
+          title: context.title,
+          text: context.text,
+          url: makeUrl(context.canonical, "native_share")
+        });
+        setStatus(panel, translate("share.opened", "Your device share sheet was opened."));
       } catch (error) {
-        if (error?.name !== "AbortError") setStatus(panel, t("share.error", "Sharing failed on this device. Use another share link or copy the URL."), true);
+        if (error?.name !== "AbortError") {
+          setStatus(panel, translate("share.error", "Sharing failed on this device. Use another share link or copy the URL."), true);
+        }
       }
     });
 
     copyButton?.addEventListener("click", async () => {
-      const value = makeUrl("copy_link");
+      const context = getShareContext();
+      const value = makeUrl(context.canonical, "copy_link");
       try {
         if (navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(value);
@@ -76,10 +97,13 @@
           field.remove();
           if (!copied) throw new Error("clipboard_unavailable");
         }
-        setStatus(panel, t("share.copied", "Link copied. Send it to someone who may find it useful."));
+        setStatus(panel, translate("share.copied", "Link copied. Send it to someone who may find it useful."));
       } catch (_) {
-        setStatus(panel, t("share.copyFailed", "Automatic copy failed. Copy the page URL from your browser bar."), true);
+        setStatus(panel, translate("share.copyFailed", "Automatic copy failed. Copy the page URL from your browser bar."), true);
       }
     });
   });
+
+  refreshShareLinks();
+  window.addEventListener("noor:langchange", refreshShareLinks);
 })();

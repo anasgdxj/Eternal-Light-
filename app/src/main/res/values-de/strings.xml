@@ -626,4 +626,9 @@
     <string name="knowledge_tab_asma">Die schönsten Namen Allahs</string>
     <string name="journal_tab_wird">Reflexion &amp; Wird</string>
     <string name="journal_tab_khatmah">Khatm-Reise</string>
+    <string name="mihrab_reflection_hint_1">Wahrer Herzensfrieden erwächst aus der Verbindung des Dieners zu seinem Schöpfer und dem Bewusstsein Seiner Nähe.</string>
+    <string name="mihrab_reflection_hint_2">Sein Wissen, Seine umfassende Fürsorge und Seine Güte vertreiben die Einsamkeit der Nacht und die Ängste der Seele.</string>
+    <string name="mihrab_reflection_hint_3">Erleichterung begleitet die Bedrängnis; sie wartet nicht auf deren Ende. Vertraue auf Allahs Verheißung.</string>
+    <string name="mihrab_reflection_hint_4">Öffne deinem Herrn in der stillen Einsamkeit dein Herz; die Tür der Erhörung steht offen.</string>
+    <string name="mihrab_reflection_hint_5">Anvertrauen an den Ewiglebenden und Erhalter befreit den Geist von den Lasten der Zukunft.</string>
 </resources>

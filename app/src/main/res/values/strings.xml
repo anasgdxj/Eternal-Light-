@@ -60,5 +60,7 @@
     <string name="settings_instagram">إنستغرام</string>
     <string name="settings_youtube">يوتيوب</string>
     <string name="settings_telegram">تيليغرام</string>
+    <string name="portal_tagline">واحةُ السَّكِينةِ وَالذِّكْرِ وَالتَّدَبُّر</string>
+    <string name="portal_enter">الدخول إلى السكينة</string>
 </resources>
 

@@ -97,6 +97,8 @@ import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 @Composable
 fun DhikrSphereScreen(
@@ -155,8 +157,8 @@ fun DhikrSphereScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArabicSectionHeader(
-                title = "عَالَمُ الذِّكْر",
-                subtitle = "التسبيح الحيّ، الأذكار، الجزيرة العائمة والمحراب • المجموع: $lifetimeCount",
+                title = stringResource(R.string.dhikr_title),
+                subtitle = stringResource(R.string.dhikr_subtitle, lifetimeCount),
                 trailing = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -343,7 +345,7 @@ private fun TasbihSphereContent(
                             contentColor = noorColors.emeraldAccent
                         )
                         LuminousPillBadge(
-                            text = "اسحب للتبديل",
+                            text = stringResource(R.string.dhikr_swipe),
                             icon = Icons.Rounded.Swipe
                         )
                     }
@@ -365,7 +367,7 @@ private fun TasbihSphereContent(
                             }
                             .clip(CircleShape)
                             .semantics {
-                                contentDescription = "كرة الذكر التفاعلية، العدد الحالي $currentCount من $targetCount"
+                                contentDescription = stringResource(R.string.dhikr_counter_cd, currentCount, targetCount)
                             }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
@@ -474,13 +476,13 @@ private fun TasbihSphereContent(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "من $targetCount",
+                                text = stringResource(R.string.dhikr_of, targetCount),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = noorColors.textSecondary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "اضغط للتسبيح",
+                                text = stringResource(R.string.dhikr_tap),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = noorColors.textSecondary.copy(alpha = 0.82f)
                             )
@@ -518,7 +520,7 @@ private fun TasbihSphereContent(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = "تصفير العداد",
+                                    contentDescription = stringResource(R.string.dhikr_reset),
                                     tint = noorColors.textPrimary
                                 )
                             }
@@ -530,7 +532,7 @@ private fun TasbihSphereContent(
             // Category Chips & Horizontal Presets
             item {
                 Text(
-                    text = "تبديل الذكر",
+                    text = stringResource(R.string.dhikr_change),
                     style = MaterialTheme.typography.titleLarge,
                     color = noorColors.textPrimary
                 )
@@ -543,7 +545,7 @@ private fun TasbihSphereContent(
                         FilterChip(
                             selected = selectedCategory == null,
                             onClick = { selectedCategory = null },
-                            label = { Text("الكل") }
+                            label = { Text(stringResource(R.string.dhikr_all)) }
                         )
                     }
                     items(
@@ -587,7 +589,7 @@ private fun TasbihSphereContent(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "الهدف: ${preset.defaultTarget} • ${preset.sourceArabic}",
+                                text = stringResource(R.string.dhikr_target, preset.defaultTarget, preset.sourceArabic),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = noorColors.textSecondary,
                                 maxLines = 1
@@ -627,13 +629,13 @@ private fun TasbihSphereContent(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "الجزيرة العائمة للأذكار (٣٠ نمطاً)",
+                                text = stringResource(R.string.dhikr_island),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = noorColors.textPrimary
                             )
                             Text(
-                                text = "جرّب الجزيرة التفاعلية فوق التطبيقات مباشرة",
+                                text = stringResource(R.string.dhikr_try_island),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = noorColors.textSecondary
                             )

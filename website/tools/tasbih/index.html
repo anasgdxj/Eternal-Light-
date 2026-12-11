@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-i18n-page="toolsTasbih">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,6 +7,14 @@
 <meta name="description" content="مسبحة إلكترونية مجانية وبسيطة لحساب الأذكار. يتم حفظ العدد محلياً في متصفح جهازك ولا يُرسل إلى الخادم.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://noor-alabad.pages.dev/tools/tasbih/">
+<link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=ar">
+<link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=tr">
+<link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=en">
+<link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=de">
+<link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=fr">
+<link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=id">
+<link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=ur">
+<link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tools/tasbih/?lang=en">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="نُور الأَبَد">
 <meta property="og:title" content="المسبحة الإلكترونية — نُور الأَبَد">
@@ -23,28 +31,46 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../tools.css?v=20261211-share1">
+<link rel="stylesheet" href="../../tools.css?v=20261212-tools-l10n1">
+
+<script defer src="../../i18n/runtime.js?v=20261211-i18n-v1"></script>
+<script defer src="../../i18n/locales-rtl-en.js?v=20261211-i18n-v1"></script>
+<script defer src="../../i18n/locales-tr-de-fr-id.js?v=20261211-i18n-v1"></script>
+<script defer src="../../tools-locales.js?v=20261212-tools-l10n1"></script>
+<script defer src="../../tools-i18n.js?v=20261212-tools-l10n1"></script>
 <script defer src="../../tools.js?v=20261211-growth1"></script>
-<script defer src="../../share.js?v=20261211-share1"></script>
+<script defer src="../../share.js?v=20261212-tools-l10n1"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"المسبحة الإلكترونية","url":"https://noor-alabad.pages.dev/tools/tasbih/","inLanguage":"ar","isPartOf":{"@type":"WebSite","name":"نُور الأَبَد","url":"https://noor-alabad.pages.dev/"}}</script>
 </head>
-<body data-page="tasbih">
-<header class="shell topbar"><a class="brand" href="../../">نُور <span>الأَبَد</span></a><a class="back" href="../">جميع الأدوات ←</a></header>
-<main class="shell tool-page"><span class="eyebrow">وِردك بين يديك</span><h1>المسبحة الإلكترونية</h1><p class="intro">عداد بسيط يساعدك على متابعة العدد الذي تختاره. اختر الذكر من نفسك وابدأ العدّ.</p><section class="panel"><div class="field"><label for="dhikr">الذكر</label><select id="dhikr"><option>سبحان الله</option><option>الحمد لله</option><option>الله أكبر</option><option>لا إله إلا الله</option><option>أستغفر الله</option><option>لا حول ولا قوة إلا بالله</option></select></div><div class="counter" id="count" aria-live="polite">٠</div><div class="counter-actions"><button id="increment" type="button">تسبيحة +</button><button class="secondary" id="reset" type="button">تصفير العداد</button></div><p class="status" id="status" role="status" aria-live="polite">يُحفظ العدّاد على هذا الجهاز فقط.</p><p class="footnote">لا يُرسل اختيار الذكر أو عدد التسبيحات إلى أي خادم. حذف بيانات المتصفح قد يؤدي إلى حذف العدد المحفوظ.</p></section></main>
+<body data-page="tasbih" data-tools-page="tasbih">
+<header class="shell topbar"><a class="brand" href="../../" data-i18n-keep-lang>نُور <span>الأَبَد</span></a><div class="topbar-actions">
+<div class="tool-language">
+  <label for="tool-language-select"><span data-tool-i18n="common.languageLabel">لغة الصفحة</span></label>
+  <select id="tool-language-select" data-tool-language aria-label="لغة الصفحة">
+    <option value="ar" data-language-option>العربية</option>
+    <option value="tr" data-language-option>Türkçe</option>
+    <option value="en" data-language-option>English</option>
+    <option value="de" data-language-option>Deutsch</option>
+    <option value="fr" data-language-option>Français</option>
+    <option value="id" data-language-option>Bahasa Indonesia</option>
+    <option value="ur" data-language-option>اردو</option>
+  </select>
+</div><a class="back" href="../" data-i18n-keep-lang>جميع الأدوات ←</a></div></header>
+<main class="shell tool-page"><span class="eyebrow" data-tool-i18n="tasbih.eyebrow">وِردك بين يديك</span><h1 data-tool-i18n="tasbih.title">المسبحة الإلكترونية</h1><p class="intro" data-tool-i18n="tasbih.intro">عداد بسيط يساعدك على متابعة العدد الذي تختاره. اختر الذكر من نفسك وابدأ العدّ.</p><section class="panel"><div class="field"><label for="dhikr" data-tool-i18n="tasbih.dhikrLabel">الذكر</label><select id="dhikr"><option>سبحان الله</option><option>الحمد لله</option><option>الله أكبر</option><option>لا إله إلا الله</option><option>أستغفر الله</option><option>لا حول ولا قوة إلا بالله</option></select></div><div class="counter" id="count" aria-live="polite">٠</div><div class="counter-actions"><button id="increment" type="button" data-tool-i18n="tasbih.increment">تسبيحة +</button><button class="secondary" id="reset" type="button" data-tool-i18n="tasbih.reset">تصفير العداد</button></div><p class="status" id="status" role="status" aria-live="polite" data-tool-i18n="tasbih.saved">يُحفظ العدّاد على هذا الجهاز فقط.</p><p class="footnote" data-tool-i18n="tasbih.footnote">لا يُرسل اختيار الذكر أو عدد التسبيحات إلى أي خادم. حذف بيانات المتصفح قد يؤدي إلى حذف العدد المحفوظ.</p></section></main>
 
 <section class="share-panel" data-share-panel aria-labelledby="share-tools-title">
   <div class="share-copy">
     <span class="eyebrow">انشر النفع</span>
-    <h2 id="share-tools-title">قد يحتاجها شخصٌ تعرفه.</h2>
-    <p>أرسل هذه الأداة المجانية لمن تحب؛ مشاركة واحدة قد توصله إلى ما ينفعه.</p>
+    <h2 id="share-tools-title" data-tool-i18n="share.title">قد يحتاجها شخصٌ تعرفه.</h2>
+    <p data-tool-i18n="share.description">أرسل هذه الأداة المجانية لمن تحب؛ مشاركة واحدة قد توصله إلى ما ينفعه.</p>
   </div>
   <div class="share-actions" aria-label="خيارات مشاركة الصفحة">
-    <button class="share-action share-action-primary" type="button" data-share-native>مشاركة من الجهاز</button>
-    <a class="share-action" href="https://wa.me/?text=https%3A%2F%2Fnoor-alabad.pages.dev%2Ftools%2F" data-share-whatsapp>WhatsApp</a>
-    <a class="share-action" href="https://t.me/share/url?url=https%3A%2F%2Fnoor-alabad.pages.dev%2Ftools%2F" data-share-telegram>Telegram</a>
-    <button class="share-action share-action-muted" type="button" data-share-copy>نسخ الرابط</button>
+    <button class="share-action share-action-primary" type="button" data-share-native data-tool-i18n="share.native">مشاركة من الجهاز</button>
+    <a class="share-action" href="https://wa.me/?text=https%3A%2F%2Fnoor-alabad.pages.dev%2Ftools%2F" data-share-whatsapp data-tool-i18n="share.whatsapp">WhatsApp</a>
+    <a class="share-action" href="https://t.me/share/url?url=https%3A%2F%2Fnoor-alabad.pages.dev%2Ftools%2F" data-share-telegram data-tool-i18n="share.telegram">Telegram</a>
+    <button class="share-action share-action-muted" type="button" data-share-copy data-tool-i18n="share.copy">نسخ الرابط</button>
   </div>
   <p class="share-status" data-share-status role="status" aria-live="polite"></p>
 </section>
-<footer class="site-foot shell">أدوات مجانية من <a href="../">نُور الأَبَد</a> · <a href="../../privacy/">سياسة الخصوصية</a></footer>
+<footer class="site-foot shell">أدوات مجانية من <a href="../" data-i18n-keep-lang>نُور الأَبَد</a> · <a href="../../privacy/" data-i18n-keep-lang>سياسة الخصوصية</a></footer>
 </body></html>

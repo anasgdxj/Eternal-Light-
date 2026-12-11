@@ -626,4 +626,9 @@
     <string name="knowledge_tab_asma">Asmaul Husna</string>
     <string name="journal_tab_wird">Refleksi &amp; Wirid</string>
     <string name="journal_tab_khatmah">Perjalanan Khatam</string>
+    <string name="mihrab_reflection_hint_1">Ketenteraman hati yang sejati tumbuh dari hubungan seorang hamba dengan Penciptanya dan kesadaran akan kedekatan-Nya.</string>
+    <string name="mihrab_reflection_hint_2">Ilmu, penjagaan yang meliputi segala sesuatu, dan kelembutan-Nya mengusir kesepian malam serta ketakutan jiwa.</string>
+    <string name="mihrab_reflection_hint_3">Kelapangan hadir bersama kesulitan, bukan menunggu hingga kesulitan berakhir. Percayalah pada janji Allah.</string>
+    <string name="mihrab_reflection_hint_4">Rendahkan hati di hadapan Tuhanmu dalam keheningan; pintu pengabulan doa terbuka.</string>
+    <string name="mihrab_reflection_hint_5">Berserah kepada Yang Maha Hidup dan Maha Mengurus segala sesuatu membebaskan pikiran dari beban masa depan.</string>
 </resources>

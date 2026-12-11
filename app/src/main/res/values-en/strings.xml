@@ -18,4 +18,19 @@
     <string name="language_id_english">Indonesian</string>
     <string name="language_ur">اردو</string>
     <string name="language_ur_english">Urdu</string>
+    <string name="settings_back">Back to home</string>
+    <string name="settings_title">Settings &amp; about</string>
+    <string name="settings_subtitle">Secure updates, appearance, fonts, and remembrance preferences</string>
+    <string name="settings_share_title">Share Noor Al-Abad</string>
+    <string name="settings_share_desc">Share the official website and the latest direct download with family and friends.</string>
+    <string name="settings_about">About the app</string>
+    <string name="settings_ongoing_charity">Ongoing charity</string>
+    <string name="settings_developer">Developer: Anas Al-Sheikh (anasgdxj)</string>
+    <string name="settings_follow_developer">Follow the developer’s official channels for updates and new features.</string>
+    <string name="settings_share_download">Share app and download link</string>
+    <string name="settings_open_website">Open official website</string>
+    <string name="settings_privacy">Privacy policy</string>
+    <string name="settings_instagram">Instagram</string>
+    <string name="settings_youtube">YouTube</string>
+    <string name="settings_telegram">Telegram</string>
 </resources>

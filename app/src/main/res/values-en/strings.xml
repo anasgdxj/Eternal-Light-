@@ -418,12 +418,12 @@
     <string name="reader_save_ayah">Bookmark verse</string>
     <string name="reader_play_ayah">Recite verse</string>
     <string name="developer_dua_badge">A prayer in absence • for Anas Al-Sheikh</string>
-    <string name="developer_dua_dismiss_content_desc">Hide today's du'a reminder</string>
+    <string name="developer_dua_dismiss_content_desc">Hide today\'s du\'a reminder</string>
     <string name="developer_dua_hide_today">Hide for today</string>
     <string name="developer_dua_accepted">May Allah accept it from you 🤍</string>
-    <string name="developer_dua_count">You have recited the du'a %1$d times</string>
+    <string name="developer_dua_count">You have recited the du\'a %1$d times</string>
     <string name="developer_dua_encourage">Remember your brother with a sincere prayer</string>
-    <string name="developer_dua_settings_title">Daily du'a card on the portal</string>
+    <string name="developer_dua_settings_title">Daily du\'a card on the portal</string>
     <string name="developer_dua_settings_summary">Appears quietly once a day without interrupting recitation</string>
     <string name="realm_portal">Portal</string>
     <string name="realm_mushaf">Mushaf</string>

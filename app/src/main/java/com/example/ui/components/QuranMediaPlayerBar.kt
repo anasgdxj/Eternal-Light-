@@ -68,6 +68,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -155,7 +157,7 @@ fun QuranIndexMiniMediaPlayer(
                     } else {
                         Icon(
                             imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل التلاوة",
+                            contentDescription = if (isPlaying) stringResource(R.string.quran_player_pause) else stringResource(R.string.quran_player_play),
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
@@ -204,7 +206,7 @@ fun QuranIndexMiniMediaPlayer(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Speed,
-                        contentDescription = "سرعة التلاوة",
+                        contentDescription = stringResource(R.string.quran_player_speed),
                         tint = noorColors.goldPrimary,
                         modifier = Modifier.size(15.dp)
                     )
@@ -225,7 +227,7 @@ fun QuranIndexMiniMediaPlayer(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.RecordVoiceOver,
-                    contentDescription = "اختيار القارئ",
+                    contentDescription = stringResource(R.string.quran_player_select_reciter),
                     tint = noorColors.emeraldAccent
                 )
             }
@@ -239,7 +241,7 @@ fun QuranIndexMiniMediaPlayer(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Stop,
-                        contentDescription = "إيقاف التلاوة",
+                        contentDescription = stringResource(R.string.quran_player_stop),
                         tint = noorColors.textSecondary
                     )
                 }
@@ -363,7 +365,7 @@ fun QuranInteractiveMediaPlayerDock(
                         } else {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل التلاوة",
+                                contentDescription = if (isPlaying) stringResource(R.string.quran_player_pause) else stringResource(R.string.quran_player_play),
                                 tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
@@ -397,7 +399,7 @@ fun QuranInteractiveMediaPlayerDock(
                             overflow = TextOverflow.Ellipsis
                         )
                         if (hifz.enabled) {
-                            LuminousPillBadge(text = "حفظ ${hifz.currentRepeatIndex}/${hifz.repeatPerAyah}")
+                            LuminousPillBadge(text = stringResource(R.string.quran_player_hifz_badge, hifz.currentRepeatIndex, hifz.repeatPerAyah))
                         }
                     }
                     Text(
@@ -425,7 +427,7 @@ fun QuranInteractiveMediaPlayerDock(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.SkipNext,
-                        contentDescription = "الآية السابقة",
+                        contentDescription = stringResource(R.string.quran_player_previous_ayah),
                         tint = noorColors.textPrimary
                     )
                 }
@@ -438,7 +440,7 @@ fun QuranInteractiveMediaPlayerDock(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.SkipPrevious,
-                        contentDescription = "الآية التالية",
+                        contentDescription = stringResource(R.string.quran_player_next_ayah),
                         tint = noorColors.textPrimary
                     )
                 }
@@ -451,7 +453,7 @@ fun QuranInteractiveMediaPlayerDock(
                 ) {
                     Icon(
                         imageVector = if (isExpanded) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
-                        contentDescription = if (isExpanded) "طيّ أدوات المشغل" else "توسيع أدوات المشغل",
+                        contentDescription = if (isExpanded) stringResource(R.string.quran_player_collapse) else stringResource(R.string.quran_player_expand),
                         tint = noorColors.goldPrimary
                     )
                 }
@@ -530,7 +532,7 @@ fun QuranInteractiveMediaPlayerDock(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Speed,
-                                    contentDescription = "سرعة التلاوة",
+                                    contentDescription = stringResource(R.string.quran_player_speed),
                                     tint = noorColors.goldPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -566,12 +568,12 @@ fun QuranInteractiveMediaPlayerDock(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.AutoStories,
-                                    contentDescription = "حلقة الحفظ",
+                                    contentDescription = stringResource(R.string.quran_player_hifz_title),
                                     tint = noorColors.emeraldAccent,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = if (hifz.enabled) "حفظ ${hifz.currentRepeatIndex}/${hifz.repeatPerAyah}" else "حلقة الحفظ",
+                                    text = if (hifz.enabled) stringResource(R.string.quran_player_hifz_badge, hifz.currentRepeatIndex, hifz.repeatPerAyah) else stringResource(R.string.quran_player_hifz_title),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = noorColors.emeraldAccent,
                                     fontWeight = FontWeight.Bold
@@ -587,7 +589,7 @@ fun QuranInteractiveMediaPlayerDock(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.RecordVoiceOver,
-                                contentDescription = "اختيار القارئ",
+                                contentDescription = stringResource(R.string.quran_player_select_reciter),
                                 tint = noorColors.goldPrimary
                             )
                         }
@@ -624,7 +626,7 @@ fun QuranInteractiveMediaPlayerDock(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Stop,
-                                contentDescription = "إيقاف التلاوة",
+                                contentDescription = stringResource(R.string.quran_player_stop),
                                 tint = if (isCurrentSurah) noorColors.textPrimary else noorColors.textSecondary.copy(alpha = 0.4f)
                             )
                         }

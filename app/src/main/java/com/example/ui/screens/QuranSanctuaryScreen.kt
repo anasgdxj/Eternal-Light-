@@ -85,6 +85,8 @@ import com.example.ui.components.SanctuaryCard
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 private enum class QuranFilterMode(val labelArabic: String) {
     ALL("الكل"),
@@ -168,10 +170,10 @@ fun QuranSanctuaryScreen(
             ) {
                 if (isQuranLoading) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                    Text("جارٍ تجهيز المصحف الشريف...")
+                    Text(stringResource(R.string.quran_loading))
                 } else {
                     Text(
-                        text = quranLoadError ?: "بيانات المصحف غير متاحة حالياً",
+                        text = quranLoadError ?: stringResource(R.string.quran_unavailable),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -442,7 +444,7 @@ private fun SurahIndexView(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Bookmarks,
-                                        contentDescription = "الآيات المحفوظة",
+                                        contentDescription = stringResource(R.string.quran_bookmarked_ayahs),
                                         tint = noorColors.goldPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -476,7 +478,7 @@ private fun SurahIndexView(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "مصدر النص العثماني: مشروع تنزيل (Tanzil) — الإصدار 1.1",
+                        text = stringResource(R.string.quran_text_source),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -517,7 +519,7 @@ private fun SurahIndexView(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             LuminousPillBadge(
-                                text = "متابعة التلاوة الأخيرة",
+                                text = stringResource(R.string.quran_resume),
                                 icon = Icons.Rounded.Bookmark
                             )
                             Spacer(modifier = Modifier.height(8.dp))
@@ -527,14 +529,14 @@ private fun SurahIndexView(
                                 color = noorColors.textPrimary
                             )
                             Text(
-                                text = "توقفت عند الآية $lastReadAyahNumber • الجزء ${QuranSearchHelper.lookupJuzForAyah(lastSurah.id, lastReadAyahNumber)}",
+                                text = stringResource(R.string.quran_last_position, lastReadAyahNumber, QuranSearchHelper.lookupJuzForAyah(lastSurah.id, lastReadAyahNumber)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = noorColors.textSecondary
                             )
                         }
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                            contentDescription = "فتح السورة",
+                            contentDescription = stringResource(R.string.quran_open_surah),
                             tint = noorColors.goldPrimary,
                             modifier = Modifier.size(32.dp)
                         )
@@ -546,7 +548,7 @@ private fun SurahIndexView(
                 item {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                text = "سورك المفضلة",
+                                text = stringResource(R.string.quran_favorite_surahs),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = noorColors.goldPrimary,
                                 fontWeight = FontWeight.Bold
@@ -599,7 +601,7 @@ private fun SurahIndexView(
                         )
                     },
                     leadingIcon = {
-                        Icon(Icons.Rounded.Search, contentDescription = "بحث")
+                        Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.common_search))
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -607,7 +609,7 @@ private fun SurahIndexView(
                                 onClick = { onSearchChange("") },
                                 modifier = Modifier.minimumInteractiveComponentSize()
                             ) {
-                                Icon(Icons.Rounded.Clear, contentDescription = "مسح البحث")
+                                Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.quran_clear_search))
                             }
                         }
                     },
@@ -658,7 +660,7 @@ private fun SurahIndexView(
                                         onClick = { selectedJuz = juz },
                                         label = {
                                             Text(
-                                                text = "الجزء ${QuranSearchHelper.toArabicIndicDigits(juz)}",
+                                                text = stringResource(R.string.quran_juz, QuranSearchHelper.toArabicIndicDigits(juz)),
                                                 style = MaterialTheme.typography.labelSmall
                                             )
                                         },
@@ -690,14 +692,14 @@ private fun SurahIndexView(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
-                                            text = "بدء القراءة من أول الجزء ${QuranSearchHelper.toArabicIndicDigits(selectedJuz)}: ${juzStartSurah.nameArabic} (آية ${QuranSearchHelper.toArabicIndicDigits(juzStartAyah)})",
+                                            text = stringResource(R.string.quran_start_juz, QuranSearchHelper.toArabicIndicDigits(selectedJuz), juzStartSurah.nameArabic, QuranSearchHelper.toArabicIndicDigits(juzStartAyah)),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = noorColors.goldPrimary,
                                             modifier = Modifier.weight(1f)
                                         )
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                                            contentDescription = "قراءة من بداية الجزء",
+                                            contentDescription = stringResource(R.string.quran_read_juz),
                                             tint = noorColors.goldPrimary,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -713,7 +715,7 @@ private fun SurahIndexView(
             if (matchingAyahs.isNotEmpty()) {
                 item {
                     LuminousPillBadge(
-                        text = "نتائج الآيات المطابقة (${matchingAyahs.size})",
+                        text = stringResource(R.string.quran_matches, matchingAyahs.size),
                         icon = Icons.Rounded.Search
                     )
                 }
@@ -787,7 +789,7 @@ private fun SurahIndexView(
                                     color = noorColors.textPrimary
                                 )
                                 Text(
-                                    text = "الجزء $surahStartJuz • ${surah.subtitleArabic}",
+                                    text = stringResource(R.string.quran_surah_meta, surahStartJuz, surah.subtitleArabic),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = noorColors.textSecondary,
                                     maxLines = 1,
@@ -798,7 +800,7 @@ private fun SurahIndexView(
                                 LuminousPillBadge(text = surah.revelationTypeArabic)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "${surah.ayahCount} آية",
+                                    text = stringResource(R.string.quran_ayah_count, surah.ayahCount),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = noorColors.textSecondary
                                 )
@@ -811,7 +813,7 @@ private fun SurahIndexView(
                             ) {
                                 Icon(
                                     imageVector = if (isFavoriteSurah) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                                    contentDescription = if (isFavoriteSurah) "إزالة السورة من المفضلة" else "إضافة السورة للمفضلة",
+                                    contentDescription = stringResource(if (isFavoriteSurah) R.string.quran_remove_favorite_surah else R.string.quran_add_favorite_surah),
                                     tint = if (isFavoriteSurah) noorColors.goldPrimary else noorColors.textSecondary
                                 )
                             }
@@ -895,12 +897,12 @@ private fun ReciterSelectionSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "اختيار القارئ والمفضلة",
+                text = stringResource(R.string.quran_reciter_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = noorColors.textPrimary
             )
             Text(
-                text = "اضغط على النجمة لحفظ قرائك المفضلين للوصول السريع، مع بث خارجي مباشر لتلاوات القراء.",
+                text = stringResource(R.string.quran_reciter_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = noorColors.textSecondary
             )
@@ -937,7 +939,7 @@ private fun ReciterSelectionSheet(
                                         color = noorColors.textPrimary
                                     )
                                     if (isSelected) {
-                                        LuminousPillBadge(text = "المختار")
+                                        LuminousPillBadge(text = stringResource(R.string.quran_selected))
                                     }
                                 }
                                 Text(
@@ -954,7 +956,7 @@ private fun ReciterSelectionSheet(
                             ) {
                                 Icon(
                                     imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                                    contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة",
+                                    contentDescription = stringResource(if (isFavorite) R.string.quran_remove_favorite else R.string.quran_add_favorite),
                                     tint = if (isFavorite) noorColors.goldPrimary else noorColors.textSecondary
                                 )
                             }

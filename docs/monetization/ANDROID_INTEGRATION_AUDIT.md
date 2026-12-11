@@ -41,3 +41,21 @@ The website's membership API requires a valid Firebase ID token in the Authoriza
 ## Current status
 
 This is an inspection record, not a claim that Android membership integration has been implemented. The app-side Firebase account lifecycle is the prerequisite that must be designed before writing the API client.
+
+
+## Implementation progress (2026-12-11)
+
+The first Android account/status UI slice has now been added:
+
+- `app/src/main/java/com/example/ui/screens/NoorPlusAccountSection.kt` adds optional Firebase email/password registration and sign-in, sign-out, and a server-read-only membership status display.
+- `AppSettingsScreen.kt` exposes the section in Settings. No account is required to use the app.
+- The client obtains the Firebase ID token internally and sends it only as an HTTPS Bearer header. It does not log or persist the token.
+- Any HTTP, auth, network, or parsing failure resolves to the free UI state. No client action can create or upgrade an entitlement.
+- The endpoint is currently pointed at the official production hostname. The production membership Functions and D1 migration have deliberately not been deployed, so the current app will remain in the free display state until a separately approved production rollout. This avoids binding a distributed APK to a temporary preview hostname.
+- No membership cache or paid-feature gating has been added. This is intentional for the first integration slice; caching and feature gates require verified authenticated API behavior and a feature-by-feature audit.
+- Google sign-in is available on the website but has not been added to Android in this slice; email/password is the shared Firebase account method currently implemented on both.
+- No payment, checkout, entitlement mutation, production deployment, D1 production migration, APK release, or PR merge was performed.
+
+## Validation boundary
+
+The commits for this Android slice have been pushed to the PR branch. GitHub Actions and Android compilation results have not yet been returned for the latest commit; do not treat source upload or Cloudflare preview deployment as a successful Android build. Before release, run the Android CI workflow and test account creation/sign-in, sign-out, same-UID access from website and Android, API 401/503 handling, and free offline app behavior.

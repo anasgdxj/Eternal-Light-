@@ -118,8 +118,8 @@ fun KnowledgeHubScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArabicSectionHeader(
-                title = "مَنَارَةُ الْعِلْمِ وَالْأَسْمَاء",
-                subtitle = "أحاديث موثقة بالتخريج وأسماء الله الحسنى ومعانيها",
+                title = stringResource(R.string.knowledge_title),
+                subtitle = stringResource(R.string.knowledge_subtitle),
                 trailing = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -134,11 +134,11 @@ fun KnowledgeHubScreen(
                             FilterChip(
                                 selected = showOnlyBookmarked,
                                 onClick = onToggleBookmarkedFilter,
-                                label = { Text("المحفوظة", style = MaterialTheme.typography.labelMedium) },
+                                label = { Text(stringResource(R.string.knowledge_saved), style = MaterialTheme.typography.labelMedium) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = if (showOnlyBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                        contentDescription = "تصفية المحفوظة",
+                                        contentDescription = stringResource(R.string.knowledge_filter_saved),
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
@@ -241,7 +241,7 @@ private fun EditorialKnowledgeStream(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             LuminousPillBadge(
-                                text = "هدية اليوم • ${dailyWisdom.category.titleArabic}",
+                                text = stringResource(R.string.knowledge_gift, dailyWisdom.category.titleArabic),
                                 icon = Icons.Rounded.AutoAwesome
                             )
                             IconButton(
@@ -257,7 +257,7 @@ private fun EditorialKnowledgeStream(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Share,
-                                    contentDescription = "مشاركة هدية اليوم",
+                                    contentDescription = stringResource(R.string.knowledge_share_gift),
                                     tint = noorColors.goldPrimary
                                 )
                             }
@@ -300,7 +300,7 @@ private fun EditorialKnowledgeStream(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.VerifiedUser,
-                            contentDescription = "ميثاق التثبت العلمي",
+                            contentDescription = stringResource(R.string.knowledge_verify),
                             tint = noorColors.emeraldAccent,
                             modifier = Modifier.size(20.dp)
                         )
@@ -321,8 +321,8 @@ private fun EditorialKnowledgeStream(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("knowledge_search_field"),
-                    placeholder = { Text("ابحث في الأحاديث أو المصادر...", style = MaterialTheme.typography.bodyMedium) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "بحث") },
+                    placeholder = { Text(stringResource(R.string.knowledge_search), style = MaterialTheme.typography.bodyMedium) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.common_search)) },
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -362,13 +362,13 @@ private fun EditorialKnowledgeStream(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "لا توجد نصوص مطابقة لبحثك الحالي",
+                                text = stringResource(R.string.knowledge_no_results),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = noorColors.textPrimary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "جرّب تغيير التصنيف أو مسح عبارة البحث",
+                                text = stringResource(R.string.knowledge_try_again),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = noorColors.textSecondary
                             )
@@ -418,7 +418,7 @@ private fun EditorialKnowledgeStream(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
-                                        contentDescription = "مشاركة كبطاقة دعوية",
+                                        contentDescription = stringResource(R.string.knowledge_share_card),
                                         tint = noorColors.emeraldAccent
                                     )
                                 }
@@ -430,7 +430,7 @@ private fun EditorialKnowledgeStream(
                                 ) {
                                     Icon(
                                         imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                        contentDescription = if (isBookmarked) "إزالة من المحفوظة" else "حفظ الفائدة",
+                                        contentDescription = stringResource(if (isBookmarked) R.string.knowledge_remove_saved else R.string.knowledge_save),
                                         tint = if (isBookmarked) noorColors.goldPrimary else noorColors.textSecondary
                                     )
                                 }
@@ -465,7 +465,7 @@ private fun EditorialKnowledgeStream(
                             )
                             Icon(
                                 imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                contentDescription = if (isExpanded) "إخفاء التفاصيل" else "عرض التخريج والثمرة",
+                                contentDescription = stringResource(if (isExpanded) R.string.knowledge_hide_details else R.string.knowledge_show_details),
                                 tint = noorColors.textSecondary,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -487,20 +487,20 @@ private fun EditorialKnowledgeStream(
                                     ) {
                                         entry.narratorArabic?.let { narrator ->
                                             Text(
-                                                text = "الراوي: $narrator",
+                                                text = stringResource(R.string.knowledge_narrator, narrator),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = noorColors.textSecondary
                                             )
                                         }
                                         Text(
-                                            text = "المصدر والتخريج: ${entry.sourceArabic}",
+                                            text = stringResource(R.string.knowledge_source, entry.sourceArabic),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = noorColors.emeraldAccent,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
-                                            text = "ثمرة العمل: ${entry.reflectionTipArabic}",
+                                            text = stringResource(R.string.knowledge_reflection, entry.reflectionTipArabic),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = noorColors.textPrimary
                                         )

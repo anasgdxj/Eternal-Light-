@@ -421,8 +421,8 @@ private fun SurahIndexView(
         ) {
             item {
                 ArabicSectionHeader(
-                    title = "المُصْحَفُ وَالتَّدَبُّر",
-                    subtitle = "المصحف الشريف كاملاً، تلاوة خاشعة، وحفظ موضع القراءة",
+                    title = stringResource(R.string.section_quran_title),
+                    subtitle = stringResource(R.string.section_quran_subtitle),
                     trailing = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

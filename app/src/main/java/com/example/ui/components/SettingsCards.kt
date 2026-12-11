@@ -51,6 +51,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -117,7 +119,7 @@ fun SettingsUpdateCard(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.SystemUpdate,
-                            contentDescription = "تحديثات التطبيق",
+                            contentDescription = stringResource(R.string.settings_updates_content_desc),
                             tint = if (hasUpdate) noorColors.emeraldAccent else noorColors.goldPrimary,
                             modifier = Modifier.size(22.dp)
                         )
@@ -360,7 +362,7 @@ fun SettingsUpdateCard(
                                         .testTag("settings_grant_install_permission_button"),
                                     shape = CircleShape
                                 ) {
-                                    Text("فتح إذن التثبيت في النظام")
+                                    Text(stringResource(R.string.settings_install_permission_button))
                                 }
                             }
                         }
@@ -589,7 +591,7 @@ fun SettingsAppearanceAndFontsCard(
                         if (isSelected) {
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
-                                contentDescription = "الخط المحدد",
+                                contentDescription = stringResource(R.string.settings_selected_font),
                                 tint = noorColors.emeraldAccent,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -679,7 +681,7 @@ fun SettingsReadingAndDhikrCard(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Remove,
-                                    contentDescription = "تصغير خط القرآن",
+                                    contentDescription = stringResource(R.string.settings_quran_font_decrease),
                                     tint = noorColors.textPrimary
                                 )
                             }
@@ -702,7 +704,7 @@ fun SettingsReadingAndDhikrCard(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Add,
-                                    contentDescription = "تكبير خط القرآن",
+                                    contentDescription = stringResource(R.string.settings_quran_font_increase),
                                     tint = noorColors.goldPrimary
                                 )
                             }
@@ -729,8 +731,8 @@ fun SettingsReadingAndDhikrCard(
         // Continuous Mushaf Toggle
         SettingsToggleRow(
             icon = Icons.AutoMirrored.Rounded.MenuBook,
-            title = "وضع المصحف المتصل",
-            subtitle = "عرض الآيات متتابعة على نسق صفحة المصحف بدل البطاقات",
+            title = stringResource(R.string.settings_quran_continuous_title),
+            subtitle = stringResource(R.string.settings_quran_continuous_summary),
             checked = continuousMushafMode,
             onCheckedChange = { onToggleContinuousMushaf() },
             testTag = "settings_continuous_mushaf_switch"
@@ -741,8 +743,8 @@ fun SettingsReadingAndDhikrCard(
         // Warm Paper (Sepia) Toggle
         SettingsToggleRow(
             icon = Icons.Rounded.AutoStories,
-            title = "وضع الورق الدافئ للمصحف",
-            subtitle = "خلفية مريحة للعين تحاكي صفحات المصحف الورقي للقراءة الطويلة",
+            title = stringResource(R.string.settings_quran_warm_title),
+            subtitle = stringResource(R.string.settings_quran_warm_summary),
             checked = quranSepiaMode,
             onCheckedChange = { onToggleQuranSepia() },
             testTag = "settings_quran_sepia_switch"
@@ -753,8 +755,8 @@ fun SettingsReadingAndDhikrCard(
         // Smart Haptics Toggle
         SettingsToggleRow(
             icon = Icons.Rounded.Vibration,
-            title = "الاهتزاز الذكي للتسبيح",
-            subtitle = "نبضة لطيفة عند كل تسبيحة ونبضة إتمام عند بلوغ الهدف",
+            title = stringResource(R.string.settings_smart_haptics_title),
+            subtitle = stringResource(R.string.settings_smart_haptics_summary),
             checked = smartHapticsEnabled,
             onCheckedChange = onSetSmartHapticsEnabled,
             testTag = "settings_smart_haptics_switch"
@@ -784,13 +786,13 @@ fun SettingsReadingAndDhikrCard(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.NotificationsActive,
-                    contentDescription = "إدارة التذكيرات",
+                    contentDescription = stringResource(R.string.settings_manage_reminders),
                     tint = noorColors.goldPrimary,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (activeRemindersCount > 0) "التذكيرات ($activeRemindersCount)" else "التذكيرات",
+                    text = stringResource(R.string.settings_reminders_count, activeRemindersCount),
                     color = noorColors.textPrimary
                 )
             }
@@ -885,8 +887,8 @@ fun SettingsTelemetryCard(
         Spacer(modifier = Modifier.height(12.dp))
         SettingsToggleRow(
             icon = Icons.Rounded.Security,
-            title = if (enabled) "التحليلات التفصيلية مفعّلة" else "التحليلات التفصيلية متوقفة",
-            subtitle = if (enabled) "تُرسل أحداث الأقسام وتقارير الأعطال." else "القياس التشغيلي الأساسي فقط؛ دون أحداث أقسام أو تقارير أعطال.",
+            title = stringResource(if (enabled) R.string.settings_telemetry_enabled_title else R.string.settings_telemetry_disabled_title),
+            subtitle = stringResource(if (enabled) R.string.settings_telemetry_enabled_summary else R.string.settings_telemetry_disabled_summary),
             checked = enabled,
             onCheckedChange = onEnabledChange,
             testTag = "settings_telemetry_opt_in_switch"
@@ -960,7 +962,7 @@ fun SettingsBackupCard(
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("حفظ نسخة", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_backup_export), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
 
             OutlinedButton(
@@ -978,7 +980,7 @@ fun SettingsBackupCard(
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("استعادة نسخة", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.settings_backup_import), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
 

@@ -102,6 +102,8 @@ import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -270,7 +272,7 @@ fun PrayerQiblaScreen(
                                         ) {
                                             Column {
                                                 Text(
-                                                    text = "الصلاة القادمة: ${schedule.nextPrayer?.key?.nameArabic ?: ""}",
+                                                    text = stringResource(R.string.prayer_next, schedule.nextPrayer?.key?.nameArabic ?: ""),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     color = noorColors.textSecondary
                                                 )
@@ -291,7 +293,7 @@ fun PrayerQiblaScreen(
                                                     horizontalAlignment = Alignment.CenterHorizontally
                                                 ) {
                                                     Text(
-                                                        text = "الأذان",
+                                                        text = stringResource(R.string.prayer_adhan),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = noorColors.textSecondary
                                                     )
@@ -317,7 +319,7 @@ fun PrayerQiblaScreen(
                             ) {
                                 Icon(Icons.Rounded.Schedule, contentDescription = null, tint = noorColors.goldPrimary, modifier = Modifier.size(18.dp))
                                 Text(
-                                    text = "مواقيت اليوم",
+                                    text = stringResource(R.string.prayer_today),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = noorColors.textPrimary,
                                     fontWeight = FontWeight.Bold
@@ -358,7 +360,7 @@ fun PrayerQiblaScreen(
                                                 color = if (entry.isNext) noorColors.goldSoft else noorColors.textSecondary
                                             )
                                             if (entry.isNext) {
-                                                LuminousPillBadge(text = "القادمة")
+                                                LuminousPillBadge(text = stringResource(R.string.prayer_upcoming))
                                             }
                                         }
                                     }
@@ -390,7 +392,7 @@ fun PrayerQiblaScreen(
                                 ) {
                                     Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("موقعي", style = MaterialTheme.typography.labelLarge)
+                                    Text(stringResource(R.string.prayer_my_location), style = MaterialTheme.typography.labelLarge)
                                 }
 
                                 OutlinedButton(
@@ -404,7 +406,7 @@ fun PrayerQiblaScreen(
                                 ) {
                                     Icon(Icons.Rounded.LocationCity, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("المدينة", style = MaterialTheme.typography.labelLarge)
+                                    Text(stringResource(R.string.prayer_city), style = MaterialTheme.typography.labelLarge)
                                 }
 
                                 OutlinedButton(
@@ -415,7 +417,7 @@ fun PrayerQiblaScreen(
                                     shape = CircleShape,
                                     border = BorderStroke(0.9.dp, noorColors.glassBorder)
                                 ) {
-                                    Icon(Icons.Rounded.Tune, contentDescription = "طريقة الحساب", modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Tune, contentDescription = stringResource(R.string.prayer_calc_method), modifier = Modifier.size(18.dp))
                                 }
                             }
                             if (!locationFeedback.isNullOrBlank()) {
@@ -514,13 +516,13 @@ fun PrayerQiblaScreen(
                                         Icon(Icons.Rounded.Explore, contentDescription = null, tint = noorColors.goldPrimary)
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "بوصلة القبلة الشريفة",
+                                            text = stringResource(R.string.prayer_qibla_compass),
                                             style = MaterialTheme.typography.titleLarge,
                                             color = noorColors.textPrimary
                                         )
                                     }
                                     LuminousPillBadge(
-                                        text = "${qiblaDeg.roundToInt()}° شمالاً",
+                                        text = stringResource(R.string.prayer_north, qiblaDeg.roundToInt()),
                                         containerColor = if (isAligned) noorColors.emeraldAccent.copy(alpha = 0.2f)
                                         else noorColors.goldPrimary.copy(alpha = 0.14f),
                                         contentColor = if (isAligned) noorColors.emeraldAccent else noorColors.goldPrimary
@@ -639,7 +641,7 @@ fun PrayerQiblaScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
                 Text(
-                    text = "اختيار المدينة",
+                    text = stringResource(R.string.prayer_choose_city),
                     style = MaterialTheme.typography.headlineMedium,
                     color = noorColors.textPrimary
                 )
@@ -675,7 +677,7 @@ fun PrayerQiblaScreen(
                                         color = noorColors.textSecondary
                                     )
                                 }
-                                if (selected) LuminousPillBadge(text = "مختارة")
+                                if (selected) LuminousPillBadge(text = stringResource(R.string.prayer_selected))
                             }
                         }
                     }
@@ -697,7 +699,7 @@ fun PrayerQiblaScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "طريقة حساب المواقيت",
+                    text = stringResource(R.string.prayer_calc_title),
                     style = MaterialTheme.typography.headlineMedium,
                     color = noorColors.textPrimary
                 )
@@ -721,7 +723,7 @@ fun PrayerQiblaScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 color = noorColors.textPrimary
                             )
-                            if (selected) LuminousPillBadge(text = "مفعّلة")
+                            if (selected) LuminousPillBadge(text = stringResource(R.string.prayer_enabled))
                         }
                     }
                 }

@@ -24,11 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.coroutines.resume
@@ -41,23 +43,33 @@ internal data class NoorEntitlementUi(
     val expiresAt: String? = null
 )
 
-internal fun parseNoorEntitlementResponse(body: String): NoorEntitlementUi {
+internal fun parseNoorEntitlementResponse(body: String): NoorEntitlementUi? {
     return try {
         val json = JSONObject(body)
-        val plan = json.optString("plan", "free")
-        val status = json.optString("status", "inactive")
-        if (plan !in setOf("plus_monthly", "plus_yearly", "plus_lifetime") || status != "active") {
-            NoorEntitlementUi()
-        } else {
-            val expiry = json.opt("expiresAt") as? String
-            NoorEntitlementUi(
-                plan = plan,
-                status = status,
-                expiresAt = expiry?.takeIf { it.isNotBlank() && it != "null" }
-            )
+        val plan = json.optString("plan", "")
+        val status = json.optString("status", "")
+        val expiryValue = json.opt("expiresAt")
+
+        when {
+            plan == "free" && status == "inactive" && expiryValue == JSONObject.NULL ->
+                NoorEntitlementUi()
+
+            plan in setOf("plus_monthly", "plus_yearly") && status == "active" -> {
+                val expiry = expiryValue as? String
+                if (expiry.isNullOrBlank()) {
+                    null
+                } else {
+                    NoorEntitlementUi(plan = plan, status = status, expiresAt = expiry)
+                }
+            }
+
+            plan == "plus_lifetime" && status == "active" && expiryValue == JSONObject.NULL ->
+                NoorEntitlementUi(plan = plan, status = status)
+
+            else -> null
         }
     } catch (_: Exception) {
-        NoorEntitlementUi()
+        null
     }
 }
 
@@ -66,17 +78,20 @@ private suspend fun <T> com.google.android.gms.tasks.Task<T>.awaitResult(): T =
         addOnCompleteListener { task ->
             if (!continuation.isActive) return@addOnCompleteListener
             if (task.isSuccessful) {
-                @Suppress("UNCHECKED_CAST")
-                continuation.resume(task.result as T)
+                continuation.resume(task.result)
             } else {
-                continuation.resumeWith(Result.failure(task.exception ?: IllegalStateException("Firebase operation failed")))
+                continuation.resumeWith(
+                    Result.failure(task.exception ?: IllegalStateException("Firebase operation failed"))
+                )
             }
         }
     }
 
 private suspend fun fetchNoorEntitlement(auth: FirebaseAuth): NoorEntitlementUi {
-    val user = auth.currentUser ?: return NoorEntitlementUi()
-    val token = user.getIdToken(false).awaitResult().token ?: return NoorEntitlementUi()
+    val user = auth.currentUser ?: throw IllegalStateException("No authenticated Firebase user")
+    val token = user.getIdToken(false).awaitResult().token
+        ?: throw IllegalStateException("Firebase ID token is unavailable")
+
     return withContext(Dispatchers.IO) {
         val connection = (URL(NOOR_MEMBERSHIP_API).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
@@ -88,9 +103,12 @@ private suspend fun fetchNoorEntitlement(auth: FirebaseAuth): NoorEntitlementUi 
         }
         try {
             val code = connection.responseCode
-            if (code !in 200..299) return@withContext NoorEntitlementUi()
+            if (code !in 200..299) {
+                throw IOException("Membership endpoint returned HTTP $code")
+            }
             val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             parseNoorEntitlementResponse(body)
+                ?: throw IOException("Membership endpoint returned an invalid response")
         } finally {
             connection.disconnect()
         }
@@ -105,21 +123,34 @@ fun NoorPlusAccountSection() {
     var password by remember { mutableStateOf("") }
     var accountEmail by remember { mutableStateOf(auth.currentUser?.email) }
     var entitlement by remember { mutableStateOf(NoorEntitlementUi()) }
+    var entitlementUnavailable by remember { mutableStateOf(false) }
+    var entitlementLoading by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf("") }
 
     suspend fun refreshEntitlement() {
+        entitlementLoading = true
+        entitlementUnavailable = false
         entitlement = NoorEntitlementUi()
-        entitlement = try {
-            fetchNoorEntitlement(auth)
+        try {
+            entitlement = fetchNoorEntitlement(auth)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
-            NoorEntitlementUi()
+            entitlementUnavailable = true
+        } finally {
+            entitlementLoading = false
         }
     }
 
     LaunchedEffect(accountEmail) {
-        if (accountEmail != null) refreshEntitlement()
-        else entitlement = NoorEntitlementUi()
+        if (accountEmail != null) {
+            refreshEntitlement()
+        } else {
+            entitlement = NoorEntitlementUi()
+            entitlementUnavailable = false
+            entitlementLoading = false
+        }
     }
 
     Surface(
@@ -165,6 +196,8 @@ fun NoorPlusAccountSection() {
                                     auth.signInWithEmailAndPassword(email.trim(), password).awaitResult()
                                     accountEmail = auth.currentUser?.email
                                     password = ""
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
                                 } catch (_: Exception) {
                                     feedback = "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
                                 } finally {
@@ -184,6 +217,8 @@ fun NoorPlusAccountSection() {
                                     auth.createUserWithEmailAndPassword(email.trim(), password).awaitResult()
                                     accountEmail = auth.currentUser?.email
                                     password = ""
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
                                 } catch (_: Exception) {
                                     feedback = "تعذر إنشاء الحساب. قد يكون البريد مستخدماً أو البيانات غير صالحة."
                                 } finally {
@@ -196,34 +231,48 @@ fun NoorPlusAccountSection() {
                 }
             } else {
                 Text("الحساب: $accountEmail", style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    if (entitlement.status == "active") {
-                        when (entitlement.plan) {
-                            "plus_monthly" -> "عضوية Noor PLUS الشهرية مفعّلة"
-                            "plus_yearly" -> "عضوية Noor PLUS السنوية مفعّلة"
-                            "plus_lifetime" -> "عضوية Noor PLUS مدى الحياة مفعّلة"
-                            else -> "عضوية Noor PLUS مفعّلة"
-                        }
-                    } else {
-                        "الخطة الحالية: مجانية"
-                    },
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                if (entitlement.status != "active") {
-                    Text(
-                        "لم يتم العثور على عضوية PLUS مفعّلة. ستبقى جميع الخدمات الأساسية متاحة مجاناً.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+
+                when {
+                    entitlementLoading -> {
+                        Text("جارٍ التحقق من حالة العضوية…", style = MaterialTheme.typography.bodyMedium)
+                    }
+
+                    entitlementUnavailable -> {
+                        Text(
+                            "تعذر التحقق من حالة العضوية الآن. أعد المحاولة لاحقاً؛ لن تتأثر الخدمات المجانية.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    entitlement.status == "active" -> {
+                        Text(
+                            when (entitlement.plan) {
+                                "plus_monthly" -> "عضوية Noor PLUS الشهرية مفعّلة"
+                                "plus_yearly" -> "عضوية Noor PLUS السنوية مفعّلة"
+                                "plus_lifetime" -> "عضوية Noor PLUS مدى الحياة مفعّلة"
+                                else -> "عضوية Noor PLUS مفعّلة"
+                            },
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+
+                    else -> {
+                        Text("الخطة الحالية: مجانية", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "لم يتم العثور على عضوية PLUS مفعّلة. ستبقى جميع الخدمات الأساسية متاحة مجاناً.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
+
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
-                        enabled = !busy,
+                        enabled = !busy && !entitlementLoading,
                         onClick = {
                             scope.launch {
-                                busy = true
                                 refreshEntitlement()
-                                busy = false
                             }
                         },
                         modifier = Modifier.weight(1f)
@@ -234,6 +283,8 @@ fun NoorPlusAccountSection() {
                             auth.signOut()
                             accountEmail = null
                             entitlement = NoorEntitlementUi()
+                            entitlementUnavailable = false
+                            entitlementLoading = false
                             feedback = "تم تسجيل الخروج."
                         },
                         modifier = Modifier.weight(1f)

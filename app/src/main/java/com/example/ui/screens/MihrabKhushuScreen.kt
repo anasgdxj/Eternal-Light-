@@ -75,34 +75,34 @@ import java.util.Locale
 private data class ContemplationVerse(
     val ayahText: String,
     val surahRef: String,
-    val tafsirHint: String
+    val tafsirHintRes: Int
 )
 
 private val curatedContemplationVerses = listOf(
     ContemplationVerse(
         "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾",
         "سورة الرعد • الآية ٢٨",
-        "سكينة القلب الحقيقية تنبع من صلة العبد بخالقه واستحضار معيته."
+        R.string.mihrab_reflection_hint_1
     ),
     ContemplationVerse(
         "﴿وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ﴾",
         "سورة الحديد • الآية ٤",
-        "معية علمٍ وإحاطةٍ ولطفٍ تُبدد وحشة الليل ومخاوف النفس."
+        R.string.mihrab_reflection_hint_2
     ),
     ContemplationVerse(
         "﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾",
         "سورة الشرح • الآيتان ٥-٦",
-        "الفرج مصاحبٌ للضيق لا ينتظر انتهاءه؛ فاطمئن لوعد الله."
+        R.string.mihrab_reflection_hint_3
     ),
     ContemplationVerse(
         "﴿أَمَّن يُجِيبُ الْمُضْطَرَّ إِذَا دَعَاهُ وَيَكْشِفُ السُّوءَ﴾",
         "سورة النمل • الآية ٦٢",
-        "انكسر بين يدي ربك في خلوة السكينة فباب الإجابة مفتوح."
+        R.string.mihrab_reflection_hint_4
     ),
     ContemplationVerse(
         "﴿وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ﴾",
         "سورة الفرقان • الآية ٥٨",
-        "تفويض الأمر للحي القيوم يريح العقل من أعباء المستقبل."
+        R.string.mihrab_reflection_hint_5
     )
 )
 
@@ -337,7 +337,7 @@ fun MihrabKhushuScreen(
                                         categoryLabel = mihrabShareLabel,
                                         mainTextArabic = activeVerse.ayahText,
                                         attributionArabic = activeVerse.surahRef,
-                                        reflectionHint = activeVerse.tafsirHint
+                                        reflectionHint = stringResource(activeVerse.tafsirHintRes)
                                     )
                                 },
                                 modifier = Modifier
@@ -359,7 +359,7 @@ fun MihrabKhushuScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = activeVerse.tafsirHint,
+                        text = stringResource(activeVerse.tafsirHintRes),
                         style = MaterialTheme.typography.bodyMedium,
                         color = noorColors.textSecondary,
                         textAlign = TextAlign.Center,

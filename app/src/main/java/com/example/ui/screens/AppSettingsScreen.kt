@@ -396,6 +396,10 @@ fun AppSettingsScreen(
                 }
 
                 item {
+                    NoorPlusAccountSection()
+                }
+
+                item {
                     SettingsAppearanceAndFontsCard(
                         lightingMode = lightingMode,
                         onSelectLightingMode = onSelectLightingMode,

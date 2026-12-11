@@ -74,6 +74,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -640,7 +641,7 @@ private fun CompactStyleBody(
                         } else {
                             Icons.Rounded.NightsStay
                         },
-                        contentDescription = style.nameAr,
+                        contentDescription = stringResource(style.localizedNameRes()),
                         tint = NightGoldPrimary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -753,7 +754,7 @@ private fun CompactStyleBody(
                     )
                 }
                 Text(
-                    text = "اذكر الله",
+                    text = stringResource(com.example.R.string.overlay_remember_allah),
                     fontFamily = AmiriFontFamily,
                     fontSize = 11.sp,
                     color = NightGoldSoft
@@ -797,7 +798,7 @@ private fun ExpandedOverlayCard(
                 ) {
                     Icon(Icons.Rounded.NightsStay, null, tint = NightGoldPrimary, modifier = Modifier.size(16.dp))
                     Text(
-                        text = style.nameAr,
+                        text = stringResource(style.localizedNameRes()),
                         fontFamily = CairoFontFamily,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -810,7 +811,7 @@ private fun ExpandedOverlayCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "إخفاء الذكر",
+                        contentDescription = stringResource(com.example.R.string.overlay_hide_dhikr),
                         tint = NightTextSecondary,
                         modifier = Modifier.size(16.dp)
                     )
@@ -852,7 +853,7 @@ private fun ExpandedOverlayCard(
                         .testTag("overlay_expanded_tasbih_button")
                 ) {
                     Text(
-                        text = "تسبيح ($tasbihCount) +",
+                        text = stringResource(com.example.R.string.overlay_tasbih_count, tasbihCount),
                         fontFamily = CairoFontFamily,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
@@ -861,7 +862,7 @@ private fun ExpandedOverlayCard(
                     )
                 }
                 Text(
-                    text = "طي",
+                    text = stringResource(com.example.R.string.overlay_collapse),
                     fontFamily = CairoFontFamily,
                     fontSize = 12.sp,
                     color = NightTextSecondary,

@@ -28,6 +28,13 @@ The membership foundation is being reconstructed on `feature/noor-plus-mainline-
 - [ ] Review the latest migration against a backup and the actual D1 schema before any production migration.
 - [ ] Complete legal terms, privacy disclosures, cancellation/refund rules, tax handling, and customer-support process.
 
+## Preview environment update — 2026-12-11
+
+- Cloudflare Pages project `noor-alabad-preview` now explicitly includes `feature/noor-plus-mainline-2026-12-11` in its custom preview-branch allowlist.
+- Preview remains bound to D1 `noor-alabad-membership-preview` and `FIREBASE_PROJECT_ID=noor-forever`.
+- Preview deployments remain enabled; production deployments are explicitly disabled for this project.
+- A new push to this branch is required to trigger and verify a fresh deployment. Until that deployment reaches a successful terminal state, no new preview URL or runtime API test is claimed.
+
 ## Infrastructure boundary
 
 - Production Pages project `noor-alabad` is Direct Upload and remains unchanged.

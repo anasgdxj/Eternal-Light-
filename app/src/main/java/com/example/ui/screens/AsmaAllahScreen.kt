@@ -64,6 +64,8 @@ import com.example.ui.components.SanctuaryCard
 import com.example.ui.components.ShareCardDesignerSheet
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -130,8 +132,8 @@ fun AsmaAllahScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("asma_search_field"),
-                    placeholder = { Text("ابحث بالاسم أو المعنى...", style = MaterialTheme.typography.bodyMedium) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "بحث") },
+                    placeholder = { Text(stringResource(R.string.asma_search), style = MaterialTheme.typography.bodyMedium) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.common_search)) },
                     singleLine = true,
                     shape = RoundedCornerShape(18.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -149,11 +151,11 @@ fun AsmaAllahScreen(
                         FilterChip(
                             selected = onlyFavorites,
                             onClick = { onlyFavorites = !onlyFavorites },
-                            label = { Text("المحفوظة", style = MaterialTheme.typography.labelMedium) },
+                            label = { Text(stringResource(R.string.asma_saved), style = MaterialTheme.typography.labelMedium) },
                             leadingIcon = {
                                 Icon(
                                     imageVector = if (onlyFavorites) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                    contentDescription = "تصفية المفضلة",
+                                    contentDescription = stringResource(R.string.asma_saved),
                                     modifier = Modifier.size(16.dp)
                                 )
                             },
@@ -179,7 +181,7 @@ fun AsmaAllahScreen(
                 item {
                     SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "لا توجد أسماء مطابقة للبحث الحالي.",
+                            text = stringResource(R.string.asma_empty),
                             style = MaterialTheme.typography.bodyLarge,
                             color = noorColors.textSecondary,
                             textAlign = TextAlign.Center,
@@ -220,7 +222,7 @@ fun AsmaAllahScreen(
                                     ) {
                                         Icon(
                                             imageVector = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                                            contentDescription = "حفظ الاسم",
+                                            contentDescription = stringResource(R.string.asma_save),
                                             tint = if (isFav) noorColors.goldPrimary else noorColors.textSecondary,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -275,7 +277,7 @@ fun AsmaAllahScreen(
                     ) {
                         Icon(
                             imageVector = if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                            contentDescription = "تبديل المفضلة",
+                            contentDescription = stringResource(R.string.asma_favorite),
                             tint = if (isFav) noorColors.goldPrimary else noorColors.textSecondary
                         )
                     }
@@ -309,12 +311,12 @@ fun AsmaAllahScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "الدليل: ${entry.evidenceArabic}",
+                            text = stringResource(R.string.asma_evidence, entry.evidenceArabic),
                             style = MaterialTheme.typography.labelLarge,
                             color = noorColors.emeraldAccent
                         )
                         Text(
-                            text = "المناجاة: ${entry.duaArabic}",
+                            text = stringResource(R.string.asma_dua, entry.duaArabic),
                             style = MaterialTheme.typography.bodyMedium,
                             color = noorColors.textPrimary
                         )
@@ -343,7 +345,7 @@ fun AsmaAllahScreen(
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("تصميم بطاقة دعوية ومشاركتها", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.asma_share_card), style = MaterialTheme.typography.labelLarge)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))

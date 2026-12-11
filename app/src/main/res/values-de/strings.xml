@@ -546,4 +546,23 @@
     <string name="quran_player_delete_download">Löschen</string>
     <string name="quran_player_resume_download">Download fortsetzen</string>
     <string name="quran_player_download_surah">Sure herunterladen</string>
+    <string name="settings_updates_content_desc">App-Updates</string>
+    <string name="settings_install_permission_button">Systemberechtigung zur Installation öffnen</string>
+    <string name="settings_selected_font">Ausgewählte Schriftart</string>
+    <string name="settings_quran_font_decrease">Schriftgröße des Korans verkleinern</string>
+    <string name="settings_quran_font_increase">Schriftgröße des Korans vergrößern</string>
+    <string name="settings_quran_continuous_title">Fortlaufender Mushaf-Modus</string>
+    <string name="settings_quran_continuous_summary">Verse fortlaufend im Mushaf-Seitenlayout statt in Karten anzeigen</string>
+    <string name="settings_quran_warm_title">Warmer Papiermodus für den Mushaf</string>
+    <string name="settings_quran_warm_summary">Augenschonender Hintergrund nach dem Vorbild gedruckter Mushaf-Seiten für längeres Lesen</string>
+    <string name="settings_smart_haptics_title">Intelligente Tasbih-Vibration</string>
+    <string name="settings_smart_haptics_summary">Ein sanfter Impuls bei jedem Tasbih und ein Abschlusssignal beim Erreichen des Ziels</string>
+    <string name="settings_manage_reminders">Erinnerungen verwalten</string>
+    <string name="settings_reminders_count">Erinnerungen (%1$d)</string>
+    <string name="settings_telemetry_enabled_title">Detaillierte Analysen aktiviert</string>
+    <string name="settings_telemetry_disabled_title">Detaillierte Analysen deaktiviert</string>
+    <string name="settings_telemetry_enabled_summary">Nutzungsereignisse der Bereiche und Absturzberichte werden gesendet.</string>
+    <string name="settings_telemetry_disabled_summary">Nur grundlegende Betriebsdaten; keine Bereichsereignisse oder Absturzberichte.</string>
+    <string name="settings_backup_export">Sicherung erstellen</string>
+    <string name="settings_backup_import">Sicherung wiederherstellen</string>
 </resources>

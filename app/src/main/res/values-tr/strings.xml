@@ -546,4 +546,23 @@
     <string name="quran_player_delete_download">Sil</string>
     <string name="quran_player_resume_download">İndirmeye devam et</string>
     <string name="quran_player_download_surah">Sureyi indir</string>
+    <string name="settings_updates_content_desc">Uygulama güncellemeleri</string>
+    <string name="settings_install_permission_button">Sistemden yükleme iznini aç</string>
+    <string name="settings_selected_font">Seçili yazı tipi</string>
+    <string name="settings_quran_font_decrease">Kur’an yazısını küçült</string>
+    <string name="settings_quran_font_increase">Kur’an yazısını büyüt</string>
+    <string name="settings_quran_continuous_title">Kesintisiz Mushaf modu</string>
+    <string name="settings_quran_continuous_summary">Ayetleri kartlar yerine Mushaf sayfası düzeninde art arda göster</string>
+    <string name="settings_quran_warm_title">Mushaf sıcak kâğıt modu</string>
+    <string name="settings_quran_warm_summary">Uzun süreli okuma için basılı Mushaf sayfalarını andıran göz dostu arka plan</string>
+    <string name="settings_smart_haptics_title">Akıllı tesbih titreşimi</string>
+    <string name="settings_smart_haptics_summary">Her tesbihte hafif titreşim, hedefe ulaşınca tamamlanma titreşimi</string>
+    <string name="settings_manage_reminders">Hatırlatıcıları yönet</string>
+    <string name="settings_reminders_count">Hatırlatıcılar (%1$d)</string>
+    <string name="settings_telemetry_enabled_title">Ayrıntılı analizler etkin</string>
+    <string name="settings_telemetry_disabled_title">Ayrıntılı analizler kapalı</string>
+    <string name="settings_telemetry_enabled_summary">Bölüm kullanım olayları ve çökme raporları gönderilir.</string>
+    <string name="settings_telemetry_disabled_summary">Yalnızca temel operasyonel ölçüm; bölüm olayları ve çökme raporları gönderilmez.</string>
+    <string name="settings_backup_export">Yedekle</string>
+    <string name="settings_backup_import">Yedeği geri yükle</string>
 </resources>

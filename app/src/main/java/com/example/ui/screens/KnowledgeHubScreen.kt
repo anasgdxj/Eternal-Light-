@@ -98,8 +98,8 @@ fun KnowledgeHubScreen(
 
     val tabs = remember {
         listOf(
-            "الحديث والآداب" to Icons.AutoMirrored.Rounded.MenuBook,
-            "أسماء الله الحسنى" to Icons.Rounded.AutoAwesome
+            stringResource(R.string.knowledge_tab_hadith) to Icons.AutoMirrored.Rounded.MenuBook,
+            stringResource(R.string.knowledge_tab_asma) to Icons.Rounded.AutoAwesome
         )
     }
 

@@ -110,8 +110,8 @@ fun JournalWirdScreen(
 
     val tabs = remember {
         listOf(
-            "الأثر والورد" to Icons.Rounded.EditNote,
-            "مدار الختمة" to Icons.Rounded.AutoAwesome
+            stringResource(R.string.journal_tab_wird) to Icons.Rounded.EditNote,
+            stringResource(R.string.journal_tab_khatmah) to Icons.Rounded.AutoAwesome
         )
     }
 

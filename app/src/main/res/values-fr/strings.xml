@@ -605,4 +605,25 @@
     <string name="settings_app_icon_title">Icône de l’application sur l’écran d’accueil</string>
     <string name="settings_app_icon_summary">Choisissez l’icône adaptée à votre téléphone ; l’icône de l’application dans le lanceur sera mise à jour automatiquement.</string>
     <string name="developer_dua_ameen">Amen 🤍</string>
+    <string name="quran_player_ayah_position">Verset %1$d sur %2$d</string>
+    <string name="quran_player_recitation_title">Récitation : %1$s</string>
+    <string name="hifz_loop_enabled">Répétition de mémorisation activée</string>
+    <string name="hifz_loop_enable">Activer la boucle de mémorisation</string>
+    <string name="hifz_show_ayahs">Afficher les versets</string>
+    <string name="hifz_memorization_test">Test de mémorisation</string>
+    <string name="hifz_range">Plage : %1$d ← %2$d</string>
+    <string name="hifz_extend_range">Étendre+</string>
+    <string name="quran_offline_save_title">Enregistrer la récitation hors ligne</string>
+    <string name="quran_offline_other_download">Un autre téléchargement est en cours</string>
+    <string name="quran_offline_saved_ayahs">%1$d / %2$d versets enregistrés</string>
+    <string name="quran_offline_cancel">Annuler le téléchargement</string>
+    <string name="quran_offline_delete">Supprimer</string>
+    <string name="quran_offline_resume">Reprendre le téléchargement</string>
+    <string name="quran_offline_download_surah">Télécharger la sourate</string>
+    <string name="lunar_sunnah_reminder_enabled">Rappel du jeûne recommandé activé (20 h 30)</string>
+    <string name="lunar_sunnah_reminder_enable">Activer le rappel du jeûne des jours blancs, du lundi et du jeudi</string>
+    <string name="knowledge_tab_hadith">Hadith et éthique</string>
+    <string name="knowledge_tab_asma">Les beaux noms d’Allah</string>
+    <string name="journal_tab_wird">Réflexion et wird</string>
+    <string name="journal_tab_khatmah">Parcours du khatma</string>
 </resources>

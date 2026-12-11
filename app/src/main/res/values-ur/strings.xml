@@ -605,4 +605,25 @@
     <string name="settings_app_icon_title">ہوم اسکرین پر ایپ آئیکن</string>
     <string name="settings_app_icon_summary">اپنے فون کے لیے موزوں آئیکن منتخب کریں؛ لانچر میں ایپ کا آئیکن خودکار طور پر اپ ڈیٹ ہو جائے گا۔</string>
     <string name="developer_dua_ameen">آمین 🤍</string>
+    <string name="quran_player_ayah_position">آیت %1$d از %2$d</string>
+    <string name="quran_player_recitation_title">تلاوت: %1$s</string>
+    <string name="hifz_loop_enabled">حفظ کی تکرار فعال ہے</string>
+    <string name="hifz_loop_enable">حفظ کا دور فعال کریں</string>
+    <string name="hifz_show_ayahs">آیات دکھائیں</string>
+    <string name="hifz_memorization_test">حفظ کا امتحان</string>
+    <string name="hifz_range">حد: %1$d ← %2$d</string>
+    <string name="hifz_extend_range">بڑھائیں+</string>
+    <string name="quran_offline_save_title">تلاوت آف لائن محفوظ کریں</string>
+    <string name="quran_offline_other_download">ایک اور ڈاؤن لوڈ جاری ہے</string>
+    <string name="quran_offline_saved_ayahs">%1$d / %2$d آیات محفوظ</string>
+    <string name="quran_offline_cancel">ڈاؤن لوڈ منسوخ کریں</string>
+    <string name="quran_offline_delete">حذف کریں</string>
+    <string name="quran_offline_resume">ڈاؤن لوڈ جاری رکھیں</string>
+    <string name="quran_offline_download_surah">سورت ڈاؤن لوڈ کریں</string>
+    <string name="lunar_sunnah_reminder_enabled">ایامِ بیض اور سنت روزوں کی یاد دہانی فعال ہے (رات ۸:۳۰)</string>
+    <string name="lunar_sunnah_reminder_enable">ایامِ بیض، پیر اور جمعرات کے روزوں کی یاد دہانی فعال کریں</string>
+    <string name="knowledge_tab_hadith">حدیث اور آداب</string>
+    <string name="knowledge_tab_asma">اسمائے حسنیٰ</string>
+    <string name="journal_tab_wird">غور و فکر اور ورد</string>
+    <string name="journal_tab_khatmah">ختمِ قرآن کا سفر</string>
 </resources>

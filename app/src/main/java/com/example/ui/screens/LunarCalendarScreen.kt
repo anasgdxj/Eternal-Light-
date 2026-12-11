@@ -229,9 +229,9 @@ fun LunarCalendarScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (hasSunnahFastingReminder) {
-                                    "تذكير صيام الأيام البيض والسنّة مفعّل (٨:٣٠ م)"
+                                    stringResource(R.string.lunar_sunnah_reminder_enabled)
                                 } else {
-                                    "تفعيل تذكير صيام الأيام البيض والإثنين والخميس"
+                                    stringResource(R.string.lunar_sunnah_reminder_enable)
                                 },
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (hasSunnahFastingReminder) noorColors.emeraldAccent else noorColors.textPrimary

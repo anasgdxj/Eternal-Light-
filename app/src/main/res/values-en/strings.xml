@@ -605,4 +605,25 @@
     <string name="settings_app_icon_title">Home screen app icon</string>
     <string name="settings_app_icon_summary">Choose the icon that suits your phone; the app icon in the launcher updates automatically.</string>
     <string name="developer_dua_ameen">Ameen 🤍</string>
+    <string name="quran_player_ayah_position">Ayah %1$d of %2$d</string>
+    <string name="quran_player_recitation_title">Recitation: %1$s</string>
+    <string name="hifz_loop_enabled">Memorization repeat enabled</string>
+    <string name="hifz_loop_enable">Enable memorization loop</string>
+    <string name="hifz_show_ayahs">Show verses</string>
+    <string name="hifz_memorization_test">Memorization test</string>
+    <string name="hifz_range">Range: %1$d ← %2$d</string>
+    <string name="hifz_extend_range">Extend+</string>
+    <string name="quran_offline_save_title">Save recitation offline</string>
+    <string name="quran_offline_other_download">Another download is in progress</string>
+    <string name="quran_offline_saved_ayahs">%1$d / %2$d ayahs saved</string>
+    <string name="quran_offline_cancel">Cancel download</string>
+    <string name="quran_offline_delete">Delete</string>
+    <string name="quran_offline_resume">Resume download</string>
+    <string name="quran_offline_download_surah">Download surah</string>
+    <string name="lunar_sunnah_reminder_enabled">White Days and Sunnah fasting reminder enabled (8:30 PM)</string>
+    <string name="lunar_sunnah_reminder_enable">Enable White Days, Monday and Thursday fasting reminder</string>
+    <string name="knowledge_tab_hadith">Hadith &amp; Etiquette</string>
+    <string name="knowledge_tab_asma">Names of Allah</string>
+    <string name="journal_tab_wird">Reflection &amp; Wird</string>
+    <string name="journal_tab_khatmah">Khatmah Journey</string>
 </resources>

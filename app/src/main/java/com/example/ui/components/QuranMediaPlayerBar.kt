@@ -389,9 +389,9 @@ fun QuranInteractiveMediaPlayerDock(
                         )
                         Text(
                             text = if (isCurrentSurah) {
-                                "آية $currentAyahNum من ${surah.ayahCount}"
+                                stringResource(R.string.quran_player_ayah_position, currentAyahNum, surah.ayahCount)
                             } else {
-                                "تلاوة ${surah.nameArabic}"
+                                stringResource(R.string.quran_player_recitation_title, surah.nameArabic)
                             },
                             style = MaterialTheme.typography.labelLarge,
                             color = noorColors.textPrimary,
@@ -679,7 +679,7 @@ fun QuranInteractiveMediaPlayerDock(
                                     },
                                     label = {
                                         Text(
-                                            text = if (hifz.enabled) "تكرار الحفظ مفعّل" else "تفعيل حلقة الحفظ",
+                                            text = stringResource(if (hifz.enabled) R.string.hifz_loop_enabled else R.string.hifz_loop_enable),
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     },
@@ -702,7 +702,7 @@ fun QuranInteractiveMediaPlayerDock(
                                     },
                                     label = {
                                         Text(
-                                            text = if (hideWordsForHifzTest) "إظهار الآيات" else "اختبار الحفظ",
+                                            text = stringResource(if (hideWordsForHifzTest) R.string.hifz_show_ayahs else R.string.hifz_memorization_test),
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     },
@@ -724,7 +724,7 @@ fun QuranInteractiveMediaPlayerDock(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
-                                        text = "النطاق: $safeStart ← $safeEnd",
+                                        text = stringResource(R.string.hifz_range, safeStart, safeEnd),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = noorColors.textSecondary
                                     )
@@ -740,7 +740,7 @@ fun QuranInteractiveMediaPlayerDock(
                                             .testTag("hifz_expand_range")
                                     ) {
                                         Text(
-                                            text = "تمديد+",
+                                            text = stringResource(R.string.hifz_extend_range),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = noorColors.goldPrimary,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -803,15 +803,15 @@ fun QuranInteractiveMediaPlayerDock(
                                 )
                                 Column {
                                     Text(
-                                        text = "حفظ التلاوة دون إنترنت",
+                                        text = stringResource(R.string.quran_offline_save_title),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = noorColors.textPrimary
                                     )
                                     Text(
                                         text = if (isDownloadingAnotherSurah) {
-                                            "هناك تنزيل آخر قيد التنفيذ"
+                                            stringResource(R.string.quran_offline_other_download)
                                         } else {
-                                            "$downloadedAyahs / ${surah.ayahCount} آية محفوظة"
+                                            stringResource(R.string.quran_offline_saved_ayahs, downloadedAyahs, surah.ayahCount)
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = noorColors.textSecondary
@@ -828,10 +828,10 @@ fun QuranInteractiveMediaPlayerDock(
                             ) {
                                 Text(
                                     text = when {
-                                        isDownloadingThisSurah || isDownloadingAnotherSurah -> "إلغاء التنزيل"
-                                        isDownloaded -> "حذف"
-                                        downloadedAyahs > 0 -> "استكمال التنزيل"
-                                        else -> "تنزيل السورة"
+                                        isDownloadingThisSurah || isDownloadingAnotherSurah -> stringResource(R.string.quran_offline_cancel)
+                                        isDownloaded -> stringResource(R.string.quran_offline_delete)
+                                        downloadedAyahs > 0 -> stringResource(R.string.quran_offline_resume)
+                                        else -> stringResource(R.string.quran_offline_download_surah)
                                     }
                                 )
                             }

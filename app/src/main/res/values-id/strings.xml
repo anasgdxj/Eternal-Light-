@@ -605,4 +605,25 @@
     <string name="settings_app_icon_title">Ikon aplikasi di layar utama</string>
     <string name="settings_app_icon_summary">Pilih ikon yang sesuai untuk ponsel Anda; ikon aplikasi di peluncur akan diperbarui otomatis.</string>
     <string name="developer_dua_ameen">Amin 🤍</string>
+    <string name="quran_player_ayah_position">Ayat %1$d dari %2$d</string>
+    <string name="quran_player_recitation_title">Tilawah: %1$s</string>
+    <string name="hifz_loop_enabled">Pengulangan hafalan aktif</string>
+    <string name="hifz_loop_enable">Aktifkan pengulangan hafalan</string>
+    <string name="hifz_show_ayahs">Tampilkan ayat</string>
+    <string name="hifz_memorization_test">Uji hafalan</string>
+    <string name="hifz_range">Rentang: %1$d ← %2$d</string>
+    <string name="hifz_extend_range">Perluas+</string>
+    <string name="quran_offline_save_title">Simpan tilawah secara offline</string>
+    <string name="quran_offline_other_download">Unduhan lain sedang berlangsung</string>
+    <string name="quran_offline_saved_ayahs">%1$d / %2$d ayat tersimpan</string>
+    <string name="quran_offline_cancel">Batalkan unduhan</string>
+    <string name="quran_offline_delete">Hapus</string>
+    <string name="quran_offline_resume">Lanjutkan unduhan</string>
+    <string name="quran_offline_download_surah">Unduh surah</string>
+    <string name="lunar_sunnah_reminder_enabled">Pengingat puasa sunnah aktif (20.30)</string>
+    <string name="lunar_sunnah_reminder_enable">Aktifkan pengingat puasa Ayyamul Bidh, Senin, dan Kamis</string>
+    <string name="knowledge_tab_hadith">Hadis &amp; Adab</string>
+    <string name="knowledge_tab_asma">Asmaul Husna</string>
+    <string name="journal_tab_wird">Refleksi &amp; Wirid</string>
+    <string name="journal_tab_khatmah">Perjalanan Khatam</string>
 </resources>

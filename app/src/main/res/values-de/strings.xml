@@ -605,4 +605,25 @@
     <string name="settings_app_icon_title">App-Symbol auf dem Startbildschirm</string>
     <string name="settings_app_icon_summary">Wähle das passende Symbol für dein Telefon; das App-Symbol im Launcher wird automatisch aktualisiert.</string>
     <string name="developer_dua_ameen">Amen 🤍</string>
+    <string name="quran_player_ayah_position">Vers %1$d von %2$d</string>
+    <string name="quran_player_recitation_title">Rezitation: %1$s</string>
+    <string name="hifz_loop_enabled">Wiederholung zum Auswendiglernen aktiviert</string>
+    <string name="hifz_loop_enable">Wiederholung zum Auswendiglernen aktivieren</string>
+    <string name="hifz_show_ayahs">Verse anzeigen</string>
+    <string name="hifz_memorization_test">Auswendiglern-Test</string>
+    <string name="hifz_range">Bereich: %1$d ← %2$d</string>
+    <string name="hifz_extend_range">Erweitern+</string>
+    <string name="quran_offline_save_title">Rezitation offline speichern</string>
+    <string name="quran_offline_other_download">Ein anderer Download läuft bereits</string>
+    <string name="quran_offline_saved_ayahs">%1$d / %2$d Verse gespeichert</string>
+    <string name="quran_offline_cancel">Download abbrechen</string>
+    <string name="quran_offline_delete">Löschen</string>
+    <string name="quran_offline_resume">Download fortsetzen</string>
+    <string name="quran_offline_download_surah">Sure herunterladen</string>
+    <string name="lunar_sunnah_reminder_enabled">Erinnerung an das Sunnah-Fasten aktiviert (20:30 Uhr)</string>
+    <string name="lunar_sunnah_reminder_enable">Erinnerung an das Fasten an den weißen Tagen sowie montags und donnerstags aktivieren</string>
+    <string name="knowledge_tab_hadith">Hadith &amp; Etikette</string>
+    <string name="knowledge_tab_asma">Die schönsten Namen Allahs</string>
+    <string name="journal_tab_wird">Reflexion &amp; Wird</string>
+    <string name="journal_tab_khatmah">Khatm-Reise</string>
 </resources>

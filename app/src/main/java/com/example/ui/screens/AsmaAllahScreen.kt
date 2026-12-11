@@ -112,8 +112,8 @@ fun AsmaAllahScreen(
             if (showHeader) {
                 item {
                     ArabicSectionHeader(
-                        title = "أَسْمَاءُ اللَّهِ الْحُسْنَى",
-                        subtitle = "٩٩ اسماً بمعانيها الميسرة، أدلتها، والمناجاة بها",
+                        title = stringResource(R.string.section_asma_title),
+                        subtitle = stringResource(R.string.section_asma_subtitle),
                         trailing = {
                             AmbientSoundControlPill(
                                 soundState = ambientSoundState,

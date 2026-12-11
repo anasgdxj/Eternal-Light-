@@ -417,5 +417,32 @@
     <string name="reader_remove_bookmark">إزالة العلامة</string>
     <string name="reader_save_ayah">حفظ الآية</string>
     <string name="reader_play_ayah">تلاوة الآية</string>
+    <string name="developer_dua_badge">دعاءٌ بظهر الغيب • لأنس الشيخ</string>
+    <string name="developer_dua_dismiss_content_desc">إخفاء تذكير الدعاء لليوم</string>
+    <string name="developer_dua_hide_today">إخفاء لليوم</string>
+    <string name="developer_dua_accepted">تقبّل الله منكم 🤍</string>
+    <string name="developer_dua_count">ردّدتَ الدعاء %1$d مرة</string>
+    <string name="developer_dua_encourage">اذكر أخاك بدعوة صادقة</string>
+    <string name="developer_dua_settings_title">بطاقة الدعاء اليومية في البوابة</string>
+    <string name="developer_dua_settings_summary">تظهر مرة واحدة يومياً بهدوء دون مقاطعة التلاوة</string>
+    <string name="realm_portal">البوابة</string>
+    <string name="realm_mushaf">المصحف</string>
+    <string name="realm_prayer">المواقيت</string>
+    <string name="realm_dhikr">الذكر</string>
+    <string name="realm_knowledge">المعرفة</string>
+    <string name="realm_journal">الأثر</string>
+    <string name="orb_dock_title">عَوَالِمُ نُورِ الأَبَد</string>
+    <string name="orb_dock_collapse">طيّ بوابة التنقل</string>
+    <string name="orb_dock_active_content_desc">بوابة التنقل • %1$s</string>
+    <string name="portal_search_content_desc">بحث شامل</string>
+    <string name="portal_search_clear_content_desc">مسح البحث</string>
+    <string name="portal_search_placeholder">ابحث في السور، الآيات، الأذكار، أو الأسماء الحسنى…</string>
+    <string name="portal_search_no_results">لم يُعثر على نتائج مطابقة لـ «%1$s».</string>
+    <string name="ambient_mute_content_desc">كتم الصوت المحيطي</string>
+    <string name="ambient_unmute_content_desc">تشغيل الصوت المحيطي الهادئ</string>
+    <string name="ambient_quiet_label">صوت هادئ</string>
+    <string name="ambient_cycle_content_desc">تبديل المشهد الصوتي</string>
+    <string name="ambient_cycle_label">تبديل</string>
+    <string name="ambient_lighting_content_desc">تبديل إضاءة المشهد</string>
 </resources>
 

@@ -546,4 +546,23 @@
     <string name="quran_player_delete_download">حذف کریں</string>
     <string name="quran_player_resume_download">ڈاؤن لوڈ جاری رکھیں</string>
     <string name="quran_player_download_surah">سورت ڈاؤن لوڈ کریں</string>
+    <string name="settings_updates_content_desc">ایپ کی تازہ کاریاں</string>
+    <string name="settings_install_permission_button">سسٹم میں انسٹالیشن کی اجازت کھولیں</string>
+    <string name="settings_selected_font">منتخب فونٹ</string>
+    <string name="settings_quran_font_decrease">قرآن کا فونٹ چھوٹا کریں</string>
+    <string name="settings_quran_font_increase">قرآن کا فونٹ بڑا کریں</string>
+    <string name="settings_quran_continuous_title">مسلسل مصحف موڈ</string>
+    <string name="settings_quran_continuous_summary">آیات کو کارڈز کے بجائے مصحف کے صفحے کی ترتیب میں مسلسل دکھائیں</string>
+    <string name="settings_quran_warm_title">مصحف کا گرم کاغذ موڈ</string>
+    <string name="settings_quran_warm_summary">طویل مطالعے کے لیے مطبوعہ مصحف کے صفحات جیسا آنکھوں کے لیے آرام دہ پس منظر</string>
+    <string name="settings_smart_haptics_title">تسبیح کی ذہین ارتعاشی رائے</string>
+    <string name="settings_smart_haptics_summary">ہر تسبیح پر ہلکی نبض اور ہدف پورا ہونے پر تکمیل کی نبض</string>
+    <string name="settings_manage_reminders">یاددہانیاں منظم کریں</string>
+    <string name="settings_reminders_count">یاددہانیاں (%1$d)</string>
+    <string name="settings_telemetry_enabled_title">تفصیلی تجزیات فعال ہیں</string>
+    <string name="settings_telemetry_disabled_title">تفصیلی تجزیات بند ہیں</string>
+    <string name="settings_telemetry_enabled_summary">حصوں کے استعمال کے واقعات اور کریش رپورٹس بھیجی جاتی ہیں۔</string>
+    <string name="settings_telemetry_disabled_summary">صرف بنیادی عملی پیمائش؛ حصوں کے واقعات یا کریش رپورٹس نہیں بھیجی جاتیں۔</string>
+    <string name="settings_backup_export">بیک اپ محفوظ کریں</string>
+    <string name="settings_backup_import">بیک اپ بحال کریں</string>
 </resources>

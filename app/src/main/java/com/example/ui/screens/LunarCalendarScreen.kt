@@ -68,6 +68,8 @@ import com.example.ui.components.SanctuaryCard
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import kotlin.math.abs
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 @Composable
 fun LunarCalendarScreen(
@@ -97,8 +99,8 @@ fun LunarCalendarScreen(
             if (showHeader) {
                 item {
                     ArabicSectionHeader(
-                        title = "مَنَازِلُ الْقَمَر",
-                        subtitle = "أطوار القمر الحية، الأيام البيض، وسنن الصيام",
+                        title = stringResource(R.string.lunar_title),
+                        subtitle = stringResource(R.string.lunar_subtitle),
                         trailing = {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -152,7 +154,7 @@ fun LunarCalendarScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "نسبة الإضاءة: ${snapshot.illuminationPercent}% • ${snapshot.phaseKind.reflectionArabic}",
+                            text = stringResource(R.string.lunar_illumination, snapshot.illuminationPercent, snapshot.phaseKind.reflectionArabic),
                             style = MaterialTheme.typography.bodyMedium,
                             color = noorColors.textSecondary,
                             textAlign = TextAlign.Center
@@ -174,7 +176,7 @@ fun LunarCalendarScreen(
                             tint = noorColors.emeraldAccent
                         )
                         Text(
-                            text = "نفحاتُ الشهر والأيام الفاضلة",
+                            text = stringResource(R.string.lunar_month_blessings),
                             style = MaterialTheme.typography.titleLarge,
                             color = noorColors.textPrimary
                         )
@@ -252,7 +254,7 @@ fun LunarCalendarScreen(
                     ) {
                         Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("جدولة تنبيه يومي للطاعات والأذكار", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.lunar_reminder), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -261,7 +263,7 @@ fun LunarCalendarScreen(
             item {
                 SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "تقويم شهر ${snapshot.hijriMonthNameArabic} ${snapshot.hijriYear} هـ",
+                        text = stringResource(R.string.lunar_month, snapshot.hijriMonthNameArabic, snapshot.hijriYear),
                         style = MaterialTheme.typography.titleLarge,
                         color = noorColors.textPrimary
                     )
@@ -270,9 +272,9 @@ fun LunarCalendarScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        LegendDot(color = noorColors.goldPrimary, label = "اليوم")
-                        LegendDot(color = noorColors.emeraldAccent, label = "الأيام البيض (١٣-١٥)")
-                        LegendDot(color = noorColors.goldSoft, label = "إثنين / خميس")
+                        LegendDot(color = noorColors.goldPrimary, label = stringResource(R.string.lunar_today))
+                        LegendDot(color = noorColors.emeraldAccent, label = stringResource(R.string.lunar_white_days))
+                        LegendDot(color = noorColors.goldSoft, label = stringResource(R.string.lunar_monday_thursday))
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))

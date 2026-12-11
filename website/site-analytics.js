@@ -15,12 +15,17 @@ if (firebaseConfigured) {
           });
         });
       });
-      logEvent(analytics, "page_view", {
+      const pageViewParams = {
         page_title: document.title,
         page_path: window.location.pathname,
-        page_referrer: document.referrer || undefined,
         language: document.documentElement.lang || "en"
-      });
+      };
+      if (document.referrer) {
+        try {
+          pageViewParams.referrer_host = new URL(document.referrer).hostname;
+        } catch (_) {}
+      }
+      logEvent(analytics, "page_view", pageViewParams);
 
       const params = new URLSearchParams(window.location.search);
       const shareMedium = params.get("utm_medium") || "";

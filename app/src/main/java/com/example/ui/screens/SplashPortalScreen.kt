@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -304,7 +305,7 @@ private fun BreathingLuminousSplash(onEnterNow: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "واحةُ السَّكِينةِ وَالذِّكْرِ وَالتَّدَبُّر",
+                text = stringResource(R.string.portal_tagline),
                 style = MaterialTheme.typography.titleMedium,
                 color = noorColors.textPrimary.copy(alpha = 0.88f),
                 textAlign = TextAlign.Center
@@ -323,7 +324,7 @@ private fun BreathingLuminousSplash(onEnterNow: () -> Unit) {
                 contentPadding = PaddingValues(horizontal = 30.dp, vertical = 14.dp)
             ) {
                 Text(
-                    text = "الدخول إلى السكينة",
+                    text = stringResource(R.string.portal_enter),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
                 )

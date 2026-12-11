@@ -4,64 +4,43 @@ Date: 2026-12-11
 Branch: `feature/noor-membership-foundation`  
 Pull request: #44 (Draft; unmerged)
 
-## Verified application structure
+## Product decision
 
-- Android module: `:app`, Kotlin and Jetpack Compose.
-- Application ID: `com.aistudio.nooralabad.qmrkzt`.
-- Firebase project: `noor-forever`; the Android client configuration matches the application ID.
-- Firebase Authentication SDK and internet permission are present.
-- Settings are rendered by `com.example.ui.screens.AppSettingsScreen`.
-- The app's core Quran, adhkar, prayer times, qibla, and reading flows remain independent of the membership account UI.
+Google is the only sign-in method for the Noor PLUS account area on Android. Email/password fields and Firebase email/password actions have been removed from this UI. Sign-in remains optional; the Quran, adhkar, prayer times, qibla, and other core functions remain available without an account.
 
-## Implemented Android membership slice
+The website account portal still supports Google and email/password. The shared Google provider authenticates through the same Firebase project, so a Google account used on both clients is expected to resolve to the same Firebase UID. This must still be confirmed in a real cross-client test.
 
-`app/src/main/java/com/example/ui/screens/NoorPlusAccountSection.kt` now provides:
+## Android implementation
 
-- Optional Firebase email/password registration and sign-in, plus sign-out.
-- A read-only membership status display in Settings.
-- Retrieval of the current Firebase ID token in memory and transmission only through an HTTPS Bearer header.
-- An entitlement request to `GET https://noor-alabad.pages.dev/api/membership/entitlement`.
-- Network I/O on `Dispatchers.IO`, bounded connect/read timeouts, and free-state fallback for HTTP, auth, network, or malformed-response failures.
-- A response parser aligned with the API's `plan`, `status`, and `expiresAt` fields.
+`app/src/main/java/com/example/ui/screens/NoorPlusAccountSection.kt` uses Android Credential Manager with `GetGoogleIdOption`, extracts the Google ID token, and exchanges it with Firebase Authentication using `GoogleAuthProvider`. It also clears Credential Manager state on sign-out.
 
-The client cannot create, edit, or elevate an entitlement. It does not persist or log Firebase tokens. Login is optional and no paid feature gates have been enabled. There is no local entitlement cache yet.
+The app reads the Firebase ID token only in memory and sends it to the read-only entitlement API over HTTPS. It never stores or logs the token. A valid free response is distinct from an unavailable/invalid API response. The client cannot create or elevate entitlements.
 
-## Automated tests and build evidence
+The OAuth Web Client ID is supplied as Gradle property or environment variable `GOOGLE_WEB_CLIENT_ID`. If it is not configured, the Google button remains disabled and the app explains that setup is incomplete; no client ID is guessed or hardcoded.
 
-- Added `NoorEntitlementResponseParserTest.kt` with cases for free, active monthly, lifetime, unsupported/inactive plans, and malformed JSON.
-- Android CI run #480 passed on parent commit `198dea3e08e47b2dc5c0ccaf09af65d1e0c7e6fa`: Firebase configuration validation, unit tests, debug APK build, temporary CI-only release-signing smoke build, signature verification, and artifact upload all succeeded.
-- The parser tests were added in commit `11bb24df5d6e0e661386d8206876dca8c1c7f82d`. Android CI run #481 is validating that newer commit; its result must be checked before calling the latest source fully verified.
-- The temporary CI signing key is deliberately ephemeral and is not the app's production upload key. CI output is not a production APK release.
+Dependencies use the version catalog entries for AndroidX Credential Manager and Google ID. The configured versions are Credential Manager 1.5.0 and Google ID 1.1.1.
 
-## Account parity and Google sign-in blocker
+## Required owner setup — Google OAuth
 
-The website account portal supports email/password and Google popup sign-in. Android currently supports email/password only.
+1. In Firebase Console, open project `noor-forever`.
+2. Open Project settings → General → Your apps → Android app `com.aistudio.nooralabad.qmrkzt`.
+3. Add SHA-1 and SHA-256 fingerprints for the actual Android signing certificate used by the installed/released app. Add debug fingerprints separately if testing a debug build.
+4. In Authentication → Sign-in method/providers, enable Google and save.
+5. In Google Cloud Console → APIs & Services → Credentials, confirm that the project has an OAuth 2.0 Client ID of application type **Web application**. This is the Web Client ID required by Credential Manager; do not use the Android OAuth client ID here.
+6. Copy the Web Client ID and configure it as `GOOGLE_WEB_CLIENT_ID` for the Android build. It is a public OAuth client identifier, not a private client secret. Never add a Web Client Secret to the app.
+7. Download the refreshed `google-services.json` after Firebase generates/updates OAuth client information and replace `app/google-services.json` in the private repository. Do not paste service-account credentials or private secrets into chat.
 
-Inspection of `app/google-services.json` found the correct Firebase project and Android package client, but no OAuth client entries. A Google Credential Manager flow cannot be safely completed without the correct Android OAuth configuration and Web Client ID. Do not invent or hardcode an OAuth ID. Configure the Android OAuth client for the exact application ID and signing certificate fingerprints in Firebase/Google Cloud, regenerate the Android Firebase configuration, and then add the native Google credential flow.
+For local builds, put `GOOGLE_WEB_CLIENT_ID=<Web client ID>` in the user's local `~/.gradle/gradle.properties`. For GitHub Actions, add a repository Actions variable named `GOOGLE_WEB_CLIENT_ID` with the same value, then expose it to the Gradle build environment. A GitHub Actions variable is appropriate because this is a public client ID, not a secret.
 
-Same-project Firebase configuration is necessary but is not proof that the website and Android are using the same UID. Cross-client UID parity and authenticated API ownership must be tested before account integration is considered complete. Do not ask a user to paste an ID token into chat.
+## Validation still required
 
-## Environment and release boundary
+- Latest Android CI must pass after the Credential Manager implementation.
+- Test Google sign-in on a physical Android device using the production signing certificate configuration.
+- Sign in to the website and Android with the same Google account and compare Firebase UID values through trusted diagnostics; never expose ID tokens.
+- Verify the authenticated entitlement API returns only the signed-in UID's record.
+- Test cancellation, no Google accounts, revoked access, offline mode, sign-out, and switching Google accounts.
+- Keep free core app features independent of account/network state.
 
-- The Android client deliberately targets the official production hostname, not a temporary preview hostname.
-- Production Pages does not yet have the membership API configuration, and the production D1 database has not received migration `0002_memberships.sql`. Therefore authenticated membership reads from the distributed app are not production-ready and the UI safely falls back to the free state.
-- The isolated preview project uses its own D1 database. The last verified immutable preview hostname was `https://fe29420c.noor-alabad-preview.pages.dev`; the old branch alias returned 404 and must not be relied upon.
-- No payment provider integration, checkout, webhook, entitlement mutation, production Pages deployment, production D1 migration, APK release, or PR merge has been performed.
+## Release and production boundary
 
-## Required next steps
-
-1. Wait for Android CI #481 and review the latest test/build result.
-2. Complete Android OAuth setup, then implement Google sign-in through Credential Manager without weakening email/password handling.
-3. Test website/Android sign-in with one account and confirm the exact same Firebase UID without exposing tokens.
-4. Test authenticated free and active entitlement responses, wrong-account isolation, sign-out/account switching, and API 401/503 behavior.
-5. Decide and implement a UID-bound short-lived cache only after authenticated API behavior is verified; clear it on account change/sign-out.
-6. Map PLUS entitlements only to features that are actually shipped in the app.
-7. Keep the feature branch and Draft PR until reviewed and explicitly approved. Do not deploy or migrate production, publish an APK, or enable payments as part of this validation phase.
-
-## Product invariants
-
-- The Quran, core adhkar, prayer times, qibla, and existing core worship functionality remain free and usable without an account or network.
-- Noor PLUS is optional and must not gate existing free functionality.
-- No ads are introduced.
-- Server state is authoritative; the mobile client never grants membership.
-- No checkout or payment activation is included in this integration phase.
+The Android client targets the official production hostname. Production membership Functions/configuration and D1 membership migration are not deployed. No checkout, payment activation, entitlement write, production deployment/migration, APK release, or PR merge has occurred. The CI-only signing key is temporary and is not the production upload key.

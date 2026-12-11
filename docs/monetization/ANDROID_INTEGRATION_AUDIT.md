@@ -1,61 +1,67 @@
 # Noor PLUS — Android Integration Audit
 
-Date: 2026-12-11
-Branch: `feature/noor-membership-foundation`
+Date: 2026-12-11  
+Branch: `feature/noor-membership-foundation`  
+Pull request: #44 (Draft; unmerged)
 
 ## Verified application structure
 
-- Android application module: `:app`.
-- Kotlin with Jetpack Compose UI.
-- Firebase BoM and Firebase Authentication SDK are already declared in `app/build.gradle.kts`.
-- The app already has an internet permission and network-state permission in `app/src/main/AndroidManifest.xml`.
-- User preferences are stored with Preferences DataStore in `com.example.data.local.PreferencesManager`.
-- Settings are rendered by `com.example.ui.screens.AppSettingsScreen`, invoked from `com.example.MainActivity`.
-- Existing app settings include font/theme, reminders, backup/restore, telemetry and app updates.
-- The Android package ID is `com.aistudio.nooralabad.qmrkzt`.
+- Android module: `:app`, Kotlin and Jetpack Compose.
+- Application ID: `com.aistudio.nooralabad.qmrkzt`.
+- Firebase project: `noor-forever`; the Android client configuration matches the application ID.
+- Firebase Authentication SDK and internet permission are present.
+- Settings are rendered by `com.example.ui.screens.AppSettingsScreen`.
+- The app's core Quran, adhkar, prayer times, qibla, and reading flows remain independent of the membership account UI.
 
-## Important integration gap
+## Implemented Android membership slice
 
-The inspected Android `MainActivity`, `NoorViewModel`, and `TvLauncherActivity` contain no Firebase Authentication sign-in or auth-state integration. A repository search for `signInAnonymously` also returned no matching source. The Firebase Auth dependency being present does not prove that an authenticated Firebase user exists at runtime.
+`app/src/main/java/com/example/ui/screens/NoorPlusAccountSection.kt` now provides:
 
-The website's membership API requires a valid Firebase ID token in the Authorization Bearer header. Therefore, an Android client cannot safely call that API until the app has an explicit account/authentication lifecycle and a supported way for users to link or sign in to the same account used by the Noor PLUS website. Do not silently create an anonymous account and later treat it as the user's paid account; that risks splitting entitlements across UIDs.
+- Optional Firebase email/password registration and sign-in, plus sign-out.
+- A read-only membership status display in Settings.
+- Retrieval of the current Firebase ID token in memory and transmission only through an HTTPS Bearer header.
+- An entitlement request to `GET https://noor-alabad.pages.dev/api/membership/entitlement`.
+- Network I/O on `Dispatchers.IO`, bounded connect/read timeouts, and free-state fallback for HTTP, auth, network, or malformed-response failures.
+- A response parser aligned with the API's `plan`, `status`, and `expiresAt` fields.
 
-## Safe implementation sequence
+The client cannot create, edit, or elevate an entitlement. It does not persist or log Firebase tokens. Login is optional and no paid feature gates have been enabled. There is no local entitlement cache yet.
 
-1. Define a shared account contract for website and Android: Firebase project `noor-forever`, same Firebase UID per user, and explicit sign-in/link/sign-out behavior.
-2. Add Android auth UI and lifecycle using the existing Firebase Auth SDK. Preserve existing app access without requiring login.
-3. Add a small membership data layer that obtains the current user's ID token internally, calls only `GET /api/membership/entitlement` over HTTPS, and never logs or persists tokens.
-4. Cache only the server-verified entitlement with a short bounded TTL and bind it to the Firebase UID. Clear it immediately on account change/sign-out. On network, auth, parsing, or server errors, fall back to the free state.
-5. Expose membership status in Settings. The client must never create or elevate an entitlement; the server response is authoritative.
-6. Add unit tests for response parsing, expiry, account isolation, cache expiry, and free fallback; then run Android CI.
-7. Keep all changes on this feature branch and PR #44. Do not merge, publish an APK, change production Pages/D1, or enable payments as part of this work.
+## Automated tests and build evidence
+
+- Added `NoorEntitlementResponseParserTest.kt` with cases for free, active monthly, lifetime, unsupported/inactive plans, and malformed JSON.
+- Android CI run #480 passed on parent commit `198dea3e08e47b2dc5c0ccaf09af65d1e0c7e6fa`: Firebase configuration validation, unit tests, debug APK build, temporary CI-only release-signing smoke build, signature verification, and artifact upload all succeeded.
+- The parser tests were added in commit `11bb24df5d6e0e661386d8206876dca8c1c7f82d`. Android CI run #481 is validating that newer commit; its result must be checked before calling the latest source fully verified.
+- The temporary CI signing key is deliberately ephemeral and is not the app's production upload key. CI output is not a production APK release.
+
+## Account parity and Google sign-in blocker
+
+The website account portal supports email/password and Google popup sign-in. Android currently supports email/password only.
+
+Inspection of `app/google-services.json` found the correct Firebase project and Android package client, but no OAuth client entries. A Google Credential Manager flow cannot be safely completed without the correct Android OAuth configuration and Web Client ID. Do not invent or hardcode an OAuth ID. Configure the Android OAuth client for the exact application ID and signing certificate fingerprints in Firebase/Google Cloud, regenerate the Android Firebase configuration, and then add the native Google credential flow.
+
+Same-project Firebase configuration is necessary but is not proof that the website and Android are using the same UID. Cross-client UID parity and authenticated API ownership must be tested before account integration is considered complete. Do not ask a user to paste an ID token into chat.
+
+## Environment and release boundary
+
+- The Android client deliberately targets the official production hostname, not a temporary preview hostname.
+- Production Pages does not yet have the membership API configuration, and the production D1 database has not received migration `0002_memberships.sql`. Therefore authenticated membership reads from the distributed app are not production-ready and the UI safely falls back to the free state.
+- The isolated preview project uses its own D1 database. The last verified immutable preview hostname was `https://fe29420c.noor-alabad-preview.pages.dev`; the old branch alias returned 404 and must not be relied upon.
+- No payment provider integration, checkout, webhook, entitlement mutation, production Pages deployment, production D1 migration, APK release, or PR merge has been performed.
+
+## Required next steps
+
+1. Wait for Android CI #481 and review the latest test/build result.
+2. Complete Android OAuth setup, then implement Google sign-in through Credential Manager without weakening email/password handling.
+3. Test website/Android sign-in with one account and confirm the exact same Firebase UID without exposing tokens.
+4. Test authenticated free and active entitlement responses, wrong-account isolation, sign-out/account switching, and API 401/503 behavior.
+5. Decide and implement a UID-bound short-lived cache only after authenticated API behavior is verified; clear it on account change/sign-out.
+6. Map PLUS entitlements only to features that are actually shipped in the app.
+7. Keep the feature branch and Draft PR until reviewed and explicitly approved. Do not deploy or migrate production, publish an APK, or enable payments as part of this validation phase.
 
 ## Product invariants
 
 - The Quran, core adhkar, prayer times, qibla, and existing core worship functionality remain free and usable without an account or network.
 - Noor PLUS is optional and must not gate existing free functionality.
 - No ads are introduced.
-- Proposed PLUS features must be matched to actual shipped Android capabilities before any entitlement is granted. The API's current feature list is provisional.
+- Server state is authoritative; the mobile client never grants membership.
 - No checkout or payment activation is included in this integration phase.
-
-## Current status
-
-This is an inspection record, not a claim that Android membership integration has been implemented. The app-side Firebase account lifecycle is the prerequisite that must be designed before writing the API client.
-
-
-## Implementation progress (2026-12-11)
-
-The first Android account/status UI slice has now been added:
-
-- `app/src/main/java/com/example/ui/screens/NoorPlusAccountSection.kt` adds optional Firebase email/password registration and sign-in, sign-out, and a server-read-only membership status display.
-- `AppSettingsScreen.kt` exposes the section in Settings. No account is required to use the app.
-- The client obtains the Firebase ID token internally and sends it only as an HTTPS Bearer header. It does not log or persist the token.
-- Any HTTP, auth, network, or parsing failure resolves to the free UI state. No client action can create or upgrade an entitlement.
-- The endpoint is currently pointed at the official production hostname. The production membership Functions and D1 migration have deliberately not been deployed, so the current app will remain in the free display state until a separately approved production rollout. This avoids binding a distributed APK to a temporary preview hostname.
-- No membership cache or paid-feature gating has been added. This is intentional for the first integration slice; caching and feature gates require verified authenticated API behavior and a feature-by-feature audit.
-- Google sign-in is available on the website but has not been added to Android in this slice; email/password is the shared Firebase account method currently implemented on both.
-- No payment, checkout, entitlement mutation, production deployment, D1 production migration, APK release, or PR merge was performed.
-
-## Validation boundary
-
-The commits for this Android slice have been pushed to the PR branch. GitHub Actions and Android compilation results have not yet been returned for the latest commit; do not treat source upload or Cloudflare preview deployment as a successful Android build. Before release, run the Android CI workflow and test account creation/sign-in, sign-out, same-UID access from website and Android, API 401/503 handling, and free offline app behavior.

@@ -13,16 +13,16 @@ This work is on `feature/noor-membership-foundation` and is proposed through dra
 - [x] Configure `FIREBASE_PROJECT_ID=noor-forever` in the Pages preview environment.
 - [x] Create an isolated EU D1 preview database, bind preview `SITE_DB` to it, and apply migrations 0001 and 0002.
 - [x] Verify the preview database contains the expected seven tables; production D1 remains untouched.
-- [ ] Establish a feature-branch Pages preview deployment. The current `noor-alabad` project is Direct Upload and Cloudflare does not support converting it to Git integration later. Create a separate Git-connected preview Pages project after the Cloudflare GitHub App is installed/authorized, or provision a separate Direct Upload preview with a complete Functions bundle. The production project remains unchanged.
+- [x] Establish an isolated feature-branch Pages preview deployment. The separate `noor-alabad-preview` project tracks only this branch and uses the isolated preview D1; the production Direct Upload project is unchanged.
 - [ ] Add `FIREBASE_PROJECT_ID=noor-forever` to production Pages settings only when the release is approved.
 - [ ] Review, back up, and apply the membership migration to production only after explicit release approval.
-- [x] Implement server-side Firebase ID-token verification and entitlement read API (preview deployment and runtime tests still pending).
+- [x] Implement server-side Firebase ID-token verification and read-only entitlement API; unauthenticated preview requests return 401 as expected.
 - [x] Implement authenticated, paginated order-history API scoped to the verified UID.
 - [x] Add a Firebase sign-in account portal for membership status and order history; checkout remains disabled.
 - [x] Add automated SQLite migration constraint smoke tests and CI syntax checks.
 - [ ] Implement provider adapter only after written provider capability confirmation.
 - [ ] Complete privacy, cancellation, refund, and digital-service terms.
-- [ ] Run automated tests and end-to-end sandbox tests.
+- [x] Run migration constraint tests, Website Pages checks, and Android CI on validated commits. [ ] Complete authenticated entitlement ownership tests, Android account parity tests, and payment sandbox tests.
 - [ ] Deploy and publish only after review and explicit release approval.
 
 ## Payment-provider constraint: individual iyzico application
@@ -137,7 +137,16 @@ Still not verified:
 - [ ] Authenticated API response using a real signed-in browser session. The user confirmed Google sign-in, but no ID token was collected or exposed to external tools (intentionally).
 - [ ] A valid-token free-entitlement response and cross-account authorization test.
 - [ ] Active-Plus entitlement test with controlled test data.
-- [ ] Android app integration with the entitlement API.
+- [x] Add optional Android email/password account UI and read-only entitlement API client. [ ] Complete Google sign-in on Android, same-UID verification, authenticated API tests, and a bounded UID-bound cache.
 - [ ] Provider approval, payment verification, refunds, legal terms, and end-to-end sandbox purchase.
 
 Use the immutable deployment URL above for this test build. The branch alias previously configured in Firebase currently returned Cloudflare Pages 404 and must not be treated as the working preview address. No production release or payment activation is authorized by these tests.
+
+
+## Android integration update — 2026-12-11
+
+The Android email/password account and read-only entitlement client have been added to the feature branch. The response parser is covered by new unit tests. Android CI run #480 passed all unit tests, debug/release smoke builds, release APK signature verification, and artifact uploads on commit `198dea3e08e47b2dc5c0ccaf09af65d1e0c7e6fa`. The parser tests were added afterward in commit `11bb24df5d6e0e661386d8206876dca8c1c7f82d`; Android CI #481 is the validation run for that newer commit and must finish successfully before the latest commit is called build-verified.
+
+Android does not yet have Google sign-in. The Android `google-services.json` contains the correct project/package client but no OAuth client configuration. Configure the Android OAuth client and Web Client ID before implementing native Google Credential Manager sign-in. Until then, only email/password accounts are supported on Android, and same-UID parity with the website has not been demonstrated.
+
+The app deliberately targets the official production hostname, but production membership Functions/configuration and the D1 membership migration have not been deployed. No paid-feature gates or membership cache are active. Production deployment, production migration, checkout/payment activation, APK release, and PR merge remain separate approval gates.

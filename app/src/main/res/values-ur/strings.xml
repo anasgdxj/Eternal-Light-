@@ -222,4 +222,25 @@
     <string name="widget_desc_tasbih">ایپ کھولے بغیر تسبیح اور اذکار تبدیل کرنے کے لیے ہوم اسکرین پر انٹرایکٹو کاؤنٹر</string>
     <string name="widget_name_adhkar">نور الابَد • روزانہ اذکار</string>
     <string name="widget_desc_adhkar">وقت کے مطابق صبح، شام یا سونے کے اذکار خودکار دکھاتا ہے اور ان کے درمیان تبدیلی کی سہولت دیتا ہے</string>
+    <string name="mihrab_title">محرابِ خشوع</string>
+    <string name="mihrab_subtitle">رات کے ٹائمر کے ساتھ تدبر اور پُرسکون سانس کی خلوت</string>
+    <string name="mihrab_breath_start">سکون کا سیشن شروع کرنے کے لیے دبائیں</string>
+    <string name="mihrab_breath_idle">گہری سانس لیں اور آیت پر اطمینان سے غور کریں</string>
+    <string name="mihrab_breath_inhale">اطمینان کو دل میں رکھتے ہوئے آہستہ سانس اندر لیں...</string>
+    <string name="mihrab_breath_still">دل میں سکون اور وقار...</string>
+    <string name="mihrab_breath_exhale">فکر اور گھٹن کو چھوڑتے ہوئے سانس باہر نکالیں...</string>
+    <string name="mihrab_open_session">بلا مدت سیشن</string>
+    <string name="mihrab_focus">خشوع</string>
+    <string name="mihrab_stillness">سکون</string>
+    <string name="mihrab_pause_session">سیشن روکیں</string>
+    <string name="mihrab_start_session">تدبر اور سانس کا سیشن شروع کریں</string>
+    <string name="mihrab_previous_ayah">پچھلی آیت</string>
+    <string name="mihrab_next_ayah">اگلی آیت</string>
+    <string name="mihrab_share_ayah">آیت شیئر کریں</string>
+    <string name="mihrab_share_label">محرابِ خشوع سے تدبر</string>
+    <string name="mihrab_dusk_timer">آواز خودکار بند کرنے کا رات کا ٹائمر</string>
+    <string name="mihrab_open">کھلا</string>
+    <string name="mihrab_minutes_short">%1$d منٹ</string>
+    <string name="mihrab_night_dimming">رات کی روشنی مدھم کریں</string>
+    <string name="mihrab_dimming_percent">رات کی تاریکی: %1$d%%</string>
 </resources>

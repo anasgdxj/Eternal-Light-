@@ -626,4 +626,9 @@
     <string name="knowledge_tab_asma">Esmaül Hüsna</string>
     <string name="journal_tab_wird">Manevi günlük ve vird</string>
     <string name="journal_tab_khatmah">Hatim rotası</string>
+    <string name="mihrab_reflection_hint_1">Kalbin gerçek huzuru, kulun Rabbiyle bağı ve O’nun daima yanında olduğunu hatırlamasından doğar.</string>
+    <string name="mihrab_reflection_hint_2">Allah’ın ilmi, kuşatması ve lütfuyla beraber oluşu gecenin yalnızlığını ve nefsin korkularını dağıtır.</string>
+    <string name="mihrab_reflection_hint_3">Ferahlık, sıkıntı sona erdikten sonra değil, onunla birlikte gelir; Allah’ın vaadine güven.</string>
+    <string name="mihrab_reflection_hint_4">Huzur dolu yalnızlığında Rabbinin huzurunda gönülden boyun eğ; dua kapısı açıktır.</string>
+    <string name="mihrab_reflection_hint_5">Her şeyi diri ve her şeyi ayakta tutan Allah’a bırakmak, zihni geleceğin yüklerinden kurtarır.</string>
 </resources>

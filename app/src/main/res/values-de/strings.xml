@@ -604,4 +604,5 @@
     <string name="settings_backup_summary">Speichere Gedanken, Khatmah-Fortschritt und Lesezeichen in einer sicheren lokalen Datei, um sie jederzeit wiederherzustellen.</string>
     <string name="settings_app_icon_title">App-Symbol auf dem Startbildschirm</string>
     <string name="settings_app_icon_summary">Wähle das passende Symbol für dein Telefon; das App-Symbol im Launcher wird automatisch aktualisiert.</string>
+    <string name="developer_dua_ameen">Amen 🤍</string>
 </resources>

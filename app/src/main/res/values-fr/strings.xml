@@ -604,4 +604,5 @@
     <string name="settings_backup_summary">Enregistrez vos réflexions, votre progression de Khatmah et vos signets dans un fichier local sécurisé à restaurer à tout moment.</string>
     <string name="settings_app_icon_title">Icône de l’application sur l’écran d’accueil</string>
     <string name="settings_app_icon_summary">Choisissez l’icône adaptée à votre téléphone ; l’icône de l’application dans le lanceur sera mise à jour automatiquement.</string>
+    <string name="developer_dua_ameen">Amen 🤍</string>
 </resources>

@@ -604,4 +604,5 @@
     <string name="settings_backup_summary">اپنے تاثرات، ختمے کی پیش رفت اور محفوظ نشانات کو محفوظ مقامی فائل میں رکھیں تاکہ کسی بھی وقت بحال کر سکیں۔</string>
     <string name="settings_app_icon_title">ہوم اسکرین پر ایپ آئیکن</string>
     <string name="settings_app_icon_summary">اپنے فون کے لیے موزوں آئیکن منتخب کریں؛ لانچر میں ایپ کا آئیکن خودکار طور پر اپ ڈیٹ ہو جائے گا۔</string>
+    <string name="developer_dua_ameen">آمین 🤍</string>
 </resources>

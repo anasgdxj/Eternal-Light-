@@ -604,4 +604,5 @@
     <string name="settings_backup_summary">Simpan refleksi, progres khatam, dan penanda halaman dalam berkas lokal yang aman untuk dipulihkan kapan saja.</string>
     <string name="settings_app_icon_title">Ikon aplikasi di layar utama</string>
     <string name="settings_app_icon_summary">Pilih ikon yang sesuai untuk ponsel Anda; ikon aplikasi di peluncur akan diperbarui otomatis.</string>
+    <string name="developer_dua_ameen">Amin 🤍</string>
 </resources>

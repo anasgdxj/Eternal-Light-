@@ -235,7 +235,7 @@ fun DeveloperDuaFloatingCard(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "آمين 🤍",
+                                text = stringResource(R.string.developer_dua_ameen),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
                             )
@@ -302,7 +302,7 @@ fun DeveloperDuaSettingsSection(
                             .minimumInteractiveComponentSize()
                             .testTag("settings_developer_dua_ameen_button")
                     ) {
-                        Text("آمين 🤍", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.developer_dua_ameen), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     }
                 }
             }

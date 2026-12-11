@@ -604,4 +604,5 @@
     <string name="settings_backup_summary">Düşüncelerinizi, hatim ilerlemenizi ve yer imlerinizi güvenli bir yerel dosyaya kaydedip istediğiniz zaman geri yükleyin.</string>
     <string name="settings_app_icon_title">Ana ekran uygulama simgesi</string>
     <string name="settings_app_icon_summary">Telefonunuz için uygun simgeyi seçin; uygulama simgesi listede otomatik olarak güncellenir.</string>
+    <string name="developer_dua_ameen">Âmin 🤍</string>
 </resources>

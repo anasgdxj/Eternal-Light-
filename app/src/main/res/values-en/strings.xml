@@ -604,4 +604,5 @@
     <string name="settings_backup_summary">Save reflections, Khatmah progress and bookmarks in a secure local file to restore at any time.</string>
     <string name="settings_app_icon_title">Home screen app icon</string>
     <string name="settings_app_icon_summary">Choose the icon that suits your phone; the app icon in the launcher updates automatically.</string>
+    <string name="developer_dua_ameen">Ameen 🤍</string>
 </resources>

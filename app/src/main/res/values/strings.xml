@@ -604,5 +604,6 @@
     <string name="settings_backup_summary">احفظ خواطرك وتقدم الختمة والمحفوظات في ملف محلي آمن لاستعادته في أي وقت.</string>
     <string name="settings_app_icon_title">أيقونة التطبيق على الشاشة الرئيسية</string>
     <string name="settings_app_icon_summary">اختر الشعار المناسب لهاتفك؛ يتحدّث رمز التطبيق في القائمة تلقائياً.</string>
+    <string name="developer_dua_ameen">آمين 🤍</string>
 </resources>
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_title">Bahasa aplikasi</string>
+    <string name="language_description">Pilih bahasa antarmuka atau ikuti bahasa perangkat. Arah tata letak akan menyesuaikan secara otomatis.</string>
+    <string name="language_system">Bahasa perangkat</string>
+    <string name="language_system_english">System</string>
+    <string name="language_ar">العربية</string>
+    <string name="language_ar_english">Arabic</string>
+    <string name="language_tr">Türkçe</string>
+    <string name="language_tr_english">Turkish</string>
+    <string name="language_en">English</string>
+    <string name="language_en_english">English</string>
+    <string name="language_de">Deutsch</string>
+    <string name="language_de_english">German</string>
+    <string name="language_fr">Français</string>
+    <string name="language_fr_english">French</string>
+    <string name="language_id">Bahasa Indonesia</string>
+    <string name="language_id_english">Indonesian</string>
+    <string name="language_ur">اردو</string>
+    <string name="language_ur_english">Urdu</string>
+</resources>

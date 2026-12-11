@@ -156,6 +156,10 @@
     if (pageKey === "privacy") return BASE_ORIGIN + "/privacy/";
     if (pageKey === "tv") return BASE_ORIGIN + "/tv/";
     if (pageKey === "sitemap") return BASE_ORIGIN + "/sitemap.html";
+    if (pageKey === "toolsHome") return BASE_ORIGIN + "/tools/";
+    if (pageKey === "toolsPrayer") return BASE_ORIGIN + "/tools/prayer-times/";
+    if (pageKey === "toolsQibla") return BASE_ORIGIN + "/tools/qibla/";
+    if (pageKey === "toolsTasbih") return BASE_ORIGIN + "/tools/tasbih/";
     return BASE_ORIGIN + "/";
   }
 

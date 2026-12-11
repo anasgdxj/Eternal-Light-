@@ -154,6 +154,7 @@ jobs:
           PY
 
       - name: Publish permanent GitHub Release
+        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_version.outputs.name }}-${{ steps.app_version.outputs.code }}

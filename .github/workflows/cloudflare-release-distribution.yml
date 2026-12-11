@@ -27,8 +27,13 @@ jobs:
   publish:
     name: Publish website, APK and update manifest
     if: >-
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'workflow_dispatch'
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

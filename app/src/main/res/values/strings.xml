@@ -515,5 +515,36 @@
     <string name="time_period_am">ص</string>
     <string name="time_period_pm">م</string>
     <string name="reminders_prayer_chip_time">%1$s • %2$s</string>
+    <string name="quran_player_pause">إيقاف مؤقت</string>
+    <string name="quran_player_play">تشغيل التلاوة</string>
+    <string name="quran_player_surah_ayah">%1$s • آية %2$d</string>
+    <string name="quran_player_surah_label">مشغّل التلاوة • %1$s</string>
+    <string name="quran_player_ayah_of">آية %1$d من %2$d</string>
+    <string name="quran_player_recitation_of">تلاوة %1$s</string>
+    <string name="quran_player_speed">سرعة التلاوة</string>
+    <string name="quran_player_select_reciter">اختيار القارئ</string>
+    <string name="quran_player_stop">إيقاف التلاوة</string>
+    <string name="quran_player_previous_ayah">الآية السابقة</string>
+    <string name="quran_player_next_ayah">الآية التالية</string>
+    <string name="quran_player_collapse">طيّ أدوات المشغل</string>
+    <string name="quran_player_expand">توسيع أدوات المشغل</string>
+    <string name="quran_player_hifz_badge">حفظ %1$d/%2$d</string>
+    <string name="quran_player_hifz_title">حلقة الحفظ</string>
+    <string name="quran_player_hifz_enabled">تكرار الحفظ مفعّل</string>
+    <string name="quran_player_hifz_enable">تفعيل حلقة الحفظ</string>
+    <string name="quran_player_show_ayahs">إظهار الآيات</string>
+    <string name="quran_player_memorization_test">اختبار الحفظ</string>
+    <string name="quran_player_hifz_range">النطاق: %1$d ← %2$d</string>
+    <string name="quran_player_hifz_extend">تمديد +</string>
+    <string name="quran_player_repeat_none">متابعة متسلسلة</string>
+    <string name="quran_player_repeat_ayah">تكرار الآية</string>
+    <string name="quran_player_repeat_surah">تكرار السورة</string>
+    <string name="quran_player_offline_title">حفظ التلاوة دون إنترنت</string>
+    <string name="quran_player_another_download">هناك تنزيل آخر قيد التنفيذ</string>
+    <string name="quran_player_offline_progress">%1$d / %2$d آية محفوظة</string>
+    <string name="quran_player_cancel_download">إلغاء التنزيل</string>
+    <string name="quran_player_delete_download">حذف</string>
+    <string name="quran_player_resume_download">استكمال التنزيل</string>
+    <string name="quran_player_download_surah">تنزيل السورة</string>
 </resources>
 

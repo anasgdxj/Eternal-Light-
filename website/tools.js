@@ -24,7 +24,8 @@
         const response = await fetch(url, {headers:{Accept:"application/json"},cache:"no-store"});
         if (!response.ok) throw new Error(t("prayer.networkError", "Could not connect to the prayer-time source."));
         const payload = await response.json();
-        if (payload.code !== 200 || !payload.data?.timings) throw new Error(t("prayer.noCity", "No times were found for this city. Check the spelling."));
+        if (!payload || typeof payload.code !== "number" || !payload.data) throw new Error(t("prayer.invalidResponse", "The prayer-time source returned an invalid response."));
+        if (payload.code !== 200 || !payload.data.timings) throw new Error(t("prayer.noCity", "No times were found for this city. Check the spelling."));
         const timings = payload.data.timings;
         $("#times").replaceChildren(...names.map(([key,label]) => {
           const item = document.createElement("div"); item.className = "time";
@@ -34,7 +35,7 @@
         }));
         $("#result-title").textContent = t("prayer.resultTitle", "Prayer times for") + " " + city + (payload.data.date?.readable ? " — " + payload.data.date.readable : "");
         say(t("prayer.sourceNote", "Source: AlAdhan. Local calculation methods may differ from official timetables."));
-      } catch (error) { say(error.message || "حدث خطأ غير متوقع. حاول مجدداً.", true); }
+      } catch (error) { say(error.message || t("prayer.genericError", "An unexpected error occurred. Please try again."), true); }
       finally { button.disabled = false; }
     });
   }
@@ -68,7 +69,7 @@
     let count = 0;
     try { count = Math.max(0, Number(localStorage.getItem(key)) || 0); } catch (_) {}
     const output = $("#count");
-    const render = () => { output.textContent = new Intl.NumberFormat("ar").format(count); };
+    const render = () => { output.textContent = new Intl.NumberFormat(document.documentElement.lang || "ar").format(count); };
     $("#increment")?.addEventListener("click", () => { count += 1; render(); try { localStorage.setItem(key,String(count)); } catch (_) {} });
     $("#reset")?.addEventListener("click", () => { count = 0; render(); try { localStorage.setItem(key,"0"); } catch (_) {} say(t("tasbih.resetDone", "The counter on this device has been reset.")); });
     render();

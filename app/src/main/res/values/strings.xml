@@ -626,5 +626,10 @@
     <string name="knowledge_tab_asma">أسماء الله الحسنى</string>
     <string name="journal_tab_wird">الأثر والورد</string>
     <string name="journal_tab_khatmah">مدار الختمة</string>
+    <string name="mihrab_reflection_hint_1">سكينة القلب الحقيقية تنبع من صلة العبد بخالقه واستحضار معيته.</string>
+    <string name="mihrab_reflection_hint_2">معية علمٍ وإحاطةٍ ولطفٍ تُبدد وحشة الليل ومخاوف النفس.</string>
+    <string name="mihrab_reflection_hint_3">الفرج مصاحبٌ للضيق لا ينتظر انتهاءه؛ فاطمئن لوعد الله.</string>
+    <string name="mihrab_reflection_hint_4">انكسر بين يدي ربك في خلوة السكينة فباب الإجابة مفتوح.</string>
+    <string name="mihrab_reflection_hint_5">تفويض الأمر للحي القيوم يريح العقل من أعباء المستقبل.</string>
 </resources>
 

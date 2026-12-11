@@ -546,4 +546,23 @@
     <string name="quran_player_delete_download">Delete</string>
     <string name="quran_player_resume_download">Resume download</string>
     <string name="quran_player_download_surah">Download surah</string>
+    <string name="settings_updates_content_desc">App updates</string>
+    <string name="settings_install_permission_button">Open system install permission</string>
+    <string name="settings_selected_font">Selected font</string>
+    <string name="settings_quran_font_decrease">Decrease Quran font size</string>
+    <string name="settings_quran_font_increase">Increase Quran font size</string>
+    <string name="settings_quran_continuous_title">Continuous Mushaf mode</string>
+    <string name="settings_quran_continuous_summary">Display verses continuously in a Mushaf page layout instead of cards</string>
+    <string name="settings_quran_warm_title">Warm paper Mushaf mode</string>
+    <string name="settings_quran_warm_summary">An eye-friendly background inspired by printed Mushaf pages for extended reading</string>
+    <string name="settings_smart_haptics_title">Smart tasbih haptics</string>
+    <string name="settings_smart_haptics_summary">A gentle pulse for each tasbih and a completion pulse when the goal is reached</string>
+    <string name="settings_manage_reminders">Manage reminders</string>
+    <string name="settings_reminders_count">Reminders (%1$d)</string>
+    <string name="settings_telemetry_enabled_title">Detailed analytics enabled</string>
+    <string name="settings_telemetry_disabled_title">Detailed analytics disabled</string>
+    <string name="settings_telemetry_enabled_summary">Section usage events and crash reports are sent.</string>
+    <string name="settings_telemetry_disabled_summary">Basic operational metrics only; no section events or crash reports.</string>
+    <string name="settings_backup_export">Back up</string>
+    <string name="settings_backup_import">Restore backup</string>
 </resources>

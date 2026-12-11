@@ -53,6 +53,8 @@ jobs:
           node --check website/script.js
           node --check website/tools.js
           node --check website/share.js
+          node --check website/tools-i18n.js
+          node --check website/tools-locales.js
           node --check website/tv/tv.js
           node --check website/tv/service-worker.js
           node --check dashboard/admin.js
@@ -65,6 +67,9 @@ jobs:
           node --check functions/api/admin/reviews.js
           node --check 'functions/api/admin/reviews/[id].js'
           node --check 'functions/downloads/[filename].js'
+
+      - name: Run tools localization contract tests
+        run: node --test website/tests/tools-locales.test.mjs
 
       - name: Validate HTML, local links, JSON, SVG and CSS
         shell: bash
@@ -156,6 +161,28 @@ jobs:
                   if marker not in share_html:
                       raise SystemExit(f"Sharing controls are missing {marker} in {share_doc}")
 
+          tool_pages = required_html[4:]
+          language_codes = ("ar", "tr", "en", "de", "fr", "id", "ur")
+          for tool_doc in tool_pages:
+              source = tool_doc.read_text(encoding="utf-8")
+              for marker in ('data-tool-language', 'tools-locales.js', 'tools-i18n.js', 'site-analytics.js'):
+                  if marker not in source:
+                      raise SystemExit(f"Localized tool page is missing {marker}: {tool_doc}")
+              for language in language_codes:
+                  if f'hreflang="{language}"' not in source:
+                      raise SystemExit(f"Missing hreflang={language} in {tool_doc}")
+
+          privacy_source = (root / "privacy" / "index.html").read_text(encoding="utf-8")
+          if 'data-tool-i18n="privacy.websiteAnalyticsDisclosure"' not in privacy_source:
+              raise SystemExit("Privacy policy is missing the website analytics disclosure")
+          if "tools-locales.js" not in privacy_source or "tools-i18n.js" not in privacy_source:
+              raise SystemExit("Privacy policy is missing localized privacy disclosure scripts")
+
+          analytics_source = (root / "site-analytics.js").read_text(encoding="utf-8")
+          for marker in ('"share"', '"share_referral_landing"', '"organic_share"'):
+              if marker not in analytics_source:
+                  raise SystemExit(f"Website analytics is missing {marker}")
+
           sitemap = ET.parse(root / "sitemap.xml")
           sitemap_urls = {
               node.text for node in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")
@@ -169,7 +196,7 @@ jobs:
           if not expected_tool_urls.issubset(sitemap_urls):
               raise SystemExit("The public tools pages are missing from sitemap.xml")
 
-          for required in (css_path, root / "tools.css", root / "tools-home.css", root / "tools.js", root / "share.js", root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
+          for required in (css_path, root / "tools.css", root / "tools-home.css", root / "tools.js", root / "tools-i18n.js", root / "tools-locales.js", root / "share.js", root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
               if not required.is_file():
                   raise SystemExit(f"Required file is missing: {required}")
               if required.suffix == ".css":

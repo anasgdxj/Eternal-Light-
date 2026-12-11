@@ -15,7 +15,45 @@ if (firebaseConfigured) {
           });
         });
       });
-      logEvent(analytics, "page_view", { page_title: "Noor Forever Website" });
+      const pageViewParams = {
+        page_title: document.title,
+        page_path: window.location.pathname,
+        language: document.documentElement.lang || "en"
+      };
+      if (document.referrer) {
+        try {
+          pageViewParams.referrer_host = new URL(document.referrer).hostname;
+        } catch (_) {}
+      }
+      logEvent(analytics, "page_view", pageViewParams);
+
+      const params = new URLSearchParams(window.location.search);
+      const shareMedium = params.get("utm_medium") || "";
+      if (shareMedium === "organic_share") {
+        const safeTag = value => /^[a-z0-9_-]{1,40}$/i.test(value || "") ? value : undefined;
+        logEvent(analytics, "share_referral_landing", {
+          source: safeTag(params.get("utm_source")),
+          medium: "organic_share",
+          campaign: safeTag(params.get("utm_campaign")),
+          page_path: window.location.pathname,
+          language: document.documentElement.lang || "en"
+        });
+      }
+
+      document.addEventListener("click", event => {
+        const control = event.target?.closest?.("[data-share-native], [data-share-whatsapp], [data-share-telegram], [data-share-copy]");
+        if (!control) return;
+        let method = "system";
+        if (control.hasAttribute("data-share-whatsapp")) method = "whatsapp";
+        else if (control.hasAttribute("data-share-telegram")) method = "telegram";
+        else if (control.hasAttribute("data-share-copy")) method = "copy_link";
+        logEvent(analytics, "share", {
+          method,
+          content_type: "site_page",
+          item_id: window.location.pathname,
+          language: document.documentElement.lang || "en"
+        });
+      });
     }
   } catch (error) {
     console.warn("Noor website analytics unavailable.", error);

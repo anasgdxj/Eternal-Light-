@@ -496,7 +496,7 @@ private fun PortalGatewayContent(
                                 id = if (noorColors.isSacredNight) R.drawable.img_portal_sanctuary_1796505657307
                                 else R.drawable.img_dawn_light_1796505657360
                             ),
-                            contentDescription = "أفق السكينة",
+                            contentDescription = stringResource(R.string.portal_sanctuary_alt),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .matchParentSize()
@@ -616,10 +616,10 @@ private fun PortalGatewayContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     NoorBentoTile(
-                        title = lastSurah?.nameArabic ?: "المصحف الشريف",
+                        title = lastSurah?.nameArabic ?: stringResource(R.string.portal_mushaf_title),
                         subtitle = lastSurah?.let {
                             "آية ${QuranSearchHelper.toArabicIndicDigits(lastReadAyahNumber)} • الجزء ${QuranSearchHelper.lookupJuzForAyah(it.id, lastReadAyahNumber)}"
-                        } ?: "ابدأ التلاوة",
+                        } ?: stringResource(R.string.portal_start_recitation),
                         icon = NoorIcons.MushafOpen,
                         accentColor = noorColors.emeraldAccent,
                         highlighted = true,
@@ -648,7 +648,7 @@ private fun PortalGatewayContent(
                                 )
                             }
                             Text(
-                                text = "متابعة التلاوة",
+                                text = stringResource(R.string.portal_continue_recitation),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = noorColors.emeraldAccent
                             )
@@ -656,8 +656,8 @@ private fun PortalGatewayContent(
                     }
 
                     NoorBentoTile(
-                        title = "مسبحة النور",
-                        subtitle = "التسبيح: $dhikrCurrentCount / $dhikrTargetCount • الورد: $completedWirdCount/$totalWirdCount",
+                        title = stringResource(R.string.portal_tasbih_title),
+                        subtitle = stringResource(R.string.portal_tasbih_summary, dhikrCurrentCount, dhikrTargetCount, completedWirdCount, totalWirdCount),
                         icon = NoorIcons.TasbihRosary,
                         accentColor = noorColors.goldPrimary,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.DHIKR) },
@@ -770,8 +770,8 @@ private fun PortalGatewayContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     NoorBentoTile(
-                        title = "المصحف الشريف",
-                        subtitle = "${surahs.size} سورة مع التفسير والتلاوة",
+                        title = stringResource(R.string.portal_mushaf_title),
+                        subtitle = stringResource(R.string.portal_mushaf_summary, surahs.size),
                         icon = NoorIcons.MushafOpen,
                         accentColor = noorColors.goldPrimary,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.QURAN) },
@@ -781,8 +781,8 @@ private fun PortalGatewayContent(
                             .testTag("intent_card_quran")
                     )
                     NoorBentoTile(
-                        title = "منارة العلم",
-                        subtitle = "الأحاديث الموثقة والأسماء الحسنى",
+                        title = stringResource(R.string.portal_knowledge_title),
+                        subtitle = stringResource(R.string.portal_knowledge_summary),
                         icon = NoorIcons.KnowledgeLantern,
                         accentColor = noorColors.emeraldAccent,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.KNOWLEDGE) },

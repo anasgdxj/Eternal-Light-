@@ -626,4 +626,9 @@
     <string name="knowledge_tab_asma">Les beaux noms d’Allah</string>
     <string name="journal_tab_wird">Réflexion et wird</string>
     <string name="journal_tab_khatmah">Parcours du khatma</string>
+    <string name="mihrab_reflection_hint_1">La véritable sérénité du cœur naît du lien du serviteur avec son Créateur et de la conscience de Sa proximité.</string>
+    <string name="mihrab_reflection_hint_2">Sa science, Sa présence qui englobe toute chose et Sa douceur dissipent la solitude de la nuit et les craintes de l’âme.</string>
+    <string name="mihrab_reflection_hint_3">Le soulagement accompagne l’épreuve ; il n’attend pas qu’elle prenne fin. Aie confiance en la promesse d’Allah.</string>
+    <string name="mihrab_reflection_hint_4">Confie humblement ton cœur à ton Seigneur dans le recueillement ; la porte de l’exaucement est ouverte.</string>
+    <string name="mihrab_reflection_hint_5">S’en remettre au Vivant qui subsiste par Lui-même libère l’esprit du poids de l’avenir.</string>
 </resources>

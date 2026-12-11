@@ -96,12 +96,10 @@ fun KnowledgeHubScreen(
         selectedTab = initialTab.coerceIn(0, 1)
     }
 
-    val tabs = remember {
-        listOf(
-            stringResource(R.string.knowledge_tab_hadith) to Icons.AutoMirrored.Rounded.MenuBook,
-            stringResource(R.string.knowledge_tab_asma) to Icons.Rounded.AutoAwesome
-        )
-    }
+    val tabs = listOf(
+        stringResource(R.string.knowledge_tab_hadith) to Icons.AutoMirrored.Rounded.MenuBook,
+        stringResource(R.string.knowledge_tab_asma) to Icons.Rounded.AutoAwesome
+    )
 
     Column(
         modifier = Modifier

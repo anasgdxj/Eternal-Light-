@@ -108,12 +108,10 @@ fun JournalWirdScreen(
         selectedTab = initialTab.coerceIn(0, 1)
     }
 
-    val tabs = remember {
-        listOf(
-            stringResource(R.string.journal_tab_wird) to Icons.Rounded.EditNote,
-            stringResource(R.string.journal_tab_khatmah) to Icons.Rounded.AutoAwesome
-        )
-    }
+    val tabs = listOf(
+        stringResource(R.string.journal_tab_wird) to Icons.Rounded.EditNote,
+        stringResource(R.string.journal_tab_khatmah) to Icons.Rounded.AutoAwesome
+    )
 
     Column(
         modifier = Modifier

@@ -27,7 +27,7 @@ android {
     buildConfigField(
       "String",
       "GOOGLE_WEB_CLIENT_ID",
-      "\\"${googleWebClientId.replace("\\", "\\\\").replace("\"", "\\\"")}\\""
+      "\"${googleWebClientId.replace("\\", "\\\\").replace("\"", "\\\"")}\""
     )
   }
 

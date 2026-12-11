@@ -18,4 +18,19 @@
     <string name="language_id_english">Indonesian</string>
     <string name="language_ur">اردو</string>
     <string name="language_ur_english">Urdu</string>
+    <string name="settings_back">مرکزی صفحے پر واپس</string>
+    <string name="settings_title">ترتیبات اور ایپ کے بارے میں</string>
+    <string name="settings_subtitle">محفوظ اپ ڈیٹس، ظاہری شکل، فونٹس اور اذکار کی ترجیحات</string>
+    <string name="settings_share_title">نور الابد شیئر کریں</string>
+    <string name="settings_share_desc">سرکاری ویب سائٹ اور تازہ ترین ورژن کا براہ راست ڈاؤن لوڈ لنک اہلِ خانہ اور دوستوں کو بھیجیں۔</string>
+    <string name="settings_about">ایپ کے بارے میں</string>
+    <string name="settings_ongoing_charity">صدقۂ جاریہ</string>
+    <string name="settings_developer">ڈویلپر: انس الشیخ (anasgdxj)</string>
+    <string name="settings_follow_developer">اپ ڈیٹس اور نئی خصوصیات کے لیے ڈویلپر کے سرکاری چینلز فالو کریں۔</string>
+    <string name="settings_share_download">ایپ اور ڈاؤن لوڈ لنک شیئر کریں</string>
+    <string name="settings_open_website">سرکاری ویب سائٹ کھولیں</string>
+    <string name="settings_privacy">رازداری کی پالیسی</string>
+    <string name="settings_instagram">انسٹاگرام</string>
+    <string name="settings_youtube">یوٹیوب</string>
+    <string name="settings_telegram">ٹیلیگرام</string>
 </resources>

@@ -222,4 +222,25 @@
     <string name="widget_desc_tasbih">An interactive home-screen counter for instant tasbih and switching dhikr without opening the app</string>
     <string name="widget_name_adhkar">Noor Al-Abad • Daily Adhkar</string>
     <string name="widget_desc_adhkar">Automatically displays morning, evening or bedtime adhkar according to the time, with navigation between them</string>
+    <string name="mihrab_title">Sanctuary of Khushu</string>
+    <string name="mihrab_subtitle">A quiet space for reflection and breathing with a night timer</string>
+    <string name="mihrab_breath_start">Tap to begin a peaceful session</string>
+    <string name="mihrab_breath_idle">Breathe deeply and reflect on the verse calmly</string>
+    <string name="mihrab_breath_inhale">Breathe in gently and welcome tranquility...</string>
+    <string name="mihrab_breath_still">Stillness and reverence in the heart...</string>
+    <string name="mihrab_breath_exhale">Breathe out, releasing worry and distress...</string>
+    <string name="mihrab_open_session">Open-ended session</string>
+    <string name="mihrab_focus">Devotion</string>
+    <string name="mihrab_stillness">Stillness</string>
+    <string name="mihrab_pause_session">Pause session</string>
+    <string name="mihrab_start_session">Begin reflection and breathing</string>
+    <string name="mihrab_previous_ayah">Previous verse</string>
+    <string name="mihrab_next_ayah">Next verse</string>
+    <string name="mihrab_share_ayah">Share verse</string>
+    <string name="mihrab_share_label">Reflection from the Sanctuary</string>
+    <string name="mihrab_dusk_timer">Night timer for automatic sound shutoff</string>
+    <string name="mihrab_open">Open</string>
+    <string name="mihrab_minutes_short">%1$d min</string>
+    <string name="mihrab_night_dimming">Dim night lighting</string>
+    <string name="mihrab_dimming_percent">Night dimming: %1$d%%</string>
 </resources>

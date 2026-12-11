@@ -53,7 +53,17 @@
     setMeta('meta[property="og:locale"]', window.NoorI18n?.getMeta?.(language)?.ogLocale || language);
 
     const canonical = document.head.querySelector('link[rel="canonical"]');
-    if (canonical) setMeta('meta[property="og:url"]', canonical.href);
+    if (canonical) {
+      const baseUrl = new URL(canonical.href, window.location.origin);
+      baseUrl.search = "";
+      baseUrl.hash = "";
+      const hasLanguageParameter = new URLSearchParams(window.location.search).has("lang");
+      const canonicalUrl = language === "ar" && !hasLanguageParameter
+        ? baseUrl.toString()
+        : baseUrl.toString() + "?lang=" + encodeURIComponent(language);
+      canonical.setAttribute("href", canonicalUrl);
+      setMeta('meta[property="og:url"]', canonicalUrl);
+    }
 
     const jsonLd = document.head.querySelector('script[type="application/ld+json"]');
     if (jsonLd?.textContent) {

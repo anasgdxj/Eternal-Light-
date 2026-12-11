@@ -310,7 +310,7 @@ fun SurahReaderView(
     fun copyAyahWithAttribution(ayah: Ayah) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         val text = "﴿${ayah.arabicText}﴾ [${surah.nameArabic}: ${ayah.numberInSurah}]"
-        clipboard?.setPrimaryClip(ClipData.newPlainText(stringResource(R.string.reader_ayah_accessibility), text))
+        clipboard?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.reader_ayah_accessibility), text))
         showTransientFeedback("تم نسخ الآية ${ayah.numberInSurah} من ${surah.nameArabic}")
     }
 

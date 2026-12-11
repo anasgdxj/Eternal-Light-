@@ -165,12 +165,12 @@ private fun NoorAppShell(
 
     val realmDestinations = remember {
         listOf(
-            LuminousRealmDestination(ROUTE_PORTAL, "البوابة", NoorIcons.PortalMihrab),
-            LuminousRealmDestination(ROUTE_QURAN, "المصحف", NoorIcons.MushafOpen),
-            LuminousRealmDestination(ROUTE_PRAYER, "المواقيت", NoorIcons.QiblaCompass),
-            LuminousRealmDestination(ROUTE_DHIKR, "الذكر", NoorIcons.TasbihRosary),
-            LuminousRealmDestination(ROUTE_KNOWLEDGE, "المعرفة", NoorIcons.KnowledgeLantern),
-            LuminousRealmDestination(ROUTE_JOURNAL, "الأثر", NoorIcons.JournalQuill)
+            LuminousRealmDestination(ROUTE_PORTAL, R.string.realm_portal, NoorIcons.PortalMihrab),
+            LuminousRealmDestination(ROUTE_QURAN, R.string.realm_mushaf, NoorIcons.MushafOpen),
+            LuminousRealmDestination(ROUTE_PRAYER, R.string.realm_prayer, NoorIcons.QiblaCompass),
+            LuminousRealmDestination(ROUTE_DHIKR, R.string.realm_dhikr, NoorIcons.TasbihRosary),
+            LuminousRealmDestination(ROUTE_KNOWLEDGE, R.string.realm_knowledge, NoorIcons.KnowledgeLantern),
+            LuminousRealmDestination(ROUTE_JOURNAL, R.string.realm_journal, NoorIcons.JournalQuill)
         )
     }
 

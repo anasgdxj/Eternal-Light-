@@ -172,7 +172,7 @@ fun PrayerQiblaScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArabicSectionHeader(
-                title = "المَوَاقِيتُ وَالأَفْلَاك",
+                title = stringResource(R.string.section_prayer_title),
                 subtitle = "${schedule.hijriDateArabic} • ${schedule.gregorianDateArabic}",
                 trailing = {
                     Row(

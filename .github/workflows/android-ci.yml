@@ -83,6 +83,7 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug assembleRelease
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+          NOOR_MEMBERSHIP_API_URL: https://fe29420c.noor-alabad-preview.pages.dev/api/membership/entitlement
 
       - name: Verify temporary release APK signature
         shell: bash

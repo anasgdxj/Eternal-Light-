@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-i18n-page="privacy">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,12 +7,63 @@
   <meta name="color-scheme" content="light dark">
   <title>سياسة الخصوصية — نُور الأَبَد</title>
   <meta name="description" content="سياسة الخصوصية والأذونات والشفافية لتطبيق نُور الأَبَد على Android ونسخة الشاشات الذكية.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://noor-alabad.pages.dev/privacy/">
+  <link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/privacy/?lang=ar">
+  <link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/privacy/?lang=tr">
+  <link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/privacy/?lang=en">
+  <link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/privacy/?lang=de">
+  <link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/privacy/?lang=fr">
+  <link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/privacy/?lang=id">
+  <link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/privacy/?lang=ur">
+  <link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/privacy/?lang=en">
+  <meta property="og:title" content="سياسة الخصوصية — نُور الأَبَد">
+  <meta property="og:description" content="خصوصيتك محفوظة، وأذوناتك بوضوح تام لتطبيق نُور الأَبَد دون إعلانات أو تتبع شخصي.">
+  <meta property="og:url" content="https://noor-alabad.pages.dev/privacy/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:site_name" content="نُور الأَبَد">
+  <script>
+    (() => {
+      const supported = { ar: "rtl", tr: "ltr", en: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+      const norm = v => {
+        if (!v) return "";
+        const b = String(v).trim().toLowerCase().split(/[-_]/)[0];
+        return b === "in" ? "id" : (supported[b] ? b : "");
+      };
+      let lang = "";
+      try { lang = norm(new URLSearchParams(location.search).get("lang")); } catch (_) {}
+      if (!lang) {
+        try { lang = norm(localStorage.getItem("noor-site-lang")); } catch (_) {}
+      }
+      if (!lang) {
+        const list = Array.isArray(navigator.languages) ? navigator.languages : [navigator.language];
+        for (let i = 0; i < list.length; i += 1) {
+          lang = norm(list[i]);
+          if (lang) break;
+        }
+      }
+      if (!lang) lang = "en";
+      const root = document.documentElement;
+      root.lang = lang;
+      root.dir = supported[lang];
+      root.dataset.lang = lang;
+      if (lang !== "ar") {
+        root.setAttribute("data-i18n-pending", "1");
+        window.setTimeout(() => root.removeAttribute("data-i18n-pending"), 350);
+      }
+    })();
+  </script>
+  <style>html[data-i18n-pending="1"] body{opacity:0}</style>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css">
-  <script defer src="../script.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v=20261211-i18n-v1">
+  <script defer src="../i18n/runtime.js?v=20261211-i18n-v1"></script>
+  <script defer src="../i18n/locales-rtl-en.js?v=20261211-i18n-v1"></script>
+  <script defer src="../i18n/locales-tr-de-fr-id.js?v=20261211-i18n-v1"></script>
+  <script defer src="../script.js?v=20261211-i18n-v1"></script>
   <style>
     .privacy-hero {
       padding: 46px 0 24px;
@@ -74,6 +125,9 @@
       align-items: center;
       gap: 10px;
     }
+    html[data-theme="dark"] .privacy-article h2 {
+      color: var(--gold-bright);
+    }
     .privacy-article p {
       margin: 0 0 10px;
     }
@@ -82,7 +136,9 @@
     }
     .privacy-article ul {
       margin: 8px 0 0;
-      padding: 0 20px 0 0;
+      padding-block: 0;
+      padding-inline-start: 20px;
+      padding-inline-end: 0;
       display: grid;
       gap: 8px;
       color: var(--muted);
@@ -104,23 +160,31 @@
 
   <header class="site-header" id="top">
     <div class="header-inner wrap">
-      <a class="brand" href="../" aria-label="نُور الأَبَد — الصفحة الرئيسية">
-        <span class="brand-mark"><img src="../assets/mark.svg" alt="شعار نُور الأَبَد"></span>
+      <a class="brand" href="../" data-i18n-attr="aria-label:home.hero.brandAriaLabel" aria-label="نُور الأَبَد — الصفحة الرئيسية" data-i18n-keep-lang>
+        <span class="brand-mark"><img src="../assets/mark.svg" alt="نُور الأَبَد"></span>
         <span class="brand-copy">
           <strong>نُور الأَبَد</strong>
-          <small>سياسة الخصوصية والشفافية</small>
+          <small data-i18n="common.brandSubtitlePrivacy">سياسة الخصوصية والشفافية</small>
         </span>
       </a>
 
-      <nav class="desktop-nav" aria-label="التنقل">
-        <a href="../">الرئيسية</a>
-        <a href="../tv/">تجربة التلفاز</a>
-        <a href="../#download">تنزيل APK</a>
-        <a href="#permissions">الأذونات</a>
-        <a href="#contact">التواصل</a>
+      <nav class="desktop-nav" data-i18n-attr="aria-label:common.nav.privacyNavLabel" aria-label="التنقل">
+        <a href="../" data-i18n="common.nav.home" data-i18n-keep-lang>الرئيسية</a>
+        <a href="../tv/" data-i18n="common.nav.tvSimple" data-i18n-keep-lang>تجربة التلفاز</a>
+        <a href="../#download" data-i18n="common.nav.download" data-i18n-keep-lang>تنزيل APK</a>
+        <a href="#permissions" data-i18n="common.nav.permissions">الأذونات</a>
+        <a href="#contact" data-i18n="common.nav.contact">التواصل</a>
       </nav>
 
       <div class="header-actions">
+        <div class="lang-switcher" data-lang-switcher>
+          <button type="button" class="lang-toggle" id="lang-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="تغيير اللغة" title="تغيير اللغة">
+            <span class="lang-flag" data-current-lang-flag aria-hidden="true">🇸🇦</span>
+            <span class="lang-name" data-current-lang-name>العربية</span>
+            <svg class="lang-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"></path></svg>
+          </button>
+          <div class="lang-menu" role="listbox" aria-label="اختر اللغة" hidden></div>
+        </div>
         <button class="theme-toggle icon-button" type="button" id="theme-toggle" aria-label="تفعيل الليل القدسي" aria-pressed="false">
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
@@ -131,8 +195,8 @@
           </svg>
         </button>
         <a class="button button-small button-gold header-download" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
-          <span>تنزيل APK</span>
-          <span class="arrow" aria-hidden="true">↗</span>
+          <span data-i18n="common.download.navCta">تنزيل APK</span>
+          <span class="arrow" aria-hidden="true" data-i18n="common.download.privacyNavArrow">↗</span>
         </a>
         <button class="menu-toggle icon-button" id="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobile-nav">
           <span></span>
@@ -141,94 +205,94 @@
       </div>
     </div>
 
-    <nav class="mobile-nav wrap" id="mobile-nav" aria-label="تنقل الهاتف" hidden>
-      <a href="../">الموقع الرئيسي</a>
-      <a href="../tv/">واجهة التلفاز TV</a>
-      <a href="../#download">تنزيل APK</a>
-      <a href="#permissions">أذونات التطبيق</a>
-      <a href="#contact">التواصل والدعم</a>
+    <nav class="mobile-nav wrap" id="mobile-nav" data-i18n-attr="aria-label:common.nav.mobileLabel" aria-label="تنقل الهاتف" hidden>
+      <a href="../" data-i18n="common.nav.mainSite" data-i18n-keep-lang>الموقع الرئيسي</a>
+      <a href="../tv/" data-i18n="common.nav.tvAlt" data-i18n-keep-lang>واجهة التلفاز TV</a>
+      <a href="../#download" data-i18n="common.nav.download" data-i18n-keep-lang>تنزيل APK</a>
+      <a href="#permissions" data-i18n="common.nav.permissionsAlt">أذونات التطبيق</a>
+      <a href="#contact" data-i18n="common.nav.contactAlt">التواصل والدعم</a>
     </nav>
   </header>
 
   <main class="wrap">
     <section class="privacy-hero">
       <div class="privacy-banner">
-        <span class="eyebrow-pill"><span class="eyebrow-dot"></span> سياسة الخصوصية الرسمية</span>
-        <h1>خصوصيتك محفوظة، وأذوناتك بوضوح تام.</h1>
-        <p>توضح هذه الصفحة كيفية تعامل تطبيق «نُور الأَبَد» (لأجهزة Android وAndroid TV) وموقعه الرسمي وتجربة المتصفح على الشاشات الذكية مع البيانات والأذونات، مع الالتزام الكامل بعدم جمع البيانات الشخصية الحساسة أو بيعها أو عرض إعلانات مزعجة.</p>
+        <span class="eyebrow-pill" data-i18n-html="privacy.pillHtml"><span class="eyebrow-dot"></span> سياسة الخصوصية الرسمية</span>
+        <h1 data-i18n="privacy.title">خصوصيتك محفوظة، وأذوناتك بوضوح تام.</h1>
+        <p data-i18n="privacy.intro">توضح هذه الصفحة كيفية تعامل تطبيق «نُور الأَبَد» (لأجهزة Android وAndroid TV) وموقعه الرسمي وتجربة المتصفح على الشاشات الذكية مع البيانات والأذونات، مع الالتزام الكامل بعدم جمع البيانات الشخصية الحساسة أو بيعها أو عرض إعلانات مزعجة.</p>
         <div class="privacy-meta-pills">
-          <span class="privacy-pill">النطاق الرسمي: noor-alabad.pages.dev</span>
-          <span class="privacy-pill">آخر تحديث: ديسمبر ٢٠٢٦</span>
-          <span class="privacy-pill">الحزمة: com.aistudio.nooralabad.qmrkzt</span>
+          <span class="privacy-pill" data-i18n="privacy.metaDomain">النطاق الرسمي: noor-alabad.pages.dev</span>
+          <span class="privacy-pill" data-i18n="privacy.metaUpdated">آخر تحديث: ديسمبر ٢٠٢٦</span>
+          <span class="privacy-pill" data-i18n="privacy.metaPackage">الحزمة: com.aistudio.nooralabad.qmrkzt</span>
         </div>
       </div>
     </section>
 
-    <section class="privacy-sections" aria-label="بنود سياسة الخصوصية">
+    <section class="privacy-sections" data-i18n-attr="aria-label:privacy.sectionsAriaLabel" aria-label="بنود سياسة الخصوصية">
       <article class="privacy-article">
-        <h2>١. بيانات لا نجمعها مطلقاً</h2>
-        <p>لا يتطلب استخدام تطبيق «نُور الأَبَد» إنشاء حساب شخصي، ولا يجمع أو يطلب أياً من البيانات التالية:</p>
+        <h2 data-i18n="privacy.s1Title">١. بيانات لا نجمعها مطلقاً</h2>
+        <p data-i18n="privacy.s1Intro">لا يتطلب استخدام تطبيق «نُور الأَبَد» إنشاء حساب شخصي، ولا يجمع أو يطلب أياً من البيانات التالية:</p>
         <ul>
-          <li>الاسم الحقيقي أو البريد الإلكتروني أو رقم الهاتف أو قائمة جهات الاتصال.</li>
-          <li>الموقع الجغرافي الدقيق (GPS الدقيق) أو سجل تنقلاتك.</li>
-          <li>نصوص قراءتك للقرآن الكريم، أو خواطرك في «دفتر الأثر»، أو قوائم المفضلة والعلامات المرجعية، إذ تُحفظ جميعها محلياً على جهازك فقط.</li>
+          <li data-i18n="privacy.s1Item1">الاسم الحقيقي أو البريد الإلكتروني أو رقم الهاتف أو قائمة جهات الاتصال.</li>
+          <li data-i18n="privacy.s1Item2">الموقع الجغرافي الدقيق (GPS الدقيق) أو سجل تنقلاتك.</li>
+          <li data-i18n="privacy.s1Item3">نصوص قراءتك للقرآن الكريم، أو خواطرك في «دفتر الأثر»، أو قوائم المفضلة والعلامات المرجعية، إذ تُحفظ جميعها محلياً على جهازك فقط.</li>
         </ul>
       </article>
 
       <article class="privacy-article" id="permissions">
-        <h2>٢. الأذونات الاختيارية وسبب طلب كل إذن</h2>
-        <p>كل إذن يطلبه تطبيق Android مرتبط بميزة واضحة يمكنك قبولها أو رفضها مع استمرار عمل بقية الأقسام بصورة طبيعية:</p>
+        <h2 data-i18n="privacy.s2Title">٢. الأذونات الاختيارية وسبب طلب كل إذن</h2>
+        <p data-i18n="privacy.s2Intro">كل إذن يطلبه تطبيق Android مرتبط بميزة واضحة يمكنك قبولها أو رفضها مع استمرار عمل بقية الأقسام بصورة طبيعية:</p>
         <ul>
-          <li><strong>الموقع التقريبي (ACCESS_COARSE_LOCATION):</strong> يُطلب فقط عند اختيارك تحديث الموقع تلقائياً لحساب مواقيت الصلاة واتجاه القبلة محلياً على جهازك، ويمكنك إدخال المدينة يدوياً دون منح هذا الإذن.</li>
-          <li><strong>الإشعارات والمنبّهات الدقيقة (POST_NOTIFICATIONS / SCHEDULE_EXACT_ALARM):</strong> لإرسال تنبيهات مواقيت الصلاة وأذكار الصباح والمساء والتنبيهات المخصصة في أوقاتها الدقيقة وإعادة جدولتها بعد إعادة تشغيل الجهاز.</li>
-          <li><strong>الظهور فوق التطبيقات (SYSTEM_ALERT_WINDOW):</strong> إذن اختياري بالكامل يُستخدم فقط لتشغيل «الجزيرة العائمة للأذكار»، ولا يمنع رفضه أي ميزة أخرى.</li>
-          <li><strong>الاتصال بالإنترنت (INTERNET):</strong> لجلب التفسير الميسّر من QuranEnc، وبث أو تحميل التلاوات الصوتية من مشروع EveryAyah، والتحقق الاختياري من توفر تحديث رسمي للتطبيق عبر <code>update.json</code> والتحقق من بصمة SHA-256.</li>
+          <li data-i18n-html="privacy.s2Item1Html"><strong>الموقع التقريبي (ACCESS_COARSE_LOCATION):</strong> يُطلب فقط عند اختيارك تحديث الموقع تلقائياً لحساب مواقيت الصلاة واتجاه القبلة محلياً على جهازك، ويمكنك إدخال المدينة يدوياً دون منح هذا الإذن.</li>
+          <li data-i18n-html="privacy.s2Item2Html"><strong>الإشعارات والمنبّهات الدقيقة (POST_NOTIFICATIONS / SCHEDULE_EXACT_ALARM):</strong> لإرسال تنبيهات مواقيت الصلاة وأذكار الصباح والمساء والتنبيهات المخصصة في أوقاتها الدقيقة وإعادة جدولتها بعد إعادة تشغيل الجهاز.</li>
+          <li data-i18n-html="privacy.s2Item3Html"><strong>الظهور فوق التطبيقات (SYSTEM_ALERT_WINDOW):</strong> إذن اختياري بالكامل يُستخدم فقط لتشغيل «الجزيرة العائمة للأذكار»، ولا يمنع رفضه أي ميزة أخرى.</li>
+          <li data-i18n-html="privacy.s2Item4Html"><strong>الاتصال بالإنترنت (INTERNET):</strong> لجلب التفسير الميسّر من QuranEnc، وبث أو تحميل التلاوات الصوتية من مشروع EveryAyah، والتحقق الاختياري من توفر تحديث رسمي للتطبيق عبر <code>update.json</code> والتحقق من بصمة SHA-256.</li>
         </ul>
       </article>
 
       <article class="privacy-article">
-        <h2>٣. الإحصائيات المجهولة وتشخيص الأعطال</h2>
-        <p>لإظهار عدد التثبيتات والأجهزة التي اتصلت بالتطبيق، يرسل التطبيق إلى Firebase عند تشغيله معرّف تثبيت عشوائياً مجهولاً، ومنصة Android، ورقم إصدار التطبيق، ووقت آخر اتصال. هذا القياس التشغيلي محدود ولا يشغّل Firebase Analytics أو Firebase Crashlytics ولا يسجل الأقسام التي تفتحها.</p>
-        <p>يمكنك اختيارياً تفعيل التحليلات التفصيلية وتشخيص الأعطال من إعدادات التطبيق. عند تفعيلهما تُرسل أحداث استخدام الأقسام وبيانات تقنية إضافية وتقارير الأعطال للمساعدة في تحسين التطبيق. يبقى هذا الخيار مغلقاً افتراضياً ويمكن إيقافه في أي وقت.</p>
+        <h2 data-i18n="privacy.s3Title">٣. الإحصائيات المجهولة وتشخيص الأعطال</h2>
+        <p data-i18n="privacy.s3P1">لإظهار عدد التثبيتات والأجهزة التي اتصلت بالتطبيق، يرسل التطبيق إلى Firebase عند تشغيله معرّف تثبيت عشوائياً مجهولاً، ومنصة Android، ورقم إصدار التطبيق، ووقت آخر اتصال. هذا القياس التشغيلي محدود ولا يشغّل Firebase Analytics أو Firebase Crashlytics ولا يسجل الأقسام التي تفتحها.</p>
+        <p data-i18n="privacy.s3P2">يمكنك اختيارياً تفعيل التحليلات التفصيلية وتشخيص الأعطال من إعدادات التطبيق. عند تفعيلهما تُرسل أحداث استخدام الأقسام وبيانات تقنية إضافية وتقارير الأعطال للمساعدة في تحسين التطبيق. يبقى هذا الخيار مغلقاً افتراضياً ويمكن إيقافه في أي وقت.</p>
         <ul>
-          <li>لا يتضمن القياس التشغيلي الأساسي اسمك أو بريدك أو رقم هاتفك أو موقعك الدقيق أو محتوى قراءتك أو يومياتك.</li>
-          <li>المعرّف المجهول يميّز تثبيت التطبيق لأغراض العدّ والمزامنة، ولا يعني أن الرقم يمثل عدد الأشخاص أو عدد مرات تنزيل APK.</li>
-          <li>قد يؤدي مسح بيانات التطبيق أو إعادة تثبيته إلى إنشاء معرّف تثبيت جديد.</li>
+          <li data-i18n="privacy.s3Item1">لا يتضمن القياس التشغيلي الأساسي اسمك أو بريدك أو رقم هاتفك أو موقعك الدقيق أو محتوى قراءتك أو يومياتك.</li>
+          <li data-i18n="privacy.s3Item2">المعرّف المجهول يميّز تثبيت التطبيق لأغراض العدّ والمزامنة، ولا يعني أن الرقم يمثل عدد الأشخاص أو عدد مرات تنزيل APK.</li>
+          <li data-i18n="privacy.s3Item3">قد يؤدي مسح بيانات التطبيق أو إعادة تثبيته إلى إنشاء معرّف تثبيت جديد.</li>
         </ul>
       </article>
 
       <article class="privacy-article">
-        <h2>٤. التخزين المحلي في نسخة الويب والشاشات الذكية (/tv)</h2>
-        <p>تستخدم تجربة الويب وتجربة التلفاز عبر المتصفح (<code>noor-alabad.pages.dev/tv</code>) تقنيات <code>localStorage</code> و<code>Service Worker Cache</code> محلياً داخل متصفحك لحفظ آخر سورة قرأتها، وسورك وآياتك المفضلة، وحجم الخط المريح، وتخزين نص المصحف مؤقتاً للعمل بسلاسة دون إعادة تحميل.</p>
+        <h2 data-i18n="privacy.s4Title">٤. التخزين المحلي في نسخة الويب والشاشات الذكية (/tv)</h2>
+        <p data-i18n-html="privacy.s4P1Html">تستخدم تجربة الويب وتجربة التلفاز عبر المتصفح (<code>noor-alabad.pages.dev/tv</code>) تقنيات <code>localStorage</code> و<code>Service Worker Cache</code> محلياً داخل متصفحك لحفظ آخر سورة قرأتها، وسورك وآياتك المفضلة، وحجم الخط المريح، وتخزين نص المصحف مؤقتاً للعمل بسلاسة دون إعادة تحميل.</p>
       </article>
 
       <article class="privacy-article">
-        <h2>٥. إحصاءات الموقع والتقييمات وآراء المستخدمين</h2>
+        <h2 data-i18n="privacy.s5Title">٥. إحصاءات الموقع والتقييمات وآراء المستخدمين</h2>
         <ul>
-          <li>يحتسب الموقع طلبات التنزيل الناجحة لملف APK ويعرضها باسم «مرات تنزيل APK». هذا الرقم لا يعني عدد مرات تثبيت التطبيق.</li>
-          <li>يمكنك إرسال تقييم وتعليق اختياري باسم مستعار. تحفظ المراجعة في قاعدة بيانات الموقع، ولا تظهر للزوار إلا بعد مراجعتها واعتمادها.</li>
-          <li>لا يطلب نموذج التقييم بريدك الإلكتروني أو رقم هاتفك أو موقعك الجغرافي، ولا يعرض اسمك الحقيقي ما لم تكتبه بنفسك.</li>
-          <li>يمكن طلب حذف تعليق منشور عبر البريد الإلكتروني الموضح في قسم التواصل.</li>
+          <li data-i18n="privacy.s5Item1">يحتسب الموقع طلبات التنزيل الناجحة لملف APK ويعرضها باسم «مرات تنزيل APK». هذا الرقم لا يعني عدد مرات تثبيت التطبيق.</li>
+          <li data-i18n="privacy.s5Item2">يمكنك إرسال تقييم وتعليق اختياري باسم مستعار. تحفظ المراجعة في قاعدة بيانات الموقع، ولا تظهر للزوار إلا بعد مراجعتها واعتمادها.</li>
+          <li data-i18n="privacy.s5Item3">لا يطلب نموذج التقييم بريدك الإلكتروني أو رقم هاتفك أو موقعك الجغرافي، ولا يعرض اسمك الحقيقي ما لم تكتبه بنفسك.</li>
+          <li data-i18n="privacy.s5Item4">يمكن طلب حذف تعليق منشور عبر البريد الإلكتروني الموضح في قسم التواصل.</li>
         </ul>
       </article>
 
       <article class="privacy-article">
-        <h2>٦. المصادر الشرعية والتقنية المعتمدة</h2>
+        <h2 data-i18n="privacy.s6Title">٦. المصادر الشرعية والتقنية المعتمدة</h2>
         <ul>
-          <li><strong>النص القرآني العثماني:</strong> من مشروع تنزيل (<a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil.net</a>) بترخيص Creative Commons Attribution 3.0 دون أي تحريف.</li>
-          <li><strong>التفسير الميسّر:</strong> من مجمع الملك فهد لطباعة المصحف الشريف عبر (<a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc.com</a>).</li>
-          <li><strong>التلاوات الصوتية:</strong> عبر خوادم مشروع (<a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah.com</a>) بصيغة MP3.</li>
+          <li data-i18n-html="privacy.s6Item1Html"><strong>النص القرآني العثماني:</strong> من مشروع تنزيل (<a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil.net</a>) بترخيص Creative Commons Attribution 3.0 دون أي تحريف.</li>
+          <li data-i18n-html="privacy.s6Item2Html"><strong>التفسير الميسّر:</strong> من مجمع الملك فهد لطباعة المصحف الشريف عبر (<a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc.com</a>).</li>
+          <li data-i18n-html="privacy.s6Item3Html"><strong>التلاوات الصوتية:</strong> عبر خوادم مشروع (<a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah.com</a>) بصيغة MP3.</li>
         </ul>
       </article>
 
       <article class="privacy-article" id="contact">
-        <h2>٧. التواصل وحذف البيانات المحلية</h2>
-        <p>يمكنك مسح كافة تفضيلاتك وعلاماتك ودفتر أثرك في أي وقت عبر مسح بيانات التطبيق من إعدادات Android، أو مسح بيانات المتصفح لنسخة التلفاز والموقع.</p>
-        <p>للاستفسارات أو الملاحظات التقنية، يمكنك مراسلة المطوّر (anasgdxj) عبر البريد: <a href="mailto:anasgdxj@gmail.com" dir="ltr">anasgdxj@gmail.com</a> أو عبر <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer">قناة تيليغرام الرسمية ↗</a>.</p>
+        <h2 data-i18n="privacy.s7Title">٧. التواصل وحذف البيانات المحلية</h2>
+        <p data-i18n="privacy.s7P1">يمكنك مسح كافة تفضيلاتك وعلاماتك ودفتر أثرك في أي وقت عبر مسح بيانات التطبيق من إعدادات Android، أو مسح بيانات المتصفح لنسخة التلفاز والموقع.</p>
+        <p data-i18n-html="privacy.s7P2Html">للاستفسارات أو الملاحظات التقنية، يمكنك مراسلة المطوّر (anasgdxj) عبر البريد: <a href="mailto:anasgdxj@gmail.com" dir="ltr">anasgdxj@gmail.com</a> أو عبر <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer">قناة تيليغرام الرسمية ↗</a>.</p>
         <div class="privacy-cta-row">
-          <a class="button button-gold" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>تنزيل تطبيق Android &amp; TV ↓</a>
-          <a class="button button-subtle" href="../tv/">فتح نسخة التلفاز TV ←</a>
-          <a class="button button-subtle" href="../">العودة إلى الموقع الرئيسي</a>
+          <a class="button button-gold" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link data-i18n="privacy.btnDownload">تنزيل تطبيق Android &amp; TV ↓</a>
+          <a class="button button-subtle" href="../tv/" data-i18n="privacy.btnTv" data-i18n-keep-lang>فتح نسخة التلفاز TV ←</a>
+          <a class="button button-subtle" href="../" data-i18n="privacy.btnHome" data-i18n-keep-lang>العودة إلى الموقع الرئيسي</a>
         </div>
       </article>
     </section>
@@ -236,36 +300,36 @@
 
   <footer class="site-footer wrap">
     <div class="footer-top">
-      <a class="brand" href="../">
+      <a class="brand" href="../" data-i18n-keep-lang>
         <span class="brand-mark"><img src="../assets/mark.svg" alt=""></span>
         <span class="brand-copy">
           <strong>نُور الأَبَد</strong>
-          <small>واحة السكينة والذِّكر والتدبّر</small>
+          <small data-i18n="common.footer.privacyBrandTagline">واحة السكينة والذِّكر والتدبّر</small>
         </span>
       </a>
-      <p class="footer-dua">اللهم اجعل القرآن ربيع قلوبنا، ونور صدورنا، وجلاء أحزاننا.</p>
+      <p class="footer-dua" data-i18n="common.footer.dua">اللهم اجعل القرآن ربيع قلوبنا، ونور صدورنا، وجلاء أحزاننا.</p>
     </div>
 
     <div class="footer-links-row">
-      <div class="footer-social" aria-label="حسابات المطوّر الرسمية">
-        <span>تابع المطوّر:</span>
-        <a href="https://www.instagram.com/anasgdxj/" target="_blank" rel="noopener noreferrer">إنستغرام ↗</a>
-        <a href="https://www.youtube.com/@anasgdxj" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
-        <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer">تيليغرام ↗</a>
+      <div class="footer-social" data-i18n-attr="aria-label:common.footer.socialAria" aria-label="حسابات المطوّر الرسمية">
+        <span data-i18n="common.footer.socialLabel">تابع المطوّر:</span>
+        <a href="https://www.instagram.com/anasgdxj/" target="_blank" rel="noopener noreferrer" data-i18n="common.footer.followInstagram">إنستغرام ↗</a>
+        <a href="https://www.youtube.com/@anasgdxj" target="_blank" rel="noopener noreferrer" data-i18n="common.footer.followYoutube">يوتيوب ↗</a>
+        <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer" data-i18n="common.footer.followTelegram">تيليغرام ↗</a>
       </div>
 
       <div class="footer-meta-links">
-        <a href="../">الرئيسية</a>
-        <a href="../tv/">تجربة التلفاز</a>
-        <a href="../#download">التنزيل المباشر</a>
+        <a href="../" data-i18n="common.nav.home" data-i18n-keep-lang>الرئيسية</a>
+        <a href="../tv/" data-i18n="common.nav.tvSimple" data-i18n-keep-lang>تجربة التلفاز</a>
+        <a href="../#download" data-i18n="common.nav.directDownload" data-i18n-keep-lang>التنزيل المباشر</a>
         <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>
         <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span>© <span id="current-year">2026</span> نُور الأَبَد · تطوير <b>anasgdxj</b></span>
-      <a class="back-to-top" href="#top" aria-label="العودة إلى الأعلى">↑</a>
+      <span data-i18n-html="common.footer.copyrightHtml">© <span id="current-year">2026</span> نُور الأَبَد · تطوير <b>anasgdxj</b></span>
+      <a class="back-to-top" href="#top" data-i18n-attr="aria-label:common.footer.backToTopLabel" aria-label="العودة إلى الأعلى">↑</a>
     </div>
   </footer>
 </body>

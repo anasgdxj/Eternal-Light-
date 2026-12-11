@@ -6,6 +6,24 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
+  const tr = (key, fallback, params) => {
+    const api = window.NoorI18n;
+    const value = api && typeof api.t === "function" ? api.t(key, params) : undefined;
+    return typeof value === "string" && value ? value : fallback;
+  };
+
+  const formatLocalizedDate = value => {
+    if (!value) return "";
+    if (window.NoorI18n && typeof window.NoorI18n.formatDate === "function") {
+      return window.NoorI18n.formatDate(value);
+    }
+    try {
+      const lang = (document.documentElement.lang || "ar").split("-")[0];
+      return new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(new Date(value));
+    } catch (_) {
+      return "";
+    }
+  };
 
   // Universal interaction layer: every actionable element gets the same tactile language.
   const interactiveSelector = "button, a[href], [role='button']";
@@ -57,7 +75,7 @@
   document.addEventListener("keydown", event => {
     if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
     const control = event.target.closest(interactiveSelector);
-    if (!control || control.matches("a[href]") && event.key === " ") return;
+    if (!control || (control.matches("a[href]") && event.key === " ")) return;
     const rect = control.getBoundingClientRect();
     control.classList.add("is-pressed");
     triggerControlRipple(control, rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -70,11 +88,14 @@
   });
 
   window.addEventListener("blur", () => {
-    $(".ui-motion-target.is-pressed").forEach(control => control.classList.remove("is-pressed"));
+    $$(".ui-motion-target.is-pressed").forEach(control => control.classList.remove("is-pressed"));
   });
 
-  const yearEl = $("#current-year");
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  const syncYear = () => {
+    const yearEl = $("#current-year");
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  };
+  syncYear();
 
   // Theme preference synchronization (defaults to dark keynote atmosphere)
   const root = document.documentElement;
@@ -93,8 +114,15 @@
     if (themeMeta) themeMeta.setAttribute("content", dark ? "#020D0A" : "#F6F2E7");
     if (themeButton) {
       themeButton.setAttribute("aria-pressed", String(dark));
-      themeButton.setAttribute("aria-label", dark ? "تفعيل أصيل دافئ" : "تفعيل الليل القدسي");
-      themeButton.title = dark ? "الليل القدسي · اضغط للتبديل" : "أصيل دافئ · اضغط للتبديل";
+      themeButton.setAttribute(
+        "aria-label",
+        dark
+          ? tr("common.theme.toLightLabel", "تفعيل أصيل دافئ")
+          : tr("common.theme.toDarkLabel", "تفعيل الليل القدسي")
+      );
+      themeButton.title = dark
+        ? tr("common.theme.toLightTitle", "الليل القدسي · اضغط للتبديل")
+        : tr("common.theme.toDarkTitle", "أصيل دافئ · اضغط للتبديل");
     }
   };
 
@@ -144,10 +172,20 @@
   // Accessible mobile drawer menu
   const menuButton = $("#menu-toggle");
   const mobileNav = $("#mobile-nav");
+  const syncMenuButtonLabel = () => {
+    if (!menuButton) return;
+    const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+    menuButton.setAttribute(
+      "aria-label",
+      isOpen
+        ? tr("common.menu.closeLabel", "إغلاق القائمة")
+        : tr("common.menu.openLabel", "فتح القائمة")
+    );
+  };
   const closeMenu = () => {
     if (!menuButton || !mobileNav) return;
     menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-label", "فتح القائمة");
+    syncMenuButtonLabel();
     mobileNav.hidden = true;
   };
 
@@ -155,7 +193,7 @@
     menuButton.addEventListener("click", () => {
       const opening = menuButton.getAttribute("aria-expanded") !== "true";
       menuButton.setAttribute("aria-expanded", String(opening));
-      menuButton.setAttribute("aria-label", opening ? "إغلاق القائمة" : "فتح القائمة");
+      syncMenuButtonLabel();
       mobileNav.hidden = !opening;
     });
     $$("a", mobileNav).forEach(link => link.addEventListener("click", closeMenu));
@@ -167,6 +205,7 @@
         closeMenu();
       }
     });
+    syncMenuButtonLabel();
   }
 
   // Hero keynote device appearance switcher (الليل القدسي <-> أصيل دافئ)
@@ -231,35 +270,56 @@
   const motionToggle = $("[data-motion-toggle]");
   const heroMotion = $(".hero-phone");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const syncMotionToggle = () => {
+    if (!motionToggle) return;
+    const paused = document.documentElement.dataset.motionPaused === "true";
+    motionToggle.setAttribute("aria-pressed", String(paused));
+    motionToggle.textContent = paused
+      ? tr("common.theme.motionPlay", "تشغيل الحركة")
+      : tr("common.theme.motionPause", "إيقاف الحركة");
+    motionToggle.setAttribute(
+      "aria-label",
+      paused
+        ? tr("common.theme.motionPlayLabel", "تشغيل حركة الجهاز")
+        : tr("common.theme.motionPauseLabel", "إيقاف حركة الجهاز")
+    );
+  };
 
   const desktopMotion = !window.matchMedia("(max-width: 900px)").matches;
   if (motionToggle && heroMotion && !reduceMotion && desktopMotion) {
     motionToggle.hidden = false;
+    syncMotionToggle();
     motionToggle.addEventListener("click", () => {
       const paused = document.documentElement.dataset.motionPaused !== "true";
       document.documentElement.dataset.motionPaused = String(paused);
-      motionToggle.setAttribute("aria-pressed", String(paused));
-      motionToggle.textContent = paused ? "تشغيل الحركة" : "إيقاف الحركة";
-      motionToggle.setAttribute("aria-label", paused ? "تشغيل حركة الجهاز" : "إيقاف حركة الجهاز");
+      syncMotionToggle();
     });
   }
 
-  // Download links remain native anchors so the APK download starts immediately.
-  // Visual emphasis is handled by CSS; no artificial progress or navigation delay.
-
   // Live update.json release metadata and SHA-256 verification
-  const formatArabicDate = value => {
-    if (!value) return "";
-    try {
-      return new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(new Date(value));
-    } catch (_) {
-      return "";
-    }
-  };
+  let cachedRelease = null;
+  let releaseFailed = false;
 
   const setReleaseStatus = message => {
     const status = $("#release-status");
     if (status) status.textContent = message;
+  };
+
+  const renderReleaseMetadata = () => {
+    if (cachedRelease) {
+      const heroVersion = $("#hero-version");
+      if (heroVersion) {
+        heroVersion.textContent = tr("home.footerDownload.versionPrefix", "الإصدار ") + cachedRelease.versionName;
+      }
+      const date = formatLocalizedDate(cachedRelease.publishedAt);
+      setReleaseStatus(
+        date
+          ? tr("home.footerDownload.statusUpdatedPrefix", "آخر تحديث · ") + date
+          : tr("home.footerDownload.statusLatest", "أحدث إصدار رسمي")
+      );
+    } else if (releaseFailed) {
+      setReleaseStatus(tr("home.footerDownload.statusDefault", "رابط التنزيل الرسمي"));
+    }
   };
 
   const setDownloadUrl = url => {
@@ -300,18 +360,26 @@
       }
 
       setDownloadUrl(download.href);
-      const heroVersion = $("#hero-version");
-      if (heroVersion) heroVersion.textContent = "الإصدار " + release.versionName;
-
-      const date = formatArabicDate(release.publishedAt);
-      setReleaseStatus(date ? "آخر تحديث · " + date : "أحدث إصدار رسمي");
+      cachedRelease = release;
+      releaseFailed = false;
+      renderReleaseMetadata();
     } catch (_) {
       setDownloadUrl(APK_URL);
-      setReleaseStatus("رابط التنزيل الرسمي");
+      cachedRelease = null;
+      releaseFailed = true;
+      renderReleaseMetadata();
     } finally {
       window.clearTimeout(timeout);
     }
   }
+
+  window.addEventListener("noor:langchange", () => {
+    syncYear();
+    syncTheme();
+    syncMenuButtonLabel();
+    syncMotionToggle();
+    renderReleaseMetadata();
+  });
 
   loadLatestRelease();
 })();

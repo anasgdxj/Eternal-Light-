@@ -4,7 +4,42 @@ const INITIAL_VISIBLE = 4;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-const formatNumber = value => new Intl.NumberFormat("ar").format(Number(value) || 0);
+
+function tr(key, fallback, params) {
+  const api = window.NoorI18n;
+  const value = api && typeof api.t === "function" ? api.t(key, params) : undefined;
+  return typeof value === "string" && value ? value : fallback;
+}
+
+function getRatingLabels() {
+  const api = window.NoorI18n;
+  const labels = api && typeof api.t === "function" ? api.t("home.form.ratingLabels") : null;
+  if (labels && typeof labels === "object") return labels;
+  return {
+    1: "يحتاج تحسين",
+    2: "مقبول",
+    3: "تجربة جيدة",
+    4: "جيد جداً",
+    5: "تجربة رائعة"
+  };
+}
+
+const formatNumber = value => {
+  if (window.NoorI18n && typeof window.NoorI18n.formatNumber === "function") {
+    return window.NoorI18n.formatNumber(value);
+  }
+  return new Intl.NumberFormat(document.documentElement.lang || "ar").format(Number(value) || 0);
+};
+
+function formatDateLocalized(iso) {
+  if (!iso) return "";
+  if (window.NoorI18n && typeof window.NoorI18n.formatDate === "function") {
+    return window.NoorI18n.formatDate(iso);
+  }
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat(document.documentElement.lang || "ar", { dateStyle: "medium" }).format(parsed);
+}
 
 function setText(selector, value) {
   const el = $(selector);
@@ -15,23 +50,10 @@ const state = {
   reviews: [],
   filter: "all",
   sort: "newest",
-  expanded: false
+  expanded: false,
+  lastStatsData: null,
+  lastStatsFailed: false
 };
-
-const RATING_LABELS = {
-  1: "يحتاج تحسين",
-  2: "مقبول",
-  3: "تجربة جيدة",
-  4: "جيد جداً",
-  5: "تجربة رائعة"
-};
-
-function formatDateArabic(iso) {
-  if (!iso) return "";
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return new Intl.DateTimeFormat("ar", { dateStyle: "medium" }).format(parsed);
-}
 
 function getInitial(name) {
   const trimmed = String(name || "").trim();
@@ -58,11 +80,13 @@ function createReviewCard(review, { pending = false } = {}) {
 
   const nameEl = document.createElement("span");
   nameEl.className = "review-card-name";
-  nameEl.textContent = review.name || "زائر نُور الأَبَد";
+  nameEl.textContent = review.name || tr("home.form.defaultGuestName", "زائر نُور الأَبَد");
 
   const dateEl = document.createElement("small");
   dateEl.className = "review-card-date";
-  dateEl.textContent = pending ? "بانتظار اعتماد المراجعة" : formatDateArabic(review.createdAt);
+  dateEl.textContent = pending
+    ? tr("home.form.pendingDateText", "بانتظار اعتماد المراجعة")
+    : formatDateLocalized(review.createdAt);
 
   meta.append(nameEl, dateEl);
   author.append(avatar, meta);
@@ -73,14 +97,14 @@ function createReviewCard(review, { pending = false } = {}) {
   if (pending) {
     const tag = document.createElement("span");
     tag.className = "review-pending-tag";
-    tag.textContent = "تقييمك";
+    tag.textContent = tr("home.form.pendingTagText", "تقييمك");
     badge.append(tag);
   }
 
   const stars = document.createElement("span");
   stars.className = "review-card-stars";
   const clamped = Math.max(1, Math.min(5, Number(review.rating) || 5));
-  stars.setAttribute("aria-label", "التقييم " + clamped + " من 5");
+  stars.setAttribute("aria-label", tr("home.form.starsAriaLabel", "التقييم " + clamped + " من 5", { rating: clamped }));
   stars.textContent = "★".repeat(clamped) + "☆".repeat(5 - clamped);
   badge.append(stars);
 
@@ -129,22 +153,34 @@ function buildEmptyState() {
   stars.textContent = "★★★★★";
 
   const title = document.createElement("strong");
-  title.textContent = "مساحتك أولاً… شاركنا تجربتك";
+  title.textContent = tr("home.community.emptyTitle", "مساحتك أولاً… شاركنا تجربتك");
 
   const message = document.createElement("p");
-  message.textContent = "لم تُعتمد مراجعات عامة بعد. إذا جرّبت التطبيق، يسعدنا أن تكون أول من يكتب تجربته الصادقة للقرّاء.";
+  message.textContent = tr(
+    "home.community.emptyDesc",
+    "لم تُعتمد مراجعات عامة بعد. إذا جرّبت التطبيق، يسعدنا أن تكون أول من يكتب تجربته الصادقة للقرّاء."
+  );
 
   const label = document.createElement("span");
   label.className = "suggestion-label";
-  label.textContent = "مقترحات للكتابة";
+  label.textContent = tr("home.community.emptyLabel", "مقترحات للكتابة");
 
   const topics = document.createElement("div");
   topics.className = "feedback-topics";
 
   [
-    ["راحة الخط العثماني", "أعجبتني راحة الخط العثماني وسهولة القراءة في المصحف."],
-    ["مواقيت الصلاة", "مواقيت الصلاة والتنبيهات واضحة ومنضبطة دون إزعاج."],
-    ["الأذكار اليومية", "أذكار الصباح والمساء منظمة وتساعد على المداومة."]
+    [
+      tr("home.community.topic1Label", "راحة الخط العثماني"),
+      tr("home.community.topic1Prompt", "أعجبتني راحة الخط العثماني وسهولة القراءة في المصحف.")
+    ],
+    [
+      tr("home.community.topic2Label", "مواقيت الصلاة"),
+      tr("home.community.topic2Prompt", "مواقيت الصلاة والتنبيهات واضحة ومنضبطة دون إزعاج.")
+    ],
+    [
+      tr("home.community.topic3Label", "الأذكار اليومية"),
+      tr("home.community.topic3Prompt", "أذكار الصباح والمساء منظمة وتساعد على المداومة.")
+    ]
   ].forEach(([labelText, promptText]) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -200,7 +236,7 @@ function renderReviewList() {
   if (filtered.length === 0) {
     const emptyFilter = document.createElement("p");
     emptyFilter.className = "reviews-empty";
-    emptyFilter.textContent = "لا توجد مراجعات مطابقة لهذا الفلتر حالياً.";
+    emptyFilter.textContent = tr("home.community.emptyFilterMsg", "لا توجد مراجعات مطابقة لهذا الفلتر حالياً.");
     list.append(emptyFilter);
     if (moreBtn) moreBtn.hidden = true;
     return;
@@ -214,8 +250,8 @@ function renderReviewList() {
     if (filtered.length > INITIAL_VISIBLE) {
       moreBtn.hidden = false;
       moreBtn.textContent = remaining > 0
-        ? "عرض المزيد (" + formatNumber(remaining) + ")"
-        : "عرض عدد أقل";
+        ? tr("home.community.moreShowCount", "عرض المزيد (" + formatNumber(remaining) + ")", { count: formatNumber(remaining) })
+        : tr("home.community.moreLess", "عرض عدد أقل");
     } else {
       moreBtn.hidden = true;
     }
@@ -246,11 +282,14 @@ function computeFallbackBreakdown(reviews) {
 }
 
 function renderStats(data) {
+  state.lastStatsData = data;
+  state.lastStatsFailed = false;
+
   const downloadsText = formatNumber(data.downloads);
   const count = Number(data.ratingCount || 0);
   const hasRatings = count > 0 && data.ratingAverage != null;
   const avgText = hasRatings ? Number(data.ratingAverage).toFixed(1) : "—";
-  const heroRatingText = hasRatings ? Number(data.ratingAverage).toFixed(1) : "جديد";
+  const heroRatingText = hasRatings ? Number(data.ratingAverage).toFixed(1) : tr("home.community.heroNewBadge", "جديد");
 
   setText("#download-count", downloadsText);
   setText("#hero-downloads", downloadsText);
@@ -258,7 +297,7 @@ function renderStats(data) {
   setText("#hero-rating", heroRatingText);
   setText("#rating-count", formatNumber(count));
   setText("#hero-rating-count", formatNumber(count));
-  setText("#reviews-count", formatNumber(count) + " آراء");
+  setText("#reviews-count", tr("home.community.reviewsCounterFormat", formatNumber(count) + " آراء", { count: formatNumber(count) }));
 
   const meter = $("#rating-stars-meter");
   if (meter) {
@@ -269,14 +308,37 @@ function renderStats(data) {
   const caption = $("#rating-caption");
   if (caption) {
     caption.textContent = count > 0
-      ? "متوسط من " + formatNumber(count) + " تقييم معتمد بعد المراجعة."
-      : "بانتظار التقييمات الحقيقية من القرّاء.";
+      ? tr("home.community.captionWithCount", "متوسط من " + formatNumber(count) + " تقييم معتمد بعد المراجعة.", { count: formatNumber(count) })
+      : tr("home.community.captionEmpty", "بانتظار التقييمات الحقيقية من القرّاء.");
   }
 
   state.reviews = Array.isArray(data.reviews) ? data.reviews : [];
   const breakdown = data.breakdown || computeFallbackBreakdown(state.reviews);
   renderBreakdown(breakdown, count || state.reviews.length);
   renderReviewList();
+}
+
+function renderStatsError() {
+  state.lastStatsData = null;
+  state.lastStatsFailed = true;
+
+  setText("#download-count", "—");
+  setText("#hero-downloads", "—");
+  setText("#rating-average", "—");
+  setText("#hero-rating", "—");
+  setText("#rating-count", formatNumber(0));
+  setText("#hero-rating-count", formatNumber(0));
+  setText("#reviews-count", tr("home.community.reviewsCounterFormat", formatNumber(0) + " آراء", { count: formatNumber(0) }));
+  renderBreakdown({ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, 0);
+
+  const list = $("#reviews-list");
+  if (list) {
+    list.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "reviews-empty";
+    message.textContent = tr("home.community.loadErrorMsg", "تعذر تحميل الإحصاءات والآراء حالياً. حاول مرة أخرى لاحقاً.");
+    list.append(message);
+  }
 }
 
 async function loadPublicStats() {
@@ -288,23 +350,7 @@ async function loadPublicStats() {
     if (!response.ok) throw new Error("stats unavailable");
     renderStats(await response.json());
   } catch (_) {
-    setText("#download-count", "—");
-    setText("#hero-downloads", "—");
-    setText("#rating-average", "—");
-    setText("#hero-rating", "—");
-    setText("#rating-count", "0");
-    setText("#hero-rating-count", "0");
-    setText("#reviews-count", "0 آراء");
-    renderBreakdown({ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, 0);
-
-    const list = $("#reviews-list");
-    if (list) {
-      list.replaceChildren();
-      const message = document.createElement("p");
-      message.className = "reviews-empty";
-      message.textContent = "تعذر تحميل الإحصاءات والآراء حالياً. حاول مرة أخرى لاحقاً.";
-      list.append(message);
-    }
+    renderStatsError();
   }
 }
 
@@ -357,6 +403,8 @@ if (moreButton) {
   });
 }
 
+let refreshFormLocalization = null;
+
 const form = $("#review-form");
 if (form) {
   const ratingInputs = $$('input[name="rating"]', form);
@@ -368,13 +416,16 @@ if (form) {
 
   const paintStars = value => {
     const num = Number(value) || 0;
+    const labels = getRatingLabels();
     ratingLabels.forEach(label => {
       const input = label.querySelector("input");
       const starVal = Number(input && input.value);
       label.classList.toggle("is-lit", starVal > 0 && starVal <= num);
     });
     if (meaningEl) {
-      meaningEl.textContent = num > 0 ? RATING_LABELS[num] || "تم الاختيار" : "اختر تقييمك";
+      meaningEl.textContent = num > 0
+        ? labels[num] || tr("home.form.ratingSelectedFallback", "تم الاختيار")
+        : tr("home.form.chooseRating", "اختر تقييمك");
     }
   };
 
@@ -396,16 +447,23 @@ if (form) {
     charCountEl.textContent = len + " / 400";
     if (charHintEl) {
       if (len === 0) {
-        charHintEl.textContent = "الحد الأدنى 12 حرفاً";
+        charHintEl.textContent = tr("home.form.minCharsHint", "الحد الأدنى 12 حرفاً");
         charHintEl.classList.remove("is-ready");
       } else if (len < 12) {
-        charHintEl.textContent = "متبقي " + (12 - len) + " أحرف للحد الأدنى";
+        const rem = 12 - len;
+        charHintEl.textContent = tr("home.form.remainingCharsHint", "متبقي " + rem + " أحرف للحد الأدنى", { count: rem });
         charHintEl.classList.remove("is-ready");
       } else {
-        charHintEl.textContent = "جاهز للإرسال ✓";
+        charHintEl.textContent = tr("home.form.readyToSendHint", "جاهز للإرسال ✓");
         charHintEl.classList.add("is-ready");
       }
     }
+  };
+
+  refreshFormLocalization = () => {
+    const checked = form.querySelector('input[name="rating"]:checked');
+    paintStars(checked ? checked.value : 0);
+    updateCharCounter();
   };
 
   if (commentEl) {
@@ -433,7 +491,7 @@ if (form) {
 
     if (!selected) {
       if (status) {
-        status.textContent = "اختر عدد النجوم أولاً.";
+        status.textContent = tr("home.form.errorNoRating", "اختر عدد النجوم أولاً.");
         status.classList.add("is-error");
       }
       return;
@@ -452,7 +510,7 @@ if (form) {
 
     if (button) {
       button.disabled = true;
-      button.textContent = "جارٍ الإرسال…";
+      button.textContent = tr("home.form.submittingBtn", "جارٍ الإرسال…");
     }
     if (status) {
       status.classList.remove("is-error");
@@ -466,13 +524,13 @@ if (form) {
         body: JSON.stringify(payload)
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "تعذر إرسال التقييم.");
+      if (!response.ok) throw new Error(result.error || tr("home.form.errorSubmit", "تعذر إرسال التقييم."));
 
       try {
         localStorage.setItem(
           PENDING_STORAGE_KEY,
           JSON.stringify({
-            name: payload.name || "زائر نُور الأَبَد",
+            name: payload.name || tr("home.form.defaultGuestName", "زائر نُور الأَبَد"),
             rating: payload.rating,
             comment: payload.comment,
             savedAt: Date.now()
@@ -486,20 +544,26 @@ if (form) {
       renderLocalPendingReview(state.reviews);
 
       if (status) {
-        status.textContent = "شكراً لمشاركتك! وصل تقييمك، وسيظهر للجميع فور مراجعته واعتماده.";
+        status.textContent = tr("home.form.submitSuccess", "شكراً لمشاركتك! وصل تقييمك، وسيظهر للجميع فور مراجعته واعتماده.");
       }
     } catch (error) {
       if (status) {
-        status.textContent = error.message || "تعذر إرسال التقييم. تحقق من اتصالك وحاول مجدداً.";
+        status.textContent = (error && error.message) || tr("home.form.errorNetwork", "تعذر إرسال التقييم. تحقق من اتصالك وحاول مجدداً.");
         status.classList.add("is-error");
       }
     } finally {
       if (button) {
         button.disabled = false;
-        button.textContent = "إرسال التقييم";
+        button.textContent = tr("home.form.submitBtn", "إرسال التقييم");
       }
     }
   });
 }
+
+window.addEventListener("noor:langchange", () => {
+  if (state.lastStatsData) renderStats(state.lastStatsData);
+  else if (state.lastStatsFailed) renderStatsError();
+  if (refreshFormLocalization) refreshFormLocalization();
+});
 
 loadPublicStats();

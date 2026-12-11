@@ -21,6 +21,65 @@
   let currentReciterIndex = Number(readStorage("noor-tv-reciter", "0")) || 0;
   let favoriteSurahs = new Set(readJsonStorage("noor-tv-fav-surahs", []));
   let bookmarkedAyahs = readJsonStorage("noor-tv-bookmarked-ayahs", []); // array of "surahId:ayahNumber"
+  let swStorageState = "default";
+  let currentPlayStateKey = "playBtn";
+  let currentRecitationStatusKey = "recStatusIdle";
+  let currentRecitationStatusParams = null;
+
+  function tr(key, fallback, params) {
+    const api = window.NoorI18n;
+    const value = api && typeof api.t === "function" ? api.t(key, params) : undefined;
+    return typeof value === "string" && value ? value : fallback;
+  }
+
+  function getReciterStyle(index, fallback) {
+    const api = window.NoorI18n;
+    const list = api && typeof api.t === "function" ? api.t("tv.footer.reciterStyles") : null;
+    if (Array.isArray(list) && typeof list[index] === "string" && list[index]) {
+      return list[index];
+    }
+    return fallback;
+  }
+
+  function getSurahTypeLabel(surah) {
+    if (!surah) return "";
+    return surah.typeKey === "medinan"
+      ? tr("tv.reader.medinan", "مدنية")
+      : tr("tv.reader.meccan", "مكية");
+  }
+
+  function formatSurahDisplayName(surah) {
+    if (!surah) return tr("tv.reader.surahPrefix", "سورة ") + currentSurah;
+    return tr("tv.reader.surahPrefix", "سورة ") + surah.name;
+  }
+
+  function syncStorageStatus() {
+    const el = q("#storage-status");
+    if (!el) return;
+    if (swStorageState === "offline") {
+      el.textContent = tr("tv.statusOfflineReady", "تجربة الشاشة جاهزة دون انقطاع");
+    } else if (swStorageState === "browser") {
+      el.textContent = tr("tv.statusBrowser", "تجربة الشاشة عبر المتصفح");
+    } else if (swStorageState === "quranReady") {
+      el.textContent = tr("tv.statusQuranReady", "المصحف جاهز (١١٤ سورة)");
+    } else {
+      el.textContent = tr("tv.statusDefault", "تجربة الشاشة الكبيرة");
+    }
+  }
+
+  function syncRecitationStatus() {
+    const el = q("#recitation-status");
+    if (!el) return;
+    const fallbacks = {
+      recStatusIdle: "اختر تشغيل التلاوة للاستماع المتصل · مصدر التلاوات: EveryAyah.",
+      recStatusSelectPrompt: "اختر تشغيل التلاوة للاستماع المتصل.",
+      recStatusStopped: "تم إيقاف التلاوة.",
+      recStatusPlayError: "تعذر بدء الصوت. تحقق من اتصال التلفاز بالإنترنت ثم أعد المحاولة.",
+      recStatusAudioError: "تعذر تحميل ملف التلاوة من EveryAyah. تحقق من الاتصال أو جرّب قارئاً آخر.",
+      recStatusSurahDone: "اكتملت تلاوة السورة بحمد الله."
+    };
+    el.textContent = tr("tv.reader." + currentRecitationStatusKey, fallbacks[currentRecitationStatusKey] || "", currentRecitationStatusParams);
+  }
 
   const reciters = [
     { name: "الشيخ مشاري راشد العفاسي", style: "تلاوة مرتلة هادئة", folder: "Alafasy_128kbps" },
@@ -109,10 +168,16 @@
     const titleNode = q("#home-resume-title");
     const favSummaryNode = q("#home-fav-summary");
     if (titleNode) {
-      titleNode.textContent = (surahObj ? "سورة " + surahObj.name : "السورة " + currentSurah) + " · الآية " + currentAyah;
+      titleNode.textContent = surahObj
+        ? tr("tv.home.resumeTitleSurahFmt", "سورة " + surahObj.name + " · الآية " + currentAyah, { name: surahObj.name, ayah: currentAyah })
+        : tr("tv.home.resumeTitleNumFmt", "السورة " + currentSurah + " · الآية " + currentAyah, { num: currentSurah, ayah: currentAyah });
     }
     if (favSummaryNode) {
-      favSummaryNode.textContent = "المفضلة: " + favoriteSurahs.size + " سور · " + bookmarkedAyahs.length + " آيات";
+      favSummaryNode.textContent = tr(
+        "tv.home.resumeFavFmt",
+        "المفضلة: " + favoriteSurahs.size + " سور · " + bookmarkedAyahs.length + " آيات",
+        { surahs: favoriteSurahs.size, ayahs: bookmarkedAyahs.length }
+      );
     }
   }
 
@@ -154,24 +219,28 @@
     if (quranLoadPromise) return quranLoadPromise;
 
     const progressEl = q("#quran-progress");
-    if (progressEl) progressEl.textContent = "جارٍ تحميل المصحف العثماني...";
+    if (progressEl) progressEl.textContent = tr("tv.reader.progressLoading", "جارٍ تحميل المصحف العثماني...");
 
     quranLoadPromise = Promise.all([
       fetch("./data/quran-metadata.xml"),
       fetch("./data/quran-uthmani.txt")
     ]).then(async ([metaRes, textRes]) => {
-      if (!metaRes.ok || !textRes.ok) throw new Error("تعذر تنزيل ملفات المصحف");
+      if (!metaRes.ok || !textRes.ok) throw new Error(tr("tv.reader.errorFetch", "تعذر تنزيل ملفات المصحف"));
       const [xmlText, quranText] = await Promise.all([metaRes.text(), textRes.text()]);
       const xml = new DOMParser().parseFromString(xmlText, "application/xml");
-      if (xml.querySelector("parsererror")) throw new Error("ملف بيانات السور غير صالح");
+      if (xml.querySelector("parsererror")) throw new Error(tr("tv.reader.errorXml", "ملف بيانات السور غير صالح"));
 
-      surahs = Array.prototype.slice.call(xml.querySelectorAll("sura")).map(node => ({
-        id: Number(node.getAttribute("index")),
-        name: node.getAttribute("name"),
-        ayas: Number(node.getAttribute("ayas")),
-        type: node.getAttribute("type") === "Meccan" ? "مكية" : "مدنية"
-      }));
-      if (surahs.length !== 114) throw new Error("عدد السور لا يطابق المصحف الكامل");
+      surahs = Array.prototype.slice.call(xml.querySelectorAll("sura")).map(node => {
+        const isMeccan = node.getAttribute("type") === "Meccan";
+        return {
+          id: Number(node.getAttribute("index")),
+          name: node.getAttribute("name"),
+          ayas: Number(node.getAttribute("ayas")),
+          typeKey: isMeccan ? "meccan" : "medinan",
+          type: isMeccan ? "مكية" : "مدنية"
+        };
+      });
+      if (surahs.length !== 114) throw new Error(tr("tv.reader.errorSurahCount", "عدد السور لا يطابق المصحف الكامل"));
 
       quranText.split(/\r?\n/).forEach(line => {
         if (!line) return;
@@ -190,12 +259,14 @@
         renderSurah(id, { keepPlayback: false, scrollToAyah: 1 });
       });
       updateHomeSummary();
-      const status = q("#storage-status");
-      if (status) status.textContent = "المصحف جاهز (١١٤ سورة)";
+      if (swStorageState === "default") {
+        swStorageState = "quranReady";
+        syncStorageStatus();
+      }
     }).catch(error => {
-      if (progressEl) progressEl.textContent = error.message || "تعذر تحميل المصحف";
+      if (progressEl) progressEl.textContent = (error && error.message) || tr("tv.reader.errorFetch", "تعذر تحميل المصحف");
       const area = q("#ayah-list");
-      if (area) area.textContent = "تحقق من اتصال الإنترنت ثم أعد فتح المصحف.";
+      if (area) area.textContent = tr("tv.reader.ayahLoadError", "تحقق من اتصال الإنترنت ثم أعد فتح المصحف.");
       quranLoadPromise = null;
     });
 
@@ -230,7 +301,11 @@
     }
     const indicator = q("#active-ayah-indicator");
     if (indicator) {
-      indicator.textContent = "الآية النشطة: " + currentAyah + " · اضغط على أي آية للتلاوة";
+      indicator.textContent = tr(
+        "tv.reader.activeAyahFmt",
+        "الآية النشطة: " + currentAyah + " · اضغط على أي آية للتلاوة",
+        { ayah: currentAyah }
+      );
     }
     syncBookmarkButtonLabel();
     updateRecitationsNowCard();
@@ -240,7 +315,9 @@
     const btn = q("#surah-favorite-toggle");
     if (!btn) return;
     const isFav = favoriteSurahs.has(currentSurah);
-    btn.textContent = isFav ? "★ في المفضلة" : "☆ تفضيل السورة";
+    btn.textContent = isFav
+      ? tr("tv.reader.favSurahAdded", "★ في المفضلة")
+      : tr("tv.reader.favSurahAdd", "☆ تفضيل السورة");
     btn.setAttribute("aria-pressed", String(isFav));
   }
 
@@ -249,26 +326,38 @@
     if (!btn) return;
     const key = currentSurah + ":" + currentAyah;
     const saved = bookmarkedAyahs.indexOf(key) >= 0;
-    btn.textContent = saved ? "🔖 محفوظة (" + currentAyah + ")" : "🔖 حفظ آية " + currentAyah;
+    btn.textContent = saved
+      ? tr("tv.reader.bookmarkAdded", "🔖 محفوظة (" + currentAyah + ")", { ayah: currentAyah })
+      : tr("tv.reader.bookmarkAddNum", "🔖 حفظ آية " + currentAyah, { ayah: currentAyah });
   }
 
-  function syncPlayButtons(isPlaying, labelOverride) {
-    const playText = labelOverride || (isPlaying ? "إيقاف مؤقت" : "تشغيل التلاوة");
+  function syncPlayButtons(isPlaying, stateKeyOverride) {
+    if (stateKeyOverride) currentPlayStateKey = stateKeyOverride;
+    else currentPlayStateKey = isPlaying ? "pauseBtn" : "playBtn";
+    const fallbacks = {
+      playBtn: "تشغيل التلاوة",
+      pauseBtn: "إيقاف مؤقت",
+      resumeBtn: "متابعة التلاوة",
+      replayBtn: "إعادة التشغيل"
+    };
+    const playText = tr("tv.reader." + currentPlayStateKey, fallbacks[currentPlayStateKey] || "تشغيل التلاوة");
     const mainBtn = q("#recitation-play");
     const studioBtn = q("#rec-view-play");
     if (mainBtn) mainBtn.textContent = playText;
     if (studioBtn) studioBtn.textContent = playText;
   }
 
-  function stopRecitation(message) {
+  function stopRecitation(statusKey) {
     const audio = q("#recitation-audio");
     if (audio) {
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
     }
-    if (q("#recitation-status")) q("#recitation-status").textContent = message || "تم إيقاف التلاوة.";
-    syncPlayButtons(false, "تشغيل التلاوة");
+    currentRecitationStatusKey = statusKey || "recStatusStopped";
+    currentRecitationStatusParams = null;
+    syncRecitationStatus();
+    syncPlayButtons(false, "playBtn");
   }
 
   function playCurrentAyah() {
@@ -287,17 +376,17 @@
     audio.playbackRate = speedOptions[currentSpeedIndex] || 1.0;
     audio.src = "https://everyayah.com/data/" + reciter.folder + "/" + surahNumber + ayahNumber + ".mp3";
 
-    if (q("#recitation-status")) {
-      q("#recitation-status").textContent = "يتلو الآن " + reciter.name + " · سورة " + surah.name + " · الآية " + ayah;
-    }
+    currentRecitationStatusKey = "recStatusPlayingFmt";
+    currentRecitationStatusParams = { reciter: reciter.name, surah: surah.name, ayah };
+    syncRecitationStatus();
     syncPlayButtons(true);
     const attempt = audio.play();
     if (attempt && typeof attempt.catch === "function") {
       attempt.catch(() => {
-        if (q("#recitation-status")) {
-          q("#recitation-status").textContent = "تعذر بدء الصوت. تحقق من اتصال التلفاز بالإنترنت ثم أعد المحاولة.";
-        }
-        syncPlayButtons(false, "إعادة التشغيل");
+        currentRecitationStatusKey = "recStatusPlayError";
+        currentRecitationStatusParams = null;
+        syncRecitationStatus();
+        syncPlayButtons(false, "replayBtn");
       });
     }
   }
@@ -329,7 +418,7 @@
     if (!surah || !ayahs) return;
 
     if (!opts.keepPlayback) {
-      stopRecitation("اختر تشغيل التلاوة للاستماع المتصل.");
+      stopRecitation("recStatusSelectPrompt");
     }
     const sameSurah = currentSurah === id;
     currentSurah = id;
@@ -337,9 +426,13 @@
     writeStorage("noor-tv-last-surah", currentSurah);
     writeStorage("noor-tv-last-ayah", currentAyah);
 
-    q("#surah-name").textContent = "سورة " + surah.name;
-    q("#surah-meta").textContent = surah.type + " · " + surah.ayas + " آيات · عرض مصحف متصل";
-    q("#quran-progress").textContent = "السورة " + id + " من ١١٤";
+    q("#surah-name").textContent = formatSurahDisplayName(surah);
+    q("#surah-meta").textContent = tr(
+      "tv.reader.metaFmt",
+      getSurahTypeLabel(surah) + " · " + surah.ayas + " آيات · عرض مصحف متصل",
+      { type: getSurahTypeLabel(surah), ayas: surah.ayas }
+    );
+    q("#quran-progress").textContent = tr("tv.reader.progressFmt", "السورة " + id + " من ١١٤", { id });
     q("#bismillah").hidden = id === 1 || id === 9;
 
     const area = q("#ayah-list");
@@ -350,7 +443,13 @@
       span.dataset.ayah = String(ayah.number);
       span.tabIndex = 0;
       span.setAttribute("role", "button");
-      span.setAttribute("aria-label", "تلاوة الآية " + ayah.number + " من سورة " + surah.name);
+      span.setAttribute(
+        "aria-label",
+        tr("tv.reader.ayahAriaFmt", "تلاوة الآية " + ayah.number + " من سورة " + surah.name, {
+          ayah: ayah.number,
+          surah: surah.name
+        })
+      );
       span.append(document.createTextNode(ayah.text + " "));
       const marker = document.createElement("span");
       marker.className = "ayah-marker";
@@ -394,9 +493,13 @@
       card.type = "button";
       card.className = "juz-card";
       const titleEl = document.createElement("strong");
-      titleEl.textContent = "الجزء " + entry.juz;
+      titleEl.textContent = tr("tv.juz.cardTitleFmt", "الجزء " + entry.juz, { juz: entry.juz });
       const metaEl = document.createElement("small");
-      metaEl.textContent = "يبدأ من سورة " + entry.surahName + " · الآية " + entry.ayah;
+      metaEl.textContent = tr(
+        "tv.juz.cardMetaFmt",
+        "يبدأ من سورة " + entry.surahName + " · الآية " + entry.ayah,
+        { surah: entry.surahName, ayah: entry.ayah }
+      );
       card.append(titleEl, metaEl);
       card.addEventListener("click", () => {
         currentSurah = entry.surahId;
@@ -415,10 +518,17 @@
     const ayahs = ayahsBySurah.get(currentSurah);
     const ayahObj = ayahs ? ayahs.find(a => a.number === currentAyah) : null;
 
-    if (q("#rec-now-title")) q("#rec-now-title").textContent = surah ? "سورة " + surah.name : "سورة " + currentSurah;
-    if (q("#rec-now-sub")) q("#rec-now-sub").textContent = "الآية " + currentAyah + " · " + reciter.name;
+    if (q("#rec-now-title")) q("#rec-now-title").textContent = formatSurahDisplayName(surah);
+    if (q("#rec-now-sub")) {
+      q("#rec-now-sub").textContent = tr("tv.rec.subFmt", "الآية " + currentAyah + " · " + reciter.name, {
+        ayah: currentAyah,
+        reciter: reciter.name
+      });
+    }
     if (q("#rec-now-text")) {
-      q("#rec-now-text").textContent = ayahObj ? ("﴿ " + ayahObj.text + " ﴾ (" + ayahObj.number + ")") : "جاهز لبدء التلاوة المتصلة.";
+      q("#rec-now-text").textContent = ayahObj
+        ? ("﴿ " + ayahObj.text + " ﴾ (" + ayahObj.number + ")")
+        : tr("tv.rec.readyText", "جاهز لبدء التلاوة المتصلة.");
     }
     if (q("#reciter-name")) q("#reciter-name").textContent = reciter.name;
   }
@@ -435,10 +545,12 @@
         const nameEl = document.createElement("strong");
         nameEl.textContent = reciter.name;
         const styleEl = document.createElement("small");
-        styleEl.textContent = reciter.style;
+        styleEl.textContent = getReciterStyle(idx, reciter.style);
         copyWrap.append(nameEl, styleEl);
         const stateEl = document.createElement("span");
-        stateEl.textContent = idx === currentReciterIndex ? "المختار" : "اختيار";
+        stateEl.textContent = idx === currentReciterIndex
+          ? tr("tv.rec.selectedTag", "المختار")
+          : tr("tv.rec.selectTag", "اختيار");
         card.append(copyWrap, stateEl);
         card.addEventListener("click", () => {
           currentReciterIndex = idx;
@@ -461,10 +573,14 @@
   function renderFavoritesView() {
     const lastSurah = surahs.find(s => s.id === currentSurah);
     if (q("#fav-last-read-title")) {
-      q("#fav-last-read-title").textContent = lastSurah ? "سورة " + lastSurah.name : "السورة " + currentSurah;
+      q("#fav-last-read-title").textContent = formatSurahDisplayName(lastSurah);
     }
     if (q("#fav-last-read-text")) {
-      q("#fav-last-read-text").textContent = "توقفت عند الآية " + currentAyah + " · القارئ: " + (reciters[currentReciterIndex] || reciters[0]).name;
+      q("#fav-last-read-text").textContent = tr(
+        "tv.fav.stoppedAtFmt",
+        "توقفت عند الآية " + currentAyah + " · القارئ: " + (reciters[currentReciterIndex] || reciters[0]).name,
+        { ayah: currentAyah, reciter: (reciters[currentReciterIndex] || reciters[0]).name }
+      );
     }
 
     const favSurahGrid = q("#fav-surah-grid");
@@ -473,7 +589,7 @@
       const favIds = Array.from(favoriteSurahs).sort((a, b) => a - b);
       if (!favIds.length) {
         const empty = document.createElement("p");
-        empty.textContent = "لم تضف سوراً للمفضلة بعد. اضغط «تفضيل السورة» داخل المصحف لإضافتها.";
+        empty.textContent = tr("tv.fav.emptySurahs", "لم تضف سوراً للمفضلة بعد. اضغط «تفضيل السورة» داخل المصحف لإضافتها.");
         favSurahGrid.append(empty);
       } else {
         favIds.forEach(id => {
@@ -483,9 +599,13 @@
           row.className = "fav-item-card";
           const info = document.createElement("div");
           const titleEl = document.createElement("strong");
-          titleEl.textContent = "سورة " + surah.name;
+          titleEl.textContent = formatSurahDisplayName(surah);
           const metaEl = document.createElement("small");
-          metaEl.textContent = surah.type + " · " + surah.ayas + " آيات";
+          metaEl.textContent = tr(
+            "tv.fav.surahMetaFmt",
+            getSurahTypeLabel(surah) + " · " + surah.ayas + " آيات",
+            { type: getSurahTypeLabel(surah), ayas: surah.ayas }
+          );
           info.append(titleEl, metaEl);
           const actions = document.createElement("div");
           actions.style.display = "flex";
@@ -493,7 +613,7 @@
           const openBtn = document.createElement("button");
           openBtn.type = "button";
           openBtn.className = "soft-button";
-          openBtn.textContent = "قراءة";
+          openBtn.textContent = tr("tv.fav.readBtn", "قراءة");
           openBtn.addEventListener("click", () => {
             currentSurah = surah.id;
             currentAyah = 1;
@@ -502,7 +622,7 @@
           const removeBtn = document.createElement("button");
           removeBtn.type = "button";
           removeBtn.className = "soft-button";
-          removeBtn.textContent = "إزالة";
+          removeBtn.textContent = tr("tv.fav.removeBtn", "إزالة");
           removeBtn.addEventListener("click", () => {
             favoriteSurahs.delete(surah.id);
             writeStorage("noor-tv-fav-surahs", JSON.stringify(Array.from(favoriteSurahs)));
@@ -520,7 +640,7 @@
       favAyahList.replaceChildren();
       if (!bookmarkedAyahs.length) {
         const empty = document.createElement("p");
-        empty.textContent = "لا توجد آيات محفوظة بعد. استخدم زر «حفظ الآية» داخل المصحف.";
+        empty.textContent = tr("tv.fav.emptyAyahs", "لا توجد آيات محفوظة بعد. استخدم زر «حفظ الآية» داخل المصحف.");
         favAyahList.append(empty);
       } else {
         bookmarkedAyahs.forEach(key => {
@@ -535,7 +655,7 @@
           row.className = "fav-item-card";
           const info = document.createElement("div");
           const titleEl = document.createElement("strong");
-          titleEl.textContent = surah.name + " · الآية " + aNum;
+          titleEl.textContent = tr("tv.fav.ayahTitleFmt", surah.name + " · الآية " + aNum, { surah: surah.name, ayah: aNum });
           const snippetEl = document.createElement("small");
           snippetEl.textContent = ayahObj.text.slice(0, 80) + (ayahObj.text.length > 80 ? "..." : "");
           info.append(titleEl, snippetEl);
@@ -545,7 +665,7 @@
           const openBtn = document.createElement("button");
           openBtn.type = "button";
           openBtn.className = "soft-button";
-          openBtn.textContent = "عرض وتلاوة";
+          openBtn.textContent = tr("tv.fav.showPlayBtn", "عرض وتلاوة");
           openBtn.addEventListener("click", () => {
             currentSurah = sId;
             currentAyah = aNum;
@@ -555,7 +675,7 @@
           const removeBtn = document.createElement("button");
           removeBtn.type = "button";
           removeBtn.className = "soft-button";
-          removeBtn.textContent = "حذف";
+          removeBtn.textContent = tr("tv.fav.deleteBtn", "حذف");
           removeBtn.addEventListener("click", () => {
             bookmarkedAyahs = bookmarkedAyahs.filter(k => k !== key);
             writeStorage("noor-tv-bookmarked-ayahs", JSON.stringify(bookmarkedAyahs));
@@ -574,15 +694,20 @@
     if (!list.length) return;
     currentDhikr = Math.min(currentDhikr, list.length - 1);
     const item = list[currentDhikr];
-    q("#dhikr-count").textContent = "الذكر " + (currentDhikr + 1) + " من " + list.length;
+    q("#dhikr-count").textContent = tr("tv.adhkar.countFmt", "الذكر " + (currentDhikr + 1) + " من " + list.length, {
+      current: currentDhikr + 1,
+      total: list.length
+    });
     q("#dhikr-title").textContent = item.title;
     q("#dhikr-text").textContent = item.text;
-    q("#dhikr-source").textContent = "المصدر: " + item.source;
-    q("#dhikr-repeat").textContent = "التكرار: " + item.repeat;
+    q("#dhikr-source").textContent = tr("tv.adhkar.sourceFmt", "المصدر: " + item.source, { source: item.source });
+    q("#dhikr-repeat").textContent = tr("tv.adhkar.repeatFmt", "التكرار: " + item.repeat, { repeat: item.repeat });
     const tapBtn = q("#dhikr-tap-btn");
     if (tapBtn) {
       const target = item.repeatCount || 1;
-      tapBtn.textContent = dhikrTaps >= target ? "تم بحمد الله ✓" : ("عدّاد الذكر (" + dhikrTaps + " / " + target + ")");
+      tapBtn.textContent = dhikrTaps >= target
+        ? tr("tv.adhkar.completedBtn", "تم بحمد الله ✓")
+        : tr("tv.adhkar.counterBtnFmt", "عدّاد الذكر (" + dhikrTaps + " / " + target + ")", { taps: dhikrTaps, target });
     }
     qa("[data-period]").forEach(btn => btn.classList.toggle("active", btn.dataset.period === period));
   }
@@ -673,12 +798,16 @@
     });
   }
 
+  const syncAuto = () => {
+    const btn = q("#autoplay-toggle");
+    if (!btn) return;
+    btn.classList.toggle("active", continuousAutoAdvance);
+    btn.setAttribute("aria-pressed", String(continuousAutoAdvance));
+    btn.textContent = continuousAutoAdvance
+      ? tr("tv.reader.autoplayOn", "استمرار تلقائي ✓")
+      : tr("tv.reader.autoplayOff", "استمرار متوقف");
+  };
   if (q("#autoplay-toggle")) {
-    const syncAuto = () => {
-      q("#autoplay-toggle").classList.toggle("active", continuousAutoAdvance);
-      q("#autoplay-toggle").setAttribute("aria-pressed", String(continuousAutoAdvance));
-      q("#autoplay-toggle").textContent = continuousAutoAdvance ? "استمرار تلقائي ✓" : "استمرار متوقف";
-    };
     syncAuto();
     q("#autoplay-toggle").addEventListener("click", () => {
       continuousAutoAdvance = !continuousAutoAdvance;
@@ -687,13 +816,14 @@
     });
   }
 
+  const syncSpeed = () => {
+    const btn = q("#speed-cycle");
+    const sp = speedOptions[currentSpeedIndex] || 1.0;
+    if (btn) btn.textContent = tr("tv.reader.speedFmt", "السرعة " + sp + "×", { speed: sp });
+    const audio = q("#recitation-audio");
+    if (audio) audio.playbackRate = sp;
+  };
   if (q("#speed-cycle")) {
-    const syncSpeed = () => {
-      const sp = speedOptions[currentSpeedIndex] || 1.0;
-      q("#speed-cycle").textContent = "السرعة " + sp + "×";
-      const audio = q("#recitation-audio");
-      if (audio) audio.playbackRate = sp;
-    };
     syncSpeed();
     q("#speed-cycle").addEventListener("click", () => {
       currentSpeedIndex = (currentSpeedIndex + 1) % speedOptions.length;
@@ -714,7 +844,9 @@
     currentReciterIndex = (currentReciterIndex + 1) % reciters.length;
     writeStorage("noor-tv-reciter", currentReciterIndex);
     q("#reciter-name").textContent = reciters[currentReciterIndex].name;
-    q("#recitation-status").textContent = "تم اختيار " + reciters[currentReciterIndex].name;
+    currentRecitationStatusKey = "recStatusChosenFmt";
+    currentRecitationStatusParams = { reciter: reciters[currentReciterIndex].name };
+    syncRecitationStatus();
     if (!q("#recitation-audio").paused) playCurrentAyah();
   });
 
@@ -722,13 +854,17 @@
     const audio = q("#recitation-audio");
     if (audio.src && !audio.paused) {
       audio.pause();
-      syncPlayButtons(false, "متابعة التلاوة");
-      if (q("#recitation-status")) q("#recitation-status").textContent = "التلاوة متوقفة مؤقتاً عند الآية " + currentAyah;
+      syncPlayButtons(false, "resumeBtn");
+      currentRecitationStatusKey = "recStatusPausedFmt";
+      currentRecitationStatusParams = { ayah: currentAyah };
+      syncRecitationStatus();
     } else if (audio.src && audio.paused) {
       const attempt = audio.play();
       if (attempt && typeof attempt.catch === "function") attempt.catch(() => playCurrentAyah());
       syncPlayButtons(true);
-      if (q("#recitation-status")) q("#recitation-status").textContent = "متابعة التلاوة · الآية " + currentAyah;
+      currentRecitationStatusKey = "recStatusResumedFmt";
+      currentRecitationStatusParams = { ayah: currentAyah };
+      syncRecitationStatus();
     } else {
       playCurrentAyah();
     }
@@ -768,17 +904,19 @@
         renderSurah(currentSurah + 1, { keepPlayback: true, scrollToAyah: 1 });
         playCurrentAyah();
       } else {
-        if (q("#recitation-status")) q("#recitation-status").textContent = "اكتملت تلاوة السورة بحمد الله.";
-        syncPlayButtons(false, "إعادة التشغيل");
+        currentRecitationStatusKey = "recStatusSurahDone";
+        currentRecitationStatusParams = null;
+        syncRecitationStatus();
+        syncPlayButtons(false, "replayBtn");
       }
     });
 
     audioEl.addEventListener("error", function () {
       if (!this.getAttribute("src")) return;
-      if (q("#recitation-status")) {
-        q("#recitation-status").textContent = "تعذر تحميل ملف التلاوة من EveryAyah. تحقق من الاتصال أو جرّب قارئاً آخر.";
-      }
-      syncPlayButtons(false, "إعادة التشغيل");
+      currentRecitationStatusKey = "recStatusAudioError";
+      currentRecitationStatusParams = null;
+      syncRecitationStatus();
+      syncPlayButtons(false, "replayBtn");
     });
   }
 
@@ -807,7 +945,10 @@
     writeStorage("noor-tv-font-size", currentFontSize);
     if (q("#ayah-list")) q("#ayah-list").style.fontSize = currentFontSize + "px";
   });
-  bindClick("#return-site", () => { location.href = "../"; });
+  bindClick("#return-site", () => {
+    const lang = window.NoorI18n && typeof window.NoorI18n.getLang === "function" ? window.NoorI18n.getLang() : "";
+    location.href = lang && lang !== "ar" ? "../?lang=" + encodeURIComponent(lang) : "../";
+  });
 
   // Custom TV Remote Focus-Navigation System
   const FOCUSABLE_SELECTOR = 'button:not([disabled]), a[href], input:not([disabled]), [tabindex="0"], [data-tv-focusable]';
@@ -841,13 +982,14 @@
   }
 
   function describeFocusedElement(node) {
-    if (!node) return "التحكم بالريموت جاهز";
+    const fallbackReady = tr("tv.remoteReady", "التحكم بالريموت جاهز");
+    if (!node) return fallbackReady;
     const aria = node.getAttribute("aria-label");
     if (aria && aria.trim()) return aria.trim();
     const strong = node.querySelector && node.querySelector("strong");
     const raw = (strong ? strong.textContent : node.textContent) || node.getAttribute("placeholder") || "";
     const clean = raw.replace(/\s+/g, " ").trim();
-    return clean ? ("المحدد: " + clean.slice(0, 26)) : "التحكم بالريموت جاهز";
+    return clean ? (tr("tv.footer.selectedPrefix", "المحدد: ") + clean.slice(0, 26)) : fallbackReady;
   }
 
   function setTvFocus(target, options) {
@@ -1073,17 +1215,44 @@
     setView(initialHash, false);
   } else {
     updateHomeSummary();
+    updateRecitationsNowCard();
     window.setTimeout(() => restoreViewFocus("home"), 60);
   }
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./service-worker.js").then(() => {
-        if (q("#storage-status")) q("#storage-status").textContent = "تجربة الشاشة جاهزة دون انقطاع";
+        swStorageState = "offline";
+        syncStorageStatus();
       }).catch(() => {
-        if (q("#storage-status")) q("#storage-status").textContent = "تجربة الشاشة عبر المتصفح";
+        swStorageState = "browser";
+        syncStorageStatus();
       });
     });
   }
+
+  window.addEventListener("noor:langchange", () => {
+    syncStorageStatus();
+    syncAuto();
+    syncSpeed();
+    syncFavoriteButtonLabel();
+    syncBookmarkButtonLabel();
+    syncPlayButtons(currentPlayStateKey === "pauseBtn", currentPlayStateKey);
+    syncRecitationStatus();
+    updateHomeSummary();
+    updateRecitationsNowCard();
+    const badge = q("#remote-focus-badge");
+    if (badge) badge.textContent = describeFocusedElement(activeFocusedEl);
+
+    if (currentView === "juz") renderJuzGrid();
+    else if (currentView === "adhkar") renderDhikr();
+    else if (currentView === "quran" && surahs.length) {
+      renderSurah(currentSurah, { keepPlayback: true, scrollToAyah: currentAyah });
+    } else if (currentView === "recitations" && surahs.length) {
+      renderRecitationsStudio();
+    } else if (currentView === "favorites" && surahs.length) {
+      renderFavoritesView();
+    }
+  });
 })();
 

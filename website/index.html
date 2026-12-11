@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark" data-motion>
+<html lang="ar" dir="rtl" data-theme="dark" data-motion data-i18n-page="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,6 +11,14 @@
   <meta name="robots" content="index, follow">
   <meta name="author" content="anasgdxj">
   <link rel="canonical" href="https://noor-alabad.pages.dev/">
+  <link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/?lang=ar">
+  <link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/?lang=tr">
+  <link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/?lang=en">
+  <link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/?lang=de">
+  <link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/?lang=fr">
+  <link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/?lang=id">
+  <link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/?lang=ur">
+  <link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/?lang=en">
   <meta property="og:title" content="نُور الأَبَد — طُمأنينةُ الوحي، في كفِّ يدك">
   <meta property="og:description" content="تجربة إسلامية صافية بلا إعلانات: المصحف العثماني، مدار الختمة، المواقيت والقبلة، ومنارة الأسماء الحسنى.">
   <meta property="og:url" content="https://noor-alabad.pages.dev/">
@@ -18,11 +26,49 @@
   <meta property="og:image" content="https://noor-alabad.pages.dev/assets/screens/home-dark.jpg">
   <meta property="og:image:alt" content="واجهة تطبيق نُور الأَبَد">
   <meta property="og:locale" content="ar_AR">
+  <meta property="og:locale:alternate" content="tr_TR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="id_ID">
+  <meta property="og:locale:alternate" content="ur_PK">
   <meta property="og:site_name" content="نُور الأَبَد">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="نُور الأَبَد — المصحف والأذكار ومواقيت الصلاة">
   <meta name="twitter:description" content="المصحف العثماني والختمة والمواقيت والأذكار دون إعلانات.">
   <meta name="twitter:image" content="https://noor-alabad.pages.dev/assets/screens/home-dark.jpg">
+  <script>
+    (() => {
+      const supported = { ar: "rtl", tr: "ltr", en: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+      const norm = v => {
+        if (!v) return "";
+        const b = String(v).trim().toLowerCase().split(/[-_]/)[0];
+        return b === "in" ? "id" : (supported[b] ? b : "");
+      };
+      let lang = "";
+      try { lang = norm(new URLSearchParams(location.search).get("lang")); } catch (_) {}
+      if (!lang) {
+        try { lang = norm(localStorage.getItem("noor-site-lang")); } catch (_) {}
+      }
+      if (!lang) {
+        const list = Array.isArray(navigator.languages) ? navigator.languages : [navigator.language];
+        for (let i = 0; i < list.length; i += 1) {
+          lang = norm(list[i]);
+          if (lang) break;
+        }
+      }
+      if (!lang) lang = "en";
+      const root = document.documentElement;
+      root.lang = lang;
+      root.dir = supported[lang];
+      root.dataset.lang = lang;
+      if (lang !== "ar") {
+        root.setAttribute("data-i18n-pending", "1");
+        window.setTimeout(() => root.removeAttribute("data-i18n-pending"), 350);
+      }
+    })();
+  </script>
+  <style>html[data-i18n-pending="1"] body{opacity:0}</style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -57,39 +103,50 @@
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261210-download-cta-v4">
-  <script defer src="./script.js?v=20261210-download-cta-v4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=20261211-i18n-v1">
+  <script defer src="./i18n/runtime.js?v=20261211-i18n-v1"></script>
+  <script defer src="./i18n/locales-rtl-en.js?v=20261211-i18n-v1"></script>
+  <script defer src="./i18n/locales-tr-de-fr-id.js?v=20261211-i18n-v1"></script>
+  <script defer src="./script.js?v=20261211-i18n-v1"></script>
   <script type="module" src="./site-analytics.js"></script>
-  <script type="module" src="./site-reviews.js"></script>
+  <script type="module" src="./site-reviews.js?v=20261211-i18n-v1"></script>
 </head>
 <body>
   <!-- MINIMAL FLOATING KEYNOTE BAR -->
   <header class="site-header" id="top">
-    <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+    <a class="skip-link" href="#main-content" data-i18n="common.skipToContent">انتقل إلى المحتوى</a>
     <div class="header-bar wrap">
-      <a class="brand" href="#top" aria-label="نُور الأَبَد — الرئيسية">
+      <a class="brand" href="#top" data-i18n-attr="aria-label:home.hero.brandAriaLabel" aria-label="نُور الأَبَد — الرئيسية">
         <span class="brand-mark"><img src="./assets/mark.svg" alt="" width="34" height="34"></span>
         <span class="brand-copy">
           <strong class="brand-name">نُور الأَبَد</strong>
         </span>
       </a>
 
-      <nav class="desktop-nav" aria-label="التنقل الرئيسي">
-        <a href="#cinema">المعرض السينمائي</a>
-        <a href="#tv-experience">التلفاز</a>
-        <a href="#community">التقييمات</a>
-        <a href="./privacy/">الخصوصية</a>
+      <nav class="desktop-nav" data-i18n-attr="aria-label:common.nav.mainLabel" aria-label="التنقل الرئيسي">
+        <a href="#cinema" data-i18n="common.nav.cinema">المعرض السينمائي</a>
+        <a href="#tv-experience" data-i18n="common.nav.tv">التلفاز</a>
+        <a href="#community" data-i18n="common.nav.reviews">التقييمات</a>
+        <a href="./privacy/" data-i18n="common.nav.privacy" data-i18n-keep-lang>الخصوصية</a>
       </nav>
 
       <div class="header-actions">
+        <div class="lang-switcher" data-lang-switcher>
+          <button type="button" class="lang-toggle" id="lang-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="تغيير اللغة" title="تغيير اللغة">
+            <span class="lang-flag" data-current-lang-flag aria-hidden="true">🇸🇦</span>
+            <span class="lang-name" data-current-lang-name>العربية</span>
+            <svg class="lang-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"></path></svg>
+          </button>
+          <div class="lang-menu" role="listbox" aria-label="اختر اللغة" hidden></div>
+        </div>
         <button class="theme-toggle icon-button" id="theme-toggle" type="button" aria-label="تفعيل أصيل دافئ" aria-pressed="true" title="تبديل المظهر">
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg>
         </button>
         <a class="button button-small button-gold header-download" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
-          <span>تنزيل APK</span>
-          <span class="arrow" aria-hidden="true">↙</span>
+          <span data-i18n="common.download.navCta">تنزيل APK</span>
+          <span class="arrow" aria-hidden="true" data-i18n="common.download.navArrow">↙</span>
         </a>
         <button class="menu-toggle icon-button" id="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobile-nav">
           <span></span>
@@ -98,12 +155,12 @@
       </div>
     </div>
 
-    <nav class="mobile-nav wrap" id="mobile-nav" aria-label="تنقل الهاتف" hidden>
-      <a href="#cinema">المعرض السينمائي</a>
-      <a href="#tv-experience">تجربة التلفاز TV</a>
-      <a href="#community">التقييمات والآراء</a>
-      <a href="./privacy/">سياسة الخصوصية</a>
-      <a href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>تنزيل التطبيق الآن ↙</a>
+    <nav class="mobile-nav wrap" id="mobile-nav" data-i18n-attr="aria-label:common.nav.mobileLabel" aria-label="تنقل الهاتف" hidden>
+      <a href="#cinema" data-i18n="common.nav.cinema">المعرض السينمائي</a>
+      <a href="#tv-experience" data-i18n="common.nav.tvFull">تجربة التلفاز TV</a>
+      <a href="#community" data-i18n="common.nav.reviewsFull">التقييمات والآراء</a>
+      <a href="./privacy/" data-i18n="common.nav.privacyFull" data-i18n-keep-lang>سياسة الخصوصية</a>
+      <a href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link data-i18n="common.download.mobileMenuCta">تنزيل التطبيق الآن ↙</a>
     </nav>
   </header>
 
@@ -117,26 +174,26 @@
       <div class="wrap keynote-hero-inner">
         <div class="keynote-headline-block">
           <h1 id="hero-title">نُور الأَبَد.</h1>
-          <p class="keynote-tagline">المصحفُ العثماني، والأذكار، ومواقيتُ الصلاة.</p>
+          <p class="keynote-tagline" data-i18n="home.hero.tagline">المصحفُ العثماني، والأذكار، ومواقيتُ الصلاة.</p>
 
           <div class="keynote-actions">
-            <a class="button button-gold button-large download-primary-cta" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link aria-label="تنزيل تطبيق نُور الأَبَد مجاناً لأجهزة أندرويد">
+            <a class="button button-gold button-large download-primary-cta" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link data-i18n-attr="aria-label:common.download.heroCtaLabel" aria-label="تنزيل تطبيق نُور الأَبَد مجاناً لأجهزة أندرويد">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg>
-              <span>حمّل نُور الأَبَد مجاناً</span>
-              <span class="download-cta-arrow" aria-hidden="true">↙</span>
+              <span data-i18n="common.download.heroCtaText">حمّل نُور الأَبَد مجاناً</span>
+              <span class="download-cta-arrow" aria-hidden="true" data-i18n="common.download.heroCtaArrow">↙</span>
             </a>
-            <p class="download-cta-note">تنزيل مباشر لأندرويد <span aria-hidden="true">·</span> مجاني بالكامل <span aria-hidden="true">·</span> بلا إعلانات</p>
+            <p class="download-cta-note" data-i18n-html="common.download.heroNoteHtml">تنزيل مباشر لأندرويد <span aria-hidden="true">·</span> مجاني بالكامل <span aria-hidden="true">·</span> بلا إعلانات</p>
             <a class="button button-ghost button-large" href="#cinema">
-              <span>استكشف التطبيق</span>
+              <span data-i18n="home.hero.exploreBtn">استكشف التطبيق</span>
             </a>
           </div>
 
           <div class="keynote-trust-line">
-            <a href="#community"><strong id="hero-downloads" dir="ltr">—</strong> تنزيل من الموقع</a>
+            <a href="#community"><strong id="hero-downloads" dir="ltr">—</strong> <span data-i18n="home.hero.trustDownloadsSuffix">تنزيل من الموقع</span></a>
             <span aria-hidden="true">·</span>
-            <a href="#community"><span class="gold-star" aria-hidden="true">★</span> <strong id="hero-rating" dir="ltr">—</strong> (<span id="hero-rating-count" dir="ltr">0</span> تقييم)</a>
+            <a href="#community"><span class="gold-star" aria-hidden="true">★</span> <strong id="hero-rating" dir="ltr">—</strong> (<span id="hero-rating-count" dir="ltr">0</span> <span data-i18n="home.hero.trustRatingsSuffix">تقييم</span>)</a>
             <span aria-hidden="true">·</span>
-            <a href="./tv/">نسخة التلفاز TV ←</a>
+            <a href="./tv/" data-i18n="home.hero.trustTvLink" data-i18n-keep-lang>نسخة التلفاز TV ←</a>
           </div>
         </div>
 
@@ -145,16 +202,16 @@
             <div class="cinema-phone-bezel">
               <div class="cinema-phone-island" aria-hidden="true"></div>
               <div class="cinema-phone-screen">
-                <img class="hero-screen-img is-active" data-hero-screen="dark" src="./assets/screens/home-dark.jpg" alt="لقطة حقيقية لشاشة نُور الأَبَد الرئيسية في وضع الليل القدسي" width="1080" height="2130" decoding="async">
-                <img class="hero-screen-img" data-hero-screen="light" src="./assets/screens/home-light.jpg" alt="لقطة حقيقية لشاشة نُور الأَبَد الرئيسية في وضع أصيل دافئ" width="1080" height="2130" decoding="async">
+                <img class="hero-screen-img is-active" data-hero-screen="dark" src="./assets/screens/home-dark.jpg" data-i18n-attr="alt:home.hero.screenDarkAlt" alt="لقطة حقيقية لشاشة نُور الأَبَد الرئيسية في وضع الليل القدسي" width="1080" height="2130" decoding="async">
+                <img class="hero-screen-img" data-hero-screen="light" src="./assets/screens/home-light.jpg" data-i18n-attr="alt:home.hero.screenLightAlt" alt="لقطة حقيقية لشاشة نُور الأَبَد الرئيسية في وضع أصيل دافئ" width="1080" height="2130" decoding="async">
               </div>
             </div>
           </div>
 
-          <figcaption class="keynote-mood-switch" role="group" aria-label="اختر مظهر شاشة التطبيق">
-            <button type="button" class="mood-pill is-active" data-hero-mode="dark" aria-pressed="true">☾ الليل القدسي</button>
-            <button type="button" class="mood-pill" data-hero-mode="light" aria-pressed="false">☀ أصيل دافئ</button>
-            <button type="button" class="motion-control" data-motion-toggle aria-pressed="false" hidden>إيقاف الحركة</button>
+          <figcaption class="keynote-mood-switch" role="group" data-i18n-attr="aria-label:home.hero.moodGroupLabel" aria-label="اختر مظهر شاشة التطبيق">
+            <button type="button" class="mood-pill is-active" data-hero-mode="dark" aria-pressed="true" data-i18n="home.hero.moodDark">☾ الليل القدسي</button>
+            <button type="button" class="mood-pill" data-hero-mode="light" aria-pressed="false" data-i18n="home.hero.moodLight">☀ أصيل دافئ</button>
+            <button type="button" class="motion-control" data-motion-toggle aria-pressed="false" data-i18n="common.theme.motionPause" hidden>إيقاف الحركة</button>
           </figcaption>
         </figure>
       </div>
@@ -165,7 +222,7 @@
          Centered colossal headline + centered zoomed hardware screen
          cross-fading with full-screen Emerald <-> Ivory canvas shifts
          ========================================================= -->
-    <section class="cinema-theater" id="cinema" data-cinema-scene="0" aria-label="العرض السينمائي الكامل لشاشات تطبيق نُور الأَبَد">
+    <section class="cinema-theater" id="cinema" data-cinema-scene="0" data-i18n-attr="aria-label:home.cinema.sectionLabel" aria-label="العرض السينمائي الكامل لشاشات تطبيق نُور الأَبَد">
       <!-- DESKTOP STICKY 100vh CINEMA STAGE -->
       <div class="cinema-sticky-stage" id="cinema-stage">
         <div class="cinema-backdrop-glow" aria-hidden="true"></div>
@@ -174,28 +231,28 @@
           <!-- Dynamic Single-Line Keynote Headlines -->
           <div class="cinema-titles">
             <div class="cinema-title-slide is-active" data-scene-title="0">
-              <h2>نهارُكَ عاجيٌّ، <em>وليلُكَ قدسي.</em></h2>
-              <p>آيةُ اليوم داخل المحراب، موعد الصلاة القادمة، والعودة المباشرة لتلاوتك.</p>
+              <h2 data-i18n-html="home.cinema.scene0TitleHtml">نهارُكَ عاجيٌّ، <em>وليلُكَ قدسي.</em></h2>
+              <p data-i18n="home.cinema.scene0Desc">آيةُ اليوم داخل المحراب، موعد الصلاة القادمة، والعودة المباشرة لتلاوتك.</p>
             </div>
 
             <div class="cinema-title-slide" data-scene-title="1">
-              <h2>مدارُ ختمةٍ يرعى <em>وِردَكَ كلَّ يوم.</em></h2>
-              <p>متابعة ٣٠ جزءاً بصرياً، وخطط ختمة من ٧ إلى ٦٠ يوماً برسم «تنزيل» العثماني.</p>
+              <h2 data-i18n-html="home.cinema.scene1TitleHtml">مدارُ ختمةٍ يرعى <em>وِردَكَ كلَّ يوم.</em></h2>
+              <p data-i18n="home.cinema.scene1Desc">متابعة ٣٠ جزءاً بصرياً، وخطط ختمة من ٧ إلى ٦٠ يوماً برسم «تنزيل» العثماني.</p>
             </div>
 
             <div class="cinema-title-slide" data-scene-title="2">
-              <h2>قوسُ الشمسِ ومنازلُ القمر <em>بدقّةِ مدينتك.</em></h2>
-              <p>حساب أم القرى اللحظي، أطوار القمر، وبوصلة القبلة دون تتبّعٍ لموقعك.</p>
+              <h2 data-i18n-html="home.cinema.scene2TitleHtml">قوسُ الشمسِ ومنازلُ القمر <em>بدقّةِ مدينتك.</em></h2>
+              <p data-i18n="home.cinema.scene2Desc">حساب أم القرى اللحظي، أطوار القمر، وبوصلة القبلة دون تتبّعٍ لموقعك.</p>
             </div>
 
             <div class="cinema-title-slide" data-scene-title="3">
-              <h2>٩٩ اسماً بمعانيها، <em>وأحاديثُ موثّقة.</em></h2>
-              <p>شرحٌ صافٍ لأسماء الله الحسنى مع تصنيف موضوعي وبحث فوري وحفظ للمفضلة.</p>
+              <h2 data-i18n-html="home.cinema.scene3TitleHtml">٩٩ اسماً بمعانيها، <em>وأحاديثُ موثّقة.</em></h2>
+              <p data-i18n="home.cinema.scene3Desc">شرحٌ صافٍ لأسماء الله الحسنى مع تصنيف موضوعي وبحث فوري وحفظ للمفضلة.</p>
             </div>
 
             <div class="cinema-title-slide" data-scene-title="4">
-              <h2>ذكرٌ حاضرٌ، <em>وسكينةٌ بلا تشتيت.</em></h2>
-              <p>أذكار الصباح والمساء ومسبحة النور في البوابة، دون إعلانات أو إشعارات مزعجة.</p>
+              <h2 data-i18n-html="home.cinema.scene4TitleHtml">ذكرٌ حاضرٌ، <em>وسكينةٌ بلا تشتيت.</em></h2>
+              <p data-i18n="home.cinema.scene4Desc">أذكار الصباح والمساء ومسبحة النور في البوابة، دون إعلانات أو إشعارات مزعجة.</p>
             </div>
           </div>
 
@@ -205,11 +262,11 @@
               <div class="cinema-phone-bezel">
                 <div class="cinema-phone-island" aria-hidden="true"></div>
                 <div class="cinema-phone-screen cinema-screen-ratio">
-                  <img class="cinema-screen-img is-active" data-scene-img="0" src="./assets/screens/home-light.jpg" alt="شاشة البوابة الرئيسية في وضع أصيل دافئ" width="1080" height="2130" loading="lazy" decoding="async">
-                  <img class="cinema-screen-img zoom-khatmah" data-scene-img="1" src="./assets/screens/khatmah.jpg" alt="تركيز على مدار الختمة من ٣٠ جزءاً" width="723" height="1252" loading="lazy" decoding="async">
-                  <img class="cinema-screen-img zoom-prayer" data-scene-img="2" src="./assets/screens/prayer-qibla.jpg" alt="تركيز على القوس الشمسي ومواقيت الصلاة" width="723" height="1254" loading="lazy" decoding="async">
-                  <img class="cinema-screen-img zoom-names" data-scene-img="3" src="./assets/screens/names-allah.jpg" alt="تركيز على بطاقات أسماء الله الحسنى" width="723" height="1253" loading="lazy" decoding="async">
-                  <img class="cinema-screen-img zoom-tasbih" data-scene-img="4" src="./assets/screens/home-dark.jpg" alt="تركيز على مسبحة النور وتلاوة سورة التوبة في الوضع الليلي" width="1080" height="2130" loading="lazy" decoding="async">
+                  <img class="cinema-screen-img is-active" data-scene-img="0" src="./assets/screens/home-light.jpg" data-i18n-attr="alt:home.cinema.scene0Alt" alt="شاشة البوابة الرئيسية في وضع أصيل دافئ" width="1080" height="2130" loading="lazy" decoding="async">
+                  <img class="cinema-screen-img zoom-khatmah" data-scene-img="1" src="./assets/screens/khatmah.jpg" data-i18n-attr="alt:home.cinema.scene1Alt" alt="تركيز على مدار الختمة من ٣٠ جزءاً" width="723" height="1252" loading="lazy" decoding="async">
+                  <img class="cinema-screen-img zoom-prayer" data-scene-img="2" src="./assets/screens/prayer-qibla.jpg" data-i18n-attr="alt:home.cinema.scene2Alt" alt="تركيز على القوس الشمسي ومواقيت الصلاة" width="723" height="1254" loading="lazy" decoding="async">
+                  <img class="cinema-screen-img zoom-names" data-scene-img="3" src="./assets/screens/names-allah.jpg" data-i18n-attr="alt:home.cinema.scene3Alt" alt="تركيز على بطاقات أسماء الله الحسنى" width="723" height="1253" loading="lazy" decoding="async">
+                  <img class="cinema-screen-img zoom-tasbih" data-scene-img="4" src="./assets/screens/home-dark.jpg" data-i18n-attr="alt:home.cinema.scene4Alt" alt="تركيز على مسبحة النور وتلاوة سورة التوبة في الوضع الليلي" width="1080" height="2130" loading="lazy" decoding="async">
                 </div>
               </div>
             </div>
@@ -217,23 +274,18 @@
         </div>
 
         <!-- Tactile Scene Progress Nav Dots -->
-        <nav class="cinema-scene-dots" aria-label="الانتقال السريع بين المشاهد السينمائية">
-          <button type="button" class="scene-dot is-active" data-scene-jump="0" aria-label="المشهد الأول: البوابة اليومية"></button>
-          <button type="button" class="scene-dot" data-scene-jump="1" aria-label="المشهد الثاني: مدار الختمة"></button>
-          <button type="button" class="scene-dot" data-scene-jump="2" aria-label="المشهد الثالث: المواقيت والقبلة"></button>
-          <button type="button" class="scene-dot" data-scene-jump="3" aria-label="المشهد الرابع: الأسماء الحسنى"></button>
-          <button type="button" class="scene-dot" data-scene-jump="4" aria-label="المشهد الخامس: الأذكار والمسبحة"></button>
+        <nav class="cinema-scene-dots" data-i18n-attr="aria-label:home.cinema.dotsLabel" aria-label="الانتقال السريع بين المشاهد السينمائية">
+          <button type="button" class="scene-dot is-active" data-scene-jump="0" data-i18n-attr="aria-label:home.cinema.dot0Label" aria-label="المشهد الأول: البوابة اليومية"></button>
+          <button type="button" class="scene-dot" data-scene-jump="1" data-i18n-attr="aria-label:home.cinema.dot1Label" aria-label="المشهد الثاني: مدار الختمة"></button>
+          <button type="button" class="scene-dot" data-scene-jump="2" data-i18n-attr="aria-label:home.cinema.dot2Label" aria-label="المشهد الثالث: المواقيت والقبلة"></button>
+          <button type="button" class="scene-dot" data-scene-jump="3" data-i18n-attr="aria-label:home.cinema.dot3Label" aria-label="المشهد الرابع: الأسماء الحسنى"></button>
+          <button type="button" class="scene-dot" data-scene-jump="4" data-i18n-attr="aria-label:home.cinema.dot4Label" aria-label="المشهد الخامس: الأذكار والمسبحة"></button>
         </nav>
       </div>
 
       <!-- One interactive gallery replaces five full-height scroll sections. -->
       <div class="cinema-triggers" aria-hidden="true" hidden></div>
-   </section>
-
-    <!-- =========================================================
-         SCENE 3: PURE TYPOGRAPHIC STATEMENT (Zero Boxes)
-         ========================================================= -->
-    
+    </section>
 
     <!-- =========================================================
          SCENE 4: SMART TV CINEMA STAGE
@@ -241,47 +293,51 @@
     <section class="tv-cinema-band" id="tv-experience" aria-labelledby="tv-title">
       <div class="wrap tv-cinema-wrap">
         <div class="tv-headline">
-          <h2 id="tv-title">المصحفُ في <em>مجلسِ بيتك.</em></h2>
-          <p>تجربةٌ صُمّمت من الصفر للشاشات الكبيرة والتحكم الكامل بالريموت.</p>
+          <h2 id="tv-title" data-i18n-html="home.tvSection.titleHtml">المصحفُ في <em>مجلسِ بيتك.</em></h2>
+          <p data-i18n="home.tvSection.subtitle">تجربةٌ صُمّمت من الصفر للشاشات الكبيرة والتحكم الكامل بالريموت.</p>
         </div>
 
         <div class="tv-frame-showcase" aria-hidden="true">
           <div class="tv-glass-panel">
             <div class="tv-topbar">
-              <span class="tv-brandline"><b>۞</b> نُور الأَبَد <small>نسخة الشاشة الكبيرة</small></span>
-              <span class="tv-remote-state"><i></i> التحكم بالريموت جاهز</span>
+              <span class="tv-brandline"><b>۞</b> نُور الأَبَد <small data-i18n="home.tvSection.brandBadge">نسخة الشاشة الكبيرة</small></span>
+              <span class="tv-remote-state"><i></i> <span data-i18n="home.tvSection.remoteReady">التحكم بالريموت جاهز</span></span>
             </div>
             <div class="tv-home-preview">
               <div class="tv-preview-copy">
-                <small>السكينة على الشاشة الكبيرة</small>
-                <strong>مساحة هادئة<br><em>للقرآن والذِّكر.</em></strong>
-                <span>المصحف المتصل · الأجزاء · استوديو التلاوات · الأذكار اليومية</span>
+                <small data-i18n="home.tvSection.eyebrow">السكينة على الشاشة الكبيرة</small>
+                <strong data-i18n-html="home.tvSection.headlineHtml">مساحة هادئة<br><em>للقرآن والذِّكر.</em></strong>
+                <span data-i18n="home.tvSection.sublist">المصحف المتصل · الأجزاء · استوديو التلاوات · الأذكار اليومية</span>
               </div>
               <div class="tv-resume-preview">
-                <small>متابعة القراءة والتلاوة</small>
-                <b>سورة الفاتحة · الآية ١</b>
-                <span>المفضلة: ٠ سور · ٠ آيات</span>
-                <i>متابعة من آخر موضع ←</i>
+                <small data-i18n-html="home.tvSection.resumeKicker">متابعة القراءة والتلاوة</small>
+                <b data-i18n="home.tvSection.resumeSurah">سورة الفاتحة · الآية ١</b>
+                <span data-i18n="home.tvSection.resumeFav">المفضلة: ٠ سور · ٠ آيات</span>
+                <i data-i18n="home.tvSection.resumeBtn">متابعة من آخر موضع ←</i>
               </div>
             </div>
             <div class="tv-menu-strip">
-              <span class="is-active"><b>۞</b> المصحف المتصل</span>
-              <span><b>◈</b> الأجزاء الثلاثون</span>
-              <span><b>♪</b> استوديو التلاوات</span>
-              <span><b>☀</b> أذكار الصباح</span>
+              <span class="is-active"><b>۞</b> <span data-i18n="home.tvSection.tileQuran">المصحف المتصل</span></span>
+              <span><b>◈</b> <span data-i18n="home.tvSection.tileJuz">الأجزاء الثلاثون</span></span>
+              <span><b>♪</b> <span data-i18n="home.tvSection.tileRecitations">استوديو التلاوات</span></span>
+              <span><b>☀</b> <span data-i18n="home.tvSection.tileAdhkar">أذكار الصباح</span></span>
             </div>
-            <div class="tv-preview-foot"><span>↑ ↓ ← → للتنقل</span><span>OK للاختيار</span><span>Back للرجوع</span></div>
+            <div class="tv-preview-foot">
+              <span data-i18n="home.tvSection.hintMove">↑ ↓ ← → للتنقل</span>
+              <span data-i18n="home.tvSection.hintSelect">OK للاختيار</span>
+              <span data-i18n="home.tvSection.hintBack">Back للرجوع</span>
+            </div>
           </div>
           <div class="tv-reflection"></div>
         </div>
 
         <div class="tv-cta-row">
-          <a class="button button-gold button-large" href="./tv/">
-            <span>افتح تجربة التلفاز الآن</span>
-            <span aria-hidden="true">←</span>
+          <a class="button button-gold button-large" href="./tv/" data-i18n-keep-lang>
+            <span data-i18n="home.tvSection.openTvBtn">افتح تجربة التلفاز الآن</span>
+            <span aria-hidden="true" class="dir-arrow" data-i18n="common.download.dockArrow">←</span>
           </a>
           <a class="button button-ghost button-large" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
-            <span>تنزيل APK للشاشات</span>
+            <span data-i18n="common.download.tvCta">تنزيل APK للشاشات</span>
           </a>
         </div>
       </div>
@@ -293,9 +349,9 @@
     <section class="community-band" id="community" aria-labelledby="community-title">
       <div class="wrap">
         <header class="community-header">
-          <h2 id="community-title">رأيك يُحسّن <em>نُور الأَبَد.</em></h2>
+          <h2 id="community-title" data-i18n-html="home.community.titleHtml">رأيك يُحسّن <em>نُور الأَبَد.</em></h2>
           <a class="button button-gold button-small community-rate-cta" href="#review-form">
-            <span>قيّم تجربتك</span><span aria-hidden="true">★</span>
+            <span data-i18n="home.community.rateCta">قيّم تجربتك</span><span aria-hidden="true">★</span>
           </a>
         </header>
 
@@ -310,33 +366,33 @@
               <span class="star-meter-fill" id="rating-stars-meter" style="width: 0%;">★★★★★</span>
             </div>
             <div class="score-meta">
-              <span><strong id="rating-count" dir="ltr">0</strong> تقييماً معتمداً</span>
-              <small id="rating-caption">بانتظار التقييمات الحقيقية من القرّاء.</small>
+              <span><strong id="rating-count" dir="ltr">0</strong> <span data-i18n="home.community.approvedSuffix">تقييماً معتمداً</span></span>
+              <small id="rating-caption" data-i18n="home.community.captionEmpty">بانتظار التقييمات الحقيقية من القرّاء.</small>
             </div>
           </div>
 
-          <div class="ledger-bars" aria-label="توزيع التقييمات من 5 إلى 1 نجوم">
-            <button class="histogram-row" type="button" data-filter-rating="5" title="تصفية تقييمات 5 نجوم">
+          <div class="ledger-bars" data-i18n-attr="aria-label:home.community.histogramLabel" aria-label="توزيع التقييمات من 5 إلى 1 نجوم">
+            <button class="histogram-row" type="button" data-filter-rating="5" data-i18n-attr="title:home.community.star5Title" title="تصفية تقييمات 5 نجوم">
               <span class="histogram-label">5 ★</span>
               <span class="histogram-bar"><i data-breakdown-bar="5"></i></span>
               <span class="histogram-count" data-breakdown-count="5" dir="ltr">0</span>
             </button>
-            <button class="histogram-row" type="button" data-filter-rating="4" title="تصفية تقييمات 4 نجوم">
+            <button class="histogram-row" type="button" data-filter-rating="4" data-i18n-attr="title:home.community.star4Title" title="تصفية تقييمات 4 نجوم">
               <span class="histogram-label">4 ★</span>
               <span class="histogram-bar"><i data-breakdown-bar="4"></i></span>
               <span class="histogram-count" data-breakdown-count="4" dir="ltr">0</span>
             </button>
-            <button class="histogram-row" type="button" data-filter-rating="3" title="تصفية تقييمات 3 نجوم">
+            <button class="histogram-row" type="button" data-filter-rating="3" data-i18n-attr="title:home.community.star3Title" title="تصفية تقييمات 3 نجوم">
               <span class="histogram-label">3 ★</span>
               <span class="histogram-bar"><i data-breakdown-bar="3"></i></span>
               <span class="histogram-count" data-breakdown-count="3" dir="ltr">0</span>
             </button>
-            <button class="histogram-row" type="button" data-filter-rating="2" title="تصفية تقييمات نجمتين">
+            <button class="histogram-row" type="button" data-filter-rating="2" data-i18n-attr="title:home.community.star2Title" title="تصفية تقييمات نجمتين">
               <span class="histogram-label">2 ★</span>
               <span class="histogram-bar"><i data-breakdown-bar="2"></i></span>
               <span class="histogram-count" data-breakdown-count="2" dir="ltr">0</span>
             </button>
-            <button class="histogram-row" type="button" data-filter-rating="1" title="تصفية تقييمات نجمة واحدة">
+            <button class="histogram-row" type="button" data-filter-rating="1" data-i18n-attr="title:home.community.star1Title" title="تصفية تقييمات نجمة واحدة">
               <span class="histogram-label">1 ★</span>
               <span class="histogram-bar"><i data-breakdown-bar="1"></i></span>
               <span class="histogram-count" data-breakdown-count="1" dir="ltr">0</span>
@@ -345,11 +401,11 @@
 
           <div class="ledger-downloads">
             <strong id="download-count" dir="ltr">—</strong>
-            <span>مرات تنزيل APK من الموقع</span>
-            <small>تحديث لحظي لطلبات التنزيل الفعلية دون أرقام تقديرية.</small>
+            <span data-i18n="home.community.downloadsHeading">مرات تنزيل APK من الموقع</span>
+            <small data-i18n="home.community.downloadsNote">تحديث لحظي لطلبات التنزيل الفعلية دون أرقام تقديرية.</small>
             <div class="downloads-actions">
-              <a class="ledger-action-link" href="#review-form">أضف تقييمك ←</a>
-              <a class="ledger-action-link" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>تنزيل APK ↙</a>
+              <a class="ledger-action-link" href="#review-form" data-i18n="home.community.addReviewLink">أضف تقييمك ←</a>
+              <a class="ledger-action-link" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link data-i18n="common.download.ledgerLink">تنزيل APK ↙</a>
             </div>
           </div>
         </div>
@@ -357,20 +413,20 @@
         <div class="community-split">
           <div class="reviews-stream">
             <div class="reviews-head">
-              <h3>آراء القرّاء</h3>
+              <h3 data-i18n="home.community.reviewsHeading">آراء القرّاء</h3>
               <span class="reviews-counter" id="reviews-count">0 آراء</span>
             </div>
 
             <div class="reviews-toolbar" id="reviews-toolbar">
-              <div class="filter-pills" role="group" aria-label="تصفية المراجعات حسب النجوم">
-                <button class="filter-pill is-active" type="button" data-review-filter="all">الكل</button>
-                <button class="filter-pill" type="button" data-review-filter="5">5 نجوم</button>
-                <button class="filter-pill" type="button" data-review-filter="4">4 نجوم</button>
-                <button class="filter-pill" type="button" data-review-filter="low">3 فأقل</button>
+              <div class="filter-pills" role="group" data-i18n-attr="aria-label:home.community.filterGroupLabel" aria-label="تصفية المراجعات حسب النجوم">
+                <button class="filter-pill is-active" type="button" data-review-filter="all" data-i18n="home.community.filterAll">الكل</button>
+                <button class="filter-pill" type="button" data-review-filter="5" data-i18n="home.community.filter5">5 نجوم</button>
+                <button class="filter-pill" type="button" data-review-filter="4" data-i18n="home.community.filter4">4 نجوم</button>
+                <button class="filter-pill" type="button" data-review-filter="low" data-i18n="home.community.filterLow">3 فأقل</button>
               </div>
-              <div class="sort-pills" role="group" aria-label="ترتيب المراجعات">
-                <button class="sort-pill is-active" type="button" data-review-sort="newest">الأحدث</button>
-                <button class="sort-pill" type="button" data-review-sort="highest">الأعلى</button>
+              <div class="sort-pills" role="group" data-i18n-attr="aria-label:home.community.sortGroupLabel" aria-label="ترتيب المراجعات">
+                <button class="sort-pill is-active" type="button" data-review-sort="newest" data-i18n="home.community.sortNewest">الأحدث</button>
+                <button class="sort-pill" type="button" data-review-sort="highest" data-i18n="home.community.sortHighest">الأعلى</button>
               </div>
             </div>
 
@@ -378,128 +434,123 @@
             <div class="reviews-list" id="reviews-list" aria-live="polite">
               <div class="reviews-empty-state">
                 <span class="empty-stars" aria-hidden="true">★★★★★</span>
-                <strong>مساحتك أولاً… شاركنا تجربتك</strong>
-                <p>لم تُعتمد مراجعات عامة بعد. إذا جرّبت التطبيق، يسعدنا أن تكون أول من يكتب تجربته الصادقة للقرّاء.</p>
-                <span class="suggestion-label">مقترحات للكتابة</span>
+                <strong data-i18n="home.community.emptyTitle">مساحتك أولاً… شاركنا تجربتك</strong>
+                <p data-i18n="home.community.emptyDesc">لم تُعتمد مراجعات عامة بعد. إذا جرّبت التطبيق، يسعدنا أن تكون أول من يكتب تجربته الصادقة للقرّاء.</p>
+                <span class="suggestion-label" data-i18n="home.community.emptyLabel">مقترحات للكتابة</span>
                 <div class="feedback-topics">
-                  <button type="button" class="topic-starter" data-topic-prompt="أعجبتني راحة الخط العثماني وسهولة القراءة في المصحف.">راحة الخط العثماني</button>
-                  <button type="button" class="topic-starter" data-topic-prompt="مواقيت الصلاة والتنبيهات واضحة ومنضبطة دون إزعاج.">مواقيت الصلاة</button>
-                  <button type="button" class="topic-starter" data-topic-prompt="أذكار الصباح والمساء منظمة وتساعد على المداومة.">الأذكار اليومية</button>
+                  <button type="button" class="topic-starter" data-topic-prompt="أعجبتني راحة الخط العثماني وسهولة القراءة في المصحف." data-i18n="home.community.topic1Label" data-i18n-topic="home.community.topic1Prompt">راحة الخط العثماني</button>
+                  <button type="button" class="topic-starter" data-topic-prompt="مواقيت الصلاة والتنبيهات واضحة ومنضبطة دون إزعاج." data-i18n="home.community.topic2Label" data-i18n-topic="home.community.topic2Prompt">مواقيت الصلاة</button>
+                  <button type="button" class="topic-starter" data-topic-prompt="أذكار الصباح والمساء منظمة وتساعد على المداومة." data-i18n="home.community.topic3Label" data-i18n-topic="home.community.topic3Prompt">الأذكار اليومية</button>
                 </div>
               </div>
             </div>
 
-            <button class="button button-subtle reviews-more-btn" id="reviews-more" type="button" hidden>عرض المزيد من الآراء</button>
+            <button class="button button-subtle reviews-more-btn" id="reviews-more" type="button" data-i18n="home.community.moreShowBtnDefault" hidden>عرض المزيد من الآراء</button>
           </div>
 
           <form class="review-form" id="review-form">
-            <h3>اكتب تجربتك</h3>
-            <p>لا نطلب بريداً إلكترونياً؛ وتُعرض مراجعتك بعد الاعتماد.</p>
+            <h3 data-i18n="home.form.heading">اكتب تجربتك</h3>
+            <p data-i18n="home.form.subtitle">لا نطلب بريداً إلكترونياً؛ وتُعرض مراجعتك بعد الاعتماد.</p>
 
-            <label for="review-name">الاسم أو اللقب <span>اختياري</span></label>
-            <input id="review-name" name="name" type="text" maxlength="32" autocomplete="nickname" placeholder="مثلاً: أبو عبد الله أو محبّ القرآن">
+            <label for="review-name" data-i18n-html="home.form.nameLabelHtml">الاسم أو اللقب <span>اختياري</span></label>
+            <input id="review-name" name="name" type="text" maxlength="32" autocomplete="nickname" data-i18n-attr="placeholder:home.form.namePlaceholder" placeholder="مثلاً: أبو عبد الله أو محبّ القرآن">
 
             <fieldset class="rating-fieldset">
-              <legend>التقييم</legend>
+              <legend data-i18n="home.form.ratingLegend">التقييم</legend>
               <div class="rating-row">
                 <div class="rating-options" dir="ltr">
-                  <label data-rating-label="ممتاز جداً"><input type="radio" name="rating" value="5" required><span aria-label="5 نجوم">★</span></label>
-                  <label data-rating-label="جيد جداً"><input type="radio" name="rating" value="4"><span aria-label="4 نجوم">★</span></label>
-                  <label data-rating-label="تجربة جيدة"><input type="radio" name="rating" value="3"><span aria-label="3 نجوم">★</span></label>
-                  <label data-rating-label="مقبول"><input type="radio" name="rating" value="2"><span aria-label="نجمتان">★</span></label>
-                  <label data-rating-label="يحتاج تحسين"><input type="radio" name="rating" value="1"><span aria-label="نجمة واحدة">★</span></label>
+                  <label><input type="radio" name="rating" value="5" required><span data-i18n-attr="aria-label:home.form.star5Aria" aria-label="5 نجوم">★</span></label>
+                  <label><input type="radio" name="rating" value="4"><span data-i18n-attr="aria-label:home.form.star4Aria" aria-label="4 نجوم">★</span></label>
+                  <label><input type="radio" name="rating" value="3"><span data-i18n-attr="aria-label:home.form.star3Aria" aria-label="3 نجوم">★</span></label>
+                  <label><input type="radio" name="rating" value="2"><span data-i18n-attr="aria-label:home.form.star2Aria" aria-label="نجمتان">★</span></label>
+                  <label><input type="radio" name="rating" value="1"><span data-i18n-attr="aria-label:home.form.star1Aria" aria-label="نجمة واحدة">★</span></label>
                 </div>
-                <span class="rating-meaning" id="rating-meaning">اختر تقييمك</span>
+                <span class="rating-meaning" id="rating-meaning" data-i18n="home.form.chooseRating">اختر تقييمك</span>
               </div>
             </fieldset>
 
             <div class="form-topics-wrap">
-              <span class="form-topics-label">بداية سريعة:</span>
+              <span class="form-topics-label" data-i18n="home.form.quickStartLabel">بداية سريعة:</span>
               <div class="form-topics">
-                <button type="button" data-topic-prompt="أعجبتني واجهة المصحف الهادئة وسهولة القراءة اليومية.">المصحف والقراءة</button>
-                <button type="button" data-topic-prompt="مواقيت الصلاة والأذكار ساعدتني على تنظيم يومي.">الصلاة والأذكار</button>
-                <button type="button" data-topic-prompt="التصميم خفيف وخالٍ من الإعلانات على الهاتف.">خفّة التطبيق</button>
-                <button type="button" data-topic-prompt="استخدام نسخة التلفاز بالريموت كان واضحاً ومريحاً.">نسخة التلفاز TV</button>
+                <button type="button" data-topic-prompt="أعجبتني واجهة المصحف الهادئة وسهولة القراءة اليومية." data-i18n="home.form.quick1Label" data-i18n-topic="home.form.quick1Prompt">المصحف والقراءة</button>
+                <button type="button" data-topic-prompt="مواقيت الصلاة والأذكار ساعدتني على تنظيم يومي." data-i18n="home.form.quick2Label" data-i18n-topic="home.form.quick2Prompt">الصلاة والأذكار</button>
+                <button type="button" data-topic-prompt="التصميم خفيف وخالٍ من الإعلانات على الهاتف." data-i18n="home.form.quick3Label" data-i18n-topic="home.form.quick3Prompt">خفّة التطبيق</button>
+                <button type="button" data-topic-prompt="استخدام نسخة التلفاز بالريموت كان واضحاً ومريحاً." data-i18n="home.form.quick4Label" data-i18n-topic="home.form.quick4Prompt">نسخة التلفاز TV</button>
               </div>
             </div>
 
-            <label for="review-comment">تجربتك مع التطبيق</label>
-            <textarea id="review-comment" name="comment" rows="4" minlength="12" maxlength="400" required placeholder="احكِ للزوار ما الذي أعجبك…"></textarea>
+            <label for="review-comment" data-i18n="home.form.commentLabel">تجربتك مع التطبيق</label>
+            <textarea id="review-comment" name="comment" rows="4" minlength="12" maxlength="400" required data-i18n-attr="placeholder:home.form.commentPlaceholder" placeholder="احكِ للزوار ما الذي أعجبك…"></textarea>
             <div class="comment-counter-row">
               <small id="review-char-count" dir="ltr">0 / 400</small>
-              <small id="review-char-hint">الحد الأدنى 12 حرفاً</small>
+              <small id="review-char-hint" data-i18n="home.form.minCharsHint">الحد الأدنى 12 حرفاً</small>
             </div>
 
             <div class="review-form-footer">
-              <button class="button button-gold" id="review-submit" type="submit">إرسال التقييم</button>
-              <small>يظهر لك فوراً ريثما يُعتمد</small>
+              <button class="button button-gold" id="review-submit" type="submit" data-i18n="home.form.submitBtn">إرسال التقييم</button>
+              <small data-i18n="home.form.pendingNote">يظهر لك فوراً ريثما يُعتمد</small>
             </div>
 
             <p class="review-status" id="review-status" role="status" aria-live="polite"></p>
             <div class="review-honeypot" aria-hidden="true">
-              <label for="review-company">اترك هذا الحقل فارغاً</label>
+              <label for="review-company" data-i18n="home.form.honeypotLabel">اترك هذا الحقل فارغاً</label>
               <input id="review-company" name="company" type="text" tabindex="-1" autocomplete="off">
             </div>
           </form>
         </div>
       </div>
     </section>
-
-    <!-- =========================================================
-         SCENE 6: FULL-BLEED CLOSING INVITATION
-         ========================================================= -->
-    
   </main>
 
-  <a class="mobile-download-dock" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link aria-label="تنزيل نُور الأَبَد مجاناً">
+  <a class="mobile-download-dock" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link data-i18n-attr="aria-label:common.download.dockLabel" aria-label="تنزيل نُور الأَبَد مجاناً">
     <span class="mobile-download-icon" aria-hidden="true">↓</span>
-    <span class="mobile-download-copy"><strong>نزّل نُور الأَبَد الآن</strong><small>مجاني · بلا إعلانات · Android</small></span>
-    <span class="mobile-download-arrow" aria-hidden="true">←</span>
+    <span class="mobile-download-copy"><strong data-i18n="common.download.dockTitle">نزّل نُور الأَبَد الآن</strong><small data-i18n="common.download.dockSubtitle">مجاني · بلا إعلانات · Android</small></span>
+    <span class="mobile-download-arrow" aria-hidden="true" data-i18n="common.download.dockArrow">←</span>
   </a>
 
   <footer class="site-footer wrap">
     <div class="footer-download-row" id="download">
       <div class="footer-download-copy">
-        <h2>ابدأ وردَك <em>اليوم.</em></h2>
-        <p>تنزيل مباشر لحزمة نُور الأَبَد الرسمية لأجهزة Android وAndroid TV.</p>
-        <small id="release-status" aria-live="polite">رابط التنزيل الرسمي</small>
+        <h2 data-i18n-html="home.footerDownload.titleHtml">ابدأ وردَك <em>اليوم.</em></h2>
+        <p data-i18n="home.footerDownload.subtitle">تنزيل مباشر لحزمة نُور الأَبَد الرسمية لأجهزة Android وAndroid TV.</p>
+        <small id="release-status" aria-live="polite" data-i18n="home.footerDownload.statusDefault">رابط التنزيل الرسمي</small>
       </div>
       <a class="button button-gold button-large footer-download-button" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"></path></svg>
-        <span>تنزيل نُور الأَبَد (APK)</span>
+        <span data-i18n="common.download.footerCta">تنزيل نُور الأَبَد (APK)</span>
       </a>
     </div>
-    <p class="footer-source-note">مصادر المحتوى: نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>، والتفسير من <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>، والتلاوات من <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah</a>.</p>
+    <p class="footer-source-note" data-i18n-html="common.footer.sourcesHtml">مصادر المحتوى: نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>، والتفسير من <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>، والتلاوات من <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah</a>.</p>
     <div class="footer-top">
       <a class="brand" href="#top">
         <span class="brand-mark"><img src="./assets/mark.svg" alt="" width="34" height="34"></span>
         <span class="brand-copy">
           <strong>نُور الأَبَد</strong>
-          <small>ذكرٌ يبقى، وأثرٌ طيّب.</small>
+          <small data-i18n="common.footer.brandTagline">ذكرٌ يبقى، وأثرٌ طيّب.</small>
         </span>
       </a>
-      <p class="footer-dua">اللهم اجعل القرآن ربيع قلوبنا، ونور صدورنا، وجلاء أحزاننا.</p>
+      <p class="footer-dua" data-i18n="common.footer.dua">اللهم اجعل القرآن ربيع قلوبنا، ونور صدورنا، وجلاء أحزاننا.</p>
     </div>
 
     <div class="footer-links-row">
-      <div class="footer-social" aria-label="حسابات المطوّر الرسمية">
-        <span>تابع المطوّر:</span>
-        <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer">تيليجرام ↗</a>
-        <a href="https://www.instagram.com/anasgdxj?evlk=MWoyMjNkZGc2Z201Yg==" target="_blank" rel="noopener noreferrer">إنستغرام ↗</a>
-        <a href="https://youtube.com/@anasgdxj?si=k1MASYQeh0paNHtm" target="_blank" rel="noopener noreferrer">يوتيوب ↗</a>
+      <div class="footer-social" data-i18n-attr="aria-label:common.footer.socialAria" aria-label="حسابات المطوّر الرسمية">
+        <span data-i18n="common.footer.socialLabel">تابع المطوّر:</span>
+        <a href="https://t.me/Lightforever0" target="_blank" rel="noopener noreferrer" data-i18n="common.footer.followTelegram">تيليجرام ↗</a>
+        <a href="https://www.instagram.com/anasgdxj?evlk=MWoyMjNkZGc2Z201Yg==" target="_blank" rel="noopener noreferrer" data-i18n="common.footer.followInstagram">إنستغرام ↗</a>
+        <a href="https://youtube.com/@anasgdxj?si=k1MASYQeh0paNHtm" target="_blank" rel="noopener noreferrer" data-i18n="common.footer.followYoutube">يوتيوب ↗</a>
       </div>
 
       <div class="footer-meta-links">
-        <a href="./privacy/">سياسة الخصوصية</a>
-        <a href="./tv/">تجربة التلفاز TV</a>
+        <a href="./privacy/" data-i18n="common.nav.privacyFull" data-i18n-keep-lang>سياسة الخصوصية</a>
+        <a href="./tv/" data-i18n="common.nav.tvFull" data-i18n-keep-lang>تجربة التلفاز TV</a>
         <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>
         <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span>© <span id="current-year">2026</span> نُور الأَبَد · تطوير <b>anasgdxj</b></span>
-      <a class="back-to-top" href="#top" aria-label="العودة إلى الأعلى">↑</a>
+      <span data-i18n-html="common.footer.copyrightHtml">© <span id="current-year">2026</span> نُور الأَبَد · تطوير <b>anasgdxj</b></span>
+      <a class="back-to-top" href="#top" data-i18n-attr="aria-label:common.footer.backToTopLabel" aria-label="العودة إلى الأعلى">↑</a>
     </div>
   </footer>
 </body>

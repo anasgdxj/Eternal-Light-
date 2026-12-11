@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-i18n-page="sitemap">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,34 +7,98 @@
   <meta name="description" content="فهرس صفحات موقع نُور الأَبَد الرسمي وروابط المصحف والتنزيل والخصوصية ونسخة الشاشات.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://noor-alabad.pages.dev/sitemap.html">
+  <link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/sitemap.html?lang=ar">
+  <link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/sitemap.html?lang=tr">
+  <link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/sitemap.html?lang=en">
+  <link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/sitemap.html?lang=de">
+  <link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/sitemap.html?lang=fr">
+  <link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/sitemap.html?lang=id">
+  <link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/sitemap.html?lang=ur">
+  <link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/sitemap.html?lang=en">
   <title>فهرس الموقع | نُور الأَبَد</title>
+  <script>
+    (() => {
+      const supported = { ar: "rtl", tr: "ltr", en: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+      const norm = v => {
+        if (!v) return "";
+        const b = String(v).trim().toLowerCase().split(/[-_]/)[0];
+        return b === "in" ? "id" : (supported[b] ? b : "");
+      };
+      let lang = "";
+      try { lang = norm(new URLSearchParams(location.search).get("lang")); } catch (_) {}
+      if (!lang) {
+        try { lang = norm(localStorage.getItem("noor-site-lang")); } catch (_) {}
+      }
+      if (!lang) {
+        const list = Array.isArray(navigator.languages) ? navigator.languages : [navigator.language];
+        for (let i = 0; i < list.length; i += 1) {
+          lang = norm(list[i]);
+          if (lang) break;
+        }
+      }
+      if (!lang) lang = "en";
+      const root = document.documentElement;
+      root.lang = lang;
+      root.dir = supported[lang];
+      root.dataset.lang = lang;
+      if (lang !== "ar") {
+        root.setAttribute("data-i18n-pending", "1");
+        window.setTimeout(() => root.removeAttribute("data-i18n-pending"), 350);
+      }
+    })();
+  </script>
   <style>
+    html[data-i18n-pending="1"] body{opacity:0}
     :root{color-scheme:light;--ink:#19372c;--muted:#64756b;--paper:#f4f3ed;--gold:#b18a45}
     *{box-sizing:border-box}
     body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.8}
     main{width:min(700px,calc(100% - 32px));margin:8vh auto;padding:clamp(24px,5vw,48px);background:#fffefa;border:1px solid #e1e5dc;border-radius:24px;box-shadow:0 18px 60px #19372c12}
+    .top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .lang-switcher{position:relative;display:inline-flex}
+    .lang-toggle{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid #d5cab3;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+    .lang-chevron{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .lang-menu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:190px;padding:6px;border-radius:16px;border:1px solid #d5cab3;background:#fffefa;box-shadow:0 16px 36px #19372c1f;display:grid;gap:3px;z-index:20}
+    .lang-menu[hidden]{display:none}
+    .lang-option{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:start}
+    .lang-option:hover,.lang-option.is-active{background:#b18a451c;color:#102b23}
+    .lang-option-check{margin-inline-start:auto;opacity:0}
+    .lang-option.is-active .lang-option-check{opacity:1}
     a{color:#27634d;text-decoration-thickness:1px;text-underline-offset:4px}
-    h1{margin:0 0 8px;font-size:clamp(2rem,6vw,3rem)}
+    h1{margin:8px 0 8px;font-size:clamp(2rem,6vw,3rem)}
     p{color:var(--muted)}
+    ul{padding-inline-start:20px}
     li{padding:11px 0;border-bottom:1px solid #eee7d9}
     li:last-child{border:0}
-    .eyebrow{color:var(--gold);font-weight:700}
+    .eyebrow{margin:0;color:var(--gold);font-weight:700}
   </style>
+  <script defer src="./i18n/runtime.js?v=20261211-i18n-v1"></script>
+  <script defer src="./i18n/locales-rtl-en.js?v=20261211-i18n-v1"></script>
+  <script defer src="./i18n/locales-tr-de-fr-id.js?v=20261211-i18n-v1"></script>
 </head>
 <body>
   <main>
-    <p class="eyebrow">نُور الأَبَد · الفهرس</p>
-    <h1>صفحات الموقع</h1>
-    <p>روابط الموقع الرسمي وصفحاته المساندة.</p>
+    <div class="top-bar">
+      <p class="eyebrow" data-i18n="sitemap.eyebrow">نُور الأَبَد · الفهرس</p>
+      <div class="lang-switcher" data-lang-switcher>
+        <button type="button" class="lang-toggle" id="lang-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="تغيير اللغة" title="تغيير اللغة">
+          <span class="lang-flag" data-current-lang-flag aria-hidden="true">🇸🇦</span>
+          <span class="lang-name" data-current-lang-name>العربية</span>
+          <svg class="lang-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"></path></svg>
+        </button>
+        <div class="lang-menu" role="listbox" aria-label="اختر اللغة" hidden></div>
+      </div>
+    </div>
+    <h1 data-i18n="sitemap.heading">صفحات الموقع</h1>
+    <p data-i18n="sitemap.subtitle">روابط الموقع الرسمي وصفحاته المساندة.</p>
     <ul>
-      <li><a href="/">الرئيسية — تعريف موجز بالتطبيق</a></li>
-      <li><a href="/#quran">المصحف — الميزة الأساسية</a></li>
-      <li><a href="/#how">كيف يعمل — ثلاث خطوات</a></li>
-      <li><a href="/#download">تنزيل أحدث إصدار Android APK</a></li>
-      <li><a href="/privacy/">سياسة الخصوصية</a></li>
-      <li><a href="/tv/">نسخة الشاشات الذكية</a></li>
+      <li><a href="/" data-i18n="sitemap.linkHome" data-i18n-keep-lang>الرئيسية — المعرض الرسمي للتطبيق</a></li>
+      <li><a href="/#cinema" data-i18n="sitemap.linkCinema" data-i18n-keep-lang>المعرض السينمائي لشاشات التطبيق</a></li>
+      <li><a href="/#community" data-i18n="sitemap.linkCommunity" data-i18n-keep-lang>التقييمات والإحصاءات المباشرة</a></li>
+      <li><a href="/#download" data-i18n="sitemap.linkDownload" data-i18n-keep-lang>تنزيل أحدث إصدار Android APK</a></li>
+      <li><a href="/privacy/" data-i18n="sitemap.linkPrivacy" data-i18n-keep-lang>سياسة الخصوصية</a></li>
+      <li><a href="/tv/" data-i18n="sitemap.linkTv" data-i18n-keep-lang>نسخة الشاشات الذكية</a></li>
     </ul>
-    <p><a href="/">العودة إلى نُور الأَبَد</a></p>
+    <p><a href="/" data-i18n="sitemap.backCta" data-i18n-keep-lang>العودة إلى نُور الأَبَد</a></p>
   </main>
 </body>
 </html>

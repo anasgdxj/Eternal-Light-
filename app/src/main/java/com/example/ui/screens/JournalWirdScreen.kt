@@ -79,6 +79,8 @@ import com.example.ui.components.NoorSegmentedTabs
 import com.example.ui.components.SanctuaryCard
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -128,8 +130,8 @@ fun JournalWirdScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArabicSectionHeader(
-                title = "دَفْتَرُ الأَثَرِ وَالْخَتْمَة",
-                subtitle = "$hijriToday • وردك اليومي ومدار الختمة",
+                title = stringResource(R.string.journal_title),
+                subtitle = stringResource(R.string.journal_subtitle, hijriToday),
                 trailing = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -141,7 +143,7 @@ fun JournalWirdScreen(
                             compact = true
                         )
                         LuminousPillBadge(
-                            text = "$activeDaysCount يوم",
+                            text = stringResource(R.string.journal_days, activeDaysCount),
                             icon = Icons.Rounded.LocalFireDepartment
                         )
                     }
@@ -245,7 +247,7 @@ private fun JournalAndWirdContent(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "ورد اليوم",
+                                text = stringResource(R.string.journal_daily_wird),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = noorColors.textSecondary
                             )
@@ -268,7 +270,7 @@ private fun JournalAndWirdContent(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "أيام المواظبة",
+                                text = stringResource(R.string.journal_streak),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = noorColors.textSecondary
                             )
@@ -297,7 +299,7 @@ private fun JournalAndWirdContent(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "مدار الختمة",
+                                text = stringResource(R.string.journal_khatmah),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = noorColors.goldPrimary
                             )
@@ -330,7 +332,7 @@ private fun JournalAndWirdContent(
                                 ) {
                                     Icon(
                                         imageVector = if (done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                                        contentDescription = if (done) "مكتمل" else "غير مكتمل",
+                                        contentDescription = stringResource(if (done) R.string.journal_complete else R.string.journal_incomplete),
                                         tint = if (done) noorColors.emeraldAccent else noorColors.textSecondary,
                                         modifier = Modifier.size(22.dp)
                                     )
@@ -361,7 +363,7 @@ private fun JournalAndWirdContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "خطّ الأثر والخواطر",
+                        text = stringResource(R.string.journal_notes),
                         style = MaterialTheme.typography.titleLarge,
                         color = noorColors.textPrimary
                     )
@@ -378,7 +380,7 @@ private fun JournalAndWirdContent(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("خاطرة جديدة", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.journal_new_note), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -400,13 +402,13 @@ private fun JournalAndWirdContent(
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
-                                text = "دفتر خواطرك بانتظار أول أثر",
+                                text = stringResource(R.string.journal_empty_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = noorColors.textPrimary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "دوّن آيةً لامست قلبك، أو دعاءً، أو نعمةً تستحق الشكر اليوم.",
+                                text = stringResource(R.string.journal_empty_body),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = noorColors.textSecondary
                             )
@@ -478,7 +480,7 @@ private fun JournalAndWirdContent(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.DeleteOutline,
-                                        contentDescription = "حذف الخاطرة",
+                                        contentDescription = stringResource(R.string.journal_delete),
                                         tint = noorColors.textSecondary
                                     )
                                 }
@@ -518,13 +520,13 @@ private fun JournalAndWirdContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "تدوين خاطرة وأثر جديد",
+                    text = stringResource(R.string.journal_add_note),
                     style = MaterialTheme.typography.headlineMedium,
                     color = noorColors.textPrimary
                 )
 
                 Text(
-                    text = "الحالة القلبية",
+                    text = stringResource(R.string.journal_mood),
                     style = MaterialTheme.typography.labelLarge,
                     color = noorColors.textSecondary
                 )
@@ -552,7 +554,7 @@ private fun JournalAndWirdContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("journal_title_input"),
-                    label = { Text("عنوان الخاطرة (اختياري)") },
+                    label = { Text(stringResource(R.string.journal_note_title)) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -568,7 +570,7 @@ private fun JournalAndWirdContent(
                         .fillMaxWidth()
                         .height(130.dp)
                         .testTag("journal_body_input"),
-                    label = { Text("اكتب تأملك أو دعاءك هنا...") },
+                    label = { Text(stringResource(R.string.journal_note_body)) },
                     shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = noorColors.goldPrimary,
@@ -595,7 +597,7 @@ private fun JournalAndWirdContent(
                     )
                 ) {
                     Text(
-                        text = "حفظ في دفتر الأثر",
+                        text = stringResource(R.string.journal_save),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )

@@ -63,3 +63,22 @@ test("background animation pauses while hidden and scroll work is frame-throttle
   assert.match(scroll, /requestAnimationFrame\(/);
   assert.match(scroll, /if \(scrollUpdateFrame\) return/);
 });
+
+
+test("homepage community panel is connected to the live stats and review APIs", () => {
+  assert.match(html, /id="rating-average"/);
+  assert.match(html, /id="rating-count"/);
+  assert.match(html, /id="download-count"/);
+  assert.match(html, /id="feedback-items-container"/);
+  assert.match(html, /fetch\('\/api\/site-stats'/);
+  assert.match(html, /fetch\('\/api\/reviews'/);
+  assert.match(html, /وصل تقييمك، وسيظهر للجميع بعد مراجعته واعتماده/);
+  assert.doesNotMatch(html, /userReviews\.unshift\(/);
+});
+
+test("public statistics API exposes CORS only to the admin dashboard origin", () => {
+  const api = readFileSync("functions/api/site-stats.js", "utf8");
+  assert.match(api, /noor-alabad-admin\.pages\.dev/);
+  assert.match(api, /origin === ADMIN_ORIGIN/);
+  assert.match(api, /Access-Control-Allow-Origin/);
+});

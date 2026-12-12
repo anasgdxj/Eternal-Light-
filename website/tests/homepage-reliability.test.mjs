@@ -50,3 +50,16 @@ test("visual effects degrade gracefully when Canvas or IntersectionObserver is u
   assert.match(reveal, /if\s*\(!\('IntersectionObserver'\s+in\s+window\)\)/);
   assert.match(reveal, /revealElements\.forEach\(el\s*=>\s*el\.classList\.add\('is-visible'\)\)/);
 });
+
+test("homepage defers initialization until DOM is ready, not the full window load", () => {
+  assert.match(html, /document\.addEventListener\('DOMContentLoaded', initializeHomepage, \{ once: true \}\)/);
+  assert.doesNotMatch(html, /window\.onload\s*=\s*function/);
+});
+
+test("background animation pauses while hidden and scroll work is frame-throttled", () => {
+  assert.match(html, /document\.addEventListener\('visibilitychange'/);
+  assert.match(html, /if \(document\.hidden\)[\s\S]*?cancelAnimationFrame\(canvasFrame\)/);
+  const scroll = blockBetween("let scrollUpdateFrame = 0", "function initScrollReveals");
+  assert.match(scroll, /requestAnimationFrame\(/);
+  assert.match(scroll, /if \(scrollUpdateFrame\) return/);
+});

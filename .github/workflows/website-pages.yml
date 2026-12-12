@@ -13,7 +13,7 @@ on:
       - "migrations/noor-alabad-public-site/**"
       - "dashboard/**"
       - ".github/workflows/website-pages.yml"
-      - ".github/workflows/cloudflare-pages-deploy.yml"
+      - ".github/workflows/cloudflare-release-distribution.yml"
   push:
     branches:
       - main

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#020D0A">
   <meta name="color-scheme" content="dark light">
-  <title>تطبيق نُور الأَبَد (نور الأبد) — المصحف العثماني ومواقيت الصلاة والأذكار</title>
-  <meta name="description" content="تطبيق نُور الأَبَد (نور الأبد، نور الابد) يجمع المصحف العثماني والقرآن الكريم والتلاوة الصوتية والأذكار ومواقيت الصلاة والقبلة وأسماء الله الحسنى مجاناً ودون إعلانات على Android وAndroid TV والشاشات الذكية.">
-  <meta name="keywords" content="نُور الأَبَد, نور الأبد, نور الابد, تطبيق نور الأبد, تطبيق نُور الأَبَد, المصحف العثماني, القرآن الكريم, التلاوة الصوتية, أذكار الصباح والمساء, الأذكار, مواقيت الصلاة, القبلة, أسماء الله الحسنى, Android, Android TV, Smart TV">
+  <title>نُور الأَبَد — المعرض الرسمي للتطبيق</title>
+  <meta name="description" content="نُور الأَبَد: المصحف العثماني، التلاوات الصوتية، مدار الختمة، الأذكار، ومواقيت الصلاة والقبلة — مجاناً ودون إعلانات لـ Android وAndroid TV.">
+  <meta name="keywords" content="نُور الأَبَد, نور الأبد, المصحف العثماني, القرآن الكريم, مدار الختمة, أذكار الصباح والمساء, مواقيت الصلاة, القبلة, أسماء الله الحسنى, Android, Android TV">
   <meta name="robots" content="index, follow">
   <meta name="author" content="anasgdxj">
   <link rel="canonical" href="https://noor-alabad.pages.dev/">
@@ -19,8 +19,8 @@
   <link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/?lang=id">
   <link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/?lang=ur">
   <link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/?lang=en">
-  <meta property="og:title" content="تطبيق نُور الأَبَد (نور الأبد) — المصحف العثماني ومواقيت الصلاة والأذكار">
-  <meta property="og:description" content="تطبيق عربي مجاني يجمع المصحف العثماني والتلاوة والأذكار ومواقيت الصلاة والقبلة وأسماء الله الحسنى، دون إعلانات لأجهزة Android والشاشات الذكية.">
+  <meta property="og:title" content="نُور الأَبَد — طُمأنينةُ الوحي، في كفِّ يدك">
+  <meta property="og:description" content="تجربة إسلامية صافية بلا إعلانات: المصحف العثماني، مدار الختمة، المواقيت والقبلة، ومنارة الأسماء الحسنى.">
   <meta property="og:url" content="https://noor-alabad.pages.dev/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://noor-alabad.pages.dev/assets/screens/home-dark.jpg">
@@ -104,26 +104,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=20261211-i18n-v1">
-  <link rel="stylesheet" href="./tools-home.css?v=20261211-growth1">
-  <link rel="stylesheet" href="eased-adaptation.css?v=20261212-eased1">
-  <script defer src="./i18n/runtime.js?v=20261211-i18n-v1"></script>
-  <script defer src="./i18n/locales-rtl-en.js?v=20261211-i18n-v1"></script>
-  <script defer src="./i18n/locales-tr-de-fr-id.js?v=20261211-i18n-v1"></script>
-  <script defer src="./tools-locales.js?v=20261212-tools-l10n1"></script>
-  <script defer src="./tools-i18n.js?v=20261212-tools-l10n1"></script>
-  <script defer src="./script.js?v=20261211-i18n-v1"></script>
-  <script defer src="./share.js?v=20261212-tools-l10n1"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261212-motion-v1">
+  <script defer src="./i18n/runtime.js?v=20261212-motion-v1"></script>
+  <script defer src="./i18n/locales-rtl-en.js?v=20261212-motion-v1"></script>
+  <script defer src="./i18n/locales-tr-de-fr-id.js?v=20261212-motion-v1"></script>
+  <script defer src="./script.js?v=20261212-motion-v1"></script>
+  <script defer src="./tools-stage.js?v=20261212-motion-v1"></script>
   <script type="module" src="./site-analytics.js"></script>
-  <script type="module" src="./site-reviews.js?v=20261211-i18n-v1"></script>
+  <script type="module" src="./site-reviews.js?v=20261212-motion-v1"></script>
 </head>
-<body data-tools-page="home">
+<body>
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+  </div>
+  <canvas class="noor-ambient-canvas" id="noor-ambient-canvas" aria-hidden="true"></canvas>
   <!-- MINIMAL FLOATING KEYNOTE BAR -->
   <header class="site-header" id="top">
     <a class="skip-link" href="#main-content" data-i18n="common.skipToContent">انتقل إلى المحتوى</a>
     <div class="header-bar wrap">
       <a class="brand" href="#top" data-i18n-attr="aria-label:home.hero.brandAriaLabel" aria-label="نُور الأَبَد — الرئيسية">
-        <span class="brand-mark"><img src="./assets/mark.svg" alt="شعار تطبيق نُور الأَبَد" width="34" height="34"></span>
+        <span class="brand-mark"><img src="./assets/mark.svg" alt="" width="34" height="34"></span>
         <span class="brand-copy">
           <strong class="brand-name">نُور الأَبَد</strong>
         </span>
@@ -131,12 +131,12 @@
 
       <nav class="desktop-nav" data-i18n-attr="aria-label:common.nav.mainLabel" aria-label="التنقل الرئيسي">
         <a href="#cinema" data-i18n="common.nav.cinema">المعرض السينمائي</a>
-        <a href="./tools/" data-i18n-keep-lang data-tool-i18n="common.toolsNav">الأدوات المجانية</a>
-        <a href="./verses/" data-i18n-keep-lang>آيات للمشاركة</a>
+        <a href="#tools" data-i18n="common.nav.tools">الأدوات الحية</a>
         <a href="#tv-experience" data-i18n="common.nav.tv">التلفاز</a>
         <a href="#community" data-i18n="common.nav.reviews">التقييمات</a>
         <a href="./privacy/" data-i18n="common.nav.privacy" data-i18n-keep-lang>الخصوصية</a>
       </nav>
+
       <div class="header-actions">
         <div class="lang-switcher" data-lang-switcher>
           <button type="button" class="lang-toggle" id="lang-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="تغيير اللغة" title="تغيير اللغة">
@@ -163,8 +163,7 @@
 
     <nav class="mobile-nav wrap" id="mobile-nav" data-i18n-attr="aria-label:common.nav.mobileLabel" aria-label="تنقل الهاتف" hidden>
       <a href="#cinema" data-i18n="common.nav.cinema">المعرض السينمائي</a>
-      <a href="./tools/" data-i18n-keep-lang data-tool-i18n="common.toolsNav">الأدوات المجانية</a>
-      <a href="./verses/" data-i18n-keep-lang>آيات للمشاركة</a>
+      <a href="#tools" data-i18n="common.nav.tools">الأدوات الحية</a>
       <a href="#tv-experience" data-i18n="common.nav.tvFull">تجربة التلفاز TV</a>
       <a href="#community" data-i18n="common.nav.reviewsFull">التقييمات والآراء</a>
       <a href="./privacy/" data-i18n="common.nav.privacyFull" data-i18n-keep-lang>سياسة الخصوصية</a>
@@ -182,7 +181,7 @@
       <div class="wrap keynote-hero-inner">
         <div class="keynote-headline-block">
           <h1 id="hero-title">نُور الأَبَد.</h1>
-          <p class="keynote-tagline" data-i18n="home.hero.tagline">تطبيق نور الأبد يجمع المصحف العثماني، والأذكار، ومواقيت الصلاة.</p>
+          <p class="keynote-tagline" data-i18n="home.hero.tagline">المصحفُ العثماني، والأذكار، ومواقيتُ الصلاة.</p>
 
           <div class="keynote-actions">
             <a class="button button-gold button-large download-primary-cta" href="https://noor-alabad.pages.dev/downloads/app-release.apk" data-download-link data-i18n-attr="aria-label:common.download.heroCtaLabel" aria-label="تنزيل تطبيق نُور الأَبَد مجاناً لأجهزة أندرويد">
@@ -205,13 +204,14 @@
           </div>
         </div>
 
-        <figure class="keynote-hero-device">
-          <div class="cinema-phone hero-phone">
+        <figure class="keynote-hero-device" id="hero-tilt-stage">
+          <div class="cinema-phone hero-phone tilt-phone" data-tilt-stage>
             <div class="cinema-phone-bezel">
               <div class="cinema-phone-island" aria-hidden="true"></div>
               <div class="cinema-phone-screen">
                 <img class="hero-screen-img is-active" data-hero-screen="dark" src="./assets/screens/home-dark.jpg" data-i18n-attr="alt:home.hero.screenDarkAlt" alt="لقطة حقيقية لشاشة نُور الأَبَد الرئيسية في وضع الليل القدسي" width="1080" height="2130" decoding="async">
                 <img class="hero-screen-img" data-hero-screen="light" src="./assets/screens/home-light.jpg" data-i18n-attr="alt:home.hero.screenLightAlt" alt="لقطة حقيقية لشاشة نُور الأَبَد الرئيسية في وضع أصيل دافئ" width="1080" height="2130" decoding="async">
+                <div class="phone-specular-glare" aria-hidden="true"></div>
               </div>
             </div>
           </div>
@@ -219,44 +219,9 @@
           <figcaption class="keynote-mood-switch" role="group" data-i18n-attr="aria-label:home.hero.moodGroupLabel" aria-label="اختر مظهر شاشة التطبيق">
             <button type="button" class="mood-pill is-active" data-hero-mode="dark" aria-pressed="true" data-i18n="home.hero.moodDark">☾ الليل القدسي</button>
             <button type="button" class="mood-pill" data-hero-mode="light" aria-pressed="false" data-i18n="home.hero.moodLight">☀ أصيل دافئ</button>
-            <button type="button" class="motion-control" data-motion-toggle aria-pressed="false" data-i18n="common.theme.motionPause" hidden>إيقاف الحركة</button>
+            <button type="button" class="motion-control" data-motion-toggle aria-pressed="false" data-i18n="common.theme.motionPause">إيقاف الحركة</button>
           </figcaption>
         </figure>
-      </div>
-    </section>
-
-    <section class="free-tools-band" id="free-tools" aria-labelledby="free-tools-title">
-      <div class="wrap">
-        <div class="free-tools-heading">
-          <span class="eyebrow" data-tool-i18n="home.toolsEyebrow">أدوات مجانية · بلا إعلانات</span>
-          <h2 id="free-tools-title" data-tool-i18n="home.toolsTitle">أدواتٌ تعينك على وِردك اليومي.</h2>
-          <p data-tool-i18n="home.toolsDescription">استخدمها مباشرة من المتصفح، دون تسجيل حساب.</p>
-        </div>
-        <div class="free-tools-grid">
-          <a class="free-tool-link" href="./tools/prayer-times/" data-i18n-keep-lang><span>◷</span><strong data-tool-i18n="home.prayerTitle">مواقيت الصلاة</strong><small data-tool-i18n="home.prayerDescription">حسب مدينتك</small></a>
-          <a class="free-tool-link" href="./tools/qibla/" data-i18n-keep-lang><span>⌖</span><strong data-tool-i18n="home.qiblaTitle">اتجاه القبلة</strong><small data-tool-i18n="home.qiblaDescription">حساب يحترم خصوصيتك</small></a>
-          <a class="free-tool-link" href="./tools/tasbih/" data-i18n-keep-lang><span>۞</span><strong data-tool-i18n="home.tasbihTitle">المسبحة الإلكترونية</strong><small data-tool-i18n="home.tasbihDescription">عداد محفوظ على جهازك</small></a>
-        </div>
-        <a class="free-tools-more" href="./tools/" data-i18n-keep-lang data-tool-i18n="home.allTools">اكتشف جميع الأدوات ←</a>
-      </div>
-    </section>
-
-    <section class="free-share-band" aria-label="مشاركة موقع نور للأبد" data-tool-i18n-attr="aria-label:share.optionsLabel">
-      <div class="wrap">
-        <div class="share-panel" data-share-panel aria-labelledby="share-home-title">
-          <div class="share-copy">
-            <span class="eyebrow" data-tool-i18n="share.eyebrow">شارك الخير</span>
-            <h2 id="share-home-title" data-tool-i18n="share.title">قد يحتاجها شخصٌ تعرفه.</h2>
-            <p data-tool-i18n="share.description">أرسل هذه الأداة المجانية لمن تحب؛ مشاركة واحدة قد توصله إلى ما ينفعه.</p>
-          </div>
-          <div class="share-actions" aria-label="مشاركة موقع نور للأبد">
-            <button class="share-action share-action-primary" type="button" data-share-native data-tool-i18n="share.native">مشاركة من الجهاز</button>
-            <a class="share-action" href="https://wa.me/?text=https%3A%2F%2Fnoor-alabad.pages.dev%2F" data-share-whatsapp data-tool-i18n="share.whatsapp">WhatsApp</a>
-            <a class="share-action" href="https://t.me/share/url?url=https%3A%2F%2Fnoor-alabad.pages.dev%2F" data-share-telegram data-tool-i18n="share.telegram">Telegram</a>
-            <button class="share-action share-action-muted" type="button" data-share-copy data-tool-i18n="share.copy">نسخ الرابط</button>
-          </div>
-          <p class="share-status" data-share-status role="status" aria-live="polite"></p>
-        </div>
       </div>
     </section>
 
@@ -299,9 +264,9 @@
             </div>
           </div>
 
-          <!-- Centered Dynamic Zoom & Focus Real Phone -->
+          <!-- Centered Dynamic Zoom & 3D Tilt Real Phone -->
           <div class="cinema-center-device">
-            <div class="cinema-phone cinema-phone-heroic" id="cinema-phone">
+            <div class="cinema-phone cinema-phone-heroic tilt-phone" id="cinema-phone" data-tilt-stage>
               <div class="cinema-phone-bezel">
                 <div class="cinema-phone-island" aria-hidden="true"></div>
                 <div class="cinema-phone-screen cinema-screen-ratio">
@@ -310,6 +275,7 @@
                   <img class="cinema-screen-img zoom-prayer" data-scene-img="2" src="./assets/screens/prayer-qibla.jpg" data-i18n-attr="alt:home.cinema.scene2Alt" alt="تركيز على القوس الشمسي ومواقيت الصلاة" width="723" height="1254" loading="lazy" decoding="async">
                   <img class="cinema-screen-img zoom-names" data-scene-img="3" src="./assets/screens/names-allah.jpg" data-i18n-attr="alt:home.cinema.scene3Alt" alt="تركيز على بطاقات أسماء الله الحسنى" width="723" height="1253" loading="lazy" decoding="async">
                   <img class="cinema-screen-img zoom-tasbih" data-scene-img="4" src="./assets/screens/home-dark.jpg" data-i18n-attr="alt:home.cinema.scene4Alt" alt="تركيز على مسبحة النور وتلاوة سورة التوبة في الوضع الليلي" width="1080" height="2130" loading="lazy" decoding="async">
+                  <div class="phone-specular-glare" aria-hidden="true"></div>
                 </div>
               </div>
             </div>
@@ -331,50 +297,249 @@
     </section>
 
     <!-- =========================================================
-         SCENE 4: SMART TV CINEMA STAGE
+         SCENE 3: INTERACTIVE LIVE WORSHIP TOOLS
+         SVG Ring Electronic Tasbih + Zero-GPS Astronomical Solar Arc
+         ========================================================= -->
+    <section class="tools-band" id="tools" aria-labelledby="tools-title">
+      <div class="wrap">
+        <header class="tools-header" data-reveal>
+          <h2 id="tools-title" data-i18n-html="home.tools.sectionTitleHtml">أدواتُ الذِّكرِ والمواقيت <em>بين يديك.</em></h2>
+          <p data-i18n="home.tools.sectionSubtitle">جرّب مسبحة النور الإلكترونية وقوس الشمس الفلكي لحظياً دون أي تتبّع لموقعك.</p>
+        </header>
+
+        <div class="tools-grid">
+          <!-- Tool 1: Electronic Noor Tasbih with SVG Ring & Expanding Pulse Ripples -->
+          <article class="tool-card spotlight-surface" id="tasbih-panel" data-reveal data-reveal-delay="60">
+            <div class="tool-card-head">
+              <span class="tool-badge" data-i18n="home.tools.tasbihBadge">حفظ تلقائي في المتصفح</span>
+              <h3 data-i18n="home.tools.tasbihTitle">مسبحة النور الإلكترونية</h3>
+              <p data-i18n="home.tools.tasbihDesc">اضغط للتسبيح مع حلقة تقدّم SVG وموجات ضوئية؛ يُحفظ عدّادك محلياً في جهازك.</p>
+            </div>
+
+            <div class="dhikr-selector" id="tasbih-dhikr-pills" role="group" aria-label="Dhikr options">
+              <button type="button" class="dhikr-pill is-active" data-dhikr-idx="0">سُبْحَانَ اللَّهِ</button>
+              <button type="button" class="dhikr-pill" data-dhikr-idx="1">الْحَمْدُ لِلَّهِ</button>
+              <button type="button" class="dhikr-pill" data-dhikr-idx="2">اللَّهُ أَكْبَرُ</button>
+              <button type="button" class="dhikr-pill" data-dhikr-idx="3">أَسْتَغْفِرُ اللَّهَ</button>
+              <button type="button" class="dhikr-pill" data-dhikr-idx="4">لَا إِلَهَ إِلَّا اللَّهُ</button>
+            </div>
+
+            <div class="tasbih-active-phrase">
+              <strong id="tasbih-phrase-text" lang="ar" dir="rtl">سُبْحَانَ اللَّهِ</strong>
+              <small id="tasbih-phrase-meaning">تنزيهاً للهِ عمّا لا يليق بجلاله</small>
+            </div>
+
+            <div class="tasbih-stage">
+              <div class="tasbih-pulse-host" id="tasbih-ripples" aria-hidden="true"></div>
+              <svg class="tasbih-ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+                <defs>
+                  <linearGradient id="tasbih-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F6DF9F" />
+                    <stop offset="55%" stop-color="#D8AE56" />
+                    <stop offset="100%" stop-color="#9A7225" />
+                  </linearGradient>
+                </defs>
+                <circle class="tasbih-ring-track" cx="110" cy="110" r="88"></circle>
+                <circle class="tasbih-ring-progress" id="tasbih-ring-progress" cx="110" cy="110" r="88" stroke="url(#tasbih-gold-grad)"></circle>
+              </svg>
+
+              <button type="button" class="tasbih-tap-core" id="tasbih-tap-btn" aria-live="polite">
+                <span class="tasbih-count-num" id="tasbih-count" dir="ltr">0</span>
+                <span class="tasbih-target-line" id="tasbih-target-label" dir="ltr">/ 33</span>
+                <span class="tasbih-tap-hint" data-i18n="home.tools.tasbihTapHint">اضغط للتسبيح</span>
+              </button>
+            </div>
+
+            <p class="tasbih-feedback" id="tasbih-feedback" role="status" aria-live="polite"></p>
+
+            <div class="tasbih-stats-bar">
+              <div class="tasbih-stat">
+                <small data-i18n="home.tools.tasbihRoundLabel">الدورة</small>
+                <strong id="tasbih-rounds" dir="ltr">0</strong>
+              </div>
+              <div class="tasbih-stat">
+                <small data-i18n="home.tools.tasbihTotalLabel">الإجمالي</small>
+                <strong id="tasbih-total" dir="ltr">0</strong>
+              </div>
+            </div>
+
+            <div class="tasbih-controls-foot">
+              <div class="tasbih-goal-group" role="group" data-i18n-attr="aria-label:home.tools.tasbihTargetPrefix" aria-label="الهدف">
+                <button type="button" class="goal-chip is-active" data-tasbih-goal="33" dir="ltr">33</button>
+                <button type="button" class="goal-chip" data-tasbih-goal="99" dir="ltr">99</button>
+                <button type="button" class="goal-chip" data-tasbih-goal="100" dir="ltr">100</button>
+                <button type="button" class="goal-chip" data-tasbih-goal="0" data-i18n="home.tools.tasbihGoalOpen">مفتوح</button>
+              </div>
+              <div class="tasbih-action-pair">
+                <button type="button" class="tool-mini-btn" id="tasbih-sound-toggle" aria-pressed="true" data-i18n="home.tools.tasbihSoundOn">الصوت مفعّل</button>
+                <button type="button" class="tool-mini-btn is-danger" id="tasbih-reset-btn" data-i18n="home.tools.tasbihResetBtn">إعادة ضبط</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tool 2: Animated Astronomical Solar Arc & City Prayer Times -->
+          <article class="tool-card spotlight-surface" id="solar-panel" data-reveal data-reveal-delay="140">
+            <div class="tool-card-head">
+              <span class="tool-badge" data-i18n="home.tools.solarBadge">حساب فلكي محلي بلا تتبّع GPS</span>
+              <h3 data-i18n="home.tools.solarTitle">قوس الشمس ومواقيت الصلاة</h3>
+              <p data-i18n="home.tools.solarDesc">حركة قرص الشمس الفلكية بحسب إحداثيات المدينة المختارة دون طلب إذن الموقع.</p>
+            </div>
+
+            <div class="solar-toolbar">
+              <label class="solar-city-wrap">
+                <span data-i18n="home.tools.solarCityLabel">المدينة المختارة</span>
+                <select id="solar-city-select" class="solar-select">
+                  <option value="makkah" selected>مكة المكرمة</option>
+                  <option value="madinah">المدينة المنورة</option>
+                  <option value="quds">القدس الشريف</option>
+                  <option value="riyadh">الرياض</option>
+                  <option value="cairo">القاهرة</option>
+                  <option value="istanbul">إسطنبول</option>
+                  <option value="kualaLumpur">كوالالمبور</option>
+                  <option value="jakarta">جاكرتا</option>
+                  <option value="london">لندن</option>
+                  <option value="paris">باريس</option>
+                  <option value="berlin">برلين</option>
+                </select>
+              </label>
+
+              <div class="solar-qibla-pill">
+                <small data-i18n="home.tools.solarQiblaLabel">اتجاه القبلة</small>
+                <strong id="solar-qibla-deg" dir="ltr">0°</strong>
+              </div>
+            </div>
+
+            <div class="solar-sky-stage" id="solar-sky-stage">
+              <div class="solar-summary-row">
+                <div>
+                  <small data-i18n="home.tools.solarNextLabel">الصلاة القادمة</small>
+                  <strong id="solar-next-name">—</strong>
+                </div>
+                <div class="solar-countdown-box">
+                  <b id="solar-next-time" dir="ltr">--:--</b>
+                  <small id="solar-countdown" dir="ltr">—</small>
+                </div>
+              </div>
+
+              <svg class="solar-arc-svg" viewBox="0 0 360 154" aria-hidden="true">
+                <defs>
+                  <linearGradient id="solar-arc-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#9A7225" />
+                    <stop offset="50%" stop-color="#F6DF9F" />
+                    <stop offset="100%" stop-color="#D8AE56" />
+                  </linearGradient>
+                  <radialGradient id="solar-sun-radial" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FFFBE8" />
+                    <stop offset="45%" stop-color="#F6DF9F" />
+                    <stop offset="100%" stop-color="#D8AE56" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <!-- Subtle night horizon & celestial stars -->
+                <circle class="solar-star" cx="58" cy="36" r="1.2"></circle>
+                <circle class="solar-star" cx="118" cy="22" r="1.5"></circle>
+                <circle class="solar-star" cx="242" cy="24" r="1.4"></circle>
+                <circle class="solar-star" cx="302" cy="40" r="1.2"></circle>
+                <!-- Horizon hairline -->
+                <line class="solar-horizon" x1="24" y1="126" x2="336" y2="126"></line>
+                <!-- Full semi-elliptical solar path -->
+                <path class="solar-arc-track" id="solar-arc-track" d="M 36 126 A 144 96 0 0 1 324 126"></path>
+                <!-- Active elapsed path -->
+                <path class="solar-arc-progress" id="solar-arc-progress" d="M 36 126 A 144 96 0 0 1 324 126" stroke="url(#solar-arc-glow)"></path>
+                <!-- Noon Zenith marker -->
+                <circle class="solar-zenith-dot" cx="180" cy="30" r="3"></circle>
+                <!-- Moving Sun / Moon orb -->
+                <g class="solar-orb-group" id="solar-orb-group" transform="translate(180 30)">
+                  <circle class="solar-orb-halo" r="18" fill="url(#solar-sun-radial)"></circle>
+                  <circle class="solar-orb-core" r="7.5"></circle>
+                </g>
+              </svg>
+
+              <div class="solar-horizon-labels">
+                <span data-i18n="home.tools.solarHorizonSunrise">الشروق</span>
+                <span id="solar-phase-status" class="solar-phase-pill" data-i18n="home.tools.solarDayPhase">انقضاء النهار</span>
+                <span data-i18n="home.tools.solarHorizonSunset">الغروب</span>
+              </div>
+            </div>
+
+            <div class="solar-scrub-row">
+              <label for="solar-time-scrub" data-i18n="home.tools.solarScrubLabel">معاينة مسار الشمس</label>
+              <input id="solar-time-scrub" type="range" min="0" max="1439" step="5" value="720" dir="ltr">
+              <span id="solar-clock-readout" class="solar-clock-pill" dir="ltr">--:--</span>
+              <button type="button" class="tool-mini-btn" id="solar-live-reset" data-i18n="home.tools.solarLiveBtn">الوقت الحالي</button>
+            </div>
+
+            <div class="prayer-times-grid" id="prayer-times-grid">
+              <div class="prayer-chip" data-prayer-key="fajr"><small data-i18n="home.tools.prayerFajr">الفجر</small><strong data-prayer-time="fajr" dir="ltr">--:--</strong></div>
+              <div class="prayer-chip" data-prayer-key="sunrise"><small data-i18n="home.tools.prayerSunrise">الشروق</small><strong data-prayer-time="sunrise" dir="ltr">--:--</strong></div>
+              <div class="prayer-chip" data-prayer-key="dhuhr"><small data-i18n="home.tools.prayerDhuhr">الظهر</small><strong data-prayer-time="dhuhr" dir="ltr">--:--</strong></div>
+              <div class="prayer-chip" data-prayer-key="asr"><small data-i18n="home.tools.prayerAsr">العصر</small><strong data-prayer-time="asr" dir="ltr">--:--</strong></div>
+              <div class="prayer-chip" data-prayer-key="maghrib"><small data-i18n="home.tools.prayerMaghrib">المغرب</small><strong data-prayer-time="maghrib" dir="ltr">--:--</strong></div>
+              <div class="prayer-chip" data-prayer-key="isha"><small data-i18n="home.tools.prayerIsha">العشاء</small><strong data-prayer-time="isha" dir="ltr">--:--</strong></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 4: INTERACTIVE SMART TV CINEMA STAGE
          ========================================================= -->
     <section class="tv-cinema-band" id="tv-experience" aria-labelledby="tv-title">
       <div class="wrap tv-cinema-wrap">
-        <div class="tv-headline">
+        <div class="tv-headline" data-reveal>
           <h2 id="tv-title" data-i18n-html="home.tvSection.titleHtml">المصحفُ في <em>مجلسِ بيتك.</em></h2>
           <p data-i18n="home.tvSection.subtitle">تجربةٌ صُمّمت من الصفر للشاشات الكبيرة والتحكم الكامل بالريموت.</p>
         </div>
 
-        <div class="tv-frame-showcase" aria-hidden="true">
-          <div class="tv-glass-panel">
-            <div class="tv-topbar">
-              <span class="tv-brandline"><b>۞</b> نُور الأَبَد <small data-i18n="home.tvSection.brandBadge">نسخة الشاشة الكبيرة</small></span>
-              <span class="tv-remote-state"><i></i> <span data-i18n="home.tvSection.remoteReady">التحكم بالريموت جاهز</span></span>
-            </div>
-            <div class="tv-home-preview">
-              <div class="tv-preview-copy">
-                <small data-i18n="home.tvSection.eyebrow">السكينة على الشاشة الكبيرة</small>
-                <strong data-i18n-html="home.tvSection.headlineHtml">مساحة هادئة<br><em>للقرآن والذِّكر.</em></strong>
-                <span data-i18n="home.tvSection.sublist">المصحف المتصل · الأجزاء · استوديو التلاوات · الأذكار اليومية</span>
+        <div class="tv-stage-interactive-grid" data-reveal data-reveal-delay="80">
+          <div class="tv-frame-showcase spotlight-surface" id="tv-showcase-panel" tabindex="0" role="region" data-i18n-attr="aria-label:common.nav.tvFull" aria-label="تجربة التلفاز TV">
+            <div class="tv-glass-panel">
+              <div class="tv-topbar">
+                <span class="tv-brandline"><b>۞</b> نُور الأَبَد <small data-i18n="home.tvSection.brandBadge">نسخة الشاشة الكبيرة</small></span>
+                <span class="tv-remote-state"><i></i> <span id="tv-remote-focus-text" data-i18n="home.tvSection.remoteReady">التحكم بالريموت جاهز</span></span>
               </div>
-              <div class="tv-resume-preview">
-                <small data-i18n-html="home.tvSection.resumeKicker">متابعة القراءة والتلاوة</small>
-                <b data-i18n="home.tvSection.resumeSurah">سورة الفاتحة · الآية ١</b>
-                <span data-i18n="home.tvSection.resumeFav">المفضلة: ٠ سور · ٠ آيات</span>
-                <i data-i18n="home.tvSection.resumeBtn">متابعة من آخر موضع ←</i>
+              <div class="tv-home-preview">
+                <div class="tv-preview-copy">
+                  <small id="tv-view-eyebrow" data-i18n="home.tvSection.eyebrow">السكينة على الشاشة الكبيرة</small>
+                  <strong id="tv-view-headline" data-i18n-html="home.tvSection.headlineHtml">مساحة هادئة<br><em>للقرآن والذِّكر.</em></strong>
+                  <span id="tv-view-sublist" data-i18n="home.tvSection.sublist">المصحف المتصل · الأجزاء · استوديو التلاوات · الأذكار اليومية</span>
+                </div>
+                <div class="tv-resume-preview spotlight-surface">
+                  <small id="tv-card-kicker" data-i18n="home.tvSection.resumeKicker">متابعة القراءة والتلاوة</small>
+                  <b id="tv-card-main" data-i18n="home.tvSection.resumeSurah">سورة الفاتحة · الآية ١</b>
+                  <span id="tv-card-meta" data-i18n="home.tvSection.resumeFav">المفضلة: ٠ سور · ٠ آيات</span>
+                  <a id="tv-card-action" class="tv-card-link" href="./tv/" data-i18n="home.tvSection.resumeBtn" data-i18n-keep-lang>متابعة من آخر موضع ←</a>
+                </div>
+              </div>
+              <div class="tv-menu-strip" role="tablist" aria-label="Smart TV Sections">
+                <button type="button" class="tv-tile-btn is-active" data-tv-tab="0" data-tv-view="quran" role="tab" aria-selected="true"><b>۞</b> <span data-i18n="home.tvSection.tileQuran">المصحف المتصل</span></button>
+                <button type="button" class="tv-tile-btn" data-tv-tab="1" data-tv-view="juz" role="tab" aria-selected="false"><b>◈</b> <span data-i18n="home.tvSection.tileJuz">الأجزاء الثلاثون</span></button>
+                <button type="button" class="tv-tile-btn" data-tv-tab="2" data-tv-view="recitations" role="tab" aria-selected="false"><b>♪</b> <span data-i18n="home.tvSection.tileRecitations">استوديو التلاوات</span></button>
+                <button type="button" class="tv-tile-btn" data-tv-tab="3" data-tv-view="adhkar" role="tab" aria-selected="false"><b>☀</b> <span data-i18n="home.tvSection.tileAdhkar">أذكار الصباح</span></button>
+              </div>
+              <div class="tv-preview-foot">
+                <span data-i18n="home.tvSection.hintMove">↑ ↓ ← → للتنقل</span>
+                <span data-i18n="home.tvSection.hintSelect">OK للاختيار</span>
+                <span data-i18n="home.tvSection.hintBack">Back للرجوع</span>
               </div>
             </div>
-            <div class="tv-menu-strip">
-              <span class="is-active"><b>۞</b> <span data-i18n="home.tvSection.tileQuran">المصحف المتصل</span></span>
-              <span><b>◈</b> <span data-i18n="home.tvSection.tileJuz">الأجزاء الثلاثون</span></span>
-              <span><b>♪</b> <span data-i18n="home.tvSection.tileRecitations">استوديو التلاوات</span></span>
-              <span><b>☀</b> <span data-i18n="home.tvSection.tileAdhkar">أذكار الصباح</span></span>
-            </div>
-            <div class="tv-preview-foot">
-              <span data-i18n="home.tvSection.hintMove">↑ ↓ ← → للتنقل</span>
-              <span data-i18n="home.tvSection.hintSelect">OK للاختيار</span>
-              <span data-i18n="home.tvSection.hintBack">Back للرجوع</span>
-            </div>
+            <div class="tv-reflection"></div>
           </div>
-          <div class="tv-reflection"></div>
+
+          <aside class="tv-remote-controller spotlight-surface" data-i18n-attr="aria-label:home.tvSection.remoteLabel" aria-label="ريموت معاينة التلفاز">
+            <span class="tv-remote-emblem" aria-hidden="true">۞</span>
+            <div class="tv-dpad" dir="ltr">
+              <button type="button" class="dpad-btn dpad-up" data-remote-key="up" data-i18n-attr="aria-label:home.tvSection.remoteUpAria" aria-label="أعلى">▲</button>
+              <button type="button" class="dpad-btn dpad-left" data-remote-key="left" data-i18n-attr="aria-label:home.tvSection.remoteLeftAria" aria-label="يمين">◀</button>
+              <button type="button" class="dpad-btn dpad-ok" data-remote-key="ok" data-i18n-attr="aria-label:home.tvSection.remoteOkAria" aria-label="اختيار القسم">OK</button>
+              <button type="button" class="dpad-btn dpad-right" data-remote-key="right" data-i18n-attr="aria-label:home.tvSection.remoteRightAria" aria-label="يسار">▶</button>
+              <button type="button" class="dpad-btn dpad-down" data-remote-key="down" data-i18n-attr="aria-label:home.tvSection.remoteDownAria" aria-label="أسفل">▼</button>
+            </div>
+            <button type="button" class="tv-remote-back-btn" data-remote-key="back" data-i18n-attr="aria-label:home.tvSection.remoteBackAria" aria-label="رجوع للرئيسية">Back ↺</button>
+          </aside>
         </div>
 
-        <div class="tv-cta-row">
+        <div class="tv-cta-row" data-reveal data-reveal-delay="120">
           <a class="button button-gold button-large" href="./tv/" data-i18n-keep-lang>
             <span data-i18n="home.tvSection.openTvBtn">افتح تجربة التلفاز الآن</span>
             <span aria-hidden="true" class="dir-arrow" data-i18n="common.download.dockArrow">←</span>
@@ -391,14 +556,14 @@
          ========================================================= -->
     <section class="community-band" id="community" aria-labelledby="community-title">
       <div class="wrap">
-        <header class="community-header">
+        <header class="community-header" data-reveal>
           <h2 id="community-title" data-i18n-html="home.community.titleHtml">رأيك يُحسّن <em>نُور الأَبَد.</em></h2>
           <a class="button button-gold button-small community-rate-cta" href="#review-form">
             <span data-i18n="home.community.rateCta">قيّم تجربتك</span><span aria-hidden="true">★</span>
           </a>
         </header>
 
-        <div class="trust-ledger-flat">
+        <div class="trust-ledger-flat spotlight-surface" data-reveal data-reveal-delay="60">
           <div class="ledger-score">
             <div class="score-value-wrap">
               <strong class="score-big" id="rating-average" dir="ltr">—</strong>
@@ -491,7 +656,7 @@
             <button class="button button-subtle reviews-more-btn" id="reviews-more" type="button" data-i18n="home.community.moreShowBtnDefault" hidden>عرض المزيد من الآراء</button>
           </div>
 
-          <form class="review-form" id="review-form">
+          <form class="review-form spotlight-surface" id="review-form" data-reveal data-reveal-delay="100">
             <h3 data-i18n="home.form.heading">اكتب تجربتك</h3>
             <p data-i18n="home.form.subtitle">لا نطلب بريداً إلكترونياً؛ وتُعرض مراجعتك بعد الاعتماد.</p>
 
@@ -552,7 +717,7 @@
   </a>
 
   <footer class="site-footer wrap">
-    <div class="footer-download-row" id="download">
+    <div class="footer-download-row spotlight-surface" id="download" data-reveal>
       <div class="footer-download-copy">
         <h2 data-i18n-html="home.footerDownload.titleHtml">ابدأ وردَك <em>اليوم.</em></h2>
         <p data-i18n="home.footerDownload.subtitle">تنزيل مباشر لحزمة نُور الأَبَد الرسمية لأجهزة Android وAndroid TV.</p>
@@ -566,7 +731,7 @@
     <p class="footer-source-note" data-i18n-html="common.footer.sourcesHtml">مصادر المحتوى: نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>، والتفسير من <a href="https://quranenc.com" target="_blank" rel="noopener noreferrer">QuranEnc</a>، والتلاوات من <a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah</a>.</p>
     <div class="footer-top">
       <a class="brand" href="#top">
-        <span class="brand-mark"><img src="./assets/mark.svg" alt="شعار تطبيق نُور الأَبَد" width="34" height="34"></span>
+        <span class="brand-mark"><img src="./assets/mark.svg" alt="" width="34" height="34"></span>
         <span class="brand-copy">
           <strong>نُور الأَبَد</strong>
           <small data-i18n="common.footer.brandTagline">ذكرٌ يبقى، وأثرٌ طيّب.</small>

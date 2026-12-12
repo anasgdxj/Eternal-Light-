@@ -133,30 +133,312 @@
       try {
         localStorage.setItem("noor-site-theme", root.dataset.theme);
       } catch (_) {}
+      window.dispatchEvent(new CustomEvent("noor:themechange", { detail: { theme: root.dataset.theme } }));
     });
   }
   syncTheme();
 
-  // One hero-only cursor spotlight: a soft light follows fine pointers.
-  const heroSpotlight = $(".keynote-hero");
+  const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (heroSpotlight && finePointer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    let spotlightFrame = 0;
-    heroSpotlight.addEventListener("pointermove", event => {
-      if (spotlightFrame) return;
-      spotlightFrame = window.requestAnimationFrame(() => {
-        const rect = heroSpotlight.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width) * 100;
-        const y = ((event.clientY - rect.top) / rect.height) * 100;
-        heroSpotlight.style.setProperty("--pointer-x", x + "%");
-        heroSpotlight.style.setProperty("--pointer-y", y + "%");
-        heroSpotlight.classList.add("has-pointer-focus");
-        spotlightFrame = 0;
+  const isMotionReducedOrPaused = () => (
+    reduceMotionQuery.matches || root.dataset.motionPaused === "true"
+  );
+
+  // Restore manual motion preference if saved
+  try {
+    const savedMotion = localStorage.getItem("noor-site-motion");
+    if (savedMotion === "paused" && !reduceMotionQuery.matches) {
+      root.dataset.motionPaused = "true";
+    }
+  } catch (_) {}
+
+  // Hero opening spotlight + universal .spotlight-surface cursor glow
+  const heroSpotlight = $(".keynote-hero");
+  if (finePointer && !reduceMotionQuery.matches) {
+    if (heroSpotlight) {
+      let spotlightFrame = 0;
+      heroSpotlight.addEventListener("pointermove", event => {
+        if (isMotionReducedOrPaused() || spotlightFrame) return;
+        spotlightFrame = window.requestAnimationFrame(() => {
+          const rect = heroSpotlight.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+          heroSpotlight.style.setProperty("--pointer-x", x.toFixed(2) + "%");
+          heroSpotlight.style.setProperty("--pointer-y", y.toFixed(2) + "%");
+          heroSpotlight.classList.add("has-pointer-focus");
+          spotlightFrame = 0;
+        });
+      }, { passive: true });
+      heroSpotlight.addEventListener("pointerleave", () => {
+        heroSpotlight.classList.remove("has-pointer-focus");
+      }, { passive: true });
+    }
+
+    let activeSpotSurface = null;
+    let spotFrame = 0;
+    let lastSpotEvent = null;
+
+    document.addEventListener("pointermove", event => {
+      if (isMotionReducedOrPaused()) return;
+      const surface = event.target.closest?.(".spotlight-surface");
+      if (!surface) {
+        if (activeSpotSurface) {
+          activeSpotSurface.removeAttribute("data-spot-active");
+          activeSpotSurface = null;
+        }
+        return;
+      }
+      if (activeSpotSurface && activeSpotSurface !== surface) {
+        activeSpotSurface.removeAttribute("data-spot-active");
+      }
+      activeSpotSurface = surface;
+      lastSpotEvent = event;
+      if (spotFrame) return;
+      spotFrame = window.requestAnimationFrame(() => {
+        if (activeSpotSurface && lastSpotEvent) {
+          const rect = activeSpotSurface.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const sx = ((lastSpotEvent.clientX - rect.left) / rect.width) * 100;
+            const sy = ((lastSpotEvent.clientY - rect.top) / rect.height) * 100;
+            activeSpotSurface.style.setProperty("--spot-x", sx.toFixed(2) + "%");
+            activeSpotSurface.style.setProperty("--spot-y", sy.toFixed(2) + "%");
+            activeSpotSurface.setAttribute("data-spot-active", "true");
+          }
+        }
+        spotFrame = 0;
       });
     }, { passive: true });
-    heroSpotlight.addEventListener("pointerleave", () => {
-      heroSpotlight.classList.remove("has-pointer-focus");
+  }
+
+  // Top Reading Scroll Progress Bar
+  const progressBar = $("#scroll-progress-bar");
+  if (progressBar) {
+    let scrollFrame = 0;
+    const updateScrollProgress = () => {
+      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / docHeight));
+      progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      scrollFrame = 0;
+    };
+    window.addEventListener("scroll", () => {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollProgress);
     }, { passive: true });
+    window.addEventListener("resize", () => {
+      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollProgress);
+    }, { passive: true });
+    updateScrollProgress();
+  }
+
+  // Staggered Scroll Reveal ([data-reveal])
+  const revealNodes = $$("[data-reveal]");
+  if (revealNodes.length) {
+    revealNodes.forEach(node => {
+      const delay = Number(node.dataset.revealDelay || 0);
+      if (delay > 0) node.style.setProperty("--reveal-delay", delay + "ms");
+    });
+
+    if ("IntersectionObserver" in window && !reduceMotionQuery.matches) {
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: "0px 0px -28px 0px" });
+
+      revealNodes.forEach(node => revealObserver.observe(node));
+    } else {
+      revealNodes.forEach(node => node.classList.add("is-revealed"));
+    }
+  }
+
+  // 3D Tilt Preview Stage (Hero Phone & Cinema Stage Phone)
+  const tiltStages = $$("[data-tilt-stage]");
+  if (tiltStages.length && finePointer && !reduceMotionQuery.matches) {
+    tiltStages.forEach(stage => {
+      const container = stage.closest(".keynote-hero-device, .cinema-center-device") || stage;
+      let tiltFrame = 0;
+      let pointerX = 0.5;
+      let pointerY = 0.5;
+
+      const resetTilt = () => {
+        stage.classList.remove("is-tilting");
+        stage.style.setProperty("--tilt-rx", "0deg");
+        stage.style.setProperty("--tilt-ry", "0deg");
+        stage.style.setProperty("--glare-x", "50%");
+        stage.style.setProperty("--glare-y", "25%");
+      };
+
+      container.addEventListener("pointermove", event => {
+        if (isMotionReducedOrPaused()) {
+          resetTilt();
+          return;
+        }
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        pointerX = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        pointerY = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+        if (tiltFrame) return;
+
+        tiltFrame = window.requestAnimationFrame(() => {
+          const rx = ((0.5 - pointerY) * 14).toFixed(2);
+          const ry = ((pointerX - 0.5) * 16).toFixed(2);
+          stage.classList.add("is-tilting");
+          stage.style.setProperty("--tilt-rx", rx + "deg");
+          stage.style.setProperty("--tilt-ry", ry + "deg");
+          stage.style.setProperty("--glare-x", (pointerX * 100).toFixed(1) + "%");
+          stage.style.setProperty("--glare-y", (pointerY * 100).toFixed(1) + "%");
+          tiltFrame = 0;
+        });
+      }, { passive: true });
+
+      container.addEventListener("pointerleave", resetTilt, { passive: true });
+    });
+  }
+
+  // Ambient HTML5 Canvas: Gentle Luminous Particles & Calm Stars
+  const ambientCanvas = $("#noor-ambient-canvas");
+  let ambientController = null;
+
+  if (ambientCanvas && typeof ambientCanvas.getContext === "function") {
+    const ctx = ambientCanvas.getContext("2d");
+    if (ctx) {
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let particles = [];
+      let rafId = 0;
+      let cursor = { x: -9999, y: -9999, active: false };
+
+      const seedParticles = () => {
+        const isSmall = window.innerWidth <= 640;
+        const count = isSmall ? 26 : 50;
+        particles = [];
+        for (let i = 0; i < count; i += 1) {
+          const isStar = i % 3 === 0;
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * (isStar ? 0.14 : 0.24),
+            vy: (Math.random() - 0.5) * (isStar ? 0.14 : 0.24) - 0.05,
+            r: isStar ? 1.0 + Math.random() * 1.4 : 1.6 + Math.random() * 2.2,
+            alpha: 0.22 + Math.random() * 0.52,
+            phase: Math.random() * Math.PI * 2,
+            twinkle: 0.012 + Math.random() * 0.018,
+            tint: i % 5 === 0 ? "emerald" : "gold",
+            isStar
+          });
+        }
+      };
+
+      const resizeCanvas = () => {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        ambientCanvas.width = Math.floor(width * dpr);
+        ambientCanvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!particles.length) seedParticles();
+      };
+
+      const renderAmbient = (animate) => {
+        ctx.clearRect(0, 0, width, height);
+        const dark = root.dataset.theme !== "light";
+
+        for (let i = 0; i < particles.length; i += 1) {
+          const p = particles[i];
+          if (animate) {
+            p.phase += p.twinkle;
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (cursor.active && finePointer) {
+              const dx = cursor.x - p.x;
+              const dy = cursor.y - p.y;
+              const distSq = dx * dx + dy * dy;
+              if (distSq > 64 && distSq < 28900) {
+                const factor = 0.00028;
+                p.x += dx * factor;
+                p.y += dy * factor;
+              }
+            }
+
+            if (p.x < -12) p.x = width + 12;
+            else if (p.x > width + 12) p.x = -12;
+            if (p.y < -12) p.y = height + 12;
+            else if (p.y > height + 12) p.y = -12;
+          }
+
+          const twinkleAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
+          const colorRgb = dark
+            ? (p.tint === "emerald" ? "118, 207, 169" : "242, 218, 153")
+            : (p.tint === "emerald" ? "11, 70, 54" : "154, 114, 37");
+          const finalAlpha = dark ? twinkleAlpha : twinkleAlpha * 0.62;
+
+          ctx.fillStyle = `rgba(${colorRgb}, ${finalAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          if (p.isStar) {
+            // Subtle 4-point star sparkle
+            const r = p.r * 1.45;
+            ctx.moveTo(p.x, p.y - r);
+            ctx.quadraticCurveTo(p.x, p.y, p.x + r, p.y);
+            ctx.quadraticCurveTo(p.x, p.y, p.x, p.y + r);
+            ctx.quadraticCurveTo(p.x, p.y, p.x - r, p.y);
+            ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - r);
+          } else {
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+      };
+
+      const stepLoop = () => {
+        if (document.hidden || isMotionReducedOrPaused()) {
+          rafId = 0;
+          return;
+        }
+        renderAmbient(true);
+        rafId = window.requestAnimationFrame(stepLoop);
+      };
+
+      const syncAmbientLoop = () => {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        if (isMotionReducedOrPaused() || document.hidden) {
+          renderAmbient(false);
+        } else {
+          rafId = window.requestAnimationFrame(stepLoop);
+        }
+      };
+
+      if (finePointer) {
+        window.addEventListener("pointermove", event => {
+          cursor.x = event.clientX;
+          cursor.y = event.clientY;
+          cursor.active = true;
+        }, { passive: true });
+        document.addEventListener("pointerleave", () => {
+          cursor.active = false;
+        }, { passive: true });
+      }
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (isMotionReducedOrPaused()) renderAmbient(false);
+      }, { passive: true });
+
+      document.addEventListener("visibilitychange", syncAmbientLoop);
+      window.addEventListener("noor:themechange", () => {
+        if (isMotionReducedOrPaused()) renderAmbient(false);
+      });
+
+      resizeCanvas();
+      syncAmbientLoop();
+      ambientController = { sync: syncAmbientLoop, drawStatic: () => renderAmbient(false) };
+    }
   }
 
   // Header depth follows the hero boundary without a scroll listener.
@@ -266,13 +548,12 @@
     activateScene("0");
   }
 
-  // Taste Skill motion layer: one calm hero loop with an explicit pause control.
+  // Motion Pause/Play controller (governs ambient canvas, 3D tilt, and floating device)
   const motionToggle = $("[data-motion-toggle]");
-  const heroMotion = $(".hero-phone");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = reduceMotionQuery.matches;
   const syncMotionToggle = () => {
     if (!motionToggle) return;
-    const paused = document.documentElement.dataset.motionPaused === "true";
+    const paused = root.dataset.motionPaused === "true" || reduceMotion;
     motionToggle.setAttribute("aria-pressed", String(paused));
     motionToggle.textContent = paused
       ? tr("common.theme.motionPlay", "تشغيل الحركة")
@@ -285,15 +566,22 @@
     );
   };
 
-  const desktopMotion = !window.matchMedia("(max-width: 900px)").matches;
-  if (motionToggle && heroMotion && !reduceMotion && desktopMotion) {
-    motionToggle.hidden = false;
-    syncMotionToggle();
-    motionToggle.addEventListener("click", () => {
-      const paused = document.documentElement.dataset.motionPaused !== "true";
-      document.documentElement.dataset.motionPaused = String(paused);
+  if (motionToggle) {
+    if (reduceMotion) {
+      motionToggle.hidden = true;
+    } else {
+      motionToggle.hidden = false;
       syncMotionToggle();
-    });
+      motionToggle.addEventListener("click", () => {
+        const paused = root.dataset.motionPaused !== "true";
+        root.dataset.motionPaused = String(paused);
+        try {
+          localStorage.setItem("noor-site-motion", paused ? "paused" : "play");
+        } catch (_) {}
+        syncMotionToggle();
+        if (ambientController) ambientController.sync();
+      });
+    }
   }
 
   // Live update.json release metadata and SHA-256 verification

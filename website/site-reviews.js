@@ -62,7 +62,7 @@ function getInitial(name) {
 
 function createReviewCard(review, { pending = false } = {}) {
   const card = document.createElement("article");
-  card.className = pending ? "review-card is-pending-local" : "review-card";
+  card.className = pending ? "review-card spotlight-surface is-pending-local" : "review-card spotlight-surface";
 
   const top = document.createElement("div");
   top.className = "review-card-top";

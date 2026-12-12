@@ -3881,3 +3881,1179 @@ html[data-theme="light"] .lang-option.is-active {
     min-width: 196px;
   }
 }
+
+/* =========================================================
+   INTERACTIVE MOTION, 3D STAGE, LIVE TOOLS & TV REMOTE
+   ========================================================= */
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: 3px;
+  z-index: 110;
+  pointer-events: none;
+  background: transparent;
+}
+
+.scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: right center;
+  background: linear-gradient(90deg, #9A7225 0%, #D8AE56 50%, #F6DF9F 100%);
+  box-shadow: 0 0 10px rgba(216, 174, 86, 0.45);
+  will-change: transform;
+}
+
+html[dir="ltr"] .scroll-progress-bar {
+  transform-origin: left center;
+}
+
+.noor-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.68;
+  transition: opacity 0.35s var(--ease);
+}
+
+html[data-theme="light"] .noor-ambient-canvas {
+  opacity: 0.46;
+}
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.65s var(--ease) var(--reveal-delay, 0ms),
+    transform 0.72s var(--ease) var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html[data-motion-paused="true"] [data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.keynote-mood-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(5, 22, 17, 0.85);
+  border: 1px solid rgba(229, 197, 123, 0.28);
+}
+
+.motion-control {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 213, 165, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(247, 243, 232, 0.86);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.motion-control[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(216, 174, 86, 0.16);
+  color: var(--gold-bright);
+}
+
+/* 3D Tilt Preview Stage & Specular Glare */
+.tilt-phone {
+  perspective: 1100px;
+}
+
+.tilt-phone .cinema-phone-bezel {
+  transform: perspective(1100px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+
+.tilt-phone.is-tilting .cinema-phone-bezel {
+  transition: transform 0.09s linear, box-shadow 0.25s var(--ease);
+}
+
+.phone-specular-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--glare-x, 50%) var(--glare-y, 25%),
+    rgba(255, 251, 235, 0.24) 0%,
+    rgba(242, 218, 153, 0.08) 42%,
+    transparent 72%
+  );
+  transition: opacity 0.28s var(--ease);
+}
+
+.tilt-phone.is-tilting .phone-specular-glare {
+  opacity: 1;
+}
+
+html[data-motion-paused="true"] .tilt-phone .cinema-phone-bezel {
+  transform: none !important;
+}
+
+html[data-motion-paused="true"] .phone-specular-glare {
+  display: none;
+}
+
+/* Cursor Spotlight Glow Surface */
+.spotlight-surface {
+  position: relative;
+  isolation: isolate;
+}
+
+.spotlight-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(242, 218, 153, 0.14) 0%,
+    rgba(216, 174, 86, 0.05) 36%,
+    transparent 68%
+  );
+  transition: opacity 0.26s var(--ease);
+}
+
+html[data-theme="light"] .spotlight-surface::before {
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(154, 114, 37, 0.11) 0%,
+    rgba(10, 59, 46, 0.04) 38%,
+    transparent 68%
+  );
+}
+
+.spotlight-surface[data-spot-active="true"]::before {
+  opacity: 1;
+}
+
+.spotlight-surface > :not(.review-honeypot) {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-motion-paused="true"] .spotlight-surface::before {
+  display: none;
+}
+
+/* =========================================================
+   SCENE 3: LIVE WORSHIP TOOLS (TASBIH & SOLAR ARC)
+   ========================================================= */
+.tools-band {
+  padding: clamp(58px, 7vw, 96px) 0;
+  background: radial-gradient(ellipse 75% 55% at 50% 8%, rgba(216, 174, 86, 0.08), transparent 65%), #04130F;
+  color: var(--ink);
+  border-block: 1px solid var(--line);
+}
+
+html[data-theme="light"] .tools-band {
+  background: radial-gradient(ellipse 75% 55% at 50% 8%, rgba(154, 114, 37, 0.08), transparent 65%), #F6F2E7;
+}
+
+.tools-header {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+
+.tools-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1.2;
+}
+
+.tools-header h2 em {
+  font-style: normal;
+  color: var(--gold-bright);
+}
+
+html[data-theme="light"] .tools-header h2 em {
+  color: var(--gold);
+}
+
+.tools-header p {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2.6vw, 28px);
+  align-items: stretch;
+}
+
+.tool-card {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding: clamp(20px, 2.8vw, 30px);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, rgba(10, 38, 29, 0.92), rgba(5, 22, 17, 0.96));
+  box-shadow: var(--shadow-soft);
+  overflow: clip;
+}
+
+html[data-theme="light"] .tool-card {
+  background: linear-gradient(165deg, #FFFDF7, #F5EFE0);
+}
+
+.tool-card-head {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  text-align: start;
+}
+
+.tool-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .tool-badge {
+  color: var(--green);
+}
+
+.tool-card-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  line-height: 1.25;
+}
+
+.tool-card-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+/* Tasbih Controls */
+.dhikr-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dhikr-pill {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+html[data-theme="light"] .dhikr-pill {
+  background: rgba(10, 59, 46, 0.04);
+}
+
+.dhikr-pill:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.dhikr-pill.is-active {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #06211A;
+}
+
+.tasbih-active-phrase {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="light"] .tasbih-active-phrase {
+  background: rgba(10, 59, 46, 0.035);
+}
+
+.tasbih-active-phrase strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  color: var(--gold-bright);
+  line-height: 1.45;
+}
+
+html[data-theme="light"] .tasbih-active-phrase strong {
+  color: var(--green);
+}
+
+.tasbih-active-phrase small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.tasbih-stage {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+}
+
+.tasbih-pulse-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.tasbih-pulse-ring {
+  position: absolute;
+  width: 154px;
+  height: 154px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 218, 153, 0.72);
+  opacity: 0;
+  animation: tasbih-ripple 720ms var(--ease) forwards;
+}
+
+.tasbih-pulse-ring.is-gold-burst {
+  border-width: 3px;
+  border-color: #F6DF9F;
+  box-shadow: 0 0 22px rgba(216, 174, 86, 0.52);
+}
+
+html[data-theme="light"] .tasbih-pulse-ring {
+  border-color: rgba(154, 114, 37, 0.68);
+}
+
+@keyframes tasbih-ripple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+}
+
+.tasbih-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.tasbih-ring-track {
+  fill: none;
+  stroke: rgba(229, 197, 123, 0.14);
+  stroke-width: 10;
+}
+
+html[data-theme="light"] .tasbih-ring-track {
+  stroke: rgba(10, 59, 46, 0.12);
+}
+
+.tasbih-ring-progress {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 280ms var(--ease);
+}
+
+.tasbih-tap-core {
+  position: relative;
+  z-index: 2;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: radial-gradient(circle at 35% 28%, rgba(216, 174, 86, 0.18), rgba(6, 26, 20, 0.96) 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 36px rgba(0, 0, 0, 0.34);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 120ms var(--ease), border-color 180ms var(--ease);
+}
+
+html[data-theme="light"] .tasbih-tap-core {
+  background: radial-gradient(circle at 35% 28%, rgba(229, 197, 123, 0.25), #FFFFFF 75%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 28px rgba(6, 31, 24, 0.12);
+}
+
+.tasbih-tap-core:hover {
+  border-color: var(--gold);
+}
+
+.tasbih-tap-core:active {
+  transform: scale(0.95);
+}
+
+.tasbih-count-num {
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.tasbih-target-line {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+html[data-theme="light"] .tasbih-target-line {
+  color: var(--gold);
+}
+
+.tasbih-tap-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.tasbih-feedback {
+  min-height: 22px;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 240ms var(--ease), transform 240ms var(--ease);
+}
+
+.tasbih-feedback.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html[data-theme="light"] .tasbih-feedback {
+  color: var(--green);
+}
+
+.tasbih-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tasbih-stat {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html[data-theme="light"] .tasbih-stat {
+  background: rgba(10, 59, 46, 0.035);
+}
+
+.tasbih-stat small {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tasbih-stat strong {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-bright);
+}
+
+html[data-theme="light"] .tasbih-stat strong {
+  color: var(--green);
+}
+
+.tasbih-controls-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.tasbih-goal-group,
+.tasbih-action-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.goal-chip,
+.tool-mini-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+html[data-theme="light"] .goal-chip,
+html[data-theme="light"] .tool-mini-btn {
+  background: rgba(10, 59, 46, 0.04);
+}
+
+.goal-chip.is-active {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+html[data-theme="light"] .goal-chip.is-active {
+  color: var(--green);
+}
+
+.tool-mini-btn[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+html[data-theme="light"] .tool-mini-btn[aria-pressed="true"] {
+  color: var(--green);
+}
+
+.tool-mini-btn.is-danger:hover {
+  border-color: rgba(224, 108, 96, 0.55);
+  color: #E06C60;
+}
+
+/* Astronomical Solar Arc & Prayer Times */
+.solar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.solar-city-wrap {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 200px;
+}
+
+.solar-city-wrap span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.solar-select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: rgba(6, 26, 20, 0.9);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html[data-theme="light"] .solar-select {
+  background: #FFFFFF;
+}
+
+.solar-qibla-pill {
+  display: grid;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--gold-soft);
+  min-width: 108px;
+  text-align: center;
+}
+
+.solar-qibla-pill small {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.solar-qibla-pill strong {
+  font-size: 1.05rem;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="light"] .solar-qibla-pill strong {
+  color: var(--green);
+}
+
+.solar-sky-stage {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(16, 62, 47, 0.48) 0%, rgba(5, 22, 17, 0.9) 100%);
+  transition: background 0.45s var(--ease);
+}
+
+.solar-sky-stage.is-night-phase {
+  background: linear-gradient(180deg, rgba(3, 14, 18, 0.92) 0%, rgba(6, 22, 17, 0.96) 100%);
+}
+
+html[data-theme="light"] .solar-sky-stage {
+  background: linear-gradient(180deg, rgba(242, 218, 153, 0.22) 0%, rgba(255, 253, 247, 0.95) 100%);
+}
+
+html[data-theme="light"] .solar-sky-stage.is-night-phase {
+  background: linear-gradient(180deg, rgba(10, 42, 34, 0.14) 0%, rgba(238, 232, 214, 0.96) 100%);
+}
+
+.solar-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.solar-summary-row small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.solar-summary-row strong {
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.solar-countdown-box {
+  text-align: end;
+}
+
+.solar-countdown-box b {
+  display: block;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-bright);
+}
+
+html[data-theme="light"] .solar-countdown-box b {
+  color: var(--green);
+}
+
+.solar-arc-svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.solar-star {
+  fill: #F6DF9F;
+  opacity: 0.22;
+  transition: opacity 0.4s var(--ease);
+}
+
+.solar-sky-stage.is-night-phase .solar-star {
+  opacity: 0.85;
+}
+
+html[data-theme="light"] .solar-star {
+  fill: #9A7225;
+}
+
+.solar-horizon {
+  stroke: var(--line-strong);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+
+.solar-arc-track {
+  fill: none;
+  stroke: rgba(229, 197, 123, 0.2);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+html[data-theme="light"] .solar-arc-track {
+  stroke: rgba(10, 59, 46, 0.16);
+}
+
+.solar-arc-progress {
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s var(--ease);
+}
+
+.solar-zenith-dot {
+  fill: var(--gold);
+  opacity: 0.6;
+}
+
+.solar-orb-group {
+  transition: transform 0.35s var(--ease);
+}
+
+.solar-orb-core {
+  fill: #FFF7D6;
+  stroke: #D8AE56;
+  stroke-width: 2;
+}
+
+.solar-sky-stage.is-night-phase .solar-orb-core {
+  fill: #E7EEF2;
+  stroke: #9DB8C9;
+}
+
+.solar-horizon-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.solar-phase-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gold-bright);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .solar-phase-pill {
+  background: rgba(10, 59, 46, 0.08);
+  color: var(--green);
+}
+
+.solar-scrub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.solar-scrub-row label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.solar-scrub-row input[type="range"] {
+  flex: 1 1 140px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.solar-clock-pill {
+  min-width: 56px;
+  text-align: center;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-times-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.prayer-chip {
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+html[data-theme="light"] .prayer-chip {
+  background: rgba(10, 59, 46, 0.035);
+}
+
+.prayer-chip small {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.prayer-chip strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.prayer-chip.is-next {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.prayer-chip.is-next strong {
+  color: var(--gold-bright);
+}
+
+html[data-theme="light"] .prayer-chip.is-next strong {
+  color: var(--green);
+}
+
+/* =========================================================
+   INTERACTIVE SMART TV SHOWCASE + WORKING D-PAD REMOTE
+   ========================================================= */
+.tv-stage-interactive-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(18px, 3vw, 30px);
+}
+
+.tv-stage-interactive-grid .tv-frame-showcase {
+  width: 100%;
+  max-width: none;
+  outline: none;
+}
+
+.tv-stage-interactive-grid .tv-frame-showcase:focus-visible .tv-glass-panel {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px rgba(242, 218, 153, 0.35), 0 26px 64px rgba(0, 0, 0, 0.34);
+}
+
+.tv-frame-showcase.is-view-switching .tv-home-preview {
+  animation: tv-view-fade 280ms var(--ease);
+}
+
+@keyframes tv-view-fade {
+  from {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tv-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 199, 143, 0.36);
+  background: rgba(216, 174, 86, 0.14);
+  color: #F2DA99;
+  font-size: clamp(8px, 0.82vw, 11px);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.tv-card-link:hover {
+  background: #D8AE56;
+  border-color: #D8AE56;
+  color: #061A14;
+}
+
+.tv-menu-strip .tv-tile-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: clamp(7px, 1vw, 12px) 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  background: #10271B;
+  color: rgba(247, 243, 232, 0.78);
+  font-size: clamp(8px, 0.85vw, 11.5px);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.tv-menu-strip .tv-tile-btn span {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.tv-menu-strip .tv-tile-btn b {
+  color: #D8AE56;
+  font-size: 1.15em;
+}
+
+.tv-menu-strip .tv-tile-btn:hover {
+  border-color: rgba(216, 174, 86, 0.55);
+  color: #FFFDF7;
+}
+
+.tv-menu-strip .tv-tile-btn.is-active {
+  border-color: #D8AE56;
+  background: #D8AE56;
+  color: #09231A;
+}
+
+.tv-menu-strip .tv-tile-btn.is-active b {
+  color: #09231A;
+}
+
+.tv-remote-controller {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 26px;
+  border: 1px solid rgba(229, 197, 123, 0.26);
+  background: linear-gradient(165deg, #0E2920 0%, #05130E 100%);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  width: 176px;
+}
+
+.tv-remote-emblem {
+  color: #D8AE56;
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.tv-dpad {
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left ok right"
+    ". down .";
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 6px;
+  place-items: center;
+}
+
+.dpad-up { grid-area: up; }
+.dpad-left { grid-area: left; }
+.dpad-ok { grid-area: ok; }
+.dpad-right { grid-area: right; }
+.dpad-down { grid-area: down; }
+
+.dpad-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(229, 197, 123, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: #F7F3E8;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.dpad-btn.dpad-ok {
+  border-radius: 50%;
+  background: linear-gradient(180deg, #F5DF9F 0%, #D8AE56 100%);
+  border-color: #F6DF9F;
+  color: #06211A;
+  font-size: 12px;
+}
+
+.dpad-btn:hover {
+  border-color: #D8AE56;
+  background: rgba(216, 174, 86, 0.2);
+}
+
+.dpad-btn.dpad-ok:hover {
+  filter: brightness(1.06);
+  background: linear-gradient(180deg, #F5DF9F 0%, #D8AE56 100%);
+}
+
+.tv-remote-back-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 197, 123, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(247, 243, 232, 0.88);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tv-remote-back-btn:hover {
+  border-color: #D8AE56;
+  color: #F6DF9F;
+}
+
+@media (max-width: 900px) {
+  .tools-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tv-stage-interactive-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .tv-remote-controller {
+    width: min(100%, 340px);
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tv-remote-emblem {
+    display: none;
+  }
+
+  .tv-remote-back-btn {
+    width: auto;
+    min-width: 104px;
+  }
+}
+
+@media (max-width: 600px) {
+  .tv-menu-strip .tv-tile-btn {
+    flex-direction: column;
+    gap: 2px;
+    white-space: normal;
+    text-align: center;
+    font-size: 8.5px;
+    line-height: 1.25;
+    padding: 6px 3px;
+    min-height: 44px;
+  }
+
+  .tv-remote-controller {
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .tasbih-stage {
+    width: 196px;
+    height: 196px;
+  }
+
+  .tasbih-tap-core {
+    width: 132px;
+    height: 132px;
+  }
+
+  .tasbih-pulse-ring {
+    width: 138px;
+    height: 138px;
+  }
+
+  .prayer-times-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tasbih-controls-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tasbih-goal-group,
+  .tasbih-action-pair {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noor-ambient-canvas {
+    opacity: 0.35;
+  }
+
+  [data-reveal],
+  .tasbih-ring-progress,
+  .solar-arc-progress,
+  .solar-orb-group,
+  .phone-specular-glare {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .tasbih-pulse-ring,
+  .tv-frame-showcase.is-view-switching .tv-home-preview {
+    animation: none !important;
+  }
+}

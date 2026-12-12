@@ -71,9 +71,34 @@ jobs:
           node --check functions/api/admin/reviews.js
           node --check 'functions/api/admin/reviews/[id].js'
           node --check 'functions/downloads/[filename].js'
+          node - <<'NODE'
+          const { readFileSync } = require("node:fs");
+          const html = readFileSync("website/index.html", "utf8");
+          const scripts = [];
+          let rest = html;
+          while (true) {
+            const start = rest.indexOf("<script");
+            if (start < 0) break;
+            rest = rest.slice(start + 7);
+            const openEnd = rest.indexOf(">");
+            if (openEnd < 0) break;
+            const attributes = rest.slice(0, openEnd);
+            const closeAt = rest.indexOf("</script>", openEnd + 1);
+            if (closeAt < 0) break;
+            const source = rest.slice(openEnd + 1, closeAt);
+            if (!attributes.includes("src=") && source.trim()) scripts.push(source);
+            rest = rest.slice(closeAt + 9);
+          }
+          if (scripts.length === 0) throw new Error("No inline homepage script was found.");
+          scripts.forEach((source, index) => {
+            try { new Function(source); }
+            catch (error) { throw new Error("Homepage inline script " + (index + 1) + " has invalid syntax: " + error.message); }
+          });
+          console.log("Homepage inline JavaScript syntax validated.");
+          NODE
 
       - name: Run tools localization contract tests
-        run: node --test website/tests/tools-locales.test.mjs website/tests/verses-pages.test.mjs website/tests/eased-design.test.mjs website/tests/mobile-hero-layout.test.mjs website/tests/hero-motion.test.mjs
+        run: node --test website/tests/tools-locales.test.mjs website/tests/verses-pages.test.mjs website/tests/eased-design.test.mjs website/tests/mobile-hero-layout.test.mjs website/tests/hero-motion.test.mjs website/tests/homepage-reliability.test.mjs
 
       - name: Test Cloudflare deployment workflow contract
         run: node --test website/tests/cloudflare-deploy-workflow.test.mjs

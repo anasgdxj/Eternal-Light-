@@ -74,18 +74,25 @@ jobs:
           node - <<'NODE'
           const { readFileSync } = require("node:fs");
           const html = readFileSync("website/index.html", "utf8");
-          const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)]
-            .map(match => match[1])
-            .filter(source => source.trim());
-          if (scripts.length === 0) {
-            throw new Error("No inline homepage script was found.");
+          const scripts = [];
+          let rest = html;
+          while (true) {
+            const start = rest.indexOf("<script");
+            if (start < 0) break;
+            rest = rest.slice(start + 7);
+            const openEnd = rest.indexOf(">");
+            if (openEnd < 0) break;
+            const attributes = rest.slice(0, openEnd);
+            const closeAt = rest.indexOf("</script>", openEnd + 1);
+            if (closeAt < 0) break;
+            const source = rest.slice(openEnd + 1, closeAt);
+            if (!attributes.includes("src=") && source.trim()) scripts.push(source);
+            rest = rest.slice(closeAt + 9);
           }
+          if (scripts.length === 0) throw new Error("No inline homepage script was found.");
           scripts.forEach((source, index) => {
-            try {
-              new Function(source);
-            } catch (error) {
-              throw new Error("Homepage inline script " + (index + 1) + " has invalid syntax: " + error.message);
-            }
+            try { new Function(source); }
+            catch (error) { throw new Error("Homepage inline script " + (index + 1) + " has invalid syntax: " + error.message); }
           });
           console.log("Homepage inline JavaScript syntax validated.");
           NODE

@@ -16,7 +16,7 @@ let cachedInstallations = [];
 let currentView = "overview";
 
 const viewMeta = {
-  overview: { title: "نظرة عامة", heading: "صباح النور، هذه حالة نور للأبد.", description: "نظرة دقيقة على نشاط التطبيق والأجهزة المتصلة خلال آخر 30 يوماً.", eyebrow: "OVERVIEW" },
+  overview: { title: "نظرة عامة", heading: "صباح النور، هذه حالة أَنْسَقُور.", description: "نظرة دقيقة على نشاط التطبيق والأجهزة المتصلة خلال آخر 30 يوماً.", eyebrow: "OVERVIEW" },
   installations: { title: "الأجهزة والتثبيتات", heading: "الأجهزة والتثبيتات", description: "تابع آخر الأجهزة التي اتصلت بالخدمة وابحث في بياناتها التقنية.", eyebrow: "DEVICES" },
   reviews: { title: "مراجعة الآراء", heading: "مراجعة آراء المستخدمين", description: "راجع التقييمات الواردة واتخذ قرار النشر للموقع العام.", eyebrow: "MODERATION" }
 };
@@ -346,7 +346,7 @@ async function refreshPendingReviews() {
       const header = document.createElement("div");
       header.className = "admin-review-head";
       const identity = document.createElement("strong");
-      identity.textContent = review.display_name || "زائر نُور الأَبَد";
+      identity.textContent = review.display_name || "زائر أَنْسَقُور";
       const date = document.createElement("small");
       date.textContent = formatDate(review.created_at);
       header.append(identity, date);

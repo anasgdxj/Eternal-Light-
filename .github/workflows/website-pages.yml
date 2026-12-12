@@ -55,6 +55,7 @@ jobs:
           node --check website/script.js
           node --check website/tools.js
           node --check website/share.js
+          node --check website/verses.js
           node --check website/tools-i18n.js
           node --check website/tools-locales.js
           node --check website/tv/tv.js
@@ -72,6 +73,7 @@ jobs:
 
       - name: Run tools localization contract tests
         run: node --test website/tests/tools-locales.test.mjs
+          node --test website/tests/verses-pages.test.mjs
 
       - name: Test Cloudflare deployment workflow contract
         run: node --test website/tests/cloudflare-deploy-workflow.test.mjs

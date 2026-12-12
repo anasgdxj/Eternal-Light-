@@ -165,7 +165,10 @@ jobs:
                   if not target.exists():
                       raise SystemExit(f"Broken tool-page asset/link in {html_doc}: {value}")
 
-          for share_doc in (html_path, root / "tools" / "index.html", root / "tools" / "prayer-times" / "index.html", root / "tools" / "qibla" / "index.html", root / "tools" / "tasbih" / "index.html"):
+          if "copyShareLink()" not in html_path.read_text(encoding="utf-8"):
+              raise SystemExit("The standalone homepage is missing its copy-link sharing action.")
+
+          for share_doc in (root / "tools" / "index.html", root / "tools" / "prayer-times" / "index.html", root / "tools" / "qibla" / "index.html", root / "tools" / "tasbih" / "index.html"):
               share_html = share_doc.read_text(encoding="utf-8")
               for marker in ('data-share-panel', 'data-share-whatsapp', 'data-share-telegram', 'data-share-copy'):
                   if marker not in share_html:

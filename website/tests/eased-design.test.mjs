@@ -4,7 +4,6 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const pages = [
-  ["index.html", "eased-adaptation.css"],
   ["tools/index.html", "../eased-adaptation.css"],
   ["tools/prayer-times/index.html", "../../eased-adaptation.css"],
   ["tools/qibla/index.html", "../../eased-adaptation.css"],
@@ -50,7 +49,7 @@ test("Eased interaction layer defines motion, spacing, focus, concentric radii a
 });
 
 
-test("homepage follows runtime reduced-motion preference changes", () => {
+test("shared legacy site motion foundation retains reduced-motion behavior", () => {
   const script = read("script.js");
   const styles = read("styles.css");
   assert.match(script, /reduceMotionQuery\.addEventListener\("change", syncMotionPreference\)/);
@@ -58,4 +57,16 @@ test("homepage follows runtime reduced-motion preference changes", () => {
   const reducedMotionBlock = styles.slice(styles.lastIndexOf("@media (prefers-reduced-motion: reduce) {"));
   assert.ok(reducedMotionBlock.includes(".spotlight-surface::before"));
   assert.ok(reducedMotionBlock.includes(".tilt-phone .cinema-phone-bezel"));
+});
+
+test("standalone homepage preserves the uploaded heritage design and accessible motion controls", () => {
+  const html = read("index.html");
+  assert.ok(html.includes("<style>"), "The uploaded homepage must keep its embedded stylesheet");
+  assert.ok(html.includes("--bg-primary: #061A14"), "Deep heritage green must remain in the homepage");
+  assert.ok(html.includes("--accent: #D8AE56"), "Gold heritage accent must remain in the homepage");
+  assert.ok(html.includes('id="noor-hero"'), "The uploaded hero section must remain present");
+  assert.ok(html.includes('id="motion-toggle"'), "The manual motion control must remain present");
+  assert.ok(html.includes("prefers-reduced-motion: reduce"), "Reduced-motion preferences must be respected");
+  assert.ok(html.includes("function toggleMotion()"), "The uploaded motion toggle must remain functional");
+  assert.ok(html.includes("function clearHeroSpotlight()"), "Hero spotlight cleanup must remain present");
 });

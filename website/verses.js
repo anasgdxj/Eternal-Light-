@@ -28,7 +28,7 @@ const title=page==="directory"?l.directoryTitle:l.verse[page]+" — Noor Al-Abad
 const description=page==="directory"?l.directoryDescription:(l.verse[page]+" · "+l.refs[page]+" · "+l.shareDescription);
 document.title=title;meta('meta[name="description"]',description);meta('meta[property="og:title"]',title);meta('meta[property="og:description"]',description);meta('meta[name="twitter:title"]',title);meta('meta[name="twitter:description"]',description);
 const canonical=document.querySelector('link[rel="canonical"]');if(canonical){const url=canonical.href;const clean=new URL(url);clean.search="";if(lang!=="ar")clean.searchParams.set("lang",lang);canonical.href=clean.toString();meta('meta[property="og:url"]',clean.toString());}
-const ref=document.querySelector("[data-verse-reference]");if(ref&&page!=="directory")ref.textContent=l.refs[page];
+document.querySelectorAll("[data-verse-reference]").forEach(ref=>{if(page!=="directory")ref.textContent=l.refs[page];});
 const name=document.querySelector("[data-verse-name]");if(name&&page!=="directory")name.textContent=l.verse[page];
 const structured=document.querySelector('script[type="application/ld+json"]');if(structured){try{const data=JSON.parse(structured.textContent);data.name=title;data.description=description;data.inLanguage=lang;structured.textContent=JSON.stringify(data);}catch(_){}}
 }

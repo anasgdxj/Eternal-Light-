@@ -4,7 +4,17 @@
   const panels = Array.from(document.querySelectorAll("[data-share-panel]"));
   if (!panels.length) return;
 
-  const translate = (key, fallback) => window.NoorToolsI18n?.t(key, fallback) || fallback;
+  const translate = (key, fallback) => {
+    const toolValue = window.NoorToolsI18n?.t(key, fallback);
+    if (typeof toolValue === "string" && toolValue.trim() && toolValue !== key) return toolValue;
+
+    const suffix = key.startsWith("share.") ? key.slice("share.".length) : key;
+    const siteKey = "home.share." + suffix;
+    const siteValue = window.NoorI18n?.t(siteKey);
+    return typeof siteValue === "string" && siteValue.trim() && siteValue !== siteKey
+      ? siteValue
+      : fallback;
+  };
 
   const getShareContext = () => {
     const canonical = document.querySelector('link[rel="canonical"]')?.href || window.location.href.split("#")[0];

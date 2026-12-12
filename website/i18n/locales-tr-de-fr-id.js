@@ -114,6 +114,22 @@
       }
     },
     home: {
+      share: {
+        eyebrow: "Faydayı paylaş",
+        title: "Güzel bir şeyi başkasına ulaştır.",
+        description: "نُور الأَبَد bağlantısını faydalanabilecek biriyle paylaşın.",
+        optionsLabel: "Sayfayı paylaşma seçenekleri",
+        native: "Cihazdan paylaş",
+        whatsapp: "WhatsApp",
+        telegram: "Telegram",
+        copy: "Bağlantıyı kopyala",
+        messagePrefix: "Paylaş:",
+        unavailable: "Bu tarayıcı doğrudan paylaşımı desteklemiyor. WhatsApp, Telegram veya bağlantıyı kopyalamayı kullanın.",
+        opened: "Cihazınızın paylaşım penceresi açıldı.",
+        error: "Paylaşım başarısız oldu. Başka bir yöntem deneyin veya bağlantıyı kopyalayın.",
+        copied: "Bağlantı kopyalandı. Yararlanabilecek biriyle paylaşın.",
+        copyFailed: "Otomatik kopyalama başarısız. Sayfa bağlantısını tarayıcıdan kopyalayın."
+      },
       hero: {
         brandAriaLabel: "نُور الأَبَد — Ana Sayfa",
         tagline: "Osmani Mushaf, günlük zikirler ve namaz vakitleri.",
@@ -729,6 +745,22 @@
       }
     },
     home: {
+      share: {
+        eyebrow: "Gutes weitergeben",
+        title: "Teile etwas Wertvolles.",
+        description: "Teile نُور الأَبَد mit Menschen, denen es nützlich sein könnte.",
+        optionsLabel: "Optionen zum Teilen der Seite",
+        native: "Über das Gerät teilen",
+        whatsapp: "WhatsApp",
+        telegram: "Telegram",
+        copy: "Link kopieren",
+        messagePrefix: "Teilen:",
+        unavailable: "Direktes Teilen wird in diesem Browser nicht unterstützt. Nutze WhatsApp, Telegram oder kopiere den Link.",
+        opened: "Das Teilen-Menü deines Geräts wurde geöffnet.",
+        error: "Das Teilen ist fehlgeschlagen. Nutze eine andere Option oder kopiere den Link.",
+        copied: "Link kopiert. Teile ihn mit jemandem, für den er hilfreich sein könnte.",
+        copyFailed: "Automatisches Kopieren fehlgeschlagen. Kopiere die Seitenadresse aus der Browserleiste."
+      },
       hero: {
         brandAriaLabel: "نُور الأَبَد — Startseite",
         tagline: "Der Uthmani-Mushaf, tägliche Adhkar und Gebetszeiten.",
@@ -1344,6 +1376,22 @@
       }
     },
     home: {
+      share: {
+        eyebrow: "Partager le bien",
+        title: "Faites circuler ce qui est utile.",
+        description: "Partagez نُور الأَبَد avec une personne à qui cela pourrait être utile.",
+        optionsLabel: "Options de partage de la page",
+        native: "Partager depuis l'appareil",
+        whatsapp: "WhatsApp",
+        telegram: "Telegram",
+        copy: "Copier le lien",
+        messagePrefix: "Partager :",
+        unavailable: "Le partage direct n'est pas pris en charge par ce navigateur. Utilisez WhatsApp, Telegram ou copiez le lien.",
+        opened: "Le panneau de partage de votre appareil est ouvert.",
+        error: "Le partage a échoué. Essayez une autre option ou copiez le lien.",
+        copied: "Lien copié. Envoyez-le à une personne qui pourrait en profiter.",
+        copyFailed: "La copie automatique a échoué. Copiez l'adresse depuis la barre du navigateur."
+      },
       hero: {
         brandAriaLabel: "نُور الأَبَد — Accueil",
         tagline: "Le Mushaf uthmani, les invocations et les horaires de prière.",
@@ -1959,6 +2007,22 @@
       }
     },
     home: {
+      share: {
+        eyebrow: "Bagikan manfaat",
+        title: "Teruskan kebaikan kepada orang lain.",
+        description: "Bagikan نُور الأَبَد kepada seseorang yang mungkin mendapat manfaat darinya.",
+        optionsLabel: "Pilihan berbagi halaman",
+        native: "Bagikan dari perangkat",
+        whatsapp: "WhatsApp",
+        telegram: "Telegram",
+        copy: "Salin tautan",
+        messagePrefix: "Bagikan:",
+        unavailable: "Berbagi langsung tidak didukung browser ini. Gunakan WhatsApp, Telegram, atau salin tautan.",
+        opened: "Panel berbagi perangkat Anda telah dibuka.",
+        error: "Berbagi gagal. Gunakan cara lain atau salin tautannya.",
+        copied: "Tautan disalin. Kirimkan kepada orang yang mungkin membutuhkannya.",
+        copyFailed: "Penyalinan otomatis gagal. Salin alamat halaman dari bilah browser."
+      },
       hero: {
         brandAriaLabel: "نُور الأَبَد — Beranda",
         tagline: "Mushaf Utsmani, dzikir harian, dan waktu shalat.",

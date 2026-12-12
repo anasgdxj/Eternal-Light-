@@ -114,6 +114,22 @@
       }
     },
     home: {
+      share: {
+        eyebrow: "شارك النفع",
+        title: "دلّ غيرك على الخير.",
+        description: "أرسل رابط نُور الأَبَد لمن قد ينتفع به؛ فالدلالة على الخير أثرٌ يبقى.",
+        optionsLabel: "خيارات مشاركة الصفحة",
+        native: "مشاركة من الجهاز",
+        whatsapp: "واتساب",
+        telegram: "تيليجرام",
+        copy: "نسخ الرابط",
+        messagePrefix: "شارك:",
+        unavailable: "المشاركة المباشرة غير مدعومة في هذا المتصفح. استخدم واتساب أو تيليجرام أو انسخ الرابط.",
+        opened: "تم فتح نافذة المشاركة على جهازك.",
+        error: "تعذرت المشاركة على هذا الجهاز. استخدم رابطاً آخر أو انسخ الرابط.",
+        copied: "نُسخ الرابط. أرسله لمن قد ينتفع به.",
+        copyFailed: "تعذر النسخ التلقائي. انسخ رابط الصفحة من شريط المتصفح."
+      },
       hero: {
         brandAriaLabel: "نُور الأَبَد — الرئيسية",
         tagline: "المصحفُ العثماني، والأذكار، ومواقيتُ الصلاة.",
@@ -729,6 +745,22 @@
       }
     },
     home: {
+      share: {
+        eyebrow: "Share the benefit",
+        title: "Pass something good along.",
+        description: "Share Noor Al-Abad with someone who may benefit from it.",
+        optionsLabel: "Page sharing options",
+        native: "Share from device",
+        whatsapp: "WhatsApp",
+        telegram: "Telegram",
+        copy: "Copy link",
+        messagePrefix: "Share:",
+        unavailable: "Direct sharing is not supported in this browser. Use WhatsApp, Telegram, or copy the link.",
+        opened: "Your device share sheet was opened.",
+        error: "Sharing failed on this device. Use another share option or copy the link.",
+        copied: "Link copied. Send it to someone who may find it useful.",
+        copyFailed: "Automatic copy failed. Copy the page URL from your browser bar."
+      },
       hero: {
         brandAriaLabel: "نُور الأَبَد — Home",
         tagline: "The Uthmani Mushaf, daily Adhkar, and prayer times.",
@@ -1344,6 +1376,22 @@
       }
     },
     home: {
+      share: {
+        eyebrow: "فائدہ آگے پہنچائیں",
+        title: "بھلائی دوسروں تک پہنچائیں۔",
+        description: "نُور الأَبَد کا رابطہ کسی ایسے شخص کو بھیجیں جسے اس سے فائدہ ہو سکتا ہے۔",
+        optionsLabel: "صفحہ شیئر کرنے کے طریقے",
+        native: "ڈیوائس سے شیئر کریں",
+        whatsapp: "واٹس ایپ",
+        telegram: "ٹیلیگرام",
+        copy: "لنک کاپی کریں",
+        messagePrefix: "شیئر کریں:",
+        unavailable: "اس براؤزر میں براہِ راست شیئرنگ دستیاب نہیں۔ واٹس ایپ، ٹیلیگرام یا لنک کاپی کریں۔",
+        opened: "آپ کے ڈیوائس کا شیئر پینل کھل گیا ہے۔",
+        error: "شیئرنگ ناکام ہوئی۔ دوسرا طریقہ آزمائیں یا لنک کاپی کریں۔",
+        copied: "لنک کاپی ہو گیا۔ اسے کسی فائدہ اٹھانے والے کو بھیجیں۔",
+        copyFailed: "خودکار کاپی ناکام ہوئی۔ براؤزر سے صفحے کا لنک کاپی کریں۔"
+      },
       hero: {
         brandAriaLabel: "نُور الأَبَد — صفحۂ اول",
         tagline: "عثمانی مصحف، روزانہ اذکار اور اوقاتِ نماز۔",

@@ -175,8 +175,40 @@ async function countSince(field, days) {
   return result.data().count;
 }
 
+async function refreshWebsiteMetrics() {
+  const downloads = $("site-downloads");
+  const average = $("site-rating-average");
+  const caption = $("site-rating-caption");
+  const state = $("site-metrics-state");
+  if (!downloads || !average || !caption) return;
+
+  try {
+    const response = await fetch("https://noor-alabad.pages.dev/api/site-stats", {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("website_stats_unavailable");
+    const data = await response.json();
+    const ratingCount = Math.max(0, Number(data.ratingCount) || 0);
+    downloads.textContent = formatNumber(data.downloads);
+    average.textContent = ratingCount > 0 && data.ratingAverage != null
+      ? Number(data.ratingAverage).toFixed(1) + " / 5"
+      : "—";
+    caption.textContent = ratingCount > 0
+      ? formatNumber(ratingCount) + " تقييم معتمد"
+      : "لا توجد تقييمات معتمدة";
+    if (state) state.textContent = "محدّث";
+  } catch (_) {
+    downloads.textContent = "—";
+    average.textContent = "—";
+    caption.textContent = "تعذر تحميل إحصاءات الموقع";
+    if (state) state.textContent = "غير متاح";
+  }
+}
+
 async function refreshDashboard() {
   if (!db || refreshInProgress || dashboard.hidden) return;
+  void refreshWebsiteMetrics();
   refreshInProgress = true;
   const refreshButton = $("refresh-button");
   refreshButton.disabled = true;

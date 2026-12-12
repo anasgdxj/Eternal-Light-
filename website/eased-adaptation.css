@@ -19,7 +19,7 @@
   --eased-motion-press: 90ms;
   --eased-spring-snappy: cubic-bezier(.2, .8, .2, 1);
   --eased-spring-enter: cubic-bezier(.22, 1, .36, 1);
-  --eased-ring: 0 0 0 3px color-mix(in srgb, var(--gold, #d8ae56) 28%, transparent);
+  --eased-ring: 0 0 0 3px rgba(216, 174, 86, .28);
 }
 
 /* Keep radii consistent with each existing Noor surface. */
@@ -40,7 +40,7 @@
 :where(
   .button, .icon-button, .menu-toggle, .lang-toggle,
   .verse-button, .verse-share-link, .share-action,
-  button[ type="button" ], button[ type="submit" ]
+  button[type="button"], button[type="submit"]
 ) {
   -webkit-tap-highlight-color: transparent;
   transform-origin: center;

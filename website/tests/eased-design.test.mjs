@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const pages = [
-  ["index.html", "./eased-adaptation.css"],
+  ["index.html", "eased-adaptation.css"],
   ["tools/index.html", "../eased-adaptation.css"],
   ["tools/prayer-times/index.html", "../../eased-adaptation.css"],
   ["tools/qibla/index.html", "../../eased-adaptation.css"],

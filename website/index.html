@@ -1061,7 +1061,8 @@
         ctx.fill();
       });
 
-      if (!motionPaused) canvasFrame = requestAnimationFrame(animateCanvas);
+      if (!motionPaused && !document.hidden) canvasFrame = requestAnimationFrame(animateCanvas);
+      else canvasFrame = 0;
     }
 
     function toggleMotion() {
@@ -1079,6 +1080,15 @@
         animateCanvas();
       }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (canvasFrame) cancelAnimationFrame(canvasFrame);
+        canvasFrame = 0;
+        return;
+      }
+      if (!motionPaused && !canvasFrame) animateCanvas();
+    });
 
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('mousemove', (e) => {
@@ -1657,16 +1667,21 @@
     }
 
     // تحديث شريط التقدم العلوي وحركة Parallax
+    let scrollUpdateFrame = 0;
     window.addEventListener('scroll', () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-      document.getElementById('scroll-progress').style.width = `${pct}%`;
+      if (scrollUpdateFrame) return;
+      scrollUpdateFrame = requestAnimationFrame(() => {
+        scrollUpdateFrame = 0;
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        document.getElementById('scroll-progress').style.width = `${pct}%`;
 
-      const orb1 = document.getElementById('orb-1');
-      const orb2 = document.getElementById('orb-2');
-      if (orb1) orb1.style.transform = `translateY(${scrollTop * 0.14}px)`;
-      if (orb2) orb2.style.transform = `translateY(${-scrollTop * 0.1}px)`;
+        const orb1 = document.getElementById('orb-1');
+        const orb2 = document.getElementById('orb-2');
+        if (orb1) orb1.style.transform = `translateY(${scrollTop * 0.14}px)`;
+        if (orb2) orb2.style.transform = `translateY(${-scrollTop * 0.1}px)`;
+      });
     }, { passive: true });
 
     // مراقبة ظهور العناصر أثناء التمرير (IntersectionObserver)
@@ -1698,8 +1713,8 @@
       if (event.key === 'Enter' && document.activeElement?.closest('#tv-cards-container')) confirmTvFocus();
     });
 
-    // التهيئة الشاملة عند تحميل الصفحة
-    window.onload = function () {
+    // التهيئة بعد اكتمال بناء DOM، دون انتظار الصور أو بقية موارد الصفحة.
+    function initializeHomepage() {
       resizeCanvas();
       if (!motionPaused) animateCanvas();
       if (motionPaused) document.documentElement.classList.add('motion-paused');
@@ -1713,7 +1728,13 @@
       renderTvStage();
       renderReviews();
       initScrollReveals();
-    };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeHomepage, { once: true });
+    } else {
+      initializeHomepage();
+    }
   </script>
 </body>
 </html>

@@ -1,14 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 
 const workflowPath = new URL("../../.github/workflows/cloudflare-release-distribution.yml", import.meta.url);
+const duplicateWorkflowPath = new URL("../../.github/workflows/cloudflare-pages-deploy.yml", import.meta.url);
 
 test("the single Cloudflare production pipeline handles all public-site and Pages Function changes", () => {
   const workflow = readFileSync(workflowPath, "utf8");
   assert.match(workflow, /branches:\s*\n\s+- main/);
-  for (const path of ["website/\\*\\*", "functions/\\*\\*", "migrations\\/noor-alabad-public-site\\/\\*\\*", "wrangler\\.toml"]) {
-    assert.match(workflow, new RegExp(path));
+  for (const path of [
+    '      - "website/**"',
+    '      - "functions/**"',
+    '      - "migrations/noor-alabad-public-site/**"',
+    '      - "wrangler.toml"'
+  ]) {
+    assert.ok(workflow.includes(path), "Missing production deployment trigger: " + path);
   }
 });
 
@@ -29,7 +35,6 @@ test("automatic website deployments never send duplicate Telegram release announ
   assert.match(workflow, /Send the signed APK and release details to Telegram/);
 });
 
-test("the old static-only Cloudflare deployment workflow is not part of the deployment contract", () => {
-  const workflow = readFileSync(new URL("../../.github/workflows/cloudflare-pages-deploy.yml", import.meta.url), "utf8");
-  assert.fail("Duplicate static-only workflow still exists: " + workflow.length);
+test("the duplicate static-only Cloudflare deployment workflow is removed", () => {
+  assert.equal(existsSync(duplicateWorkflowPath), false);
 });

@@ -3881,3 +3881,59 @@ html[data-theme="light"] .lang-option.is-active {
     min-width: 196px;
   }
 }
+
+
+/* =========================================================
+   MOBILE HERO FLOW REPAIR
+   Keep the product preview directly beneath the intro on phones.
+   ========================================================= */
+@media (max-width: 900px) {
+  .keynote-hero {
+    min-height: 0;
+    padding: clamp(36px, 5svh, 48px) 0 34px;
+  }
+
+  .keynote-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(18px, 3svh, 26px);
+    text-align: center;
+  }
+
+  .keynote-headline-block {
+    max-width: 100%;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .keynote-headline-block h1 {
+    font-size: clamp(3rem, 12vw, 4.6rem);
+  }
+
+  .keynote-tagline {
+    max-width: 24ch;
+    margin-top: 12px;
+    font-size: clamp(1.05rem, 4.4vw, 1.3rem);
+    line-height: 1.5;
+  }
+
+  .keynote-actions {
+    justify-content: center;
+    width: 100%;
+    margin-top: 16px;
+    gap: 10px;
+  }
+
+  .keynote-trust-line {
+    justify-content: center;
+    margin-top: 12px;
+  }
+
+  .keynote-hero-device {
+    justify-self: center;
+  }
+
+  .keynote-hero-device .cinema-phone-bezel {
+    width: min(48vw, 220px);
+  }
+}

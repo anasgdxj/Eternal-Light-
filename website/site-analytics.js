@@ -41,6 +41,24 @@ if (firebaseConfigured) {
       }
 
       document.addEventListener("click", event => {
+        const cardCopy = event.target?.closest?.("[data-card-copy-text]");
+        if (cardCopy) {
+          logEvent(analytics, "copy_card_text", {
+            item_id: document.body?.dataset.cardSlug || "cards",
+            language: document.documentElement.lang || "en"
+          });
+          return;
+        }
+
+        const cardDownload = event.target?.closest?.("[data-card-download]");
+        if (cardDownload) {
+          logEvent(analytics, "card_image_download", {
+            item_id: document.body?.dataset.cardSlug || "cards",
+            language: document.documentElement.lang || "en"
+          });
+          return;
+        }
+
         const control = event.target?.closest?.("[data-share-native], [data-share-whatsapp], [data-share-telegram], [data-share-copy]");
         if (!control) return;
         let method = "system";

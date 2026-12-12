@@ -164,6 +164,12 @@
   }
 
   function updateSeoHead(langCode) {
+    if (document.body && (document.body.hasAttribute("data-cards-directory") || document.body.dataset.cardSlug)) {
+      const cardsMeta = getMeta(langCode);
+      const cardsOgLocale = document.head.querySelector('meta[property="og:locale"]');
+      if (cardsOgLocale) cardsOgLocale.setAttribute("content", cardsMeta.ogLocale);
+      return;
+    }
     const pageKey = getPageKey();
     const meta = getMeta(langCode);
     const titleText = t("meta." + pageKey + ".title", null, langCode);

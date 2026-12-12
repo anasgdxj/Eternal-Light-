@@ -14,7 +14,7 @@ const pages = [
   ["verses/ikhlas/index.html", "/eased-adaptation.css"],
   ["verses/falaq/index.html", "/eased-adaptation.css"],
   ["verses/nas/index.html", "/eased-adaptation.css"],
-  ["tv/index.html", "./eased-adaptation.css"],
+  ["tv/index.html", "../eased-adaptation.css"],
   ["privacy/index.html", "../eased-adaptation.css"]
 ];
 const read = (path) => readFileSync(resolve("website", path), "utf8");

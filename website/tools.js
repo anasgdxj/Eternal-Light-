@@ -56,7 +56,7 @@
         $("#bearing").textContent = bearing.toFixed(1) + "°";
         $("#needle").style.transform = "rotate(" + bearing + "deg)";
         $("#qibla-result").hidden = false;
-        say(t("qibla.success", "Direction calculated on your device. Your coordinates were not sent to Noor Al-Abad servers."));
+        say(t("qibla.success", "Direction calculated on your device. Your coordinates were not sent to ANASQOR servers."));
         button.disabled = false;
       }, error => {
         const messages = {1:t("qibla.permissionDenied", "Location permission was denied."),2:t("qibla.positionUnavailable", "Your location is currently unavailable."),3:t("qibla.timeout", "Location lookup timed out. Please try again.")};

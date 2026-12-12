@@ -137,26 +137,58 @@
   }
   syncTheme();
 
-  // One hero-only cursor spotlight: a soft light follows fine pointers.
+  // One hero-only cursor spotlight: coalesce pointer updates to one paint frame.
   const heroSpotlight = $(".keynote-hero");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (heroSpotlight && finePointer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (heroSpotlight && finePointer) {
     let spotlightFrame = 0;
-    heroSpotlight.addEventListener("pointermove", event => {
+    let latestPointer = null;
+
+    const clearSpotlight = () => {
+      if (spotlightFrame) {
+        window.cancelAnimationFrame(spotlightFrame);
+        spotlightFrame = 0;
+      }
+      latestPointer = null;
+      heroSpotlight.classList.remove("has-pointer-focus");
+    };
+
+    const updateSpotlight = event => {
+      if (motionPreference.matches) {
+        clearSpotlight();
+        return;
+      }
+
+      // Keep the newest sample so a burst of pointer events never renders stale input.
+      latestPointer = { clientX: event.clientX, clientY: event.clientY };
       if (spotlightFrame) return;
+
       spotlightFrame = window.requestAnimationFrame(() => {
+        spotlightFrame = 0;
+        if (motionPreference.matches || !latestPointer) {
+          if (motionPreference.matches) clearSpotlight();
+          return;
+        }
+
+        const pointer = latestPointer;
+        latestPointer = null;
         const rect = heroSpotlight.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width) * 100;
-        const y = ((event.clientY - rect.top) / rect.height) * 100;
+        if (!rect.width || !rect.height) return;
+
+        const x = ((pointer.clientX - rect.left) / rect.width) * 100;
+        const y = ((pointer.clientY - rect.top) / rect.height) * 100;
         heroSpotlight.style.setProperty("--pointer-x", x + "%");
         heroSpotlight.style.setProperty("--pointer-y", y + "%");
         heroSpotlight.classList.add("has-pointer-focus");
-        spotlightFrame = 0;
       });
-    }, { passive: true });
-    heroSpotlight.addEventListener("pointerleave", () => {
-      heroSpotlight.classList.remove("has-pointer-focus");
-    }, { passive: true });
+    };
+
+    heroSpotlight.addEventListener("pointermove", updateSpotlight, { passive: true });
+    heroSpotlight.addEventListener("pointerleave", clearSpotlight, { passive: true });
+    motionPreference.addEventListener("change", event => {
+      if (event.matches) clearSpotlight();
+    });
   }
 
   // Header depth follows the hero boundary without a scroll listener.

@@ -43,9 +43,11 @@ jobs:
           for marker in ('lang="ar"', 'dir="rtl"', 'id="login-panel"', 'id="dashboard"', 'id="admin-reviews-list"'):
               if marker not in page:
                   raise SystemExit(f"Admin dashboard is missing {marker}")
-          for marker in ("refreshPendingReviews", "getIdToken()", "api/admin/reviews"):
-              if marker not in script:
-                  raise SystemExit(f"Admin review workflow is missing {marker}")
+          for marker in ("refreshPendingReviews", "getIdToken()", "api/admin/reviews",
+                         "refreshWebsiteMetrics", "api/site-stats", "site-downloads",
+                         "site-rating-average"):
+              if marker not in script + page:
+                  raise SystemExit(f"Admin website metrics or review workflow is missing {marker}")
           print("Private admin dashboard validation passed.")
           PY
 

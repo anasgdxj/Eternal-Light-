@@ -828,7 +828,7 @@
         </div>
 
         <div class="md:col-span-7 space-y-4">
-          <form onsubmit="handleFeedbackSubmit(event)" class="theme-elevated rounded-2xl p-4 space-y-3">
+          <form id="community-review-form" onsubmit="handleFeedbackSubmit(event)" class="theme-elevated rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-sub">تقييمك للتطبيق:</span>
               <div class="flex items-center gap-1" id="rating-stars-bar">
@@ -848,9 +848,26 @@
             </div>
           </form>
 
-          <!-- قائمة الآراء المضغوطة -->
-          <div id="feedback-items-container" class="space-y-2">
-            <!-- تُملأ عبر JS -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="theme-elevated rounded-xl p-3 text-center">
+              <strong id="rating-average" class="block text-xl sm:text-2xl font-black text-accent tabular-nums">—</strong>
+              <span class="block mt-1 text-[10px] text-sub">متوسط التقييم / 5</span>
+            </div>
+            <div class="theme-elevated rounded-xl p-3 text-center">
+              <strong id="rating-count" class="block text-xl sm:text-2xl font-black text-main tabular-nums">—</strong>
+              <span class="block mt-1 text-[10px] text-sub">تقييم معتمد</span>
+            </div>
+            <div class="theme-elevated rounded-xl p-3 text-center">
+              <strong id="download-count" class="block text-xl sm:text-2xl font-black text-main tabular-nums">—</strong>
+              <span class="block mt-1 text-[10px] text-sub">تنزيل APK من الموقع</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <h4 class="text-sm font-extrabold text-main">آراء القرّاء المعتمدة</h4>
+            <span id="community-stats-status" class="text-[10px] text-muted-custom" role="status" aria-live="polite">جارٍ تحميل الآراء…</span>
+          </div>
+          <div id="feedback-items-container" class="space-y-2" aria-live="polite">
+            <p class="text-xs text-sub text-center py-3">جارٍ تحميل الآراء…</p>
           </div>
         </div>
       </div>
@@ -1504,49 +1521,129 @@
        9. قسم التقييمات الفورية
        ========================================================================== */
     let currentRating = 5;
-    const userReviews = [
-      { stars: 5, text: 'تصميم هادئ وبعيد عن الإعلانات، خصوصاً وضع الليل القدسي أثناء القراءة الليلية.' }
-    ];
+    let userReviews = [];
 
     function selectRating(val) {
-      currentRating = val;
+      currentRating = Math.max(1, Math.min(5, Number(val) || 5));
       document.querySelectorAll('.rating-star').forEach((el, i) => {
-        el.style.opacity = i < val ? '1' : '0.28';
+        const selected = i < currentRating;
+        el.style.opacity = selected ? '1' : '0.28';
+        el.setAttribute('aria-pressed', String(selected));
       });
     }
 
     function renderReviews() {
       const box = document.getElementById('feedback-items-container');
+      if (!box) return;
       box.replaceChildren();
 
+      if (!userReviews.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-sub text-center py-3';
+        empty.textContent = 'لا توجد تقييمات معتمدة للعرض حالياً.';
+        box.append(empty);
+        return;
+      }
+
       userReviews.forEach(rev => {
-        const card = document.createElement('div');
-        card.className = 'morph-in theme-elevated rounded-2xl px-4 py-3 flex items-center justify-between gap-3';
+        const card = document.createElement('article');
+        card.className = 'morph-in theme-elevated rounded-2xl px-4 py-3 space-y-2';
 
-        const message = document.createElement('p');
-        message.className = 'text-xs text-main leading-relaxed';
-        message.textContent = String(rev.text || '');
-
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-3';
+        const author = document.createElement('strong');
+        author.className = 'text-xs font-bold text-main';
+        author.textContent = String(rev.name || 'زائر نُور الأَبَد');
         const stars = document.createElement('span');
         stars.className = 'text-xs text-accent shrink-0';
-        const rating = Math.max(0, Math.min(5, Math.floor(Number(rev.stars) || 0)));
-        stars.textContent = '★'.repeat(rating);
+        const rating = Math.max(0, Math.min(5, Math.floor(Number(rev.rating) || 0)));
+        stars.textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        header.append(author, stars);
 
-        card.append(message, stars);
+        const message = document.createElement('p');
+        message.className = 'text-xs text-sub leading-relaxed';
+        message.textContent = String(rev.comment || '');
+
+        card.append(header, message);
         box.append(card);
       });
     }
 
-    function handleFeedbackSubmit(e) {
+    async function loadSiteCommunityStats() {
+      const status = document.getElementById('community-stats-status');
+      try {
+        const response = await fetch('/api/site-stats', {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('stats_unavailable');
+        const data = await response.json();
+        const count = Math.max(0, Number(data.ratingCount) || 0);
+        const average = count > 0 && data.ratingAverage != null
+          ? Number(data.ratingAverage).toFixed(1)
+          : '—';
+
+        document.getElementById('rating-average').textContent = average;
+        document.getElementById('rating-count').textContent = count.toLocaleString('ar');
+        document.getElementById('download-count').textContent =
+          Math.max(0, Number(data.downloads) || 0).toLocaleString('ar');
+
+        userReviews = Array.isArray(data.reviews) ? data.reviews : [];
+        renderReviews();
+        if (status) status.textContent = 'بيانات مباشرة من الموقع';
+      } catch (_) {
+        if (status) status.textContent = 'تعذر تحديث البيانات حالياً';
+        const box = document.getElementById('feedback-items-container');
+        if (box) {
+          box.replaceChildren();
+          const message = document.createElement('p');
+          message.className = 'text-xs text-sub text-center py-3';
+          message.textContent = 'تعذر تحميل الآراء والإحصاءات. حاول تحديث الصفحة.';
+          box.append(message);
+        }
+      }
+    }
+
+    async function handleFeedbackSubmit(e) {
       e.preventDefault();
+      const form = e.currentTarget;
       const input = document.getElementById('feedback-text-input');
       const txt = input.value.trim();
-      if (!txt) return;
-      userReviews.unshift({ stars: currentRating, text: txt });
-      if (userReviews.length > 3) userReviews.pop();
-      input.value = '';
-      renderReviews();
-      showToast('شكراً لك! تم إضافة رأيك بنجاح');
+      const button = form.querySelector('button[type="submit"]');
+      if (txt.length < 12) {
+        showToast('اكتب رأياً لا يقل عن 12 حرفاً');
+        return;
+      }
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'جارٍ إرسال التقييم…';
+      }
+
+      try {
+        const response = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: 'زائر نُور الأَبَد',
+            rating: currentRating,
+            comment: txt,
+            company: ''
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'تعذر إرسال التقييم.');
+        input.value = '';
+        showToast('وصل تقييمك، وسيظهر للجميع بعد مراجعته واعتماده.');
+        await loadSiteCommunityStats();
+      } catch (error) {
+        showToast(error.message || 'تعذر إرسال التقييم حالياً.');
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'نشر الرأي';
+        }
+      }
     }
 
     /* ==========================================================================
@@ -1727,6 +1824,7 @@
       changePrayerCity(document.getElementById('prayer-city-select').value || 'damascus');
       renderTvStage();
       renderReviews();
+      loadSiteCommunityStats();
       initScrollReveals();
     }
 

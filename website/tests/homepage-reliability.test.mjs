@@ -31,7 +31,7 @@ test("tasbih remains interactive when localStorage is blocked or contains invali
 
 test("feedback text is inserted as text, not interpreted as HTML", () => {
   const reviews = blockBetween("function renderReviews", "function handleFeedbackSubmit");
-  assert.match(reviews, /message\.textContent\s*=\s*String\(rev\.text\s*\|\|\s*''\)/);
+  assert.match(reviews, /message\.textContent\s*=\s*String\(rev\.comment\s*\|\|\s*''\)/);
   assert.doesNotMatch(reviews, /\$\{rev\.text\}/);
 });
 

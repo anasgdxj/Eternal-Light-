@@ -950,7 +950,7 @@
        1. خلفية Canvas الحية (نجوم وجزيئات ضوئية تتفاعل مع المؤشر والثيم)
        ========================================================================== */
     const canvas = document.getElementById('ambient-canvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas?.getContext?.('2d') || null;
     let particles = [];
     let pointer = { x: -1000, y: -1000 };
     let canvasFrame = 0;
@@ -1010,6 +1010,7 @@
     }
 
     function resizeCanvas() {
+      if (!canvas || !ctx) return;
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       initParticles();
@@ -1030,6 +1031,7 @@
     }
 
     function animateCanvas() {
+      if (!canvas || !ctx) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const isDark = document.documentElement.getAttribute('data-theme') !== 'warm';
       const baseColor = isDark ? '216, 174, 86' : '168, 108, 28';
@@ -1071,7 +1073,7 @@
       button.setAttribute('aria-pressed', String(motionPaused));
       if (motionPaused) {
         cancelAnimationFrame(canvasFrame);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
         if (tiltCard) tiltCard.style.transform = 'none';
       } else {
         animateCanvas();
@@ -1209,11 +1211,33 @@
       'اللَّهُ أَكْبَرُ',
       'أَسْتَغْفِرُ اللَّهَ'
     ];
+    function readTasbihNumber(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        const value = Number(raw);
+        return Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function persistTasbihState() {
+      try {
+        localStorage.setItem('noor_tasbih_count', String(tasbihState.count));
+        localStorage.setItem('noor_tasbih_goal', String(tasbihState.goal));
+        localStorage.setItem('noor_tasbih_total', String(tasbihState.total));
+      } catch (_) {
+        // The counter remains usable in memory when browser storage is unavailable.
+      }
+    }
+
+    const storedTasbihGoal = readTasbihNumber('noor_tasbih_goal', 33);
     let tasbihState = {
       phraseIdx: 0,
-      count: Number(localStorage.getItem('noor_tasbih_count') || 0),
-      goal: Number(localStorage.getItem('noor_tasbih_goal') || 33),
-      total: Number(localStorage.getItem('noor_tasbih_total') || 0)
+      count: readTasbihNumber('noor_tasbih_count', 0),
+      goal: storedTasbihGoal === 100 ? 100 : 33,
+      total: readTasbihNumber('noor_tasbih_total', 0)
     };
     const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // ~552.92
 
@@ -1261,9 +1285,7 @@
     }
 
     function saveAndSyncTasbih() {
-      localStorage.setItem('noor_tasbih_count', tasbihState.count);
-      localStorage.setItem('noor_tasbih_goal', tasbihState.goal);
-      localStorage.setItem('noor_tasbih_total', tasbihState.total);
+      persistTasbihState();
 
       document.getElementById('tasbih-phrase-display').textContent = tasbihList[tasbihState.phraseIdx];
       document.getElementById('tasbih-number-display').textContent = tasbihState.count;
@@ -1485,12 +1507,24 @@
 
     function renderReviews() {
       const box = document.getElementById('feedback-items-container');
-      box.innerHTML = userReviews.map(rev => `
-        <div class="morph-in theme-elevated rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-          <p class="text-xs text-main leading-relaxed">${rev.text}</p>
-          <span class="text-xs text-accent shrink-0">${'★'.repeat(rev.stars)}</span>
-        </div>
-      `).join('');
+      box.replaceChildren();
+
+      userReviews.forEach(rev => {
+        const card = document.createElement('div');
+        card.className = 'morph-in theme-elevated rounded-2xl px-4 py-3 flex items-center justify-between gap-3';
+
+        const message = document.createElement('p');
+        message.className = 'text-xs text-main leading-relaxed';
+        message.textContent = String(rev.text || '');
+
+        const stars = document.createElement('span');
+        stars.className = 'text-xs text-accent shrink-0';
+        const rating = Math.max(0, Math.min(5, Math.floor(Number(rev.stars) || 0)));
+        stars.textContent = '★'.repeat(rating);
+
+        card.append(message, stars);
+        box.append(card);
+      });
     }
 
     function handleFeedbackSubmit(e) {
@@ -1534,7 +1568,20 @@
 
     function startApkDownload(label, e) {
       if (e) createRipple(e);
-      showToast('رابط ملف APK غير موجود في هذه النسخة؛ لم يبدأ أي تنزيل.');
+
+      // One signed Android package supports both phone and Android TV launchers.
+      const downloadUrl = new URL('/downloads/app-release.apk', window.location.origin);
+      const link = document.createElement('a');
+      link.href = downloadUrl.toString();
+      link.download = 'noor-alabad.apk';
+      link.rel = 'noopener';
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      closeDownloadModal();
+      showToast('بدأ تنزيل ' + (label || 'نُور الأَبَد') + '؛ تحقق من إشعارات التنزيل.');
     }
 
     function openPrivacyModal() {
@@ -1559,20 +1606,39 @@
       setTimeout(() => circle.remove(), 600);
     }
 
-    function copyStringToClipboard(text, msg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
+    async function copyStringToClipboard(text, msg) {
+      let copied = false;
+      let ta = null;
+
       try {
-        document.execCommand('copy');
+        if (navigator.clipboard?.writeText && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(String(text));
+            copied = true;
+          } catch (_) {
+            // Continue with the legacy selection-based fallback.
+          }
+        }
+
+        if (!copied) {
+          ta = document.createElement('textarea');
+          ta.value = String(text);
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.pointerEvents = 'none';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy') === true;
+        }
+
+        if (!copied) throw new Error('clipboard_unavailable');
         showToast(msg);
-      } catch {
+      } catch (_) {
         showToast('تعذّر النسخ');
+      } finally {
+        ta?.remove();
       }
-      document.body.removeChild(ta);
     }
 
     function copyShareLink() {
@@ -1605,6 +1671,12 @@
 
     // مراقبة ظهور العناصر أثناء التمرير (IntersectionObserver)
     function initScrollReveals() {
+      const revealElements = document.querySelectorAll('.reveal-up');
+      if (!('IntersectionObserver' in window)) {
+        revealElements.forEach(el => el.classList.add('is-visible'));
+        return;
+      }
+
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
@@ -1614,7 +1686,7 @@
         });
       }, { threshold: 0.12 });
 
-      document.querySelectorAll('.reveal-up').forEach(el => observer.observe(el));
+      revealElements.forEach(el => observer.observe(el));
     }
 
     window.addEventListener('keydown', (event) => {

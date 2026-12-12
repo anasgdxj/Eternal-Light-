@@ -62,7 +62,8 @@ test("shared legacy site motion foundation retains reduced-motion behavior", () 
 test("standalone homepage preserves the uploaded heritage design and accessible motion controls", () => {
   const html = read("index.html");
   assert.ok(html.includes("<style>"), "The uploaded homepage must keep its embedded stylesheet");
-  assert.ok(html.includes("--bg-primary: #061A14"), "Deep heritage green must remain in the homepage");
+  assert.ok(html.includes("--bg-primary: #101827"), "Deep navy must remain in the dark homepage palette");
+  assert.ok(!html.includes("--bg-primary: #061A14"), "The old green dark palette must not return");
   assert.ok(html.includes("--accent: #D8AE56"), "Gold heritage accent must remain in the homepage");
   assert.ok(html.includes('id="noor-hero"'), "The uploaded hero section must remain present");
   assert.ok(html.includes('id="motion-toggle"'), "The manual motion control must remain present");

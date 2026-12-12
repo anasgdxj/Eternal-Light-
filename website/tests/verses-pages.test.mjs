@@ -60,21 +60,24 @@ test("downloadable verse cards use the same Quran text and localized controls", 
     "downloadCard", "downloadReady", "downloadError", "shareNative",
     "shareWhatsapp", "shareTelegram", "shareCopyLink", "privacy", "languageLabel"
   ];
-  for (const language of ["ar", "tr", "en", "de", "fr", "id", "ur"]) {
-    const start = locales.indexOf(`    ${language}:{`);
-    assert.notEqual(start, -1, `Missing locale block ${language}`);
-    const end = locales.indexOf("\\n    ", start + 5);
+  const languages = ["ar", "tr", "en", "de", "fr", "id", "ur"];
+  for (let index = 0; index < languages.length; index += 1) {
+    const language = languages[index];
+    const start = locales.indexOf("    " + language + ":{");
+    assert.notEqual(start, -1, "Missing locale block " + language);
+    const nextLanguage = languages[index + 1];
+    const end = nextLanguage ? locales.indexOf("\n    " + nextLanguage + ":{", start + 5) : locales.lastIndexOf("\n  };");
     const block = locales.slice(start, end === -1 ? locales.length : end);
     for (const key of requiredKeys) {
-      assert.match(block, new RegExp(`\\\\b${key}:`), `Missing ${key} in ${language}`);
+      assert.match(block, new RegExp("\\b" + key + ":"), "Missing " + key + " in " + language);
     }
   }
   for (const slug of Object.keys(expected)) {
-    const page = read(`verses/${slug}/index.html`);
-    assert.ok(page.includes("data-verse-download"), `Missing download-card action on ${slug}`);
-    assert.ok(page.includes("data-verse-privacy"), `Missing localized privacy link on ${slug}`);
-    const match = runtime.match(new RegExp(slug + ':"((?:[^"\\\\\\\\]|\\\\\\\\.)*)"'));
-    assert.ok(match, `Missing runtime text for ${slug}`);
+    const page = read("verses/" + slug + "/index.html");
+    assert.ok(page.includes("data-verse-download"), "Missing download-card action on " + slug);
+    assert.ok(page.includes("data-verse-privacy"), "Missing localized privacy link on " + slug);
+    const match = runtime.match(new RegExp(slug + ':"((?:[^"\\\\]|\\\\.)*)"'));
+    assert.ok(match, "Missing runtime text for " + slug);
     const runtimeText = JSON.parse('"' + match[1] + '"');
     const sourceText = expected[slug].ayahs.map((ayah) => {
       const line = quranLines.find((entry) => {
@@ -82,8 +85,8 @@ test("downloadable verse cards use the same Quran text and localized controls", 
         return Number(fields[0]) === expected[slug].surah && Number(fields[1]) === ayah;
       });
       return line.split("|").slice(2).join("|");
-    }).join("\\n");
-    assert.equal(runtimeText.replace(/\\s+/g, " ").trim(), sourceText.replace(/\\s+/g, " ").trim(), `Card text differs from Quran source for ${slug}`);
+    }).join("\n");
+    assert.equal(runtimeText.replace(/\s+/g, " ").trim(), sourceText.replace(/\s+/g, " ").trim(), "Card text differs from Quran source for " + slug);
   }
   assert.ok(runtime.includes("canvas.toBlob"), "PNG export must use a real image blob");
   assert.ok(runtime.includes('window.dispatchEvent(new Event("noor:langchange"))'), "Share links must refresh after localized metadata updates");

@@ -53,6 +53,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check website/script.js
+          node --check website/tools-stage.js
           node --check website/tools.js
           node --check website/share.js
           node --check website/verses.js

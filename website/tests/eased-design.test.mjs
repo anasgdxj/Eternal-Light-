@@ -48,3 +48,14 @@ test("Eased interaction layer defines motion, spacing, focus, concentric radii a
   assert.equal((css.match(/{/g) || []).length, (css.match(/}/g) || []).length, "Unbalanced CSS braces");
   assert.ok(!css.includes("color-mix("), "Avoid unsupported color-mix in the shared stylesheet");
 });
+
+
+test("homepage follows runtime reduced-motion preference changes", () => {
+  const script = read("script.js");
+  const styles = read("styles.css");
+  assert.match(script, /reduceMotionQuery\\.addEventListener\\("change", syncMotionPreference\\)/);
+  assert.match(script, /motionToggle\\.hidden = reduceMotionQuery\\.matches/);
+  const reducedMotionBlock = styles.slice(styles.lastIndexOf("@media (prefers-reduced-motion: reduce) {"));
+  assert.ok(reducedMotionBlock.includes(".spotlight-surface::before"));
+  assert.ok(reducedMotionBlock.includes(".tilt-phone .cinema-phone-bezel"));
+});

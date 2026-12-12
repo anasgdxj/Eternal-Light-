@@ -5042,6 +5042,16 @@ html[data-theme="light"] .prayer-chip.is-next strong {
     opacity: 0.35;
   }
 
+  .spotlight-surface::before,
+  .phone-specular-glare {
+    display: none !important;
+  }
+
+  .tilt-phone .cinema-phone-bezel {
+    transform: none !important;
+    transition: none !important;
+  }
+
   [data-reveal],
   .tasbih-ring-progress,
   .solar-arc-progress,

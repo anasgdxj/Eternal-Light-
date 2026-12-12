@@ -78,7 +78,7 @@ jobs:
         run: node --test website/tests/cloudflare-deploy-workflow.test.mjs
 
       - name: Validate Cloudflare deployment workflow YAML
-        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/cloudflare-pages-deploy.yml")'
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/cloudflare-release-distribution.yml")'
 
       - name: Validate HTML, local links, JSON, SVG and CSS
         shell: bash

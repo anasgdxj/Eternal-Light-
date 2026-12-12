@@ -56,6 +56,9 @@ test("verse directory, locale scripts, share controls and sitemap are complete",
 test("downloadable verse cards use the same Quran text and localized controls", () => {
   const runtime = read("verses.js");
   const locales = read("verses-locales.js");
+  const directory = read("verses/index.html");
+  assert.ok(directory.includes('data-verse-privacy'), "Directory privacy link must be localized");
+  assert.ok(directory.includes('data-verse-i18n="languageLabel"'), "Directory language label must be localized");
   const requiredKeys = [
     "downloadCard", "downloadReady", "downloadError", "shareNative",
     "shareWhatsapp", "shareTelegram", "shareCopyLink", "privacy", "languageLabel"

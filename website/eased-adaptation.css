@@ -1,0 +1,125 @@
+/*
+ * Eased UI design principles adapted to Noor Al-Abad's static HTML/CSS.
+ * The upstream React/Tailwind components are intentionally not installed:
+ * this site has no React or Tailwind build pipeline.
+ */
+:root {
+  --eased-space-1: 4px;
+  --eased-space-2: 8px;
+  --eased-space-3: 12px;
+  --eased-space-4: 16px;
+  --eased-space-6: 24px;
+  --eased-space-8: 32px;
+  --eased-space-12: 48px;
+  --eased-radius-control: 12px;
+  --eased-radius-card: 22px;
+  --eased-radius-panel: 24px;
+  --eased-motion-enter: 180ms;
+  --eased-motion-exit: 120ms;
+  --eased-motion-press: 90ms;
+  --eased-spring-snappy: cubic-bezier(.2, .8, .2, 1);
+  --eased-spring-enter: cubic-bezier(.22, 1, .36, 1);
+  --eased-ring: 0 0 0 3px rgba(216, 174, 86, .28);
+}
+
+/* Keep radii consistent with each existing Noor surface. */
+:where(.tool-card, .free-tool-link, .verse-card) {
+  border-radius: var(--eased-radius-card);
+  transition:
+    transform var(--eased-motion-enter) var(--eased-spring-snappy),
+    border-color var(--eased-motion-enter) var(--eased-spring-snappy),
+    box-shadow var(--eased-motion-enter) var(--eased-spring-snappy),
+    background-color var(--eased-motion-enter) var(--eased-spring-snappy);
+}
+
+:where(.panel, .share-panel, .verse-panel, .verse-share) {
+  border-radius: var(--eased-radius-panel);
+}
+
+/* Eased-style tactile feedback: no layout shifts and no hover simulation on touch. */
+:where(
+  .button, .icon-button, .menu-toggle, .lang-toggle,
+  .verse-button, .verse-share-link, .share-action,
+  button[type="button"], button[type="submit"]
+) {
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: center;
+  transition:
+    transform var(--eased-motion-enter) var(--eased-spring-snappy),
+    box-shadow var(--eased-motion-enter) var(--eased-spring-snappy),
+    border-color var(--eased-motion-enter) var(--eased-spring-snappy),
+    background-color var(--eased-motion-enter) var(--eased-spring-snappy),
+    color var(--eased-motion-enter) var(--eased-spring-snappy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(.tool-card, .free-tool-link, .verse-card):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .2);
+  }
+
+  :where(.verse-button, .verse-share-link, .share-action):hover {
+    border-color: var(--gold, #d8ae56);
+  }
+}
+
+:where(
+  .button, .icon-button, .menu-toggle, .lang-toggle,
+  .verse-button, .verse-share-link, .share-action
+):active:not(:disabled) {
+  transform: scale(.985);
+  transition-duration: var(--eased-motion-press);
+}
+
+:where(
+  .button, .icon-button, .menu-toggle, .lang-toggle,
+  .verse-button, .verse-share-link, .share-action,
+  .tool-card, .free-tool-link, .verse-card
+):focus-visible {
+  outline: 2px solid var(--gold-bright, var(--gold, #d8ae56));
+  outline-offset: 3px;
+  box-shadow: var(--eased-ring);
+}
+
+:where(
+  .button, .icon-button, .menu-toggle, .lang-toggle,
+  .verse-button, .share-action
+):disabled,
+:where(
+  .button, .icon-button, .menu-toggle, .lang-toggle,
+  .verse-button, .share-action
+)[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .58;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Nested surfaces derive their corner radius from the parent padding. */
+:where(.cinema-phone-bezel) {
+  --eased-parent-radius: 46px;
+  --eased-parent-inset: 10px;
+  border-radius: var(--eased-parent-radius);
+}
+
+:where(.cinema-phone-bezel) > .cinema-phone-screen {
+  border-radius: max(0px, calc(var(--eased-parent-radius) - var(--eased-parent-inset)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    .tool-card, .free-tool-link, .verse-card,
+    .button, .icon-button, .menu-toggle, .lang-toggle,
+    .verse-button, .verse-share-link, .share-action
+  ) {
+    scroll-behavior: auto;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  :where(.tool-card, .free-tool-link, .verse-card):hover,
+  :where(.button, .icon-button, .menu-toggle, .lang-toggle,
+    .verse-button, .verse-share-link, .share-action):active {
+    transform: none !important;
+  }
+}

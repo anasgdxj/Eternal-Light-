@@ -72,7 +72,7 @@ jobs:
           node --check 'functions/downloads/[filename].js'
 
       - name: Run tools localization contract tests
-        run: node --test website/tests/tools-locales.test.mjs website/tests/verses-pages.test.mjs
+        run: node --test website/tests/tools-locales.test.mjs website/tests/verses-pages.test.mjs website/tests/eased-design.test.mjs
 
       - name: Test Cloudflare deployment workflow contract
         run: node --test website/tests/cloudflare-deploy-workflow.test.mjs

@@ -152,31 +152,62 @@
     }
   } catch (_) {}
 
-  // Hero opening spotlight + universal .spotlight-surface cursor glow
+  // Hero spotlight: keep only the newest pointer sample and cancel stale work.
   const heroSpotlight = $(".keynote-hero");
+  let heroSpotlightFrame = 0;
+  let latestHeroPointer = null;
+  const clearHeroSpotlight = () => {
+    if (heroSpotlightFrame) window.cancelAnimationFrame(heroSpotlightFrame);
+    heroSpotlightFrame = 0;
+    latestHeroPointer = null;
+    heroSpotlight?.classList.remove("has-pointer-focus");
+  };
+
   if (finePointer) {
     if (heroSpotlight) {
-      let spotlightFrame = 0;
-      heroSpotlight.addEventListener("pointermove", event => {
-        if (isMotionReducedOrPaused() || spotlightFrame) return;
-        spotlightFrame = window.requestAnimationFrame(() => {
-          if (isMotionReducedOrPaused()) {
-            heroSpotlight.classList.remove("has-pointer-focus");
-            spotlightFrame = 0;
+      const updateHeroSpotlight = event => {
+        if (isMotionReducedOrPaused()) {
+          clearHeroSpotlight();
+          return;
+        }
+
+        latestHeroPointer = { clientX: event.clientX, clientY: event.clientY };
+        if (heroSpotlightFrame) return;
+
+        heroSpotlightFrame = window.requestAnimationFrame(() => {
+          heroSpotlightFrame = 0;
+          if (isMotionReducedOrPaused() || !latestHeroPointer) {
+            if (isMotionReducedOrPaused()) clearHeroSpotlight();
             return;
           }
+
+          const pointer = latestHeroPointer;
+          latestHeroPointer = null;
           const rect = heroSpotlight.getBoundingClientRect();
-          const x = ((event.clientX - rect.left) / rect.width) * 100;
-          const y = ((event.clientY - rect.top) / rect.height) * 100;
+          if (!rect.width || !rect.height) {
+            clearHeroSpotlight();
+            return;
+          }
+
+          const x = ((pointer.clientX - rect.left) / rect.width) * 100;
+          const y = ((pointer.clientY - rect.top) / rect.height) * 100;
           heroSpotlight.style.setProperty("--pointer-x", x.toFixed(2) + "%");
           heroSpotlight.style.setProperty("--pointer-y", y.toFixed(2) + "%");
           heroSpotlight.classList.add("has-pointer-focus");
-          spotlightFrame = 0;
         });
-      }, { passive: true });
-      heroSpotlight.addEventListener("pointerleave", () => {
-        heroSpotlight.classList.remove("has-pointer-focus");
-      }, { passive: true });
+      };
+
+      heroSpotlight.addEventListener("pointermove", updateHeroSpotlight, { passive: true });
+      heroSpotlight.addEventListener("pointerleave", clearHeroSpotlight, { passive: true });
+      if (typeof reduceMotionQuery.addEventListener === "function") {
+        reduceMotionQuery.addEventListener("change", event => {
+          if (event.matches) clearHeroSpotlight();
+        });
+      } else if (typeof reduceMotionQuery.addListener === "function") {
+        reduceMotionQuery.addListener(event => {
+          if (event.matches) clearHeroSpotlight();
+        });
+      }
     }
 
     let activeSpotSurface = null;
@@ -590,8 +621,7 @@
     }
 
     if (reduced) {
-      const hero = $(".keynote-hero");
-      if (hero) hero.classList.remove("has-pointer-focus");
+      clearHeroSpotlight();
 
       $$(".spotlight-surface[data-spot-active]").forEach(surface => {
         surface.removeAttribute("data-spot-active");
@@ -616,6 +646,7 @@
       if (reduceMotionQuery.matches) return;
       const paused = root.dataset.motionPaused !== "true";
       root.dataset.motionPaused = String(paused);
+      if (paused) clearHeroSpotlight();
       try {
         localStorage.setItem("noor-site-motion", paused ? "paused" : "play");
       } catch (_) {}

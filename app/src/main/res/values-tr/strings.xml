@@ -431,7 +431,7 @@
     <string name="realm_dhikr">Zikir</string>
     <string name="realm_knowledge">İlim</string>
     <string name="realm_journal">Günlük</string>
-    <string name="orb_dock_title">NOOR AL-ABAD DÜNYALARI</string>
+    <string name="orb_dock_title">ANASQOR DÜNYALARI</string>
     <string name="orb_dock_collapse">Gezinme kapısını daralt</string>
     <string name="orb_dock_active_content_desc">Gezinme kapısı • %1$s</string>
     <string name="portal_search_content_desc">Kapsamlı arama</string>
@@ -481,7 +481,7 @@
     <string name="custom_push_time_title">Kesin günlük saat</string>
     <string name="custom_push_destination_title">Bildirime dokunulduğunda açılacak ekran</string>
     <string name="custom_push_save">Bildirimi kaydet</string>
-    <string name="custom_push_default_title">Noor Al-Abad hatırlatıcısı</string>
+    <string name="custom_push_default_title">ANASQOR hatırlatıcısı</string>
     <string name="reminders_button_accessibility">Zamanlanmış bildirimler ve hatırlatmalar</string>
     <string name="reminders_button_count">Hatırlatmalar (%1$d)</string>
     <string name="reminders_button_title">Hatırlatmalar</string>

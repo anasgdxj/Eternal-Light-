@@ -59,7 +59,7 @@
   const dhikrPills = $$("[data-dhikr-idx]");
   const goalChips = $$("[data-tasbih-goal]");
 
-  if (tasbihTapBtn && tasbihRing) {
+  if (tasbihTapBtn) {
     let tasbihState = {
       count: 0,
       rounds: 0,
@@ -161,12 +161,14 @@
           : tr("home.tools.tasbihSoundOff", "الصوت صامت");
       }
 
-      tasbihRing.style.strokeDasharray = RING_CIRCUMFERENCE.toFixed(2);
-      const progress = tasbihState.target > 0
-        ? (tasbihState.count % tasbihState.target) / tasbihState.target || (tasbihState.count > 0 && tasbihState.count === tasbihState.target ? 1 : 0)
-        : Math.min(1, (tasbihState.count % 100) / 100);
-      const offset = RING_CIRCUMFERENCE * (1 - progress);
-      tasbihRing.style.strokeDashoffset = offset.toFixed(2);
+      if (tasbihRing) {
+        tasbihRing.style.strokeDasharray = RING_CIRCUMFERENCE.toFixed(2);
+        const progress = tasbihState.target > 0
+          ? (tasbihState.count % tasbihState.target) / tasbihState.target || (tasbihState.count > 0 && tasbihState.count === tasbihState.target ? 1 : 0)
+          : Math.min(1, (tasbihState.count % 100) / 100);
+        const offset = RING_CIRCUMFERENCE * (1 - progress);
+        tasbihRing.style.strokeDashoffset = offset.toFixed(2);
+      }
     };
 
     let feedbackTimer = 0;
@@ -417,16 +419,36 @@
   const solarQiblaDeg = $("#solar-qibla-deg");
   const solarPhaseStatus = $("#solar-phase-status");
 
-  if (citySelect && solarArcProgress && solarOrbGroup) {
+  if (citySelect) {
     let manualMinutes = null;
-    let selectedCityKey = "makkah";
+    const timezoneCity = {
+      "Europe/Istanbul": "istanbul",
+      "Asia/Riyadh": "makkah",
+      "Asia/Jerusalem": "quds",
+      "Africa/Cairo": "cairo",
+      "Asia/Kuala_Lumpur": "kualaLumpur",
+      "Asia/Jakarta": "jakarta",
+      "Europe/London": "london",
+      "Europe/Paris": "paris",
+      "Europe/Berlin": "berlin"
+    };
+    let selectedCityKey = timezoneCity[ Intl.DateTimeFormat().resolvedOptions().timeZone ] || "makkah";
     try {
       const savedCity = localStorage.getItem("noor-site-city");
       if (savedCity && CITIES[savedCity]) selectedCityKey = savedCity;
     } catch (_) {}
+    if (!CITIES[selectedCityKey] || !Array.from(citySelect.options).some(option => option.value === selectedCityKey)) {
+      selectedCityKey = "makkah";
+    }
     citySelect.value = selectedCityKey;
 
-    const ARC_TOTAL_LEN = solarArcProgress.getTotalLength ? solarArcProgress.getTotalLength() : 386;
+    let ARC_TOTAL_LEN = 386;
+    if (solarArcProgress && typeof solarArcProgress.getTotalLength === "function") {
+      try {
+        const measuredLength = solarArcProgress.getTotalLength();
+        if (Number.isFinite(measuredLength) && measuredLength > 0) ARC_TOTAL_LEN = measuredLength;
+      } catch (_) {}
+    }
 
     const updateCityOptionLabels = () => {
       const cityNames = trRaw("home.tools.cities");
@@ -510,9 +532,13 @@
       const orbX = 180 + 144 * Math.cos(angle);
       const orbY = 126 - 96 * Math.sin(angle);
 
-      solarOrbGroup.setAttribute("transform", `translate(${orbX.toFixed(1)} ${orbY.toFixed(1)})`);
-      solarArcProgress.style.strokeDasharray = ARC_TOTAL_LEN.toFixed(1);
-      solarArcProgress.style.strokeDashoffset = (ARC_TOTAL_LEN * (1 - progress)).toFixed(1);
+      if (solarOrbGroup) {
+        solarOrbGroup.setAttribute("transform", `translate(${orbX.toFixed(1)} ${orbY.toFixed(1)})`);
+      }
+      if (solarArcProgress) {
+        solarArcProgress.style.strokeDasharray = ARC_TOTAL_LEN.toFixed(1);
+        solarArcProgress.style.strokeDashoffset = (ARC_TOTAL_LEN * (1 - progress)).toFixed(1);
+      }
 
       if (solarSkyStage) {
         solarSkyStage.classList.toggle("is-night-phase", !isDay);

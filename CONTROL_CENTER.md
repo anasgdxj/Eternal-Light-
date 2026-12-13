@@ -1,4 +1,4 @@
-# ANASQOR — أَنْسَقُور | Private Admin Dashboard
+# نُور الأَبَد — نُور الأَبَد | Private Admin Dashboard
 
 The owner-only dashboard is a separate Cloudflare Pages application in the top-level `dashboard/` directory. It is not linked from, embedded in, or served by the public website.
 

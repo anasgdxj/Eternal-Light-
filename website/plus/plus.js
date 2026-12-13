@@ -149,12 +149,18 @@ function showFeedback(message, tone = "info") {
 function setAuthTab(mode) {
   currentAuthMode = mode;
   document.querySelectorAll("[data-auth-tab]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.authTab === mode);
+    const selected = btn.dataset.authTab === mode;
+    btn.classList.toggle("active", selected);
+    btn.setAttribute("aria-selected", String(selected));
   });
   $("display-name-field").hidden = mode !== "signup";
   $("password-field").hidden = mode === "reset";
   const passwordInput = $("auth-password");
-  if (passwordInput) passwordInput.required = mode !== "reset";
+  if (passwordInput) {
+    passwordInput.required = mode !== "reset";
+    passwordInput.autocomplete = mode === "signup" ? "new-password" : "current-password";
+    if (mode === "reset") passwordInput.value = "";
+  }
   const submit = $("auth-submit-btn");
   if (submit) {
     submit.textContent =
@@ -392,16 +398,22 @@ async function loadCloudSyncSnapshot(token) {
 
 function friendlyAuthError(err) {
   const code = String(err?.code || "");
-  if (code.includes("auth/invalid-credential") || code.includes("auth/wrong-password") || code.includes("auth/user-not-found")) {
-    return currentLang === "en" ? "Invalid email or password." : "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-  }
-  if (code.includes("auth/email-already-in-use")) {
-    return currentLang === "en" ? "Email is already registered." : "هذا البريد مسجّل بالفعل، يمكنك تسجيل الدخول.";
-  }
-  if (code.includes("auth/weak-password")) {
-    return currentLang === "en" ? "Password should be at least 6 characters." : "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
-  }
-  return err?.message || (currentLang === "en" ? "Authentication failed." : "تعذر إتمام العملية.");
+  const messages = {
+    "auth/invalid-credential": ["Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."],
+    "auth/wrong-password": ["Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."],
+    "auth/user-not-found": ["Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."],
+    "auth/invalid-email": ["Enter a valid email address.", "أدخل بريداً إلكترونياً صحيحاً."],
+    "auth/email-already-in-use": ["This email is already registered. Sign in instead.", "هذا البريد مسجّل بالفعل. استخدم تسجيل الدخول."],
+    "auth/weak-password": ["Password must be at least 6 characters.", "يجب ألا تقل كلمة المرور عن 6 أحرف."],
+    "auth/user-disabled": ["This account has been disabled. Contact support.", "تم إيقاف هذا الحساب. تواصل مع الدعم."],
+    "auth/too-many-requests": ["Too many attempts. Try again later.", "محاولات كثيرة. حاول مرة أخرى لاحقاً."],
+    "auth/network-request-failed": ["Connection failed. Check your internet and retry.", "تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً."],
+    "auth/operation-not-allowed": ["This sign-in method is not enabled.", "طريقة تسجيل الدخول هذه غير مفعّلة حالياً."]
+  };
+  const match = messages[code];
+  return match
+    ? match[currentLang === "en" ? 0 : 1]
+    : (currentLang === "en" ? "Could not complete sign-in. Check your details and try again." : "تعذر إتمام تسجيل الدخول. تحقق من البيانات وحاول مجدداً.");
 }
 
 function initFirebase() {
@@ -441,9 +453,13 @@ $("plus-auth-form")?.addEventListener("submit", async event => {
     if (currentAuthMode === "signup") {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       if (displayName) {
-        await updateProfile(cred.user, { displayName });
+        try {
+          await updateProfile(cred.user, { displayName });
+        } catch (_) {
+          // Account creation is already complete; a profile-name update must not misreport it as failed.
+        }
       }
-      showFeedback(currentLang === "en" ? "Account created successfully." : "تم إنشاء حسابك بنجاح. استخدم البريد وكلمة المرور نفسيهما في التطبيق.", "ok");
+      showFeedback(currentLang === "en" ? "Account created successfully. Use the same email and password in the Android app." : "تم إنشاء حسابك بنجاح. استخدم البريد وكلمة المرور نفسيهما في التطبيق.", "ok");
     } else if (currentAuthMode === "reset") {
       await sendPasswordResetEmail(auth, email);
       showFeedback(currentLang === "en" ? "Password reset email sent." : "تم إرسال رسالة استعادة كلمة المرور إلى بريدك.", "ok");

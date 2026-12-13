@@ -44,6 +44,13 @@ jobs:
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "cmdline-tools;latest"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -mindepth 3 -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Updated Android SDK command-line tools were not found."
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --channel=3 --licenses >/dev/null || true
           "$SDKMANAGER" --channel=3 --install "platforms;android-37" "build-tools;36.0.0"
 
       - name: Set up Gradle

@@ -61,7 +61,6 @@ import com.example.ui.localization.AppLanguage
 import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AnasqorPhysics
 import com.example.ui.theme.LocalNoorColors
-import com.example.ui.theme.anasqorTranslucentChromeBackground
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState

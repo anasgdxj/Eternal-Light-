@@ -51,6 +51,7 @@ import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.tabularNumerals
+import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -137,6 +138,7 @@ sealed interface PortalSearchResultItem {
     }
 }
 
+@OptIn(ExperimentalHazeApi::class)
 @Composable
 fun PortalQuickSearchSection(
     query: String,

@@ -23,11 +23,11 @@ fun LivingRealmCanvas(
     val noorColors = LocalNoorColors.current
     val backgroundBrush = if (noorColors.isSacredNight) {
         Brush.linearGradient(
-            colors = listOf(Color(0xFF090B0F), Color(0xFF101116), Color(0xFF090B0F))
+            colors = listOf(Color(0xFF090C10), Color(0xFF12191B), Color(0xFF0B0E12))
         )
     } else {
         Brush.linearGradient(
-            colors = listOf(Color(0xFFF8F6F0), Color(0xFFF0EEE8), Color(0xFFF8F6F0))
+            colors = listOf(Color(0xFFF7F4EC), Color(0xFFECE9DF), Color(0xFFF8F6F0))
         )
     }
 
@@ -39,8 +39,8 @@ fun LivingRealmCanvas(
                 .background(backgroundBrush)
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val glowStrength = if (noorColors.isSacredNight) 0.15f else 0.075f
-                val glowRadius = size.maxDimension * 0.52f
+                val glowStrength = if (noorColors.isSacredNight) 0.22f else 0.085f
+                val glowRadius = size.maxDimension * 0.62f
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
@@ -57,14 +57,26 @@ fun LivingRealmCanvas(
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            noorColors.emeraldAccent.copy(alpha = glowStrength * 0.48f),
+                            noorColors.emeraldAccent.copy(alpha = glowStrength * 0.62f),
                             Color.Transparent
                         ),
                         center = Offset(size.width * 0.02f, size.height * 0.72f),
-                        radius = glowRadius * 0.82f
+                        radius = glowRadius * 0.92f
                     ),
-                    radius = glowRadius * 0.82f,
+                    radius = glowRadius * 0.92f,
                     center = Offset(size.width * 0.02f, size.height * 0.72f)
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            noorColors.goldPrimary.copy(alpha = glowStrength * 0.34f),
+                            Color.Transparent
+                        ),
+                        center = Offset(size.width * 0.58f, size.height * 0.48f),
+                        radius = glowRadius * 0.44f
+                    ),
+                    radius = glowRadius * 0.44f,
+                    center = Offset(size.width * 0.58f, size.height * 0.48f)
                 )
             }
         }

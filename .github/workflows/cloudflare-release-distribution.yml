@@ -44,6 +44,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           should_publish=true
@@ -51,6 +52,15 @@ jobs:
             if git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" | grep -Eq '^(app/|gradle/|gradlew$|settings.gradle.kts$|build.gradle.kts$|gradle.properties$)'; then
               should_publish=false
               echo "Android source changed; deployment will run after Android Release succeeds."
+            else
+              version_name="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts)"
+              version_code="$(sed -n 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' app/build.gradle.kts)"
+              expected_tag="v${version_name}-${version_code}"
+              latest_tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)"
+              if [[ -z "$expected_tag" || "$latest_tag" != "$expected_tag" ]]; then
+                should_publish=false
+                echo "No GitHub Release matches ${expected_tag:-the current app version}; waiting for Android Release."
+              fi
             fi
           fi
           echo "should_publish=$should_publish" >> "$GITHUB_OUTPUT"

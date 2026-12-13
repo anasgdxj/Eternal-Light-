@@ -76,6 +76,7 @@ import com.example.domain.model.PrayerSchedule
 import com.example.domain.model.Surah
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.LuminousPillBadge
+import com.example.ui.components.LocalNoorHazeState
 import com.example.ui.components.NoorBentoTile
 import com.example.ui.components.NoorCircularProgressRing
 import com.example.ui.components.PortalQuickSearchSection
@@ -94,7 +95,6 @@ import com.example.ui.theme.NoorLightingMode
 import com.example.ui.theme.rememberIsHeaderCollapsed
 import com.example.ui.theme.tabularNumerals
 import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
@@ -343,7 +343,7 @@ private fun PortalGatewayContent(
 ) {
     val noorColors = LocalNoorColors.current
     val strings = LocalAppStrings.current
-    val portalHazeState = rememberHazeState()
+    val portalHazeState = LocalNoorHazeState.current ?: rememberHazeState()
     val portalGlassStyle = remember(noorColors.isSacredNight) {
         GlassStyle.regular.then {
             tint(
@@ -387,7 +387,6 @@ private fun PortalGatewayContent(
             modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxSize()
-                .hazeSource(portalHazeState)
                 .statusBarsPadding(),
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)

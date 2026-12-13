@@ -520,7 +520,6 @@
           </button>
         </div>
 
-        <button id="motion-toggle" type="button" onclick="toggleMotion()" aria-pressed="false" class="theme-elevated px-3 py-2 rounded-full text-[11px] sm:text-xs font-bold text-sub" title="إيقاف الحركة">إيقاف الحركة</button>
         <a href="/plus/" class="theme-elevated px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold text-accent border border-accent-custom hover:opacity-90 transition-opacity">PLUS</a>
         <button onclick="openDownloadModal('mobile', event)" class="btn-tactile bg-accent px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-md">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
@@ -1099,22 +1098,6 @@
 
       if (!motionPaused && !document.hidden) canvasFrame = requestAnimationFrame(animateCanvas);
       else canvasFrame = 0;
-    }
-
-    function toggleMotion() {
-      motionPaused = !motionPaused;
-      if (motionPaused) clearHeroSpotlight();
-      document.documentElement.classList.toggle('motion-paused', motionPaused);
-      const button = document.getElementById('motion-toggle');
-      button.textContent = motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة';
-      button.setAttribute('aria-pressed', String(motionPaused));
-      if (motionPaused) {
-        cancelAnimationFrame(canvasFrame);
-        if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (tiltCard) tiltCard.style.transform = 'none';
-      } else {
-        animateCanvas();
-      }
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -1834,9 +1817,6 @@
       resizeCanvas();
       if (!motionPaused) animateCanvas();
       if (motionPaused) document.documentElement.classList.add('motion-paused');
-      const motionButton = document.getElementById('motion-toggle');
-      motionButton.textContent = motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة';
-      motionButton.setAttribute('aria-pressed', String(motionPaused));
       switchPhoneScreen('mushaf');
       renderTasbihPhrases();
       saveAndSyncTasbih();

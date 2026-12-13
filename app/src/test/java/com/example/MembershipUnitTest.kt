@@ -92,8 +92,8 @@ class MembershipUnitTest {
               "plans": [
                 {
                   "code": "monthly",
-                  "nameAr": "ANASQOR PLUS شهري",
-                  "nameEn": "ANASQOR PLUS Monthly",
+                  "nameAr": "نُور الأَبَد بلس شهري",
+                  "nameEn": "Noor Al-Abad Plus Monthly",
                   "priceCents": 299,
                   "currency": "USD",
                   "durationDays": 30,

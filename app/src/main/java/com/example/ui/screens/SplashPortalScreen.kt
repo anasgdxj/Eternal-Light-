@@ -347,7 +347,7 @@ private fun PortalGatewayContent(
     val strings = LocalAppStrings.current
     val portalHazeState = LocalNoorHazeState.current ?: rememberHazeState()
     val portalGlassStyle = remember(noorColors.isSacredNight) {
-        GlassStyle.regular.then {
+        GlassStyle {
             tint(
                 if (noorColors.isSacredNight) Color(0xB31A1D23)
                 else Color(0xAFFFFFFF)

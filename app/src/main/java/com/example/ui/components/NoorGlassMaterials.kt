@@ -1,7 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -9,13 +9,13 @@ import dev.chrisbanes.haze.glass.GlassStyle
 /**
  * Shared material recipes for Noor's Liquid Glass surfaces.
  *
- * Large, text-heavy panels use Regular for a quieter frosted response.
- * Compact controls use Clear so the surrounding atmosphere remains visible.
+ * Large, text-heavy panels use a softer tint and lower highlight response.
+ * Compact controls use a lighter tint to keep the surrounding atmosphere visible.
  */
 @OptIn(ExperimentalHazeApi::class)
 internal object NoorGlassMaterials {
-    fun card(isNight: Boolean, shape: Shape): GlassStyle =
-        GlassStyle.regular.then {
+    fun card(isNight: Boolean, shape: RoundedCornerShape): GlassStyle =
+        GlassStyle {
             tint(
                 if (isNight) {
                     Color(0xFF172027).copy(alpha = 0.26f)
@@ -30,7 +30,7 @@ internal object NoorGlassMaterials {
         }
 
     fun control(isNight: Boolean, shape: Shape): GlassStyle =
-        GlassStyle.clear.then {
+        GlassStyle {
             tint(
                 if (isNight) {
                     Color(0xFF172027).copy(alpha = 0.22f)

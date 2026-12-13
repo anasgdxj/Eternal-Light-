@@ -347,16 +347,10 @@ private fun PortalGatewayContent(
     val strings = LocalAppStrings.current
     val portalHazeState = LocalNoorHazeState.current ?: rememberHazeState()
     val portalGlassStyle = remember(noorColors.isSacredNight) {
-        GlassStyle {
-            tint(
-                if (noorColors.isSacredNight) Color(0xB31A1D23)
-                else Color(0xAFFFFFFF)
-            )
-            specularIntensity(0.72f)
-            ambientResponse(0.54f)
-            edgeSoftness(14.dp)
-            shape(RoundedCornerShape(22.dp))
-        }
+        NoorGlassMaterials.card(
+            isNight = noorColors.isSacredNight,
+            shape = RoundedCornerShape(22.dp)
+        )
     }
     var portalSearchQuery by rememberSaveable { mutableStateOf("") }
     val greeting = remember(strings.language, prayerSchedule.nextPrayer?.key) {
@@ -472,7 +466,7 @@ private fun PortalGatewayContent(
                 Surface(
                     onClick = { onSelectIntent(SanctuaryIntentRoute.PRAYER) },
                     shape = RoundedCornerShape(22.dp),
-                    border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.23f)),
+                    border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.16f)),
                     color = Color.Transparent,
                     shadowElevation = 0.dp,
                     modifier = Modifier

@@ -29,7 +29,7 @@ internal object NoorGlassMaterials {
             shape(shape)
         }
 
-    fun control(isNight: Boolean, shape: Shape): GlassStyle =
+    fun control(isNight: Boolean, shape: RoundedCornerShape): GlassStyle =
         GlassStyle {
             tint(
                 if (isNight) {

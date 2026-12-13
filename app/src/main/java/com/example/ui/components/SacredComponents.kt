@@ -197,13 +197,38 @@ fun GroupedSettingsCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val hazeState = LocalNoorHazeState.current
+    val glassStyle = remember(noorColors.isSacredNight) {
+        GlassStyle.regular.then {
+            tint(
+                if (noorColors.isSacredNight) Color(0xB31A1D23)
+                else Color(0xAFFFFFFF)
+            )
+            specularIntensity(0.58f)
+            ambientResponse(0.42f)
+            edgeSoftness(10.dp)
+            shape(RoundedCornerShape(16.dp))
+        }
+    }
+    val glassModifier = hazeState?.let {
+        Modifier.hazeGlass(
+            input = HazeInput.Sources(state = it),
+            style = glassStyle
+        )
+    } ?: Modifier
+
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(glassModifier),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(0.5.dp, noorColors.subtleDivider),
+        color = if (hazeState != null) Color.Transparent else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            0.65.dp,
+            if (hazeState != null) Color.White.copy(alpha = 0.22f) else noorColors.subtleDivider
+        ),
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        shadowElevation = if (hazeState != null) 2.dp else 0.dp
     ) {
         Column(modifier = Modifier.fillMaxWidth(), content = content)
     }

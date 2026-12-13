@@ -205,7 +205,7 @@ object ShareCardBitmapRenderer {
             typeface = Typeface.create(cairoTypeface, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("أَنْسَقُور • واحة السكينة والتدبر", width * 0.5f, height - 90f, footerPaint)
+        canvas.drawText("نُور الأَبَد • واحة السكينة والتدبر", width * 0.5f, height - 90f, footerPaint)
 
         return bitmap
     }
@@ -227,7 +227,7 @@ object ShareCardBitmapRenderer {
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(
                 Intent.EXTRA_TEXT,
-                "${payload.mainTextArabic}\n— ${payload.attributionArabic}\nعبر تطبيق أَنْسَقُور"
+                "${payload.mainTextArabic}\n— ${payload.attributionArabic}\nعبر تطبيق نُور الأَبَد"
             )
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }

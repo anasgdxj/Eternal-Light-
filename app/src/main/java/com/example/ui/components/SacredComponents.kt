@@ -78,7 +78,6 @@ import com.example.ui.theme.NoorLightingMode
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 
 val LocalNoorHazeState = staticCompositionLocalOf<HazeState?> { null }

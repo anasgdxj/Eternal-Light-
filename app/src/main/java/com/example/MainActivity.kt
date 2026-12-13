@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import com.example.ui.icons.NoorIcons
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +57,7 @@ import com.example.ui.components.DeveloperDuaFloatingCard
 import com.example.ui.components.DeveloperDuaPreferences
 import com.example.ui.components.FloatingLuminousOrbDock
 import com.example.ui.components.GlobalMiniRecitationPlayer
+import com.example.ui.components.LocalNoorHazeState
 import com.example.ui.components.LivingRealmCanvas
 import com.example.ui.components.LuminousRealmDestination
 import com.example.ui.components.RemindersBottomSheet
@@ -379,7 +381,8 @@ private fun NoorAppShell(
 
     LivingRealmCanvas(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
-            NavHost(
+            CompositionLocalProvider(LocalNoorHazeState provides dockHazeState) {
+                NavHost(
                 modifier = Modifier.fillMaxSize().hazeSource(dockHazeState),
                 navController = navController,
                 startDestination = ROUTE_PORTAL,
@@ -686,6 +689,7 @@ private fun NoorAppShell(
                         },
                         initialTab = journalInitialTab
                     )
+                }
                 }
             }
 

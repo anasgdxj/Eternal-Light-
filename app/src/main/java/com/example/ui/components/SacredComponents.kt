@@ -88,7 +88,7 @@ fun NoorAtmosphericBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    LivingRealmCanvas(modifier = modifier, content = content)
+    LivingRealmCanvas(modifier = modifier, hazeState = LocalNoorHazeState.current, content = content)
 }
 
 @OptIn(ExperimentalHazeApi::class)

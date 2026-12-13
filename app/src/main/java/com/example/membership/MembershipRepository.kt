@@ -413,16 +413,30 @@ class MembershipRepository(
     }
 
     private fun friendlyAuthError(err: Throwable?, isArabic: Boolean): String {
-        val msg = err?.message.orEmpty()
-        return when {
-            msg.contains("PASSWORD", ignoreCase = true) || msg.contains("INVALID_LOGIN_CREDENTIALS", ignoreCase = true) ->
+        val code = (err as? com.google.firebase.auth.FirebaseAuthException)?.errorCode.orEmpty()
+        val message = when (code) {
+            "ERROR_INVALID_EMAIL" ->
+                if (isArabic) "أدخل بريداً إلكترونياً صحيحاً." else "Enter a valid email address."
+            "ERROR_INVALID_CREDENTIAL", "ERROR_WRONG_PASSWORD", "ERROR_USER_NOT_FOUND" ->
                 if (isArabic) "البريد الإلكتروني أو كلمة المرور غير صحيحة." else "Invalid email or password."
-            msg.contains("EMAIL_EXISTS", ignoreCase = true) ->
-                if (isArabic) "هذا البريد مسجّل مسبقاً، سجّل الدخول." else "This email is already registered."
-            msg.contains("WEAK_PASSWORD", ignoreCase = true) ->
-                if (isArabic) "كلمة المرور يجب أن لا تقل عن 6 أحرف." else "Password must be at least 6 characters."
-            msg.isNotBlank() -> msg
-            else -> if (isArabic) "تعذّر إتمام المصادقة." else "Authentication failed."
+            "ERROR_EMAIL_ALREADY_IN_USE" ->
+                if (isArabic) "هذا البريد مسجّل بالفعل. استخدم تسجيل الدخول." else "This email is already registered. Sign in instead."
+            "ERROR_WEAK_PASSWORD" ->
+                if (isArabic) "يجب ألا تقل كلمة المرور عن 6 أحرف." else "Password must be at least 6 characters."
+            "ERROR_USER_DISABLED" ->
+                if (isArabic) "تم إيقاف هذا الحساب. تواصل مع الدعم." else "This account has been disabled. Contact support."
+            "ERROR_TOO_MANY_REQUESTS" ->
+                if (isArabic) "محاولات كثيرة. حاول مرة أخرى لاحقاً." else "Too many attempts. Try again later."
+            "ERROR_NETWORK_REQUEST_FAILED" ->
+                if (isArabic) "تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً." else "Connection failed. Check your internet and retry."
+            "ERROR_OPERATION_NOT_ALLOWED" ->
+                if (isArabic) "طريقة تسجيل الدخول هذه غير مفعّلة حالياً." else "This sign-in method is not enabled."
+            else -> if (isArabic) {
+                "تعذر إتمام تسجيل الدخول. تحقق من البيانات وحاول مجدداً."
+            } else {
+                "Could not complete sign-in. Check your details and try again."
+            }
         }
+        return message
     }
 }

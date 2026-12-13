@@ -20,7 +20,7 @@ let cachedMemberships = [];
 let cachedPlans = [];
 
 const viewMeta = {
-  overview: { title: "نظرة عامة", heading: "أهلاً بك، هذه حالة نُور الأَبَد (نُور الأَبَد).", description: "نظرة دقيقة على نشاط التطبيق والأجهزة المتصلة خلال آخر 30 يوماً.", eyebrow: "OVERVIEW" },
+  overview: { title: "نظرة عامة", heading: "أهلاً بك، هذه حالة تطبيق نُور الأَبَد.", description: "نظرة دقيقة على نشاط التطبيق والأجهزة المتصلة خلال آخر 30 يوماً.", eyebrow: "OVERVIEW" },
   installations: { title: "الأجهزة والتثبيتات", heading: "الأجهزة والتثبيتات", description: "تابع آخر الأجهزة التي اتصلت بالخدمة وابحث في بياناتها التقنية.", eyebrow: "DEVICES" },
   reviews: { title: "مراجعة الآراء", heading: "مراجعة آراء المستخدمين", description: "راجع التقييمات الواردة واتخذ قرار النشر للموقع العام.", eyebrow: "MODERATION" },
   memberships: { title: "نُور الأَبَد بلس", heading: "إدارة عضويات نُور الأَبَد بلس", description: "إدارة شاملة للمشتركين ومنح أو تمديد أو إلغاء العضويات وسجل التدقيق.", eyebrow: "MEMBERSHIPS" },

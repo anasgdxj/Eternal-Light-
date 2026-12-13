@@ -107,7 +107,7 @@ fun SanctuaryCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val glassStyle = remember(noorColors.isSacredNight, cornerRadius) {
-        GlassStyle.regular.then {
+        GlassStyle {
             tint(
                 if (noorColors.isSacredNight) Color(0xB31A1D23)
                 else Color(0xAFFFFFFF)
@@ -202,7 +202,7 @@ fun GroupedSettingsCard(
     val noorColors = LocalNoorColors.current
     val hazeState = LocalNoorHazeState.current
     val glassStyle = remember(noorColors.isSacredNight) {
-        GlassStyle.regular.then {
+        GlassStyle {
             tint(
                 if (noorColors.isSacredNight) Color(0xB31A1D23)
                 else Color(0xAFFFFFFF)

@@ -75,6 +75,7 @@ import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AnasqorPhysics
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
+import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -90,6 +91,7 @@ fun NoorAtmosphericBackdrop(
     LivingRealmCanvas(modifier = modifier, content = content)
 }
 
+@OptIn(ExperimentalHazeApi::class)
 @Composable
 fun SanctuaryCard(
     modifier: Modifier = Modifier,
@@ -191,6 +193,7 @@ fun GroupedSectionHeader(
     )
 }
 
+@OptIn(ExperimentalHazeApi::class)
 @Composable
 fun GroupedSettingsCard(
     modifier: Modifier = Modifier,

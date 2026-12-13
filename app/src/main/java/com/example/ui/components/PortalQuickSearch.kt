@@ -154,7 +154,7 @@ fun PortalQuickSearchSection(
     val noorColors = LocalNoorColors.current
     val strings = LocalAppStrings.current
     val searchGlassStyle = remember(noorColors.isSacredNight) {
-        GlassStyle.regular.then {
+        GlassStyle {
             tint(
                 if (noorColors.isSacredNight) {
                     androidx.compose.ui.graphics.Color(0xA61A1D23)

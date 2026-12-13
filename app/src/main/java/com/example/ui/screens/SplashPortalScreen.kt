@@ -76,6 +76,7 @@ import com.example.domain.model.PrayerSchedule
 import com.example.domain.model.Surah
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.LuminousPillBadge
+import com.example.ui.components.NoorGlassMaterials
 import com.example.ui.components.LocalNoorHazeState
 import com.example.ui.components.NoorBentoTile
 import com.example.ui.components.NoorCircularProgressRing
@@ -97,7 +98,6 @@ import com.example.ui.theme.tabularNumerals
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.rememberHazeState
-import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 import kotlinx.coroutines.delay
 import java.util.Calendar

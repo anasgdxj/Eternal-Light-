@@ -35,7 +35,7 @@ class MembershipRepository(
                 isPlusActive = cachedValidPlus,
                 planId = if (cachedValidPlus) cached.planId else "free",
                 planNameAr = if (cachedValidPlus) cached.planNameAr else "العضوية المجانية",
-                planNameEn = if (cachedValidPlus) cached.planNameEn else "ANASQOR Free",
+                planNameEn = if (cachedValidPlus) cached.planNameEn else "Noor Al-Abad Free",
                 effectiveStatus = if (cachedValidPlus) MembershipEffectiveStatus.ACTIVE else MembershipEffectiveStatus.FREE,
                 expiresAt = cached.expiresAt,
                 source = if (cachedValidPlus) "verified_cache" else "local",

@@ -379,7 +379,7 @@ private fun NoorAppShell(
     val layoutDir = LocalLayoutDirection.current
     val pushSign = if (layoutDir == LayoutDirection.Rtl) -1 else 1
 
-    LivingRealmCanvas(modifier = Modifier.fillMaxSize()) {
+    LivingRealmCanvas(modifier = Modifier.fillMaxSize(), hazeState = dockHazeState) {
         Box(modifier = Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalNoorHazeState provides dockHazeState) {
                 NavHost(

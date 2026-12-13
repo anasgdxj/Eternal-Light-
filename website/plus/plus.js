@@ -15,19 +15,19 @@ const $ = id => document.getElementById(id);
 const SUPPORTED_LANGS = { ar: "rtl", en: "ltr", tr: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
 const COPY = {
   ar: {
-    brand: "أَنْسَقُور",
+    brand: "نُور الأَبَد",
     backHome: "العودة للموقع",
     langBtn: "EN / العربية",
     themeDark: "المظهر الدافئ",
     themeWarm: "الوضع الداكن",
     eyebrow: "القرآن والأذكار مجاناً للجميع · حساب واحد للموقع والتطبيق",
-    title: "ANASQOR PLUS — أَنْسَقُور بلس",
+    title: "Noor Al-Abad Plus — نُور الأَبَد بلس",
     subtitle: "تبقى عباداتك اليومية من مصحف عثماني وتفسير وتلاوات وأذكار ومواقيت صلاة مجانية 100% بلا إعلانات. تمنحك عضوية PLUS مزايا التخصيص المتقدم والمزامنة السحابية عبر أجهزتك ودعم استمرارية التطوير.",
     plansHeading: "باقات العضوية المباشرة",
     plansSub: "تُجلب الأسعار والمزايا مباشرة من قاعدة بيانات المنظومة.",
     accountHeading: "حسابك الموحد (الموقع والتطبيق)",
     accountSub: "استخدم نفس البريد الإلكتروني في تطبيق الأندرويد لعرض حالة عضويتك.",
-    compareHeading: "مقارنة المجاني مع ANASQOR PLUS",
+    compareHeading: "مقارنة المجاني مع Noor Al-Abad Plus",
     compareSub: "التزام واضح بأن العبادات الأساسية متاحة مجاناً دائماً.",
     paymentDisabled: "بوابة الدفع الإلكتروني قيد التجهيز والمراجعة حالياً، ولا توجد أي عملية تحصيل بطاقات أو اشتراك تلقائي عبر الموقع في هذه المرحلة.",
     paymentEnabled: "بوابة الدفع جاهزة لإتمام الترقية بأمان عبر المزود المعتمد.",
@@ -45,23 +45,23 @@ const COPY = {
       revoked: "ملغى",
       disabled: "حساب موقوف"
     },
-    syncFreeNote: "المزامنة السحابية متاحة لأعضاء ANASQOR PLUS لحفظ التقدم والختمة عبر الأجهزة.",
+    syncFreeNote: "المزامنة السحابية متاحة لأعضاء Noor Al-Abad Plus لحفظ التقدم والختمة عبر الأجهزة.",
     syncEmptyNote: "عضويتك PLUS مفعّلة. استخدم تطبيق الأندرويد لمزامنة تقدمك السحابي وسيظهر آخر ملخص هنا."
   },
   en: {
-    brand: "ANASQOR",
+    brand: "Noor Al-Abad",
     backHome: "Back to Home",
     langBtn: "العربية / EN",
     themeDark: "Warm Mode",
     themeWarm: "Dark Mode",
     eyebrow: "Quran & Adhkar 100% Free Forever · One Account Across Web & Android",
-    title: "ANASQOR PLUS",
-    subtitle: "Your daily Quran, Tafsir, recitations, Adhkar, and prayer times stay 100% free with zero ads. ANASQOR PLUS unlocks cloud sync across devices, extra typography/icons, all floating overlay themes, and unlimited custom reminders.",
+    title: "Noor Al-Abad Plus",
+    subtitle: "Your daily Quran, Tafsir, recitations, Adhkar, and prayer times stay 100% free with zero ads. Noor Al-Abad Plus unlocks cloud sync across devices, extra typography/icons, all floating overlay themes, and unlimited custom reminders.",
     plansHeading: "Live Membership Plans",
     plansSub: "Pricing, durations, and entitlements are loaded live from the server.",
     accountHeading: "Unified Account (Web & Android)",
     accountSub: "Sign in with the same email inside the Android app to sync your verified membership.",
-    compareHeading: "Free vs. ANASQOR PLUS",
+    compareHeading: "Free vs. Noor Al-Abad Plus",
     compareSub: "Core Islamic worship features always remain free for everyone.",
     paymentDisabled: "Online payment checkout is currently paused while gateway verification is finalized. No card details are collected here.",
     paymentEnabled: "Payment checkout is ready via the verified payment provider.",
@@ -79,8 +79,8 @@ const COPY = {
       revoked: "Revoked",
       disabled: "Account Disabled"
     },
-    syncFreeNote: "Cloud backup sync is reserved for ANASQOR PLUS members across devices.",
-    syncEmptyNote: "Your ANASQOR PLUS membership is active. Sync from the Android app to see your snapshot here."
+    syncFreeNote: "Cloud backup sync is reserved for Noor Al-Abad Plus members across devices.",
+    syncEmptyNote: "Your Noor Al-Abad Plus membership is active. Sync from the Android app to see your snapshot here."
   }
 };
 
@@ -311,7 +311,7 @@ async function refreshMembershipStatus() {
 }
 
 function renderDisabledOrErrorMembership(payload) {
-  $("membership-plan-label").textContent = "ANASQOR";
+  $("membership-plan-label").textContent = "Noor Al-Abad";
   const pill = $("membership-status-pill");
   pill.className = "status-pill danger";
   pill.textContent = payload?.code === "ACCOUNT_DISABLED" ? t().statusLabels.disabled : (payload?.error || "Error");
@@ -416,7 +416,7 @@ function initFirebase() {
     $("auth-guest-panel").hidden = Boolean(user);
     $("auth-member-panel").hidden = !user;
     if (user) {
-      $("member-email-display").textContent = user.email || user.displayName || "ANASQOR";
+      $("member-email-display").textContent = user.email || user.displayName || "Noor Al-Abad";
       $("member-uid-display").textContent = "UID: " + user.uid;
       showFeedback("");
       await refreshMembershipStatus();
@@ -443,7 +443,7 @@ $("plus-auth-form")?.addEventListener("submit", async event => {
       if (displayName) {
         await updateProfile(cred.user, { displayName });
       }
-      showFeedback(currentLang === "en" ? "Account created and verified." : "تم إنشاء حسابك وربطه بمنظومة أَنْسَقُور.", "ok");
+      showFeedback(currentLang === "en" ? "Account created and verified." : "تم إنشاء حسابك وربطه بمنظومة نُور الأَبَد.", "ok");
     } else if (currentAuthMode === "reset") {
       await sendPasswordResetEmail(auth, email);
       showFeedback(currentLang === "en" ? "Password reset email sent." : "تم إرسال رسالة استعادة كلمة المرور إلى بريدك.", "ok");

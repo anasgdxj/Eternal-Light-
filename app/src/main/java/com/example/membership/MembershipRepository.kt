@@ -217,7 +217,7 @@ class MembershipRepository(
                 isSignedIn = true,
                 uid = authClient.currentUid(),
                 email = authClient.currentEmail(),
-                feedbackMessage = if (isArabic) "تم إنشاء الحساب وربطه بنجاح." else "Account created and linked.",
+                feedbackMessage = if (isArabic) "تم إنشاء حسابك بنجاح. استخدم البريد وكلمة المرور نفسيهما على الموقع." else "Account created. Use the same email and password on the website.",
                 feedbackIsError = false
             )
         }

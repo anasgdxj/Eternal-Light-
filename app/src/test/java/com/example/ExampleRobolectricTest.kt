@@ -19,14 +19,14 @@ import org.robolectric.annotation.Config
 class ExampleRobolectricTest {
 
   @Test
-  fun `app name matches ANASQOR`() {
+  fun `app name remains Noor Al-Abad`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val arabicConfiguration = Configuration(context.resources.configuration).apply {
       setLocale(Locale.forLanguageTag("ar"))
     }
     val arabicContext = context.createConfigurationContext(arabicConfiguration)
     val appName = arabicContext.getString(R.string.app_name)
-    assertEquals("أَنْسَقُور", appName)
+    assertEquals("نُور الأَبَد", appName)
   }
 
   @Test

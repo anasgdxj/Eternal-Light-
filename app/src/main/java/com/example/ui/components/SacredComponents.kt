@@ -107,16 +107,10 @@ fun SanctuaryCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val glassStyle = remember(noorColors.isSacredNight, cornerRadius) {
-        GlassStyle {
-            tint(
-                if (noorColors.isSacredNight) Color(0xB31A1D23)
-                else Color(0xAFFFFFFF)
-            )
-            specularIntensity(0.68f)
-            ambientResponse(0.5f)
-            edgeSoftness(12.dp)
-            shape(RoundedCornerShape(cornerRadius))
-        }
+        NoorGlassMaterials.card(
+            isNight = noorColors.isSacredNight,
+            shape = RoundedCornerShape(cornerRadius)
+        )
     }
     val glassModifier = effectiveHazeState?.let {
         Modifier.hazeGlass(
@@ -164,8 +158,8 @@ fun SanctuaryCard(
         color = if (effectiveHazeState != null) Color.Transparent else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             if (highlighted) 1.dp else 0.65.dp,
-            if (effectiveHazeState != null && highlighted) noorColors.goldPrimary.copy(alpha = 0.72f)
-            else if (effectiveHazeState != null) Color.White.copy(alpha = 0.24f)
+            if (effectiveHazeState != null && highlighted) noorColors.goldPrimary.copy(alpha = 0.52f)
+            else if (effectiveHazeState != null) Color.White.copy(alpha = 0.15f)
             else borderColor
         ),
         tonalElevation = 0.dp,
@@ -202,16 +196,10 @@ fun GroupedSettingsCard(
     val noorColors = LocalNoorColors.current
     val hazeState = LocalNoorHazeState.current
     val glassStyle = remember(noorColors.isSacredNight) {
-        GlassStyle {
-            tint(
-                if (noorColors.isSacredNight) Color(0xB31A1D23)
-                else Color(0xAFFFFFFF)
-            )
-            specularIntensity(0.58f)
-            ambientResponse(0.42f)
-            edgeSoftness(10.dp)
-            shape(RoundedCornerShape(16.dp))
-        }
+        NoorGlassMaterials.card(
+            isNight = noorColors.isSacredNight,
+            shape = RoundedCornerShape(16.dp)
+        )
     }
     val glassModifier = hazeState?.let {
         Modifier.hazeGlass(
@@ -228,7 +216,7 @@ fun GroupedSettingsCard(
         color = if (hazeState != null) Color.Transparent else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             0.65.dp,
-            if (hazeState != null) Color.White.copy(alpha = 0.22f) else noorColors.subtleDivider
+            if (hazeState != null) Color.White.copy(alpha = 0.14f) else noorColors.subtleDivider
         ),
         tonalElevation = 0.dp,
         shadowElevation = if (hazeState != null) 2.dp else 0.dp

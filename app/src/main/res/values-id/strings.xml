@@ -247,7 +247,7 @@
     <string name="floating_title">Pulau Zikir Mengambang</string>
     <string name="floating_subtitle">30 gaya dinamis yang tampil di atas aplikasi lain</string>
     <string name="floating_permission_title">Izin tampil di atas aplikasi lain</string>
-    <string name="floating_permission_body">Agar pulau zikir mengambang tampil di atas aplikasi lain, aktifkan izin «Tampil di atas aplikasi lain» untuk Nûr al-Abad di pengaturan Android.</string>
+    <string name="floating_permission_body">Agar pulau zikir mengambang tampil di atas aplikasi lain, aktifkan izin «Tampil di atas aplikasi lain» untuk ANASQOR di pengaturan Android.</string>
     <string name="floating_grant_permission">Berikan izin sekarang</string>
     <string name="floating_later">Nanti</string>
     <string name="floating_show_dhikr_now">Tampilkan zikir sekarang</string>

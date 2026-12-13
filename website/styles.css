@@ -2556,114 +2556,6 @@ html[data-theme="light"] .statement-band {
   flex: 0 0 auto;
 }
 
-.homepage-share {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  padding-block: 22px;
-  border-bottom: 1px solid var(--line);
-}
-
-.homepage-share-copy {
-  display: grid;
-  gap: 6px;
-  min-width: min(100%, 250px);
-  flex: 1 1 270px;
-}
-
-.homepage-share-copy h2 {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
-  line-height: 1.3;
-}
-
-.homepage-share-copy p {
-  margin: 0;
-  max-width: 54ch;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.homepage-share-actions {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.homepage-share-action {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: center;
-  padding: 9px 13px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.035);
-  color: var(--ink);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.3;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.homepage-share-action:hover {
-  border-color: var(--gold);
-  color: var(--gold-bright);
-}
-
-.homepage-share-action-primary {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: #071b15;
-}
-
-.homepage-share-action-primary:hover {
-  background: var(--gold-bright);
-  color: #071b15;
-}
-
-.homepage-share-action-muted {
-  background: transparent;
-}
-
-.homepage-share-status {
-  flex: 1 0 100%;
-  min-height: 1.4em;
-  margin: -6px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.homepage-share-status[data-state="error"] {
-  color: #d58d7e;
-}
-
-@media (max-width: 600px) {
-  .homepage-share {
-    align-items: stretch;
-  }
-
-  .homepage-share-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .homepage-share-action {
-    width: 100%;
-    white-space: normal;
-  }
-}
-
 .footer-source-note {
   margin: 0;
   padding-top: 2px;
@@ -5150,16 +5042,6 @@ html[data-theme="light"] .prayer-chip.is-next strong {
     opacity: 0.35;
   }
 
-  .spotlight-surface::before,
-  .phone-specular-glare {
-    display: none !important;
-  }
-
-  .tilt-phone .cinema-phone-bezel {
-    transform: none !important;
-    transition: none !important;
-  }
-
   [data-reveal],
   .tasbih-ring-progress,
   .solar-arc-progress,
@@ -5173,61 +5055,5 @@ html[data-theme="light"] .prayer-chip.is-next strong {
   .tasbih-pulse-ring,
   .tv-frame-showcase.is-view-switching .tv-home-preview {
     animation: none !important;
-  }
-}
-
-
-/* =========================================================
-   MOBILE HERO FLOW REPAIR
-   Keep the product preview directly beneath the intro on phones.
-   ========================================================= */
-@media (max-width: 900px) {
-  .keynote-hero {
-    min-height: 0;
-    padding: clamp(36px, 5svh, 48px) 0 34px;
-  }
-
-  .keynote-hero-inner {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: clamp(18px, 3svh, 26px);
-    text-align: center;
-  }
-
-  .keynote-headline-block {
-    max-width: 100%;
-    justify-items: center;
-    text-align: center;
-  }
-
-  .keynote-headline-block h1 {
-    font-size: clamp(3rem, 12vw, 4.6rem);
-  }
-
-  .keynote-tagline {
-    max-width: 24ch;
-    margin-top: 12px;
-    font-size: clamp(1.05rem, 4.4vw, 1.3rem);
-    line-height: 1.5;
-  }
-
-  .keynote-actions {
-    justify-content: center;
-    width: 100%;
-    margin-top: 16px;
-    gap: 10px;
-  }
-
-  .keynote-trust-line {
-    justify-content: center;
-    margin-top: 12px;
-  }
-
-  .keynote-hero-device {
-    justify-self: center;
-  }
-
-  .keynote-hero-device .cinema-phone-bezel {
-    width: min(48vw, 220px);
   }
 }

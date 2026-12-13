@@ -1,7 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -28,12 +25,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,10 +39,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.domain.engine.PrayerTimeCalculator
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import kotlinx.coroutines.delay
@@ -127,6 +127,7 @@ fun DeveloperDuaFloatingCard(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val haptics = LocalHapticFeedback.current
     var saidAmeen by remember { mutableStateOf(false) }
 
@@ -139,11 +140,11 @@ fun DeveloperDuaFloatingCard(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-        border = BorderStroke(1.dp, noorColors.goldPrimary.copy(alpha = 0.45f)),
-        tonalElevation = 6.dp,
-        shadowElevation = 10.dp
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.75.dp, noorColors.glassBorder),
+        tonalElevation = 0.dp,
+        shadowElevation = 4.dp
     ) {
         Column(
             modifier = Modifier
@@ -157,9 +158,9 @@ fun DeveloperDuaFloatingCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 LuminousPillBadge(
-                    text = stringResource(R.string.developer_dua_badge),
+                    text = if (strings.language == AppLanguage.AR) "دعاءٌ بظهر الغيب" else "Daily Dua",
                     icon = Icons.Rounded.Favorite,
-                    containerColor = noorColors.goldPrimary.copy(alpha = 0.14f),
+                    containerColor = noorColors.goldPrimary.copy(alpha = 0.12f),
                     contentColor = noorColors.goldPrimary
                 )
                 IconButton(
@@ -170,20 +171,21 @@ fun DeveloperDuaFloatingCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.developer_dua_dismiss_content_desc),
+                        contentDescription = strings.close,
                         tint = noorColors.textSecondary,
                         modifier = Modifier.size(18.dp)
                     )
                 }
             }
 
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = AmiriFontFamily
-                ),
-                color = noorColors.textPrimary
-            )
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontFamily = AmiriFontFamily),
+                    color = noorColors.textPrimary,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -195,7 +197,7 @@ fun DeveloperDuaFloatingCard(
                     modifier = Modifier.minimumInteractiveComponentSize()
                 ) {
                     Text(
-                        text = stringResource(R.string.developer_dua_hide_today),
+                        text = if (strings.language == AppLanguage.AR) "إخفاء لليوم" else "Dismiss today",
                         style = MaterialTheme.typography.labelMedium,
                         color = noorColors.textSecondary
                     )
@@ -208,9 +210,9 @@ fun DeveloperDuaFloatingCard(
                 ) { confirmed ->
                     if (confirmed) {
                         LuminousPillBadge(
-                            text = stringResource(R.string.developer_dua_accepted),
-                            containerColor = noorColors.emeraldAccent.copy(alpha = 0.18f),
-                            contentColor = noorColors.emeraldAccent
+                            text = if (strings.language == AppLanguage.AR) "تقبّل الله منكم" else "May Allah accept",
+                            containerColor = noorColors.goldPrimary.copy(alpha = 0.14f),
+                            contentColor = noorColors.goldPrimary
                         )
                     } else {
                         Button(
@@ -218,12 +220,12 @@ fun DeveloperDuaFloatingCard(
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 saidAmeen = true
                             },
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = noorColors.goldPrimary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
-                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .testTag("developer_dua_ameen_button")
@@ -235,7 +237,7 @@ fun DeveloperDuaFloatingCard(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = stringResource(R.string.developer_dua_ameen),
+                                text = strings.developerDuaAmeenCountPrefix,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
                             )
@@ -255,93 +257,53 @@ fun DeveloperDuaSettingsSection(
     onSayAmeen: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val haptics = LocalHapticFeedback.current
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = noorColors.goldPrimary.copy(alpha = 0.08f),
-            border = BorderStroke(0.8.dp, noorColors.goldPrimary.copy(alpha = 0.30f)),
-            modifier = Modifier.fillMaxWidth()
+    Column(modifier = Modifier.fillMaxWidth()) {
+        GroupedSwitchRow(
+            title = strings.developerDuaBannerTitle,
+            subtitle = if (ameenCount > 0) "${strings.developerDuaAmeenCountPrefix}: $ameenCount" else null,
+            checked = bannerEnabled,
+            onCheckedChange = onToggleBannerEnabled,
+            switchTestTag = "settings_developer_dua_switch"
+        )
+        GroupedHairlineDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Text(
                     text = DeveloperDuaPreferences.messageForToday(),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = AmiriFontFamily),
-                    color = noorColors.textPrimary
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = AmiriFontFamily),
+                    color = noorColors.textSecondary,
+                    modifier = Modifier.weight(1f)
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (ameenCount > 0) {
-                            stringResource(R.string.developer_dua_count, ameenCount)
-                        } else {
-                            stringResource(R.string.developer_dua_encourage)
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = noorColors.textSecondary
-                    )
-                    Button(
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onSayAmeen()
-                        },
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = noorColors.goldPrimary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("settings_developer_dua_ameen_button")
-                    ) {
-                        Text(stringResource(R.string.developer_dua_ameen), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                    }
-                }
             }
-        }
-
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.45f),
-            border = BorderStroke(0.8.dp, noorColors.glassBorder),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
+            Spacer(modifier = Modifier.width(12.dp))
+            Button(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onSayAmeen()
+                },
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = noorColors.goldPrimary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .minimumInteractiveComponentSize()
+                    .testTag("settings_developer_dua_ameen_button")
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.developer_dua_settings_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = noorColors.textPrimary
-                    )
-                    Text(
-                        text = stringResource(R.string.developer_dua_settings_summary),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = noorColors.textSecondary
-                    )
-                }
-                Switch(
-                    checked = bannerEnabled,
-                    onCheckedChange = onToggleBannerEnabled,
-                    modifier = Modifier.testTag("settings_developer_dua_switch"),
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
-                        checkedTrackColor = noorColors.emeraldAccent
-                    )
+                Text(
+                    text = strings.developerDuaSayAmeen,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }

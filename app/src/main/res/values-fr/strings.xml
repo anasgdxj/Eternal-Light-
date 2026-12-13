@@ -247,7 +247,7 @@
     <string name="floating_title">Îlot flottant de dhikr</string>
     <string name="floating_subtitle">30 styles dynamiques au-dessus des autres applications</string>
     <string name="floating_permission_title">Autorisation d’affichage par-dessus les autres applications</string>
-    <string name="floating_permission_body">Pour afficher l’îlot de dhikr au-dessus des autres applications, activez l’autorisation « Afficher par-dessus les autres applications » pour Nûr al-Abad dans les paramètres Android.</string>
+    <string name="floating_permission_body">Pour afficher l’îlot de dhikr au-dessus des autres applications, activez l’autorisation « Afficher par-dessus les autres applications » pour ANASQOR dans les paramètres Android.</string>
     <string name="floating_grant_permission">Accorder l’autorisation</string>
     <string name="floating_later">Plus tard</string>
     <string name="floating_show_dhikr_now">Afficher un dhikr maintenant</string>

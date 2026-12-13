@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -32,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -39,7 +39,6 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -55,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,21 +64,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.example.R
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.domain.engine.QuranSearchHelper
 import com.example.domain.model.Ayah
 import com.example.domain.model.Surah
+import com.example.ui.components.EditorialEmptyState
+import com.example.ui.components.EditorialErrorState
+import com.example.ui.components.EditorialLoadingState
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.SanctuaryCard
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.quranVerseTextStyle
+import com.example.ui.theme.tabularNumerals
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,6 +103,7 @@ fun QuranTafsirBottomSheet(
     onDismiss: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val context = LocalContext.current
     val juzNumber = remember(surah.id, ayah.numberInSurah) {
         QuranSearchHelper.lookupJuzForAyah(surah.id, ayah.numberInSurah)
@@ -115,10 +121,9 @@ fun QuranTafsirBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp, vertical = 10.dp),
+                .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Header with sequential ayah navigation
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -135,16 +140,14 @@ fun QuranTafsirBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.tafsir_previous_ayah),
+                        contentDescription = strings.ayahWord,
                         tint = if (ayah.numberInSurah > 1) noorColors.goldPrimary else noorColors.textSecondary.copy(alpha = 0.35f)
                     )
                 }
 
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    LuminousPillBadge(
-                        text = stringResource(R.string.tafsir_ayah_metadata, surah.nameArabic, ayah.numberInSurah, juzNumber)
-                    )
-                }
+                LuminousPillBadge(
+                    text = "${surah.nameArabic} • ${strings.ayahWord} ${ayah.numberInSurah} • ${strings.juzWord} $juzNumber"
+                )
 
                 IconButton(
                     onClick = {
@@ -157,7 +160,7 @@ fun QuranTafsirBottomSheet(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = stringResource(R.string.tafsir_next_ayah),
+                        contentDescription = strings.ayahWord,
                         tint = if (ayah.numberInSurah < surah.ayahCount) noorColors.goldPrimary else noorColors.textSecondary.copy(alpha = 0.35f)
                     )
                 }
@@ -165,21 +168,25 @@ fun QuranTafsirBottomSheet(
 
             // Ayah Box
             Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = noorColors.glassSurface,
-                border = BorderStroke(0.8.dp, noorColors.goldPrimary.copy(alpha = 0.35f)),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                border = BorderStroke(0.75.dp, noorColors.goldPrimary.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "${ayah.arabicText} ﴿${QuranSearchHelper.toArabicIndicDigits(ayah.numberInSurah)}﴾",
-                        style = quranVerseTextStyle(22f),
-                        color = noorColors.goldPrimary
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Text(
+                            text = "${ayah.arabicText} ﴿${QuranSearchHelper.toArabicIndicDigits(ayah.numberInSurah)}﴾",
+                            style = quranVerseTextStyle(22f),
+                            color = noorColors.goldPrimary,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(
                             onClick = onToggleBookmark,
@@ -189,7 +196,7 @@ fun QuranTafsirBottomSheet(
                         ) {
                             Icon(
                                 imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                contentDescription = if (isBookmarked) stringResource(R.string.tafsir_remove_bookmark) else stringResource(R.string.tafsir_save_bookmark),
+                                contentDescription = strings.bookmarkLabel,
                                 tint = if (isBookmarked) noorColors.goldPrimary else noorColors.textSecondary
                             )
                         }
@@ -201,7 +208,7 @@ fun QuranTafsirBottomSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.ContentCopy,
-                                contentDescription = stringResource(R.string.tafsir_copy_ayah),
+                                contentDescription = strings.copyLabel,
                                 tint = noorColors.textSecondary
                             )
                         }
@@ -213,8 +220,8 @@ fun QuranTafsirBottomSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Share,
-                                contentDescription = stringResource(R.string.tafsir_share_ayah_card),
-                                tint = noorColors.emeraldAccent
+                                contentDescription = strings.shareLabel,
+                                tint = noorColors.goldPrimary
                             )
                         }
                         Spacer(modifier = Modifier.weight(1f))
@@ -229,28 +236,25 @@ fun QuranTafsirBottomSheet(
                                 tint = noorColors.goldPrimary
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.tafsir_reflection_note), color = noorColors.goldPrimary)
+                            Text(
+                                text = strings.newReflectionButton,
+                                color = noorColors.goldPrimary
+                            )
                         }
                     }
                 }
             }
 
-            // Direct Journal Reflection Composer
             AnimatedVisibility(visible = showReflectionInput) {
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = noorColors.emeraldAccent.copy(alpha = 0.08f),
-                    border = BorderStroke(0.8.dp, noorColors.emeraldAccent.copy(alpha = 0.35f)),
+                SanctuaryCard(
+                    highlighted = true,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = stringResource(R.string.tafsir_write_reflection),
+                            text = if (strings.language == AppLanguage.AR) "تدوين خاطرة في دفتر الأثر" else "Add Note to Journal",
                             style = MaterialTheme.typography.titleSmall,
-                            color = noorColors.emeraldAccent,
+                            color = noorColors.goldPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         OutlinedTextField(
@@ -259,12 +263,20 @@ fun QuranTafsirBottomSheet(
                                 reflectionDraft = it
                                 reflectionSaved = false
                             },
-                            placeholder = { Text(stringResource(R.string.tafsir_reflection_placeholder)) },
+                            placeholder = {
+                                Text(
+                                    if (strings.language == AppLanguage.AR) {
+                                        "اكتب ما فتح الله به على قلبك من هذه الآية…"
+                                    } else {
+                                        "Write your reflection on this Ayah…"
+                                    }
+                                )
+                            },
                             minLines = 2,
                             maxLines = 4,
                             shape = RoundedCornerShape(14.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = noorColors.emeraldAccent,
+                                focusedBorderColor = noorColors.goldPrimary,
                                 unfocusedBorderColor = noorColors.glassBorder
                             ),
                             modifier = Modifier
@@ -284,13 +296,13 @@ fun QuranTafsirBottomSheet(
                                     Icon(
                                         imageVector = Icons.Rounded.CheckCircle,
                                         contentDescription = null,
-                                        tint = noorColors.emeraldAccent,
+                                        tint = noorColors.goldPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = stringResource(R.string.tafsir_reflection_saved),
+                                        text = if (strings.language == AppLanguage.AR) "حُفظت الخاطرة" else "Saved",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = noorColors.emeraldAccent
+                                        color = noorColors.goldPrimary
                                     )
                                 }
                             } else {
@@ -305,14 +317,14 @@ fun QuranTafsirBottomSheet(
                                     }
                                 },
                                 enabled = reflectionDraft.isNotBlank(),
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = noorColors.emeraldAccent,
+                                    containerColor = noorColors.goldPrimary,
                                     contentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
                                 modifier = Modifier.testTag("tafsir_save_reflection_btn")
                             ) {
-                                Text(stringResource(R.string.tafsir_save_to_journal))
+                                Text(strings.save)
                             }
                         }
                     }
@@ -321,50 +333,41 @@ fun QuranTafsirBottomSheet(
 
             // Tafsir Body
             if (!ayah.tafsirText.isNullOrBlank()) {
-                Text(
-                    text = ayah.tafsirText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = noorColors.textPrimary
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Text(
+                        text = ayah.tafsirText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = noorColors.textPrimary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             } else if (isTafsirLoading) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                    Text(stringResource(R.string.tafsir_loading))
-                }
+                EditorialLoadingState(message = strings.tafsirLoadingText)
             } else {
-                Text(
-                    text = tafsirLoadError
-                        ?: stringResource(R.string.tafsir_not_downloaded),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = noorColors.textSecondary
+                EditorialErrorState(
+                    title = strings.tafsirLabel,
+                    message = tafsirLoadError ?: strings.tafsirErrorFallback,
+                    onRetry = onRetryTafsir
                 )
-                Button(
-                    onClick = onRetryTafsir,
-                    enabled = !isTafsirLoading,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.tafsir_retry_download))
-                }
             }
 
             ayah.tafsirFootnotes?.takeIf { it.isNotBlank() }?.let { footnotes ->
                 HorizontalDivider(color = noorColors.subtleDivider)
-                Text(
-                    text = stringResource(R.string.tafsir_footnotes, footnotes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = noorColors.textSecondary
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Text(
+                        text = footnotes,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = noorColors.textSecondary,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
 
             ayah.tafsirSource?.takeIf { it.isNotBlank() }?.let { source ->
                 Text(
-                    text = stringResource(R.string.tafsir_source, source),
+                    text = source,
                     style = MaterialTheme.typography.labelMedium,
-                    color = noorColors.emeraldAccent
+                    color = noorColors.textSecondary
                 )
             }
 
@@ -381,7 +384,14 @@ fun QuranTafsirBottomSheet(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.tafsir_official_source_terms))
+                Text(
+                    text = if (strings.language == AppLanguage.AR) {
+                        "المصدر الرسمي — QuranEnc.com"
+                    } else {
+                        "Official Source — QuranEnc.com"
+                    },
+                    color = noorColors.goldPrimary
+                )
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -397,6 +407,7 @@ fun JumpToAyahBottomSheet(
     onDismiss: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     var sliderAyah by remember(currentAyahNumber) {
         mutableFloatStateOf(currentAyahNumber.coerceIn(1, surah.ayahCount).toFloat())
     }
@@ -430,76 +441,73 @@ fun JumpToAyahBottomSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = stringResource(R.string.tafsir_quick_jump_title, surah.nameArabic),
+                text = if (strings.language == AppLanguage.AR) "انتقال سريع في ${surah.nameArabic}" else "Jump in ${surah.nameArabic}",
                 style = MaterialTheme.typography.headlineMedium,
                 color = noorColors.textPrimary
             )
             Text(
-                text = stringResource(R.string.tafsir_quick_jump_description, surah.ayahCount),
-                style = MaterialTheme.typography.bodyMedium,
+                text = if (strings.language == AppLanguage.AR) {
+                    "اختر رقم الآية للانتقال المباشر (١ – ${surah.ayahCount})"
+                } else {
+                    "Choose Ayah number (1 – ${surah.ayahCount})"
+                },
+                style = MaterialTheme.typography.bodyMedium.tabularNumerals(),
                 color = noorColors.textSecondary
             )
 
             if (surah.ayahCount > 1) {
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = noorColors.glassSurface,
-                    border = BorderStroke(0.8.dp, noorColors.glassBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.tafsir_selected_ayah, previewNum, QuranSearchHelper.lookupJuzForAyah(surah.id, previewNum)),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = noorColors.goldPrimary
-                            )
-                            Button(
-                                onClick = {
-                                    onJumpToAyah(previewNum)
-                                    onDismiss()
-                                },
-                                shape = CircleShape,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = noorColors.goldPrimary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                modifier = Modifier.testTag("jump_slider_confirm")
-                            ) {
-                                Text(stringResource(R.string.tafsir_jump))
-                            }
-                        }
-                        Slider(
-                            value = sliderAyah,
-                            onValueChange = { sliderAyah = it },
-                            valueRange = 1f..surah.ayahCount.toFloat(),
-                            colors = SliderDefaults.colors(
-                                thumbColor = noorColors.goldPrimary,
-                                activeTrackColor = noorColors.goldPrimary
-                            ),
-                            modifier = Modifier.fillMaxWidth()
+                SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${strings.ayahWord} $previewNum • ${strings.juzWord} ${QuranSearchHelper.lookupJuzForAyah(surah.id, previewNum)}",
+                            style = MaterialTheme.typography.titleSmall.tabularNumerals(),
+                            color = noorColors.goldPrimary
                         )
+                        Button(
+                            onClick = {
+                                onJumpToAyah(previewNum)
+                                onDismiss()
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = noorColors.goldPrimary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            modifier = Modifier.testTag("jump_slider_confirm")
+                        ) {
+                            Text(if (strings.language == AppLanguage.AR) "انتقال" else "Go")
+                        }
                     }
+                    Slider(
+                        value = sliderAyah,
+                        onValueChange = { sliderAyah = it },
+                        valueRange = 1f..surah.ayahCount.toFloat(),
+                        colors = SliderDefaults.colors(
+                            thumbColor = noorColors.goldPrimary,
+                            activeTrackColor = noorColors.goldPrimary
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(milestoneNumbers) { num ->
                     Surface(
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(12.dp),
                         color = if (num == currentAyahNumber) {
                             noorColors.goldPrimary
                         } else {
-                            noorColors.glassSurface
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
                         },
-                        border = BorderStroke(0.8.dp, noorColors.glassBorder),
+                        border = BorderStroke(0.75.dp, noorColors.glassBorder),
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable {
                                 onJumpToAyah(num)
                                 onDismiss()
@@ -510,8 +518,8 @@ fun JumpToAyahBottomSheet(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = stringResource(R.string.tafsir_ayah_number, num),
-                                style = MaterialTheme.typography.labelLarge,
+                                text = "${strings.ayahWord} $num",
+                                style = MaterialTheme.typography.labelLarge.tabularNumerals(),
                                 color = if (num == currentAyahNumber) MaterialTheme.colorScheme.onPrimary else noorColors.textPrimary
                             )
                         }
@@ -532,15 +540,15 @@ fun JumpToAyahBottomSheet(
                 items(gridItems, key = { it }) { num ->
                     val isCurrent = num == currentAyahNumber
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (isCurrent) noorColors.goldPrimary.copy(alpha = 0.25f) else noorColors.glassSurface,
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isCurrent) noorColors.goldPrimary.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
                         border = BorderStroke(
-                            0.8.dp,
+                            0.75.dp,
                             if (isCurrent) noorColors.goldPrimary else noorColors.glassBorder
                         ),
                         modifier = Modifier
                             .height(48.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable {
                                 onJumpToAyah(num)
                                 onDismiss()
@@ -550,7 +558,7 @@ fun JumpToAyahBottomSheet(
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 text = num.toString(),
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelLarge.tabularNumerals(),
                                 color = if (isCurrent) noorColors.goldPrimary else noorColors.textPrimary,
                                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal
                             )
@@ -572,6 +580,7 @@ fun BookmarkedAyahsBottomSheet(
     onDismiss: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val resolvedEntries = remember(surahs, bookmarkedAyahKeys) {
         val surahMap = surahs.associateBy { it.id }
         bookmarkedAyahKeys.mapNotNull { key ->
@@ -594,17 +603,25 @@ fun BookmarkedAyahsBottomSheet(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            val title = if (strings.language == AppLanguage.AR) {
+                "الآيات المحفوظة (${resolvedEntries.size})"
+            } else {
+                "Bookmarked Ayahs (${resolvedEntries.size})"
+            }
             Text(
-                text = stringResource(R.string.tafsir_saved_ayahs_count, resolvedEntries.size),
-                style = MaterialTheme.typography.headlineMedium,
+                text = title,
+                style = MaterialTheme.typography.headlineMedium.tabularNumerals(),
                 color = noorColors.textPrimary
             )
             if (resolvedEntries.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.tafsir_saved_ayahs_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = noorColors.textSecondary,
-                    modifier = Modifier.padding(vertical = 16.dp)
+                EditorialEmptyState(
+                    title = if (strings.language == AppLanguage.AR) "لم تحفظ أي آية بعد" else "No bookmarked Ayahs yet",
+                    subtitle = if (strings.language == AppLanguage.AR) {
+                        "اضغط على أيقونة العلامة المرجعية في أي آية لإضافتها هنا."
+                    } else {
+                        "Tap the bookmark icon on any Ayah to save it here."
+                    },
+                    icon = Icons.Rounded.Bookmarks
                 )
             } else {
                 LazyColumn(
@@ -629,18 +646,21 @@ fun BookmarkedAyahsBottomSheet(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = stringResource(R.string.tafsir_bookmark_ayah_label, surah.nameArabic, ayah.numberInSurah),
-                                        style = MaterialTheme.typography.labelLarge,
+                                        text = "${surah.nameArabic} • ${strings.ayahWord} ${ayah.numberInSurah}",
+                                        style = MaterialTheme.typography.labelLarge.tabularNumerals(),
                                         color = noorColors.goldPrimary
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = ayah.arabicText,
-                                        style = MaterialTheme.typography.bodyLarge.copy(fontFamily = AmiriFontFamily),
-                                        color = noorColors.textPrimary,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                        Text(
+                                            text = ayah.arabicText,
+                                            style = MaterialTheme.typography.bodyLarge.copy(fontFamily = AmiriFontFamily),
+                                            color = noorColors.textPrimary,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
                                 }
                                 IconButton(
                                     onClick = { onRemoveBookmark(surah.id, ayah.numberInSurah) },
@@ -648,7 +668,7 @@ fun BookmarkedAyahsBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.DeleteOutline,
-                                        contentDescription = stringResource(R.string.tafsir_delete_bookmark),
+                                        contentDescription = strings.close,
                                         tint = noorColors.textSecondary
                                     )
                                 }

@@ -3,18 +3,13 @@ package com.example.ui.screens
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import android.net.Uri
 import android.provider.Settings
-import android.hardware.GeomagneticField
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -22,7 +17,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +34,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Explore
@@ -73,8 +66,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -98,12 +89,12 @@ import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.NoorSegmentedTabs
 import com.example.ui.components.RemindersBadgeButton
 import com.example.ui.components.SanctuaryCard
-import com.example.ui.theme.AmiriFontFamily
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.tabularNumerals
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import androidx.compose.ui.res.stringResource
-import com.example.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -128,6 +119,7 @@ fun PrayerQiblaScreen(
     initialTab: Int = 0
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -172,7 +164,7 @@ fun PrayerQiblaScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArabicSectionHeader(
-                title = stringResource(R.string.section_prayer_title),
+                title = strings.prayerHubTitle,
                 subtitle = "${schedule.hijriDateArabic} • ${schedule.gregorianDateArabic}",
                 trailing = {
                     Row(
@@ -194,8 +186,8 @@ fun PrayerQiblaScreen(
 
             NoorSegmentedTabs(
                 tabs = listOf(
-                    "المواقيت والقبلة" to Icons.Rounded.Explore,
-                    "منازل القمر" to Icons.Rounded.NightsStay
+                    strings.prayerTabTimes to Icons.Rounded.Explore,
+                    strings.prayerTabLunar to Icons.Rounded.NightsStay
                 ),
                 selectedIndex = selectedTab,
                 onSelectTab = { selectedTab = it },
@@ -204,7 +196,7 @@ fun PrayerQiblaScreen(
 
             AnimatedContent(
                 targetState = selectedTab,
-                transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(180)) },
+                transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) },
                 label = "prayer_lunar_switch",
                 modifier = Modifier.weight(1f)
             ) { tab ->
@@ -224,94 +216,78 @@ fun PrayerQiblaScreen(
                         contentPadding = PaddingValues(top = 2.dp, bottom = 108.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        // Celestial Sky Dome Hero
+                        // Matte Hero Card
                         item {
-                            Surface(
-                                shape = RoundedCornerShape(30.dp),
-                                color = noorColors.glassSurface,
-                                border = BorderStroke(0.95.dp, noorColors.glassBorder),
+                            SanctuaryCard(
+                                highlighted = true,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(
-                                            Brush.verticalGradient(
-                                                listOf(
-                                                    noorColors.skyTop.copy(alpha = 0.65f),
-                                                    noorColors.skyHorizon.copy(alpha = 0.85f)
-                                                )
-                                            )
-                                        )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column(modifier = Modifier.padding(18.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            LuminousPillBadge(
-                                                text = schedule.city.nameArabic,
-                                                icon = if (schedule.isFromGps) Icons.Rounded.MyLocation else Icons.Rounded.LocationCity
-                                            )
-                                            LuminousPillBadge(
-                                                text = activeMethod.nameArabic,
-                                                containerColor = noorColors.emeraldAccent.copy(alpha = 0.14f),
-                                                contentColor = noorColors.emeraldAccent
-                                            )
-                                        }
+                                    LuminousPillBadge(
+                                        text = strings.cityName(schedule.city),
+                                        icon = if (schedule.isFromGps) Icons.Rounded.MyLocation else Icons.Rounded.LocationCity
+                                    )
+                                    LuminousPillBadge(
+                                        text = strings.calcMethod(activeMethod),
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        contentColor = noorColors.textSecondary
+                                    )
+                                }
 
-                                        Spacer(modifier = Modifier.height(14.dp))
-                                        LivingSkyHorizonArc(progress = schedule.intervalProgress)
-                                        Spacer(modifier = Modifier.height(10.dp))
+                                Spacer(modifier = Modifier.height(14.dp))
+                                LivingSkyHorizonArc(progress = schedule.intervalProgress)
+                                Spacer(modifier = Modifier.height(12.dp))
 
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.Bottom
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.Bottom
+                                ) {
+                                    Column {
+                                        val nextName = schedule.nextPrayer?.key?.let { strings.prayerName(it) }.orEmpty()
+                                        Text(
+                                            text = "${strings.nextPrayerLabel}: $nextName",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = noorColors.textSecondary
+                                        )
+                                        Text(
+                                            text = schedule.countdownText,
+                                            style = MaterialTheme.typography.displayMedium.tabularNumerals(),
+                                            color = noorColors.goldPrimary,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                                        border = BorderStroke(0.75.dp, noorColors.glassBorder)
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Column {
-                                                Text(
-                                                    text = stringResource(R.string.prayer_next, schedule.nextPrayer?.key?.nameArabic ?: ""),
-                                                    style = MaterialTheme.typography.titleMedium,
-                                                    color = noorColors.textSecondary
-                                                )
-                                                Text(
-                                                    text = schedule.countdownText,
-                                                    style = MaterialTheme.typography.displayMedium.copy(fontFamily = AmiriFontFamily),
-                                                    color = noorColors.goldPrimary,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            }
-                                            Surface(
-                                                shape = RoundedCornerShape(16.dp),
-                                                color = MaterialTheme.colorScheme.background.copy(alpha = 0.45f),
-                                                border = BorderStroke(0.75.dp, noorColors.glassBorder)
-                                            ) {
-                                                Column(
-                                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    Text(
-                                                        text = stringResource(R.string.prayer_adhan),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = noorColors.textSecondary
-                                                    )
-                                                    Text(
-                                                        text = schedule.nextPrayer?.formattedTime ?: "--:--",
-                                                        style = MaterialTheme.typography.titleLarge,
-                                                        color = noorColors.textPrimary,
-                                                        fontWeight = FontWeight.Bold
-                                                    )
-                                                }
-                                            }
+                                            Text(
+                                                text = strings.adhanTimeLabel,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = noorColors.textSecondary
+                                            )
+                                            Text(
+                                                text = schedule.nextPrayer?.formattedTime ?: "--:--",
+                                                style = MaterialTheme.typography.titleLarge.tabularNumerals(),
+                                                color = noorColors.textPrimary,
+                                                fontWeight = FontWeight.Bold
+                                            )
                                         }
                                     }
                                 }
                             }
                         }
 
-                        // Horizontal 5-Prayer Timeline Capsules
+                        // Horizontal Prayer Timeline Capsules
                         item {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -319,7 +295,7 @@ fun PrayerQiblaScreen(
                             ) {
                                 Icon(Icons.Rounded.Schedule, contentDescription = null, tint = noorColors.goldPrimary, modifier = Modifier.size(18.dp))
                                 Text(
-                                    text = stringResource(R.string.prayer_today),
+                                    text = strings.prayerTabTimes,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = noorColors.textPrimary,
                                     fontWeight = FontWeight.Bold
@@ -331,17 +307,17 @@ fun PrayerQiblaScreen(
                             ) {
                                 items(schedule.entries, key = { it.key.name }) { entry ->
                                     Surface(
-                                        shape = RoundedCornerShape(22.dp),
+                                        shape = RoundedCornerShape(16.dp),
                                         color = if (entry.isNext) {
-                                            noorColors.goldPrimary.copy(alpha = 0.22f)
+                                            noorColors.goldPrimary.copy(alpha = 0.14f)
                                         } else {
-                                            noorColors.glassSurface
+                                            MaterialTheme.colorScheme.surface
                                         },
                                         border = BorderStroke(
-                                            width = if (entry.isNext) 1.3.dp else 0.75.dp,
+                                            width = if (entry.isNext) 1.dp else 0.75.dp,
                                             color = if (entry.isNext) noorColors.goldPrimary else noorColors.glassBorder
                                         ),
-                                        modifier = Modifier.width(102.dp)
+                                        modifier = Modifier.width(104.dp)
                                     ) {
                                         Column(
                                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
@@ -349,18 +325,18 @@ fun PrayerQiblaScreen(
                                             verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             Text(
-                                                text = entry.key.nameArabic,
+                                                text = strings.prayerName(entry.key),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 color = if (entry.isNext) noorColors.goldPrimary else noorColors.textPrimary,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
                                                 text = entry.formattedTime,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = if (entry.isNext) noorColors.goldSoft else noorColors.textSecondary
+                                                style = MaterialTheme.typography.labelLarge.tabularNumerals(),
+                                                color = if (entry.isNext) noorColors.goldPrimary else noorColors.textSecondary
                                             )
                                             if (entry.isNext) {
-                                                LuminousPillBadge(text = stringResource(R.string.prayer_upcoming))
+                                                LuminousPillBadge(text = strings.nextPrayerLabel)
                                             }
                                         }
                                     }
@@ -387,12 +363,12 @@ fun PrayerQiblaScreen(
                                         .weight(1f)
                                         .minimumInteractiveComponentSize()
                                         .testTag("gps_location_button"),
-                                    shape = CircleShape,
-                                    border = BorderStroke(0.9.dp, noorColors.glassBorder)
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(0.75.dp, noorColors.glassBorder)
                                 ) {
                                     Icon(Icons.Rounded.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.prayer_my_location), style = MaterialTheme.typography.labelLarge)
+                                    Text(strings.useGpsButton, style = MaterialTheme.typography.labelLarge)
                                 }
 
                                 OutlinedButton(
@@ -401,12 +377,12 @@ fun PrayerQiblaScreen(
                                         .weight(1f)
                                         .minimumInteractiveComponentSize()
                                         .testTag("city_picker_button"),
-                                    shape = CircleShape,
-                                    border = BorderStroke(0.9.dp, noorColors.glassBorder)
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(0.75.dp, noorColors.glassBorder)
                                 ) {
                                     Icon(Icons.Rounded.LocationCity, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.prayer_city), style = MaterialTheme.typography.labelLarge)
+                                    Text(strings.selectCityTitle, style = MaterialTheme.typography.labelLarge)
                                 }
 
                                 OutlinedButton(
@@ -414,10 +390,10 @@ fun PrayerQiblaScreen(
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
                                         .testTag("calc_method_button"),
-                                    shape = CircleShape,
-                                    border = BorderStroke(0.9.dp, noorColors.glassBorder)
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(0.75.dp, noorColors.glassBorder)
                                 ) {
-                                    Icon(Icons.Rounded.Tune, contentDescription = stringResource(R.string.prayer_calc_method), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Tune, contentDescription = strings.calculationMethodTitle, modifier = Modifier.size(18.dp))
                                 }
                             }
                             if (!locationFeedback.isNullOrBlank()) {
@@ -435,12 +411,12 @@ fun PrayerQiblaScreen(
                                     color = if (showSystemSettings) {
                                         MaterialTheme.colorScheme.error
                                     } else {
-                                        noorColors.emeraldAccent
+                                        noorColors.goldPrimary
                                     }
                                 )
 
                                 if (showSystemSettings) {
-                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Spacer(modifier = Modifier.height(6.dp))
                                     OutlinedButton(
                                         onClick = {
                                             val settingsIntent = if (permissionIssue) {
@@ -453,8 +429,8 @@ fun PrayerQiblaScreen(
                                             }
                                             runCatching { context.startActivity(settingsIntent) }
                                         },
-                                        shape = CircleShape,
-                                        border = BorderStroke(0.8.dp, noorColors.glassBorder),
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(0.75.dp, noorColors.glassBorder),
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
                                             .testTag("location_settings_button")
@@ -466,7 +442,11 @@ fun PrayerQiblaScreen(
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            if (permissionIssue) "إعدادات إذن التطبيق" else "إعدادات خدمات الموقع",
+                                            text = if (strings.language == AppLanguage.AR) {
+                                                if (permissionIssue) "إعدادات إذن التطبيق" else "إعدادات خدمات الموقع"
+                                            } else {
+                                                if (permissionIssue) "App Permissions" else "Location Settings"
+                                            },
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }
@@ -516,16 +496,16 @@ fun PrayerQiblaScreen(
                                         Icon(Icons.Rounded.Explore, contentDescription = null, tint = noorColors.goldPrimary)
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = stringResource(R.string.prayer_qibla_compass),
+                                            text = strings.qiblaDirectionLabel,
                                             style = MaterialTheme.typography.titleLarge,
                                             color = noorColors.textPrimary
                                         )
                                     }
                                     LuminousPillBadge(
-                                        text = stringResource(R.string.prayer_north, qiblaDeg.roundToInt()),
-                                        containerColor = if (isAligned) noorColors.emeraldAccent.copy(alpha = 0.2f)
-                                        else noorColors.goldPrimary.copy(alpha = 0.14f),
-                                        contentColor = if (isAligned) noorColors.emeraldAccent else noorColors.goldPrimary
+                                        text = "${qiblaDeg.roundToInt()}°",
+                                        containerColor = if (isAligned) noorColors.goldPrimary.copy(alpha = 0.2f)
+                                        else MaterialTheme.colorScheme.surfaceVariant,
+                                        contentColor = if (isAligned) noorColors.goldPrimary else noorColors.textSecondary
                                     )
                                 }
 
@@ -534,32 +514,27 @@ fun PrayerQiblaScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(226.dp),
+                                        .height(216.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     val gold = noorColors.goldPrimary
-                                    val emerald = noorColors.emeraldAccent
                                     val ringColor = noorColors.glassBorder
                                     val northColor = noorColors.textSecondary
-                                    Canvas(modifier = Modifier.size(210.dp)) {
+                                    Canvas(modifier = Modifier.size(204.dp)) {
                                         val radius = size.minDimension * 0.45f
                                         if (isAligned) {
                                             drawCircle(
-                                                brush = Brush.radialGradient(
-                                                    colors = listOf(emerald.copy(alpha = 0.28f), Color.Transparent),
-                                                    center = center,
-                                                    radius = radius * 1.24f
-                                                ),
-                                                radius = radius * 1.24f
+                                                color = gold.copy(alpha = 0.14f),
+                                                radius = radius * 1.12f
                                             )
                                         }
                                         drawCircle(
                                             color = ringColor,
                                             radius = radius,
-                                            style = Stroke(width = 2.dp.toPx())
+                                            style = Stroke(width = 1.6.dp.toPx())
                                         )
                                         drawCircle(
-                                            color = ringColor.copy(alpha = 0.4f),
+                                            color = ringColor.copy(alpha = 0.45f),
                                             radius = radius * 0.72f,
                                             style = Stroke(width = 1.dp.toPx())
                                         )
@@ -571,17 +546,16 @@ fun PrayerQiblaScreen(
                                             )
                                         }
                                         rotate(animatedQiblaAngle, pivot = center) {
-                                            val pointerColor = if (isAligned) emerald else gold
                                             val path = Path().apply {
                                                 moveTo(center.x, center.y - radius + 12.dp.toPx())
-                                                lineTo(center.x - 11.dp.toPx(), center.y + 8.dp.toPx())
+                                                lineTo(center.x - 10.dp.toPx(), center.y + 8.dp.toPx())
                                                 lineTo(center.x, center.y)
-                                                lineTo(center.x + 11.dp.toPx(), center.y + 8.dp.toPx())
+                                                lineTo(center.x + 10.dp.toPx(), center.y + 8.dp.toPx())
                                                 close()
                                             }
-                                            drawPath(path = path, color = pointerColor)
+                                            drawPath(path = path, color = gold)
                                             drawLine(
-                                                color = pointerColor.copy(alpha = 0.45f),
+                                                color = gold.copy(alpha = 0.4f),
                                                 start = center,
                                                 end = Offset(center.x, center.y + radius * 0.55f),
                                                 strokeWidth = 2.dp.toPx(),
@@ -589,22 +563,29 @@ fun PrayerQiblaScreen(
                                             )
                                         }
                                         drawCircle(
-                                            color = if (isAligned) emerald else gold,
-                                            radius = 6.dp.toPx()
+                                            color = gold,
+                                            radius = 5.5.dp.toPx()
                                         )
                                     }
                                 }
 
+                                val compassHint = if (strings.language == AppLanguage.AR) {
+                                    when {
+                                        isAligned -> "أنت متجه الآن نحو القبلة بإذن الله"
+                                        compassAzimuth != null -> "أدر الجهاز أفقياً حتى يشير السهم الذهبي إلى الأعلى"
+                                        else -> "مستشعر البوصلة غير متاح؛ حرّك المنزلق للمعاينة (${manualPreviewHeading.roundToInt()}°)"
+                                    }
+                                } else {
+                                    when {
+                                        isAligned -> "Aligned directly with the Qibla"
+                                        compassAzimuth != null -> "Rotate horizontally until the gold pointer faces up"
+                                        else -> "Compass sensor unavailable; drag slider to preview (${manualPreviewHeading.roundToInt()}°)"
+                                    }
+                                }
                                 Text(
-                                    text = if (isAligned) {
-                                        "أنت متجه الآن نحو القبلة بإذن الله"
-                                    } else if (compassAzimuth != null) {
-                                        "أدر الجهاز أفقياً حتى يشير السهم الذهبي إلى الأعلى"
-                                    } else {
-                                        "مستشعر البوصلة غير متاح؛ حرّك المنزلق لمعاينة الاتجاه (${manualPreviewHeading.roundToInt()}°)"
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (isAligned) noorColors.emeraldAccent else noorColors.textSecondary,
+                                    text = compassHint,
+                                    style = MaterialTheme.typography.bodyMedium.tabularNumerals(),
+                                    color = if (isAligned) noorColors.goldPrimary else noorColors.textSecondary,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -641,7 +622,7 @@ fun PrayerQiblaScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.prayer_choose_city),
+                    text = strings.selectCityTitle,
                     style = MaterialTheme.typography.headlineMedium,
                     color = noorColors.textPrimary
                 )
@@ -667,17 +648,21 @@ fun PrayerQiblaScreen(
                             ) {
                                 Column {
                                     Text(
-                                        text = city.nameArabic,
+                                        text = strings.cityName(city),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = noorColors.textPrimary
                                     )
                                     Text(
-                                        text = city.countryArabic,
+                                        text = strings.cityCountry(city),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = noorColors.textSecondary
                                     )
                                 }
-                                if (selected) LuminousPillBadge(text = stringResource(R.string.prayer_selected))
+                                if (selected) {
+                                    LuminousPillBadge(
+                                        text = if (strings.language == AppLanguage.AR) "مختارة" else "Selected"
+                                    )
+                                }
                             }
                         }
                     }
@@ -699,7 +684,7 @@ fun PrayerQiblaScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.prayer_calc_title),
+                    text = strings.calculationMethodTitle,
                     style = MaterialTheme.typography.headlineMedium,
                     color = noorColors.textPrimary
                 )
@@ -719,11 +704,16 @@ fun PrayerQiblaScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = method.nameArabic,
+                                text = strings.calcMethod(method),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = noorColors.textPrimary
+                                color = noorColors.textPrimary,
+                                modifier = Modifier.weight(1f)
                             )
-                            if (selected) LuminousPillBadge(text = stringResource(R.string.prayer_enabled))
+                            if (selected) {
+                                LuminousPillBadge(
+                                    text = if (strings.language == AppLanguage.AR) "مفعّلة" else "Active"
+                                )
+                            }
                         }
                     }
                 }
@@ -736,40 +726,28 @@ fun PrayerQiblaScreen(
 @Composable
 private fun LivingSkyHorizonArc(progress: Float) {
     val noorColors = LocalNoorColors.current
-    val infinite = rememberInfiniteTransition(label = "horizon_breath")
-    val glowPulse by infinite.animateFloat(
-        initialValue = 0.72f,
-        targetValue = 1.26f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "horizon_glow"
-    )
     val gold = noorColors.goldPrimary
-    val goldSoft = noorColors.goldSoft
-    val emerald = noorColors.emeraldAccent
     val track = noorColors.subtleDivider
 
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(92.dp)
+            .height(78.dp)
     ) {
         val w = size.width
         val h = size.height
-        val arcLeft = 16.dp.toPx()
-        val arcRight = w - 16.dp.toPx()
+        val arcLeft = 14.dp.toPx()
+        val arcRight = w - 14.dp.toPx()
         val arcWidth = (arcRight - arcLeft).coerceAtLeast(40f)
-        val baselineY = h - 12.dp.toPx()
-        val arcPeak = h - 24.dp.toPx()
+        val baselineY = h - 10.dp.toPx()
+        val arcPeak = h - 22.dp.toPx()
         val clamped = progress.coerceIn(0.02f, 0.98f)
 
         drawLine(
             color = track,
             start = Offset(arcLeft, baselineY),
             end = Offset(arcRight, baselineY),
-            strokeWidth = 1.2.dp.toPx()
+            strokeWidth = 1.dp.toPx()
         )
 
         val points = 32
@@ -780,10 +758,10 @@ private fun LivingSkyHorizonArc(progress: Float) {
             val y = baselineY - (4f * t * (1f - t)) * arcPeak
             val curr = Offset(x, y)
             drawLine(
-                color = if (t <= clamped) gold.copy(alpha = 0.85f) else track,
+                color = if (t <= clamped) gold else track,
                 start = prev,
                 end = curr,
-                strokeWidth = 2.6.dp.toPx(),
+                strokeWidth = 2.4.dp.toPx(),
                 cap = StrokeCap.Round
             )
             prev = curr
@@ -793,17 +771,13 @@ private fun LivingSkyHorizonArc(progress: Float) {
         val orbY = baselineY - (4f * clamped * (1f - clamped)) * arcPeak
         val orbPos = Offset(orbX, orbY)
         drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(goldSoft.copy(alpha = 0.35f), emerald.copy(alpha = 0.18f), Color.Transparent),
-                center = orbPos,
-                radius = 22.dp.toPx() * glowPulse
-            ),
-            radius = 22.dp.toPx() * glowPulse,
+            color = gold.copy(alpha = 0.25f),
+            radius = 11.dp.toPx(),
             center = orbPos
         )
         drawCircle(
-            color = goldSoft,
-            radius = 6.5.dp.toPx(),
+            color = gold,
+            radius = 5.5.dp.toPx(),
             center = orbPos
         )
     }

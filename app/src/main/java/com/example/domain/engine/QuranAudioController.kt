@@ -2,20 +2,25 @@ package com.example.domain.engine
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
+import com.example.data.local.QuranAudioDownloadRepository
 import com.example.domain.model.AudioPlaybackStatus
 import com.example.domain.model.HifzLoopConfig
 import com.example.domain.model.RecitationRepeatMode
 import com.example.domain.model.RecitationState
-import com.example.data.local.QuranAudioDownloadRepository
 import com.example.domain.model.Reciter
 import com.example.domain.model.Surah
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -23,21 +28,47 @@ import kotlin.math.abs
 class QuranAudioController(
     private val context: Context,
     private val scope: CoroutineScope
-) {
+) : QuranRecitationTransport {
     private val audioDownloadRepository = QuranAudioDownloadRepository(context)
     private var mediaPlayer: MediaPlayer? = null
     private var progressJob: Job? = null
+    private var sleepTimerJob: Job? = null
     private var playbackGeneration: Long = 0L
 
-    private val _state = kotlinx.coroutines.flow.MutableStateFlow(RecitationState())
-    val state: kotlinx.coroutines.flow.StateFlow<RecitationState> = _state
+    private val _state = MutableStateFlow(RecitationState())
+    val state: StateFlow<RecitationState> = _state
+
+    private val _sleepTimerRemainingSeconds = MutableStateFlow<Int?>(null)
+    val sleepTimerRemainingSeconds: StateFlow<Int?> = _sleepTimerRemainingSeconds
 
     private var currentSpeed: Float = 1.0f
     private var currentRepeatMode: RecitationRepeatMode = RecitationRepeatMode.NONE
     private var hifzConfig: HifzLoopConfig = HifzLoopConfig()
+    private var activeSurah: Surah? = null
+    private var activeReciter: Reciter? = null
     private var resolveNextSurah: ((Int) -> Surah?)? = null
     private var resolvePreviousSurah: ((Int) -> Surah?)? = null
     private var onPlaybackPositionChanged: ((Surah, Int) -> Unit)? = null
+
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private var focusRequest: AudioFocusRequest? = null
+
+    private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_LOSS -> onTransportStop()
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> onTransportPauseForFocusLoss()
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                runCatching { mediaPlayer?.setVolume(0.28f, 0.28f) }
+            }
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                runCatching { mediaPlayer?.setVolume(1.0f, 1.0f) }
+            }
+        }
+    }
+
+    init {
+        QuranRecitationBridge.transport = this
+    }
 
     fun configureSurahNavigation(
         onResolveNextSurah: (Int) -> Surah?,
@@ -49,10 +80,32 @@ class QuranAudioController(
         onPlaybackPositionChanged = onPositionChanged
     }
 
+    fun setSleepTimerMinutes(minutes: Int?) {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        if (minutes == null || minutes <= 0) {
+            _sleepTimerRemainingSeconds.value = null
+            return
+        }
+        var remainingSec = minutes * 60
+        _sleepTimerRemainingSeconds.value = remainingSec
+        sleepTimerJob = scope.launch(Dispatchers.Main) {
+            while (isActive && remainingSec > 0) {
+                delay(1000L)
+                remainingSec--
+                _sleepTimerRemainingSeconds.value = remainingSec
+            }
+            if (isActive && remainingSec <= 0) {
+                _sleepTimerRemainingSeconds.value = null
+                onTransportPauseForFocusLoss()
+            }
+        }
+    }
+
     fun setPlaybackSpeed(speed: Float) {
         val clamped = speed.coerceIn(0.5f, 2.0f)
         currentSpeed = clamped
-        _state.value = _state.value.copy(playbackSpeed = clamped)
+        publishState(_state.value.copy(playbackSpeed = clamped), syncService = false)
 
         val player = mediaPlayer
         if (player != null &&
@@ -78,7 +131,7 @@ class QuranAudioController(
             RecitationRepeatMode.REPEAT_AYAH -> RecitationRepeatMode.REPEAT_SURAH
             RecitationRepeatMode.REPEAT_SURAH -> RecitationRepeatMode.NONE
         }
-        _state.value = _state.value.copy(repeatMode = currentRepeatMode)
+        publishState(_state.value.copy(repeatMode = currentRepeatMode), syncService = false)
         return currentRepeatMode
     }
 
@@ -100,11 +153,14 @@ class QuranAudioController(
             repeatPerAyah = safeRepeat,
             currentRepeatIndex = 1
         )
-        _state.value = _state.value.copy(hifzLoop = hifzConfig)
+        publishState(_state.value.copy(hifzLoop = hifzConfig), syncService = false)
     }
 
     fun playAyah(surah: Surah, ayahNumber: Int, reciter: Reciter, resetHifzRepeat: Boolean = true) {
         val clampedAyah = ayahNumber.coerceIn(1, surah.ayahCount)
+        activeSurah = surah
+        activeReciter = reciter
+
         if (resetHifzRepeat) {
             val safeStart = hifzConfig.startAyah.coerceIn(1, surah.ayahCount)
             val safeEnd = hifzConfig.endAyah.coerceIn(safeStart, surah.ayahCount)
@@ -117,18 +173,21 @@ class QuranAudioController(
         stopInternal(resetIdle = false)
         val requestGeneration = playbackGeneration
 
-        _state.value = RecitationState(
-            surahId = surah.id,
-            ayahNumber = clampedAyah,
-            status = AudioPlaybackStatus.LOADING,
-            reciter = reciter,
-            progressFraction = 0f,
-            playbackSpeed = currentSpeed,
-            repeatMode = currentRepeatMode,
-            durationMs = 0,
-            positionMs = 0,
-            statusMessage = "جارٍ تهيئة تلاوة ${reciter.nameArabic}",
-            hifzLoop = hifzConfig
+        publishState(
+            RecitationState(
+                surahId = surah.id,
+                ayahNumber = clampedAyah,
+                status = AudioPlaybackStatus.LOADING,
+                reciter = reciter,
+                progressFraction = 0f,
+                playbackSpeed = currentSpeed,
+                repeatMode = currentRepeatMode,
+                durationMs = 0,
+                positionMs = 0,
+                statusMessage = "جارٍ تهيئة تلاوة ${reciter.nameArabic}",
+                hifzLoop = hifzConfig
+            ),
+            syncService = true
         )
 
         val cachedAudioFile = audioDownloadRepository.findCachedAyahFile(
@@ -143,6 +202,8 @@ class QuranAudioController(
             )
             return
         }
+
+        requestAudioFocus()
 
         val player = try {
             MediaPlayer().apply {
@@ -168,12 +229,15 @@ class QuranAudioController(
             try {
                 applyPlaybackSpeedSafely(preparedPlayer, currentSpeed)
                 preparedPlayer.start()
-                _state.value = _state.value.copy(
-                    status = AudioPlaybackStatus.PLAYING,
-                    durationMs = preparedPlayer.duration.coerceAtLeast(0),
-                    positionMs = 0,
-                    progressFraction = 0f,
-                    statusMessage = "يتلو الآن: ${surah.nameArabic} - آية $clampedAyah"
+                publishState(
+                    _state.value.copy(
+                        status = AudioPlaybackStatus.PLAYING,
+                        durationMs = preparedPlayer.duration.coerceAtLeast(0),
+                        positionMs = 0,
+                        progressFraction = 0f,
+                        statusMessage = "يتلو الآن: ${surah.nameArabic} - آية $clampedAyah"
+                    ),
+                    syncService = true
                 )
                 onPlaybackPositionChanged?.invoke(surah, clampedAyah)
                 startProgressTracking(requestGeneration)
@@ -270,34 +334,25 @@ class QuranAudioController(
                 val duration = player.duration.coerceAtLeast(1)
                 val targetPosition = (duration * clamped).toInt()
                 player.seekTo(targetPosition)
-                _state.value = _state.value.copy(
-                    progressFraction = clamped,
-                    positionMs = targetPosition,
-                    durationMs = duration
+                publishState(
+                    _state.value.copy(
+                        progressFraction = clamped,
+                        positionMs = targetPosition,
+                        durationMs = duration
+                    ),
+                    syncService = false
                 )
             }
         }
     }
 
     fun togglePlayPause(surah: Surah, currentAyah: Int, reciter: Reciter) {
+        activeSurah = surah
+        activeReciter = reciter
         val current = _state.value
         when {
             current.status == AudioPlaybackStatus.PLAYING && current.surahId == surah.id -> {
-                val player = mediaPlayer
-                if (player == null) {
-                    failPlayback(playbackGeneration, "فُقد اتصال مشغل الصوت. أعد تشغيل الآية.")
-                    return
-                }
-                runCatching {
-                    player.pause()
-                    progressJob?.cancel()
-                    _state.value = current.copy(
-                        status = AudioPlaybackStatus.PAUSED,
-                        statusMessage = "التلاوة متوقفة مؤقتاً"
-                    )
-                }.onFailure {
-                    failPlayback(playbackGeneration, "تعذر إيقاف التلاوة مؤقتاً.")
-                }
+                pausePlaybackInternal()
             }
 
             current.status == AudioPlaybackStatus.PAUSED && current.surahId == surah.id -> {
@@ -307,11 +362,15 @@ class QuranAudioController(
                     return
                 }
                 runCatching {
+                    requestAudioFocus()
                     applyPlaybackSpeedSafely(player, currentSpeed)
                     player.start()
-                    _state.value = current.copy(
-                        status = AudioPlaybackStatus.PLAYING,
-                        statusMessage = "يتلو الآن: ${surah.nameArabic} - آية ${current.ayahNumber}"
+                    publishState(
+                        current.copy(
+                            status = AudioPlaybackStatus.PLAYING,
+                            statusMessage = "يتلو الآن: ${surah.nameArabic} - آية ${current.ayahNumber}"
+                        ),
+                        syncService = true
                     )
                     startProgressTracking(playbackGeneration)
                 }.onFailure {
@@ -336,8 +395,78 @@ class QuranAudioController(
         }
     }
 
+    private fun pausePlaybackInternal() {
+        val current = _state.value
+        val player = mediaPlayer ?: run {
+            failPlayback(playbackGeneration, "فُقد اتصال مشغل الصوت. أعد تشغيل الآية.")
+            return
+        }
+        runCatching {
+            player.pause()
+            progressJob?.cancel()
+            publishState(
+                current.copy(
+                    status = AudioPlaybackStatus.PAUSED,
+                    statusMessage = "التلاوة متوقفة مؤقتاً"
+                ),
+                syncService = true
+            )
+        }.onFailure {
+            failPlayback(playbackGeneration, "تعذر إيقاف التلاوة مؤقتاً.")
+        }
+    }
+
     fun stop() {
+        setSleepTimerMinutes(null)
+        abandonAudioFocus()
         stopInternal(resetIdle = true)
+    }
+
+    override fun onTransportTogglePlayPause() {
+        val surah = activeSurah ?: return
+        val reciter = activeReciter ?: _state.value.reciter ?: return
+        scope.launch(Dispatchers.Main) {
+            togglePlayPause(surah, _state.value.ayahNumber, reciter)
+        }
+    }
+
+    override fun onTransportNextAyah() {
+        val surah = activeSurah ?: return
+        val reciter = activeReciter ?: _state.value.reciter ?: return
+        scope.launch(Dispatchers.Main) {
+            playNextAyah(surah, reciter)
+        }
+    }
+
+    override fun onTransportPreviousAyah() {
+        val surah = activeSurah ?: return
+        val reciter = activeReciter ?: _state.value.reciter ?: return
+        scope.launch(Dispatchers.Main) {
+            playPreviousAyah(surah, reciter)
+        }
+    }
+
+    override fun onTransportStop() {
+        scope.launch(Dispatchers.Main) {
+            stop()
+        }
+    }
+
+    override fun onTransportPauseForFocusLoss() {
+        scope.launch(Dispatchers.Main) {
+            if (_state.value.status == AudioPlaybackStatus.PLAYING) {
+                pausePlaybackInternal()
+            }
+        }
+    }
+
+    private fun publishState(newState: RecitationState, syncService: Boolean) {
+        _state.value = newState
+        QuranRecitationBridge.latestState = newState
+        QuranRecitationBridge.latestSurahNameArabic = activeSurah?.nameArabic ?: "القرآن الكريم"
+        if (syncService) {
+            QuranRecitationService.syncPlayback(context)
+        }
     }
 
     private fun stopInternal(resetIdle: Boolean) {
@@ -348,13 +477,16 @@ class QuranAudioController(
 
         if (resetIdle) {
             hifzConfig = hifzConfig.copy(currentRepeatIndex = 1)
-            _state.value = _state.value.copy(
-                status = AudioPlaybackStatus.IDLE,
-                progressFraction = 0f,
-                durationMs = 0,
-                positionMs = 0,
-                statusMessage = null,
-                hifzLoop = hifzConfig
+            publishState(
+                _state.value.copy(
+                    status = AudioPlaybackStatus.IDLE,
+                    progressFraction = 0f,
+                    durationMs = 0,
+                    positionMs = 0,
+                    statusMessage = null,
+                    hifzLoop = hifzConfig
+                ),
+                syncService = true
             )
         }
     }
@@ -380,11 +512,13 @@ class QuranAudioController(
                     if (player.isPlaying) {
                         val duration = player.duration.coerceAtLeast(1)
                         val position = player.currentPosition.coerceIn(0, duration)
-                        _state.value = _state.value.copy(
+                        val updated = _state.value.copy(
                             progressFraction = position.toFloat() / duration.toFloat(),
                             durationMs = duration,
                             positionMs = position
                         )
+                        _state.value = updated
+                        QuranRecitationBridge.latestState = updated
                     }
                 } catch (_: Exception) {
                     failPlayback(
@@ -437,7 +571,7 @@ class QuranAudioController(
                     if (nextSurah != null) {
                         playAyah(nextSurah, 1, reciter)
                     } else {
-                        stopInternal(resetIdle = true)
+                        stop()
                     }
                 }
             }
@@ -449,13 +583,56 @@ class QuranAudioController(
         progressJob?.cancel()
         progressJob = null
         releasePlayer()
-        _state.value = _state.value.copy(
-            status = AudioPlaybackStatus.ERROR,
-            progressFraction = 0f,
-            durationMs = 0,
-            positionMs = 0,
-            statusMessage = message
+        abandonAudioFocus()
+        publishState(
+            _state.value.copy(
+                status = AudioPlaybackStatus.ERROR,
+                progressFraction = 0f,
+                durationMs = 0,
+                positionMs = 0,
+                statusMessage = message
+            ),
+            syncService = true
         )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun requestAudioFocus() {
+        val manager = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    .setOnAudioFocusChangeListener(audioFocusListener)
+                    .build()
+                focusRequest = req
+                manager.requestAudioFocus(req)
+            } else {
+                manager.requestAudioFocus(
+                    audioFocusListener,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN
+                )
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun abandonAudioFocus() {
+        val manager = audioManager ?: return
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                focusRequest?.let { manager.abandonAudioFocusRequest(it) }
+                focusRequest = null
+            } else {
+                manager.abandonAudioFocus(audioFocusListener)
+            }
+        }
     }
 
     private fun isNetworkAvailable(): Boolean {
@@ -468,6 +645,9 @@ class QuranAudioController(
     }
 
     fun release() {
-        stopInternal(resetIdle = true)
+        if (QuranRecitationBridge.transport === this) {
+            QuranRecitationBridge.transport = null
+        }
+        stop()
     }
 }

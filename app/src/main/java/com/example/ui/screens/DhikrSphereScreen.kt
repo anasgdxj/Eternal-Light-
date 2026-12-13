@@ -3,11 +3,7 @@ package com.example.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -36,6 +32,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Layers
@@ -52,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -67,20 +65,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CuratedIslamicRepository
 import com.example.domain.engine.AmbientSoundState
@@ -93,12 +91,13 @@ import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.NoorSegmentedTabs
 import com.example.ui.components.RemindersBadgeButton
 import com.example.ui.components.SanctuaryCard
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.tabularNumerals
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.ui.res.stringResource
-import com.example.R
 
 @Composable
 fun DhikrSphereScreen(
@@ -126,19 +125,24 @@ fun DhikrSphereScreen(
     onLaunchLiveOverlay: () -> Unit,
     onStopLiveOverlay: () -> Unit,
     initialTab: Int = 0,
-    smartHapticsEnabled: Boolean = true
+    smartHapticsEnabled: Boolean = true,
+    isPlusActive: Boolean = false,
+    onOpenPlusUpgrade: () -> Unit = {}
 ) {
+    val strings = LocalAppStrings.current
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 3)) }
     LaunchedEffect(initialTab) {
         selectedTab = initialTab.coerceIn(0, 3)
     }
 
-    val tabs = listOf(
-        stringResource(R.string.tab_tasbih) to Icons.Rounded.RadioButtonChecked,
-        stringResource(R.string.tab_adhkar) to Icons.Rounded.AutoAwesome,
-        stringResource(R.string.tab_floating_island) to Icons.Rounded.Layers,
-        stringResource(R.string.tab_mihrab) to Icons.Rounded.SelfImprovement
-    )
+    val tabs = remember(strings) {
+        listOf(
+            strings.dhikrTabTasbih to Icons.Rounded.RadioButtonChecked,
+            strings.dhikrTabAdhkar to Icons.Rounded.AutoAwesome,
+            strings.dhikrTabOverlay to Icons.Rounded.Layers,
+            strings.dhikrTabMihrab to Icons.Rounded.SelfImprovement
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -148,15 +152,15 @@ fun DhikrSphereScreen(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 760.dp)
+                .widthIn(max = 720.dp)
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 18.dp)
                 .padding(top = 14.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArabicSectionHeader(
-                title = stringResource(R.string.dhikr_title),
-                subtitle = stringResource(R.string.dhikr_subtitle, lifetimeCount),
+                title = strings.dhikrHubTitle,
+                subtitle = "${strings.lifetimeLabel}: $lifetimeCount",
                 trailing = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -187,7 +191,7 @@ fun DhikrSphereScreen(
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             AnimatedContent(
                 targetState = selectedTab,
-                transitionSpec = { fadeIn(tween(240)) togetherWith fadeOut(tween(180)) },
+                transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(180)) },
                 label = "dhikr_hub_content"
             ) { tab ->
                 when (tab) {
@@ -215,7 +219,9 @@ fun DhikrSphereScreen(
                         onSetHaptic = onSetOverlayHaptic,
                         onLaunchLiveOverlay = onLaunchLiveOverlay,
                         onStopLiveOverlay = onStopLiveOverlay,
-                        showHeader = false
+                        showHeader = false,
+                        isPlusActive = isPlusActive,
+                        onOpenPlusUpgrade = onOpenPlusUpgrade
                     )
 
                     else -> MihrabKhushuScreen(
@@ -243,8 +249,8 @@ private fun TasbihSphereContent(
     onSelectTarget: (Int) -> Unit,
     onJumpToFloatingAthkar: () -> Unit
 ) {
-    val counterContentDescription = stringResource(R.string.dhikr_counter_cd, currentCount, targetCount)
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     var selectedCategory by remember { mutableStateOf<DhikrCategory?>(null) }
@@ -268,17 +274,6 @@ private fun TasbihSphereContent(
     val activeRipples = remember { mutableStateListOf<Animatable<Float, *>>() }
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
-    val infinite = rememberInfiniteTransition(label = "sphere_breath")
-    val ambientBreath by infinite.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.07f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(3200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "ambient_breath"
-    )
-
     fun switchPresetByStep(step: Int) {
         val all = if (visiblePresets.isNotEmpty()) visiblePresets else CuratedIslamicRepository.dhikrPresets
         val idx = all.indexOfFirst { it.id == activePreset.id }.coerceAtLeast(0)
@@ -291,10 +286,9 @@ private fun TasbihSphereContent(
             modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 112.dp),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Airy Floating Active Dhikr Header (swipeable horizontally to switch presets)
             item {
                 Column(
                     modifier = Modifier
@@ -318,13 +312,15 @@ private fun TasbihSphereContent(
                         },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = activePreset.textArabic,
-                        style = MaterialTheme.typography.headlineLarge.copy(fontFamily = AmiriFontFamily),
-                        color = noorColors.goldPrimary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Text(
+                            text = activePreset.textArabic,
+                            style = MaterialTheme.typography.headlineLarge.copy(fontFamily = AmiriFontFamily),
+                            color = noorColors.goldPrimary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = activePreset.virtueArabic,
@@ -333,25 +329,25 @@ private fun TasbihSphereContent(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         LuminousPillBadge(
                             text = activePreset.sourceArabic,
-                            containerColor = noorColors.emeraldSoftContainer.copy(alpha = 0.7f),
-                            contentColor = noorColors.emeraldAccent
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = noorColors.textSecondary
                         )
                         LuminousPillBadge(
-                            text = stringResource(R.string.dhikr_swipe),
+                            text = if (strings.language == AppLanguage.AR) "اسحب للتبديل" else "Swipe",
                             icon = Icons.Rounded.Swipe
                         )
                     }
                 }
             }
 
-            // Large Centered Interactive Luminous Contemplation Sphere
+            // Minimal Matte Tasbih Sphere
             item {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -359,14 +355,14 @@ private fun TasbihSphereContent(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(284.dp)
+                            .size(268.dp)
                             .graphicsLayer {
                                 scaleX = tapScale.value
                                 scaleY = tapScale.value
                             }
                             .clip(CircleShape)
                             .semantics {
-                                contentDescription = counterContentDescription
+                                contentDescription = "$currentCount / $targetCount"
                             }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
@@ -383,14 +379,14 @@ private fun TasbihSphereContent(
                                     }
                                 }
                                 scope.launch {
-                                    tapScale.snapTo(0.92f)
-                                    tapScale.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 360f))
+                                    tapScale.snapTo(0.94f)
+                                    tapScale.animateTo(1f, spring(dampingRatio = 0.56f, stiffness = 360f))
                                 }
                                 scope.launch {
                                     val rippleAnim = Animatable(0f)
-                                    if (activeRipples.size >= 5) activeRipples.removeAt(0)
+                                    if (activeRipples.size >= 4) activeRipples.removeAt(0)
                                     activeRipples.add(rippleAnim)
-                                    rippleAnim.animateTo(1f, tween(850, easing = FastOutSlowInEasing))
+                                    rippleAnim.animateTo(1f, tween(760, easing = FastOutSlowInEasing))
                                     delay(30L)
                                     activeRipples.remove(rippleAnim)
                                 }
@@ -399,91 +395,71 @@ private fun TasbihSphereContent(
                         contentAlignment = Alignment.Center
                     ) {
                         val gold = noorColors.goldPrimary
-                        val goldSoft = noorColors.goldSoft
-                        val emerald = noorColors.emeraldAccent
                         val trackColor = noorColors.subtleDivider
                         val surfaceBg = MaterialTheme.colorScheme.surface
+                        val borderColor = noorColors.glassBorder
                         val rippleSnapshot = activeRipples.map { it.value }
 
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val minDim = size.minDimension
-                            val outerRadius = minDim * 0.42f
-
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(
-                                        gold.copy(alpha = 0.30f),
-                                        Color.Transparent
-                                    ),
-                                    center = center,
-                                    radius = minDim * 0.5f * ambientBreath
-                                ),
-                                radius = minDim * 0.5f * ambientBreath
-                            )
+                            val outerRadius = minDim * 0.43f
 
                             rippleSnapshot.forEach { progress ->
-                                val alpha = (1f - progress) * 0.58f
-                                val r = outerRadius * (0.72f + progress * 0.52f)
+                                val alpha = (1f - progress) * 0.42f
+                                val r = outerRadius * (0.76f + progress * 0.34f)
                                 drawCircle(
-                                    color = goldSoft.copy(alpha = alpha),
+                                    color = gold.copy(alpha = alpha),
                                     radius = r,
-                                    style = Stroke(width = (2.8f - 1.5f * progress).dp.toPx())
+                                    style = Stroke(width = (2.2f - 1.2f * progress).dp.toPx())
                                 )
                             }
 
                             drawCircle(
                                 color = trackColor,
                                 radius = outerRadius,
-                                style = Stroke(width = 10.dp.toPx())
+                                style = Stroke(width = 8.dp.toPx())
                             )
 
                             val arcTopLeft = Offset(center.x - outerRadius, center.y - outerRadius)
                             drawArc(
-                                brush = Brush.sweepGradient(listOf(gold, emerald, goldSoft, gold)),
+                                color = gold,
                                 startAngle = -90f,
                                 sweepAngle = 360f * animatedProgress,
                                 useCenter = false,
                                 topLeft = arcTopLeft,
                                 size = Size(outerRadius * 2f, outerRadius * 2f),
-                                style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round)
+                                style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
                             )
 
-                            val innerR = outerRadius * 0.80f
+                            val innerR = outerRadius * 0.82f
                             drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(
-                                        gold.copy(alpha = 0.24f),
-                                        surfaceBg.copy(alpha = 0.94f)
-                                    ),
-                                    center = Offset(center.x, center.y - innerR * 0.22f),
-                                    radius = innerR * 1.25f
-                                ),
+                                color = surfaceBg,
                                 radius = innerR
                             )
                             drawCircle(
-                                color = gold.copy(alpha = 0.42f),
+                                color = borderColor,
                                 radius = innerR,
-                                style = Stroke(width = 1.2.dp.toPx())
+                                style = Stroke(width = 1.dp.toPx())
                             )
                         }
 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = currentCount.toString(),
-                                style = MaterialTheme.typography.displayLarge,
+                                style = MaterialTheme.typography.displayLarge.tabularNumerals(),
                                 color = noorColors.goldPrimary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = stringResource(R.string.dhikr_of, targetCount),
-                                style = MaterialTheme.typography.titleMedium,
+                                text = "/ $targetCount",
+                                style = MaterialTheme.typography.titleMedium.tabularNumerals(),
                                 color = noorColors.textSecondary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = stringResource(R.string.dhikr_tap),
+                                text = strings.tapToTasbih,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = noorColors.textSecondary.copy(alpha = 0.82f)
+                                color = noorColors.textSecondary
                             )
                         }
                     }
@@ -498,18 +474,23 @@ private fun TasbihSphereContent(
                             FilterChip(
                                 selected = targetCount == target,
                                 onClick = { onSelectTarget(target) },
-                                label = { Text("$target", style = MaterialTheme.typography.labelLarge) },
+                                label = {
+                                    Text(
+                                        "$target",
+                                        style = MaterialTheme.typography.labelLarge.tabularNumerals()
+                                    )
+                                },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.2f),
+                                    selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.18f),
                                     selectedLabelColor = noorColors.goldPrimary
                                 ),
                                 modifier = Modifier.testTag("dhikr_target_$target")
                             )
                         }
                         Surface(
-                            shape = CircleShape,
-                            color = noorColors.glassSurface,
-                            border = BorderStroke(1.dp, noorColors.glassBorder)
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(0.75.dp, noorColors.glassBorder)
                         ) {
                             IconButton(
                                 onClick = onReset,
@@ -519,7 +500,7 @@ private fun TasbihSphereContent(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = stringResource(R.string.dhikr_reset),
+                                    contentDescription = strings.reset,
                                     tint = noorColors.textPrimary
                                 )
                             }
@@ -528,10 +509,9 @@ private fun TasbihSphereContent(
                 }
             }
 
-            // Category Chips & Horizontal Presets
             item {
                 Text(
-                    text = stringResource(R.string.dhikr_change),
+                    text = if (strings.language == AppLanguage.AR) "تبديل الذكر" else "Switch Dhikr",
                     style = MaterialTheme.typography.titleLarge,
                     color = noorColors.textPrimary
                 )
@@ -544,7 +524,11 @@ private fun TasbihSphereContent(
                         FilterChip(
                             selected = selectedCategory == null,
                             onClick = { selectedCategory = null },
-                            label = { Text(stringResource(R.string.dhikr_all)) }
+                            label = { Text(strings.quranFilterAll) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.18f),
+                                selectedLabelColor = noorColors.goldPrimary
+                            )
                         )
                     }
                     items(
@@ -560,7 +544,11 @@ private fun TasbihSphereContent(
                         FilterChip(
                             selected = selectedCategory == category,
                             onClick = { selectedCategory = category },
-                            label = { Text(category.titleArabic) }
+                            label = { Text(strings.dhikrCategoryLabel(category)) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.18f),
+                                selectedLabelColor = noorColors.goldPrimary
+                            )
                         )
                     }
                 }
@@ -578,18 +566,21 @@ private fun TasbihSphereContent(
                                 .width(220.dp)
                                 .testTag("dhikr_preset_${preset.id}")
                         ) {
-                            LuminousPillBadge(text = preset.category.titleArabic)
+                            LuminousPillBadge(text = strings.dhikrCategoryLabel(preset.category))
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = preset.textArabic,
-                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = AmiriFontFamily),
-                                color = noorColors.textPrimary,
-                                maxLines = 2
-                            )
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                Text(
+                                    text = preset.textArabic,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = AmiriFontFamily),
+                                    color = noorColors.textPrimary,
+                                    maxLines = 2,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = stringResource(R.string.dhikr_target, preset.defaultTarget, preset.sourceArabic),
-                                style = MaterialTheme.typography.labelSmall,
+                                text = "${strings.targetLabel}: ${preset.defaultTarget} • ${preset.sourceArabic}",
+                                style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                                 color = noorColors.textSecondary,
                                 maxLines = 1
                             )
@@ -598,7 +589,6 @@ private fun TasbihSphereContent(
                 }
             }
 
-            // Quick switch card into Floating Island tab
             item {
                 SanctuaryCard(
                     highlighted = false,
@@ -613,9 +603,9 @@ private fun TasbihSphereContent(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            shape = CircleShape,
-                            color = noorColors.goldPrimary.copy(alpha = 0.16f),
-                            modifier = Modifier.size(42.dp)
+                            shape = RoundedCornerShape(10.dp),
+                            color = noorColors.goldPrimary.copy(alpha = 0.12f),
+                            modifier = Modifier.size(40.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -628,13 +618,13 @@ private fun TasbihSphereContent(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.dhikr_island),
+                                text = SanctuaryIntentRoute.FLOATING_ATHKAR.localizedTitle(strings),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = noorColors.textPrimary
                             )
                             Text(
-                                text = stringResource(R.string.dhikr_try_island),
+                                text = SanctuaryIntentRoute.FLOATING_ATHKAR.localizedSubtitle(strings),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = noorColors.textSecondary
                             )

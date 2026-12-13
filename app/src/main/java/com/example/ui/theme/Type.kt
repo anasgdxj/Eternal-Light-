@@ -76,75 +76,106 @@ fun resolveNoorUiFontFamily(fontId: String): FontFamily {
     }
 }
 
-fun NoorTypography(uiFontId: String = NoorUiFont.defaultFont.id): Typography {
+fun TextStyle.tabularNumerals(): TextStyle = copy(fontFeatureSettings = "tnum")
+
+fun NoorTypography(
+    uiFontId: String = NoorUiFont.IBM_PLEX.id,
+    textScale: Float = 1.0f
+): Typography {
     val uiFontFamily = resolveNoorUiFontFamily(uiFontId)
+    val s = textScale.coerceIn(0.90f, 1.20f)
 
     return Typography(
         displayLarge = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 40.sp,
-            lineHeight = 54.sp
+            fontSize = (38f * s).sp,
+            lineHeight = (50f * s).sp
         ),
         displayMedium = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 32.sp,
-            lineHeight = 44.sp
+            fontSize = (30f * s).sp,
+            lineHeight = (40f * s).sp
+        ),
+        displaySmall = TextStyle(
+            fontFamily = uiFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = (26f * s).sp,
+            lineHeight = (34f * s).sp,
+            fontFeatureSettings = "tnum"
         ),
         headlineLarge = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 26.sp,
-            lineHeight = 38.sp
+            fontSize = (24f * s).sp,
+            lineHeight = (34f * s).sp
         ),
         headlineMedium = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
-            lineHeight = 32.sp
+            fontSize = (20f * s).sp,
+            lineHeight = (28f * s).sp
+        ),
+        headlineSmall = TextStyle(
+            fontFamily = uiFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = (18f * s).sp,
+            lineHeight = (26f * s).sp
         ),
         titleLarge = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            lineHeight = 28.sp
+            fontSize = (17f * s).sp,
+            lineHeight = (24f * s).sp
         ),
         titleMedium = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
-            lineHeight = 24.sp
+            fontSize = (15.5f * s).sp,
+            lineHeight = (22f * s).sp
+        ),
+        titleSmall = TextStyle(
+            fontFamily = uiFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = (14f * s).sp,
+            lineHeight = (20f * s).sp
         ),
         bodyLarge = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 16.sp,
-            lineHeight = 28.sp
+            fontSize = (15.5f * s).sp,
+            lineHeight = (24f * s).sp
         ),
         bodyMedium = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Normal,
-            fontSize = 14.sp,
-            lineHeight = 22.sp
+            fontSize = (14f * s).sp,
+            lineHeight = (20f * s).sp
+        ),
+        bodySmall = TextStyle(
+            fontFamily = uiFontFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = (12.5f * s).sp,
+            lineHeight = (18f * s).sp
         ),
         labelLarge = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
-            lineHeight = 20.sp
+            fontSize = (13.5f * s).sp,
+            lineHeight = (18f * s).sp
         ),
         labelMedium = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            lineHeight = 16.sp
+            fontSize = (12f * s).sp,
+            lineHeight = (16f * s).sp
         ),
         labelSmall = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 11.sp,
-            lineHeight = 15.sp
+            fontSize = (11f * s).sp,
+            lineHeight = (14f * s).sp
         )
     )
 }

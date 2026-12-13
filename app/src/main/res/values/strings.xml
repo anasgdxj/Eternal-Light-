@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">أَنْسَقُور | ANASQOR | ANASQOR</string>
+    <string name="app_name">أَنْسَقُور</string>
     <string name="nav_portal">البوابة</string>
     <string name="nav_quran">القرآن</string>
     <string name="nav_prayer">المواقيت</string>
@@ -431,7 +431,7 @@
     <string name="realm_dhikr">الذكر</string>
     <string name="realm_knowledge">المعرفة</string>
     <string name="realm_journal">الأثر</string>
-    <string name="orb_dock_title">عَوَالِمُ نُورِ الأَبَد</string>
+    <string name="orb_dock_title">عَوَالِمُ أَنْسَقُور</string>
     <string name="orb_dock_collapse">طيّ بوابة التنقل</string>
     <string name="orb_dock_active_content_desc">بوابة التنقل • %1$s</string>
     <string name="portal_search_content_desc">بحث شامل</string>

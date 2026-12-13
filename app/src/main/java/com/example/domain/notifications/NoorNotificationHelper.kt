@@ -192,9 +192,9 @@ object NoorNotificationHelper {
                 NotificationCompat.BigTextStyle()
                     .setBigContentTitle(titleArabic)
                     .bigText(bodyArabic)
-                    .setSummaryText("نُور الأَبَد • $categoryLabel")
+                    .setSummaryText("أَنْسَقُور • $categoryLabel")
             )
-            .setTicker("نُور الأَبَد • $titleArabic")
+            .setTicker("أَنْسَقُور • $titleArabic")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(
                 if (isPrayerAlert) NotificationCompat.CATEGORY_ALARM

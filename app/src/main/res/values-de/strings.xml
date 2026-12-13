@@ -247,7 +247,7 @@
     <string name="floating_title">Schwebende Dhikr-Insel</string>
     <string name="floating_subtitle">30 dynamische Stile über anderen Apps</string>
     <string name="floating_permission_title">Berechtigung zum Anzeigen über anderen Apps</string>
-    <string name="floating_permission_body">Damit die schwebende Dhikr-Insel über anderen Apps erscheint, aktiviere in den Android-Einstellungen für Nûr al-Abad die Option «Über anderen Apps einblenden».</string>
+    <string name="floating_permission_body">Damit die schwebende Dhikr-Insel über anderen Apps erscheint, aktiviere in den Android-Einstellungen für ANASQOR die Option «Über anderen Apps einblenden».</string>
     <string name="floating_grant_permission">Berechtigung jetzt erteilen</string>
     <string name="floating_later">Später</string>
     <string name="floating_show_dhikr_now">Jetzt Dhikr anzeigen</string>
@@ -481,7 +481,7 @@
     <string name="custom_push_time_title">Genaue tägliche Uhrzeit</string>
     <string name="custom_push_destination_title">Bildschirm, der beim Tippen auf die Benachrichtigung geöffnet wird</string>
     <string name="custom_push_save">Benachrichtigung speichern</string>
-    <string name="custom_push_default_title">Noor-Al-Abad-Erinnerung</string>
+    <string name="custom_push_default_title">ANASQOR-Erinnerung</string>
     <string name="reminders_button_accessibility">Geplante Hinweise und Erinnerungen</string>
     <string name="reminders_button_count">Erinnerungen (%1$d)</string>
     <string name="reminders_button_title">Erinnerungen</string>

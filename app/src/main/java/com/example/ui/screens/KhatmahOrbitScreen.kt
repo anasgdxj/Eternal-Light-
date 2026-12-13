@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -50,6 +49,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -58,13 +58,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CuratedKhatmahCatalog
 import com.example.domain.engine.AmbientSoundState
@@ -72,14 +72,15 @@ import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.ArabicSectionHeader
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.SanctuaryCard
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.tabularNumerals
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
-import androidx.compose.ui.res.stringResource
-import com.example.R
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,6 +96,9 @@ fun KhatmahOrbitScreen(
     showHeader: Boolean = true
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
+    val isAr = strings.language == AppLanguage.AR
+
     var focusedJuzNumber by remember {
         val nextIncomplete = (1..30).firstOrNull { !completedJuz.contains(it) } ?: 1
         mutableIntStateOf(nextIncomplete)
@@ -127,8 +131,12 @@ fun KhatmahOrbitScreen(
             if (showHeader) {
                 item {
                     ArabicSectionHeader(
-                        title = stringResource(R.string.khatmah_title),
-                        subtitle = stringResource(R.string.khatmah_subtitle),
+                        title = strings.khatmahOrbitTitle,
+                        subtitle = if (isAr) {
+                            "خريطة نجمية للأجزاء الثلاثين وتتبع الورد اليومي"
+                        } else {
+                            "Track all 30 Juz and your daily reading pace"
+                        },
                         trailing = {
                             AmbientSoundControlPill(
                                 soundState = ambientSoundState,
@@ -144,6 +152,7 @@ fun KhatmahOrbitScreen(
             item {
                 SanctuaryCard(
                     highlighted = true,
+                    cornerRadius = 16.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -156,13 +165,17 @@ fun KhatmahOrbitScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             LuminousPillBadge(
-                                text = stringResource(R.string.khatmah_parts, completedCount),
+                                text = if (isAr) "$completedCount / ٣٠ جزءاً" else "$completedCount / 30 Juz",
                                 icon = Icons.Rounded.AutoAwesome
                             )
                             Text(
-                                text = if (completedCount == 30) stringResource(R.string.khatmah_complete) else stringResource(R.string.khatmah_daily, dailyPages),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = noorColors.emeraldAccent,
+                                text = if (completedCount == 30) {
+                                    if (isAr) "تمّت الختمة بحمد الله!" else "Khatmah Completed!"
+                                } else {
+                                    if (isAr) "الورد اليومي: $dailyPages صفحة" else "Daily goal: $dailyPages pages"
+                                },
+                                style = MaterialTheme.typography.labelLarge.tabularNumerals(),
+                                color = if (completedCount == 30) noorColors.goldPrimary else noorColors.textSecondary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -185,8 +198,8 @@ fun KhatmahOrbitScreen(
                             trackColor = noorColors.subtleDivider,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(8.dp)
-                                .clip(CircleShape)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(4.dp))
                         )
                     }
                 }
@@ -195,21 +208,23 @@ fun KhatmahOrbitScreen(
             // Plan Duration Selector
             item {
                 Text(
-                    text = stringResource(R.string.khatmah_plan),
+                    text = strings.khatmahPlanTitle,
                     style = MaterialTheme.typography.titleLarge,
                     color = noorColors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(CuratedKhatmahCatalog.planOptions, key = { it.days }) { plan ->
+                        val chipText = if (isAr) plan.labelArabic else "${plan.days} Days"
                         FilterChip(
                             selected = targetDays == plan.days,
                             onClick = { onSelectTargetDays(plan.days) },
                             label = {
-                                Text(plan.labelArabic, style = MaterialTheme.typography.labelLarge)
+                                Text(chipText, style = MaterialTheme.typography.labelLarge.tabularNumerals())
                             },
+                            shape = RoundedCornerShape(12.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
                                 selectedLabelColor = noorColors.goldPrimary
                             ),
                             modifier = Modifier.testTag("khatmah_plan_${plan.days}")
@@ -217,10 +232,16 @@ fun KhatmahOrbitScreen(
                     }
                 }
                 val activePlan = CuratedKhatmahCatalog.planOptions.firstOrNull { it.days == targetDays }
-                activePlan?.let {
+                activePlan?.let { plan ->
                     Spacer(modifier = Modifier.height(4.dp))
+                    val desc = if (isAr) plan.descriptionArabic else when (plan.days) {
+                        7 -> "High pace (~4 Juz per day)"
+                        15 -> "Half-month pace (2 Juz per day)"
+                        30 -> "Classic monthly Khatmah (1 Juz per day)"
+                        else -> "Unhurried contemplation (Half Juz per day)"
+                    }
                     Text(
-                        text = it.descriptionArabic,
+                        text = desc,
                         style = MaterialTheme.typography.bodySmall,
                         color = noorColors.textSecondary
                     )
@@ -232,6 +253,7 @@ fun KhatmahOrbitScreen(
                 val isDone = completedJuz.contains(focusedJuz.number)
                 SanctuaryCard(
                     highlighted = isDone,
+                    cornerRadius = 16.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("khatmah_focused_juz_card")
@@ -242,18 +264,24 @@ fun KhatmahOrbitScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            LuminousPillBadge(text = stringResource(R.string.khatmah_juz, focusedJuz.number))
+                            LuminousPillBadge(text = "${strings.juzWord} ${focusedJuz.number}")
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = stringResource(R.string.khatmah_part_title, focusedJuz.titleArabic),
-                                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = AmiriFontFamily),
-                                color = noorColors.goldPrimary
-                            )
-                            Text(
-                                text = stringResource(R.string.khatmah_pages, focusedJuz.startSurahArabic, focusedJuz.pageCount),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = noorColors.textSecondary
-                            )
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                Text(
+                                    text = if (isAr) "جزء «${focusedJuz.titleArabic}»" else focusedJuz.titleArabic,
+                                    style = MaterialTheme.typography.headlineSmall.copy(fontFamily = AmiriFontFamily),
+                                    color = noorColors.goldPrimary
+                                )
+                                Text(
+                                    text = if (isAr) {
+                                        "${focusedJuz.startSurahArabic} • ${focusedJuz.pageCount} صفحة"
+                                    } else {
+                                        "${focusedJuz.startSurahArabic} • ${focusedJuz.pageCount} pages"
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium.tabularNumerals(),
+                                    color = noorColors.textSecondary
+                                )
+                            }
                         }
 
                         IconButton(
@@ -264,9 +292,9 @@ fun KhatmahOrbitScreen(
                         ) {
                             Icon(
                                 imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                                contentDescription = stringResource(if (isDone) R.string.khatmah_done_cd else R.string.khatmah_mark_cd),
-                                tint = if (isDone) noorColors.emeraldAccent else noorColors.goldPrimary,
-                                modifier = Modifier.size(32.dp)
+                                contentDescription = if (isDone) "Completed" else "Mark completed",
+                                tint = noorColors.goldPrimary,
+                                modifier = Modifier.size(30.dp)
                             )
                         }
                     }
@@ -278,10 +306,10 @@ fun KhatmahOrbitScreen(
                     ) {
                         Button(
                             onClick = { onToggleJuz(focusedJuz.number) },
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDone) noorColors.emeraldAccent else noorColors.goldPrimary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                containerColor = if (isDone) MaterialTheme.colorScheme.surfaceVariant else noorColors.goldPrimary,
+                                contentColor = if (isDone) noorColors.goldPrimary else MaterialTheme.colorScheme.onPrimary
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -289,32 +317,36 @@ fun KhatmahOrbitScreen(
                                 .testTag("khatmah_mark_done_button")
                         ) {
                             Text(
-                                text = if (isDone) stringResource(R.string.khatmah_undo) else stringResource(R.string.khatmah_finish, focusedJuz.number),
-                                style = MaterialTheme.typography.labelLarge
+                                text = if (isDone) {
+                                    if (isAr) "مكتمل (اضغط للتراجع)" else "Completed (Tap to Undo)"
+                                } else {
+                                    if (isAr) "إتمام الجزء ${focusedJuz.number}" else "Complete Juz ${focusedJuz.number}"
+                                },
+                                style = MaterialTheme.typography.labelLarge.tabularNumerals()
                             )
                         }
 
                         if (focusedJuz.linkedSurahId != null) {
                             Button(
                                 onClick = { onOpenQuranSurah(focusedJuz.linkedSurahId) },
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = noorColors.glassSurface,
+                                    containerColor = MaterialTheme.colorScheme.surface,
                                     contentColor = noorColors.goldPrimary
                                 ),
-                                border = BorderStroke(1.dp, noorColors.goldPrimary.copy(alpha = 0.5f)),
+                                border = BorderStroke(0.75.dp, noorColors.goldPrimary.copy(alpha = 0.5f)),
                                 modifier = Modifier.minimumInteractiveComponentSize()
                             ) {
                                 Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(R.string.khatmah_read), style = MaterialTheme.typography.labelLarge)
+                                Text(strings.khatmahReadNowButton, style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }
                 }
             }
 
-            // Quick 30-Juz Orb Grid
+            // Quick 30-Juz Grid
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -322,18 +354,19 @@ fun KhatmahOrbitScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.khatmah_all),
+                        text = if (isAr) "الأجزاء الثلاثون (اضغط للاختيار أو الإتمام)" else "All 30 Juz (Tap to select or toggle)",
                         style = MaterialTheme.typography.titleMedium,
-                        color = noorColors.textPrimary
+                        color = noorColors.textPrimary,
+                        modifier = Modifier.weight(1f)
                     )
                     if (completedCount > 0) {
                         TextButton(
                             onClick = onResetKhatmah,
                             modifier = Modifier.testTag("khatmah_reset_button")
                         ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, tint = noorColors.goldPrimary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.khatmah_reset), style = MaterialTheme.typography.labelMedium)
+                            Text(strings.reset, style = MaterialTheme.typography.labelMedium, color = noorColors.goldPrimary)
                         }
                     }
                 }
@@ -347,23 +380,23 @@ fun KhatmahOrbitScreen(
                         val isCompleted = completedJuz.contains(juz.number)
                         val isFocused = focusedJuzNumber == juz.number
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = when {
-                                isCompleted -> noorColors.emeraldAccent.copy(alpha = 0.22f)
-                                isFocused -> noorColors.goldPrimary.copy(alpha = 0.20f)
-                                else -> noorColors.glassSurface
+                                isCompleted -> noorColors.goldPrimary.copy(alpha = 0.16f)
+                                isFocused -> MaterialTheme.colorScheme.surfaceVariant
+                                else -> MaterialTheme.colorScheme.surface
                             },
                             border = BorderStroke(
-                                width = if (isFocused) 1.5.dp else 0.8.dp,
+                                width = if (isFocused) 1.25.dp else 0.75.dp,
                                 color = when {
                                     isFocused -> noorColors.goldPrimary
-                                    isCompleted -> noorColors.emeraldAccent.copy(alpha = 0.65f)
+                                    isCompleted -> noorColors.goldPrimary.copy(alpha = 0.45f)
                                     else -> noorColors.glassBorder
                                 }
                             ),
                             modifier = Modifier
                                 .size(width = 56.dp, height = 52.dp)
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable {
                                     if (isFocused) {
                                         onToggleJuz(juz.number)
@@ -380,17 +413,19 @@ fun KhatmahOrbitScreen(
                             ) {
                                 Text(
                                     text = "${juz.number}",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleMedium.tabularNumerals(),
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isCompleted) noorColors.emeraldAccent else noorColors.textPrimary
+                                    color = if (isCompleted || isFocused) noorColors.goldPrimary else noorColors.textPrimary
                                 )
-                                Text(
-                                    text = if (isCompleted) "✓" else juz.titleArabic.take(5),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = noorColors.textSecondary,
-                                    maxLines = 1,
-                                    textAlign = TextAlign.Center
-                                )
+                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                    Text(
+                                        text = if (isCompleted) "✓" else juz.titleArabic.take(5),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = noorColors.textSecondary,
+                                        maxLines = 1,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }
@@ -423,7 +458,6 @@ private fun KhatmahConstellationCanvas(
 
     val gold = noorColors.goldPrimary
     val goldSoft = noorColors.goldSoft
-    val emerald = noorColors.emeraldAccent
     val track = noorColors.subtleDivider
 
     Canvas(
@@ -452,7 +486,6 @@ private fun KhatmahConstellationCanvas(
         val cy = size.height / 2f
         val maxR = size.minDimension * 0.45f
 
-        // 3 Concentric Orbital Rings
         listOf(0.38f, 0.68f, 0.98f).forEach { factor ->
             drawCircle(
                 color = track,
@@ -462,23 +495,17 @@ private fun KhatmahConstellationCanvas(
             )
         }
 
-        // Center Core Sanctuary Light
         drawCircle(
-            brush = Brush.radialGradient(
-                listOf(gold.copy(alpha = 0.42f), Color.Transparent),
-                center = Offset(cx, cy),
-                radius = maxR * 0.34f
-            ),
-            radius = maxR * 0.34f,
+            color = gold.copy(alpha = 0.14f),
+            radius = 18.dp.toPx(),
             center = Offset(cx, cy)
         )
         drawCircle(
-            color = goldSoft,
-            radius = 7.dp.toPx(),
+            color = gold,
+            radius = 6.dp.toPx(),
             center = Offset(cx, cy)
         )
 
-        // Draw 30 Juz Star Orbs
         for (juz in 1..30) {
             val pos = computeOrbitNodePosition(juz, cx, cy, maxR, driftDeg)
             val isCompleted = completedJuz.contains(juz)
@@ -486,24 +513,24 @@ private fun KhatmahConstellationCanvas(
 
             if (isCompleted) {
                 drawLine(
-                    color = emerald.copy(alpha = 0.22f),
+                    color = gold.copy(alpha = 0.25f),
                     start = Offset(cx, cy),
                     end = pos,
-                    strokeWidth = 1.1.dp.toPx()
+                    strokeWidth = 1.dp.toPx()
                 )
             }
             if (isFocused) {
                 drawCircle(
-                    color = gold.copy(alpha = 0.34f),
+                    color = goldSoft.copy(alpha = 0.32f),
                     radius = 12.dp.toPx(),
                     center = pos
                 )
             }
             drawCircle(
                 color = when {
-                    isCompleted -> emerald
-                    isFocused -> gold
-                    else -> track.copy(alpha = 0.85f)
+                    isCompleted -> gold
+                    isFocused -> goldSoft
+                    else -> track.copy(alpha = 0.9f)
                 },
                 radius = if (isFocused) 6.5.dp.toPx() else if (isCompleted) 5.dp.toPx() else 3.8.dp.toPx(),
                 center = pos

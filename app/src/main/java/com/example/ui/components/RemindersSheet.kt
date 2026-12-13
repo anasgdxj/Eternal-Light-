@@ -1,8 +1,5 @@
 package com.example.ui.components
 
-import android.content.Context
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -75,7 +71,10 @@ import com.example.domain.model.ReminderSettingsState
 import com.example.domain.model.ReminderTargetDestination
 import com.example.domain.model.ScheduledReminderConfig
 import com.example.domain.notifications.NoorNotificationHelper
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.tabularNumerals
 import java.util.Locale
 
 @Composable
@@ -85,17 +84,18 @@ fun RemindersBadgeButton(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val hasActive = activeCount > 0
     Surface(
         modifier = modifier
             .minimumInteractiveComponentSize()
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .testTag("open_reminders_button"),
-        shape = CircleShape,
-        color = if (hasActive) noorColors.goldPrimary.copy(alpha = 0.16f) else noorColors.glassSurface,
+        shape = RoundedCornerShape(12.dp),
+        color = if (hasActive) noorColors.goldPrimary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            1.dp,
+            0.75.dp,
             if (hasActive) noorColors.goldPrimary.copy(alpha = 0.55f) else noorColors.glassBorder
         )
     ) {
@@ -106,13 +106,13 @@ fun RemindersBadgeButton(
         ) {
             Icon(
                 imageVector = if (hasActive) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone,
-                contentDescription = stringResource(R.string.reminders_button_accessibility),
+                contentDescription = strings.remindersLabel,
                 tint = if (hasActive) noorColors.goldPrimary else noorColors.textPrimary,
                 modifier = Modifier.size(18.dp)
             )
             Text(
-                text = if (hasActive) stringResource(R.string.reminders_button_count, activeCount) else stringResource(R.string.reminders_button_title),
-                style = MaterialTheme.typography.labelLarge,
+                text = if (hasActive) "${strings.remindersLabel} ($activeCount)" else strings.remindersLabel,
+                style = MaterialTheme.typography.labelLarge.tabularNumerals(),
                 color = if (hasActive) noorColors.goldPrimary else noorColors.textPrimary
             )
         }
@@ -133,10 +133,16 @@ fun RemindersBottomSheet(
     onUpsertCustomPushReminder: (CustomPushReminder) -> Unit = {},
     onToggleCustomPushReminder: (String) -> Unit = {},
     onDeleteCustomPushReminder: (String) -> Unit = {},
-    onExactAlarmPermissionGranted: () -> Unit = {}
+    onExactAlarmPermissionGranted: () -> Unit = {},
+    isPlusActive: Boolean = false,
+    maxCustomReminders: Int = 2,
+    onOpenPlusUpgrade: () -> Unit = {}
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
+    val isAr = strings.language == AppLanguage.AR
     val context = LocalContext.current
+
     var hasPermission by remember {
         mutableStateOf(NoorNotificationHelper.hasNotificationPermission(context))
     }
@@ -217,25 +223,29 @@ fun RemindersBottomSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.reminders_title),
+                        text = strings.remindersSheetTitle,
                         style = MaterialTheme.typography.headlineMedium,
                         color = noorColors.textPrimary
                     )
                     Text(
-                        text = stringResource(R.string.reminders_description),
+                        text = if (isAr) {
+                            "مواقيت الصلاة وأذكار الصباح والمساء بتوقيتات دقيقة"
+                        } else {
+                            "Prayer times, morning/evening Adhkar, and custom alerts"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = noorColors.textSecondary
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                LuminousPillBadge(text = stringResource(R.string.reminders_active_count, reminderSettings.activeCount))
+                LuminousPillBadge(text = "${reminderSettings.activeCount} ${strings.activeRemindersCountSuffix}")
             }
 
             if (!hasPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = noorColors.goldPrimary.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, noorColors.goldPrimary.copy(alpha = 0.45f))
+                    shape = RoundedCornerShape(16.dp),
+                    color = noorColors.goldPrimary.copy(alpha = 0.12f),
+                    border = BorderStroke(0.75.dp, noorColors.goldPrimary.copy(alpha = 0.45f))
                 ) {
                     Row(
                         modifier = Modifier
@@ -246,12 +256,16 @@ fun RemindersBottomSheet(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.reminders_permission_title),
+                                text = if (isAr) "إذن الإشعارات مطلوب" else "Notification Permission Needed",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = noorColors.goldPrimary
                             )
                             Text(
-                                text = stringResource(R.string.reminders_permission_message),
+                                text = if (isAr) {
+                                    "اسمح بالإشعارات لتصلك تذكيرات الصلاة والأذكار في موعدها."
+                                } else {
+                                    "Allow notifications so prayer and dhikr alerts arrive on schedule."
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = noorColors.textPrimary
                             )
@@ -261,7 +275,7 @@ fun RemindersBottomSheet(
                             onClick = {
                                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             },
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = noorColors.goldPrimary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -270,7 +284,7 @@ fun RemindersBottomSheet(
                                 .minimumInteractiveComponentSize()
                                 .testTag("grant_notification_permission_button")
                         ) {
-                            Text(stringResource(R.string.reminders_enable), style = MaterialTheme.typography.labelLarge)
+                            Text(if (isAr) "تفعيل" else "Enable", style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
@@ -279,16 +293,16 @@ fun RemindersBottomSheet(
             // Exact Alarm precision card (Android 12+)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = if (canScheduleExactAlarms) {
-                        noorColors.emeraldSoftContainer.copy(alpha = 0.48f)
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
                     } else {
-                        noorColors.goldPrimary.copy(alpha = 0.12f)
+                        noorColors.goldPrimary.copy(alpha = 0.1f)
                     },
                     border = BorderStroke(
-                        0.9.dp,
+                        0.75.dp,
                         if (canScheduleExactAlarms) {
-                            noorColors.emeraldAccent.copy(alpha = 0.42f)
+                            noorColors.glassBorder
                         } else {
                             noorColors.goldPrimary.copy(alpha = 0.45f)
                         }
@@ -308,26 +322,30 @@ fun RemindersBottomSheet(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.AlarmOn,
-                                contentDescription = stringResource(R.string.reminders_exact_alarm_accessibility),
-                                tint = if (canScheduleExactAlarms) noorColors.emeraldAccent else noorColors.goldPrimary,
+                                contentDescription = if (isAr) "دقة المنبّهات" else "Exact alarms",
+                                tint = noorColors.goldPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Column {
                                 Text(
                                     text = if (canScheduleExactAlarms) {
-                                        stringResource(R.string.reminders_exact_alarm_enabled_title)
+                                        if (isAr) "التوقيت الدقيق مفعّل ✓" else "Exact Alarms Active ✓"
                                     } else {
-                                        stringResource(R.string.reminders_exact_alarm_required_title)
+                                        if (isAr) "فعّل التوقيت الدقيق للمواقيت" else "Enable Exact Alarms"
                                     },
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (canScheduleExactAlarms) noorColors.emeraldAccent else noorColors.textPrimary
+                                    color = if (canScheduleExactAlarms) noorColors.goldPrimary else noorColors.textPrimary
                                 )
                                 Text(
                                     text = if (canScheduleExactAlarms) {
-                                        stringResource(R.string.reminders_exact_alarm_enabled_message)
+                                        if (isAr) {
+                                            "تصل تنبيهات الأذان والأذكار بالثانية حتى في وضع توفير الطاقة."
+                                        } else {
+                                            "Prayer & Adhkar reminders arrive on time even in power-saving mode."
+                                        }
                                     } else {
-                                        stringResource(R.string.reminders_exact_alarm_required_message)
+                                        strings.exactAlarmNotice
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = noorColors.textSecondary
@@ -338,12 +356,13 @@ fun RemindersBottomSheet(
                             Spacer(modifier = Modifier.width(8.dp))
                             OutlinedButton(
                                 onClick = { NoorNotificationHelper.openExactAlarmSettings(context) },
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(0.75.dp, noorColors.glassBorder),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
                                     .testTag("grant_exact_alarm_permission_button")
                             ) {
-                                Text(stringResource(R.string.reminders_allow))
+                                Text(strings.openExactAlarmSettings, color = noorColors.goldPrimary)
                             }
                         }
                     }
@@ -351,15 +370,19 @@ fun RemindersBottomSheet(
             }
 
             // Automatic 5 Daily Prayers Reminders
-            SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
+            SanctuaryCard(cornerRadius = 16.dp, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = stringResource(R.string.reminders_city_prayers_title, cityNameArabic),
+                    text = "${strings.autoPrayerAlertsTitle} ($cityNameArabic)",
                     style = MaterialTheme.typography.titleLarge,
                     color = noorColors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.reminders_city_prayers_summary),
+                    text = if (isAr) {
+                        "تُجدول تلقائياً حسب مواقيت مدينتك وطريقة الحساب مع إعادة الجدولة يومياً"
+                    } else {
+                        "Automatically scheduled daily according to your selected city and method"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = noorColors.textSecondary
                 )
@@ -374,12 +397,8 @@ fun RemindersBottomSheet(
                         val exactClock = prayerSchedule?.entries
                             ?.firstOrNull { it.key == key }
                             ?.formattedTime
-                        val prayerLabel = key.localizedReminderLabel()
-                        val chipLabel = if (exactClock != null) {
-                            stringResource(R.string.reminders_prayer_chip_time, prayerLabel, exactClock)
-                        } else {
-                            prayerLabel
-                        }
+                        val prayerLabel = strings.prayerName(key)
+                        val chipLabel = if (exactClock != null) "$prayerLabel • $exactClock" else prayerLabel
                         FilterChip(
                             selected = enabled,
                             onClick = {
@@ -389,10 +408,11 @@ fun RemindersBottomSheet(
                                     onToggleAutoPrayer(key)
                                 }
                             },
-                            label = { Text(chipLabel, style = MaterialTheme.typography.labelLarge) },
+                            label = { Text(chipLabel, style = MaterialTheme.typography.labelLarge.tabularNumerals()) },
+                            shape = RoundedCornerShape(12.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.emeraldAccent.copy(alpha = 0.2f),
-                                selectedLabelColor = noorColors.emeraldAccent
+                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
+                                selectedLabelColor = noorColors.goldPrimary
                             ),
                             modifier = Modifier.testTag("auto_prayer_chip_${key.name}")
                         )
@@ -401,7 +421,7 @@ fun RemindersBottomSheet(
 
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = stringResource(R.string.reminders_before_adhan),
+                    text = strings.reminderOffsetTitle,
                     style = MaterialTheme.typography.labelLarge,
                     color = noorColors.textSecondary
                 )
@@ -414,9 +434,15 @@ fun RemindersBottomSheet(
                         FilterChip(
                             selected = reminderSettings.prayerOffset == offset,
                             onClick = { onSelectPrayerOffset(offset) },
-                            label = { Text(offset.localizedReminderLabel(), style = MaterialTheme.typography.labelMedium) },
+                            label = {
+                                Text(
+                                    text = strings.reminderOffsetLabel(offset),
+                                    style = MaterialTheme.typography.labelMedium.tabularNumerals()
+                                )
+                            },
+                            shape = RoundedCornerShape(12.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.2f),
+                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
                                 selectedLabelColor = noorColors.goldPrimary
                             ),
                             modifier = Modifier.testTag("prayer_offset_${offset.name}")
@@ -425,9 +451,9 @@ fun RemindersBottomSheet(
                 }
             }
 
-            // Built-in Morning / Evening Adhkar & Daily Reminders with customizable copy
+            // Built-in Morning / Evening Adhkar & Daily Reminders
             Text(
-                text = stringResource(R.string.reminders_daily_adhkar_title),
+                text = strings.scheduledRemindersTitle,
                 style = MaterialTheme.typography.titleLarge,
                 color = noorColors.textPrimary
             )
@@ -435,6 +461,7 @@ fun RemindersBottomSheet(
             reminderSettings.customConfigs().forEach { config ->
                 SanctuaryCard(
                     highlighted = config.enabled,
+                    cornerRadius = 16.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("custom_reminder_card_${config.kind.id}")
@@ -446,7 +473,7 @@ fun RemindersBottomSheet(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = config.kind.localizedReminderTitle(),
+                                text = strings.reminderKindTitle(config.kind),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = noorColors.textPrimary
@@ -456,19 +483,19 @@ fun RemindersBottomSheet(
                                 Text(
                                     text = "«${config.customMessage}»",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = noorColors.emeraldAccent,
+                                    color = noorColors.textSecondary,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Surface(
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(10.dp),
                                 color = noorColors.goldPrimary.copy(alpha = 0.14f),
-                                border = BorderStroke(0.8.dp, noorColors.goldPrimary.copy(alpha = 0.45f)),
+                                border = BorderStroke(0.75.dp, noorColors.goldPrimary.copy(alpha = 0.4f)),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
-                                    .clip(CircleShape)
+                                    .clip(RoundedCornerShape(10.dp))
                                     .clickable { editingConfig = config }
                                     .testTag("pick_time_${config.kind.id}")
                             ) {
@@ -479,13 +506,13 @@ fun RemindersBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Schedule,
-                                        contentDescription = stringResource(R.string.reminders_edit_time_accessibility),
+                                        contentDescription = if (isAr) "تعديل الوقت" else "Edit time",
                                         tint = noorColors.goldPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = stringResource(R.string.reminders_customize_time, formatLocalizedTime(context, config.hour24, config.minute)),
-                                        style = MaterialTheme.typography.labelLarge,
+                                        text = "${formatTime12hLocalized(config.hour24, config.minute, isAr)} • ${if (isAr) "تخصيص" else "Edit"}",
+                                        style = MaterialTheme.typography.labelLarge.tabularNumerals(),
                                         color = noorColors.goldPrimary,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -527,23 +554,29 @@ fun RemindersBottomSheet(
             }
 
             // Custom Push Notifications Builder
+            val limitReached = !isPlusActive && reminderSettings.customPushReminders.size >= maxCustomReminders
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.reminders_custom_push_title),
+                    text = strings.customAlertsTitle,
                     style = MaterialTheme.typography.titleLarge,
                     color = noorColors.textPrimary
                 )
                 OutlinedButton(
                     onClick = {
-                        editingCustomPush = null
-                        showCustomPushDialog = true
+                        if (limitReached) {
+                            onDismiss()
+                            onOpenPlusUpgrade()
+                        } else {
+                            editingCustomPush = null
+                            showCustomPushDialog = true
+                        }
                     },
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, noorColors.emeraldAccent.copy(alpha = 0.6f)),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(0.75.dp, noorColors.goldPrimary.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .testTag("add_custom_push_reminder_button")
@@ -551,27 +584,37 @@ fun RemindersBottomSheet(
                     Icon(
                         imageVector = Icons.Rounded.AddAlert,
                         contentDescription = null,
-                        tint = noorColors.emeraldAccent,
+                        tint = noorColors.goldPrimary,
                         modifier = Modifier.size(17.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.reminders_add_custom), color = noorColors.emeraldAccent)
+                    Text(
+                        text = if (limitReached) {
+                            if (isAr) "المزيد (PLUS)" else "More (PLUS)"
+                        } else {
+                            strings.addCustomAlertButton
+                        },
+                        color = noorColors.goldPrimary
+                    )
                 }
             }
 
             if (reminderSettings.customPushReminders.isEmpty()) {
-                SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = stringResource(R.string.reminders_custom_empty_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = noorColors.textSecondary
-                    )
-                }
+                EditorialEmptyState(
+                    title = strings.noCustomAlertsEmpty,
+                    subtitle = if (isAr) {
+                        "أضف تنبيهاً يومياً برسالتك الخاصة مع اختيار الشاشة التي يفتحها الإشعار."
+                    } else {
+                        "Add a daily reminder with your own message and target screen."
+                    },
+                    icon = Icons.Rounded.AddAlert
+                )
             } else {
                 reminderSettings.customPushReminders.forEach { item ->
-                    val destLabel = ReminderTargetDestination.fromRoute(item.targetRoute).localizedReminderLabel()
+                    val destLabel = strings.reminderDestLabel(ReminderTargetDestination.fromRoute(item.targetRoute))
                     SanctuaryCard(
                         highlighted = item.enabled,
+                        cornerRadius = 16.dp,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("custom_push_card_${item.id}")
@@ -597,8 +640,8 @@ fun RemindersBottomSheet(
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = stringResource(R.string.reminders_custom_push_meta, formatLocalizedTime(context, item.hour24, item.minute), destLabel),
-                                    style = MaterialTheme.typography.labelMedium,
+                                    text = "${formatTime12hLocalized(item.hour24, item.minute, isAr)} • $destLabel",
+                                    style = MaterialTheme.typography.labelMedium.tabularNumerals(),
                                     color = noorColors.goldPrimary
                                 )
                             }
@@ -612,7 +655,7 @@ fun RemindersBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Edit,
-                                        contentDescription = stringResource(R.string.reminders_edit_custom_accessibility),
+                                        contentDescription = if (isAr) "تعديل" else "Edit",
                                         tint = noorColors.goldPrimary
                                     )
                                 }
@@ -622,7 +665,7 @@ fun RemindersBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.DeleteOutline,
-                                        contentDescription = stringResource(R.string.reminders_delete_custom_accessibility),
+                                        contentDescription = if (isAr) "حذف" else "Delete",
                                         tint = MaterialTheme.colorScheme.error
                                     )
                                 }
@@ -636,8 +679,8 @@ fun RemindersBottomSheet(
                                         }
                                     },
                                     colors = SwitchDefaults.colors(
-                                        checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
-                                        checkedTrackColor = noorColors.emeraldAccent
+                                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                        checkedTrackColor = noorColors.goldPrimary
                                     )
                                 )
                             }
@@ -649,11 +692,15 @@ fun RemindersBottomSheet(
             if (hasPermission && !canShowHeadsUp) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = noorColors.goldPrimary.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, noorColors.goldPrimary.copy(alpha = 0.4f))
+                    color = noorColors.goldPrimary.copy(alpha = 0.1f),
+                    border = BorderStroke(0.75.dp, noorColors.goldPrimary.copy(alpha = 0.4f))
                 ) {
                     Text(
-                        text = stringResource(R.string.reminders_heads_up_hint),
+                        text = if (isAr) {
+                            "الإشعارات مسموحة، لكن ظهورها المنبثق قد يكون معطلاً من إعدادات النظام أو قناة التذكيرات."
+                        } else {
+                            "Notifications are allowed, though heads-up banners may be muted in system channel settings."
+                        },
                         modifier = Modifier.padding(14.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = noorColors.textPrimary
@@ -673,8 +720,8 @@ fun RemindersBottomSheet(
                         .weight(1f)
                         .minimumInteractiveComponentSize()
                         .testTag("test_notification_button"),
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, noorColors.goldPrimary.copy(alpha = 0.5f))
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(0.75.dp, noorColors.goldPrimary.copy(alpha = 0.5f))
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.Send,
@@ -684,7 +731,7 @@ fun RemindersBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = stringResource(R.string.reminders_test_now),
+                        text = strings.sendTestAlertButton,
                         style = MaterialTheme.typography.labelLarge,
                         color = noorColors.goldPrimary,
                         maxLines = 1,
@@ -698,8 +745,8 @@ fun RemindersBottomSheet(
                         .weight(1f)
                         .minimumInteractiveComponentSize()
                         .testTag("notification_display_settings_button"),
-                    shape = CircleShape,
-                    border = BorderStroke(1.dp, noorColors.glassBorder)
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(0.75.dp, noorColors.glassBorder)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.NotificationsActive,
@@ -709,7 +756,7 @@ fun RemindersBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = stringResource(R.string.reminders_channels),
+                        text = if (isAr) "قنوات الإشعار" else "Channels",
                         style = MaterialTheme.typography.labelLarge,
                         color = noorColors.textPrimary,
                         maxLines = 1,
@@ -750,12 +797,16 @@ fun RemindersBottomSheet(
     }
 }
 
-private fun formatLocalizedTime(context: Context, hour24: Int, minute: Int): String {
-    val period = context.getString(if (hour24 < 12) R.string.time_period_am else R.string.time_period_pm)
+private fun formatTime12hLocalized(hour24: Int, minute: Int, isAr: Boolean): String {
+    val period = if (isAr) {
+        if (hour24 < 12) "ص" else "م"
+    } else {
+        if (hour24 < 12) "AM" else "PM"
+    }
     val h12 = when {
         hour24 == 0 -> 12
         hour24 > 12 -> hour24 - 12
         else -> hour24
     }
-    return String.format(context.resources.configuration.locales[0], "%02d:%02d %s", h12, minute, period)
+    return String.format(Locale.US, "%02d:%02d %s", h12, minute, period)
 }

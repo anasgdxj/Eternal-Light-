@@ -1,7 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -25,7 +24,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,8 @@ import com.example.domain.model.PrayerSchedule
 import com.example.domain.model.ReminderKind
 import com.example.domain.model.ReminderTargetDestination
 import com.example.domain.model.ScheduledReminderConfig
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.LocalNoorColors
 import java.util.UUID
 
@@ -51,21 +54,29 @@ fun BuiltInReminderEditDialog(
     onSave: (hour24: Int, minute: Int, customMessage: String) -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
+    val isAr = strings.language == AppLanguage.AR
+
     var selectedHour by remember(target) { mutableIntStateOf(target.hour24) }
     var selectedMinute by remember(target) { mutableIntStateOf(target.minute) }
     var pickerKey by remember(target) { mutableIntStateOf(0) }
     var customMessage by remember(target) { mutableStateOf(target.customMessage) }
 
-    val quickPresets = remember(target.kind, prayerSchedule) {
-        buildSunBasedQuickPresets(target.kind, prayerSchedule)
+    val quickPresets = remember(target.kind, prayerSchedule, isAr) {
+        buildSunBasedQuickPresets(target.kind, prayerSchedule, isAr)
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(16.dp),
         title = {
             Text(
-                text = stringResource(R.string.reminder_customize_title, target.kind.localizedReminderTitle()),
+                text = if (isAr) {
+                    "تخصيص ${strings.reminderKindTitle(target.kind)}"
+                } else {
+                    "Customize ${strings.reminderKindTitle(target.kind)}"
+                },
                 style = MaterialTheme.typography.titleLarge,
                 color = noorColors.textPrimary
             )
@@ -80,7 +91,7 @@ fun BuiltInReminderEditDialog(
             ) {
                 if (quickPresets.isNotEmpty()) {
                     Text(
-                        text = stringResource(R.string.reminder_quick_presets_title),
+                        text = if (isAr) "ضبط سريع حسب مواقيت اليوم" else "Quick Prayer-Based Presets",
                         style = MaterialTheme.typography.labelLarge,
                         color = noorColors.goldPrimary
                     )
@@ -96,23 +107,24 @@ fun BuiltInReminderEditDialog(
                                     selectedMinute = preset.minute
                                     pickerKey++
                                 },
-                                label = { Text(stringResource(preset.labelRes)) },
+                                label = { Text(preset.label) },
+                                shape = RoundedCornerShape(12.dp),
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = noorColors.emeraldAccent.copy(alpha = 0.2f),
-                                    selectedLabelColor = noorColors.emeraldAccent
+                                    selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
+                                    selectedLabelColor = noorColors.goldPrimary
                                 )
                             )
                         }
                     }
                 }
 
-                androidx.compose.runtime.key(pickerKey) {
+                key(pickerKey) {
                     val pickerState = rememberTimePickerState(
                         initialHour = selectedHour,
                         initialMinute = selectedMinute,
                         is24Hour = false
                     )
-                    androidx.compose.runtime.LaunchedEffect(pickerState.hour, pickerState.minute) {
+                    LaunchedEffect(pickerState.hour, pickerState.minute) {
                         selectedHour = pickerState.hour
                         selectedMinute = pickerState.minute
                     }
@@ -122,9 +134,14 @@ fun BuiltInReminderEditDialog(
                 OutlinedTextField(
                     value = customMessage,
                     onValueChange = { if (it.length <= 240) customMessage = it },
-                    label = { Text(stringResource(R.string.reminder_custom_message_label)) },
-                    placeholder = { Text(stringResource(R.string.reminder_custom_message_hint)) },
+                    label = { Text(if (isAr) "نص الإشعار المخصص (اختياري)" else "Custom Message (optional)") },
+                    placeholder = {
+                        Text(
+                            if (isAr) "مثال: حافظ على أذكار الصباح والمعوذات" else "e.g., Remember your morning Adhkar"
+                        )
+                    },
                     maxLines = 3,
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("builtin_reminder_custom_message_input")
@@ -134,18 +151,19 @@ fun BuiltInReminderEditDialog(
         confirmButton = {
             Button(
                 onClick = { onSave(selectedHour, selectedMinute, customMessage.trim()) },
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = noorColors.goldPrimary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier.testTag("confirm_time_picker")
             ) {
-                Text(stringResource(R.string.reminder_save_enable))
+                Text(strings.save)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.reminder_cancel), color = noorColors.textSecondary)
+                Text(strings.cancel, color = noorColors.textSecondary)
             }
         }
     )
@@ -159,7 +177,9 @@ fun CustomPushReminderEditorDialog(
     onSave: (CustomPushReminder) -> Unit
 ) {
     val noorColors = LocalNoorColors.current
-    val defaultPushTitle = stringResource(R.string.custom_push_default_title)
+    val strings = LocalAppStrings.current
+    val isAr = strings.language == AppLanguage.AR
+
     var title by remember(initial) { mutableStateOf(initial?.titleArabic ?: "") }
     var body by remember(initial) { mutableStateOf(initial?.bodyArabic ?: "") }
     var targetRoute by remember(initial) {
@@ -174,9 +194,14 @@ fun CustomPushReminderEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(16.dp),
         title = {
             Text(
-                text = stringResource(if (initial == null) R.string.custom_push_add_title else R.string.custom_push_edit_title),
+                text = if (initial == null) {
+                    if (isAr) "إضافة إشعار مخصص" else "New Custom Reminder"
+                } else {
+                    if (isAr) "تعديل الإشعار المخصص" else "Edit Custom Reminder"
+                },
                 style = MaterialTheme.typography.titleLarge,
                 color = noorColors.textPrimary
             )
@@ -192,9 +217,12 @@ fun CustomPushReminderEditorDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { if (it.length <= 80) title = it },
-                    label = { Text(stringResource(R.string.custom_push_title_label)) },
-                    placeholder = { Text(stringResource(R.string.custom_push_title_hint)) },
+                    label = { Text(if (isAr) "عنوان الإشعار" else "Title") },
+                    placeholder = {
+                        Text(if (isAr) "مثال: صلاة الضحى / قراءة سورة الملك" else "e.g., Duha Prayer / Surah Al-Mulk")
+                    },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("custom_push_title_input")
@@ -202,23 +230,26 @@ fun CustomPushReminderEditorDialog(
                 OutlinedTextField(
                     value = body,
                     onValueChange = { if (it.length <= 240) body = it },
-                    label = { Text(stringResource(R.string.custom_push_body_label)) },
-                    placeholder = { Text(stringResource(R.string.custom_push_body_hint)) },
+                    label = { Text(if (isAr) "نص التنبيه" else "Message") },
+                    placeholder = {
+                        Text(if (isAr) "رسالة تظهر في الإشعار يومياً" else "Daily notification message")
+                    },
                     maxLines = 3,
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("custom_push_body_input")
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = stringResource(R.string.custom_push_time_title),
+                    text = if (isAr) "التوقيت اليومي الدقيق" else "Daily Time",
                     style = MaterialTheme.typography.labelLarge,
                     color = noorColors.goldPrimary
                 )
                 TimeInput(state = pickerState)
 
                 Text(
-                    text = stringResource(R.string.custom_push_destination_title),
+                    text = if (isAr) "الشاشة المفتوحة عند الضغط" else "Destination Screen",
                     style = MaterialTheme.typography.labelLarge,
                     color = noorColors.textSecondary
                 )
@@ -230,9 +261,10 @@ fun CustomPushReminderEditorDialog(
                         FilterChip(
                             selected = targetRoute == dest.route,
                             onClick = { targetRoute = dest.route },
-                            label = { Text(dest.localizedReminderLabel()) },
+                            label = { Text(strings.reminderDestLabel(dest)) },
+                            shape = RoundedCornerShape(12.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.2f),
+                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
                                 selectedLabelColor = noorColors.goldPrimary
                             )
                         )
@@ -245,7 +277,7 @@ fun CustomPushReminderEditorDialog(
                 onClick = {
                     val saved = CustomPushReminder(
                         id = initial?.id ?: UUID.randomUUID().toString(),
-                        titleArabic = title.trim().ifEmpty { defaultPushTitle },
+                        titleArabic = title.trim().ifEmpty { strings.appName },
                         bodyArabic = body.trim().ifEmpty { "ألا بذكر الله تطمئن القلوب." },
                         hour24 = pickerState.hour,
                         minute = pickerState.minute,
@@ -254,32 +286,34 @@ fun CustomPushReminderEditorDialog(
                     )
                     onSave(saved)
                 },
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = noorColors.goldPrimary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier.testTag("confirm_custom_push_reminder")
             ) {
-                Text(stringResource(R.string.custom_push_save))
+                Text(strings.save)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.reminder_cancel), color = noorColors.textSecondary)
+                Text(strings.cancel, color = noorColors.textSecondary)
             }
         }
     )
 }
 
 private data class QuickSunPreset(
-    val labelRes: Int,
+    val label: String,
     val hour24: Int,
     val minute: Int
 )
 
 private fun buildSunBasedQuickPresets(
     kind: ReminderKind,
-    schedule: PrayerSchedule?
+    schedule: PrayerSchedule?,
+    isAr: Boolean
 ): List<QuickSunPreset> {
     if (schedule == null) return emptyList()
     val entries = schedule.entries
@@ -292,18 +326,18 @@ private fun buildSunBasedQuickPresets(
     return when (kind) {
         ReminderKind.MORNING_ADHKAR -> buildList {
             shiftTime(PrayerKey.FAJR, 15)?.let { (h, m) ->
-                add(QuickSunPreset(R.string.reminder_preset_after_fajr_15, h, m))
+                add(QuickSunPreset(if (isAr) "بعد الفجر بـ ١٥ د" else "15m after Fajr", h, m))
             }
             shiftTime(PrayerKey.SUNRISE, 15)?.let { (h, m) ->
-                add(QuickSunPreset(R.string.reminder_preset_after_sunrise_15, h, m))
+                add(QuickSunPreset(if (isAr) "بعد الشروق بـ ١٥ د" else "15m after Sunrise", h, m))
             }
         }
         ReminderKind.EVENING_ADHKAR -> buildList {
             shiftTime(PrayerKey.ASR, 15)?.let { (h, m) ->
-                add(QuickSunPreset(R.string.reminder_preset_after_asr_15, h, m))
+                add(QuickSunPreset(if (isAr) "بعد العصر بـ ١٥ د" else "15m after Asr", h, m))
             }
             shiftTime(PrayerKey.MAGHRIB, -20)?.let { (h, m) ->
-                add(QuickSunPreset(R.string.reminder_preset_before_maghrib_20, h, m))
+                add(QuickSunPreset(if (isAr) "قبل المغرب بـ ٢٠ د" else "20m before Maghrib", h, m))
             }
         }
         else -> emptyList()

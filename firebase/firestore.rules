@@ -58,5 +58,23 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow update, delete: if false;
     }
+
+    // Membership authority lives strictly on the verified Cloudflare D1 backend.
+    // Prevent any client-side reads or writes to membership/payment collections in Firestore.
+    match /memberships/{docId} {
+      allow read, write: if false;
+    }
+
+    match /app_users/{docId} {
+      allow read, write: if false;
+    }
+
+    match /membership_audit_logs/{docId} {
+      allow read, write: if false;
+    }
+
+    match /payment_transactions/{docId} {
+      allow read, write: if false;
+    }
   }
 }

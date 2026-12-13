@@ -1,21 +1,10 @@
-const ADMIN_ORIGIN = "https://noor-alabad-admin.pages.dev";
+const headers = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "public, max-age=30, s-maxage=30",
+  "X-Content-Type-Options": "nosniff"
+};
 
-function responseHeaders(request) {
-  const origin = request.headers.get("Origin");
-  const headers = {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "public, max-age=30, s-maxage=30",
-    "X-Content-Type-Options": "nosniff",
-    "Vary": "Origin"
-  };
-  if (origin === ADMIN_ORIGIN) {
-    headers["Access-Control-Allow-Origin"] = ADMIN_ORIGIN;
-  }
-  return headers;
-}
-
-export async function onRequestGet({ request, env }) {
-  const headers = responseHeaders(request);
+export async function onRequestGet({ env }) {
   if (!env.SITE_DB) {
     return new Response(
       JSON.stringify({ error: "Statistics are temporarily unavailable." }),

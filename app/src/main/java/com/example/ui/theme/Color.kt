@@ -3,98 +3,92 @@ package com.example.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // ==========================================
-// 1. Sacred Night Palette ("الليل القدسي")
+// 1. Dark Mode Palette ("Editorial Matte Charcoal")
 // ==========================================
-val NightBackground = Color(0xFF060A13)
-val NightSkyHorizon = Color(0xFF0E1B31)
-val NightSurface = Color(0xFF0E1526)
-val NightSurfaceVariant = Color(0xFF16213A)
-val NightSurfaceContainer = Color(0xFF111A2E)
-val NightTextPrimary = Color(0xFFF6F2E9)
-val NightTextSecondary = Color(0xFFA2AEC8)
-val NightGoldPrimary = Color(0xFFE7C472)
-val NightGoldSoft = Color(0xFFF9E8B7)
-val NightEmerald = Color(0xFF39B98E)
-val NightEmeraldContainer = Color(0xFF10382D)
-val NightGlassSurface = Color(0xB8121B30)
-val NightGlassBorder = Color(0x2AE7C472)
-val NightHaloGlow = Color(0x42E7C472)
-val NightDivider = Color(0x18F6F2E9)
+val NightBackground = Color(0xFF0B0C0E)
+val NightSkyHorizon = Color(0xFF0B0C0E)
+val NightSurface = Color(0xFF14161A)
+val NightSurfaceVariant = Color(0xFF1B1E24)
+val NightSurfaceContainer = Color(0xFF14161A)
+val NightTextPrimary = Color(0xFFF5F6F8)
+val NightTextSecondary = Color(0xFF8E929B)
+val NightGoldPrimary = Color(0xFFD9A05B)
+val NightGoldSoft = Color(0xFFE7BC84)
+val NightEmerald = Color(0xFFC29B6B)
+val NightEmeraldContainer = Color(0xFF1D1B18)
+val NightGlassSurface = Color(0xFF14161A)
+val NightGlassBorder = Color(0x14FFFFFF)
+val NightHaloGlow = Color(0x1FD9A05B)
+val NightDivider = Color(0x14FFFFFF)
 val NightError = Color(0xFFE57373)
 
 // ==========================================
-// 2. Fajr Dawn Palette ("سكينة الفجر")
+// 2. Light Mode Palette ("Clean Neutral Editorial")
 // ==========================================
-val FajrBackground = Color(0xFF121026)
-val FajrSkyHorizon = Color(0xFF2B2246)
-val FajrSurface = Color(0xFF1B1734)
-val FajrSurfaceVariant = Color(0xFF262147)
-val FajrSurfaceContainer = Color(0xFF211C3D)
-val FajrTextPrimary = Color(0xFFF7F1F8)
-val FajrTextSecondary = Color(0xFFC2B7D9)
-val FajrGoldPrimary = Color(0xFFF0C47F)
-val FajrGoldSoft = Color(0xFFFFE4B5)
-val FajrEmerald = Color(0xFF56C9A5)
-val FajrEmeraldContainer = Color(0xFF193C39)
-val FajrGlassSurface = Color(0xB8211C3D)
-val FajrGlassBorder = Color(0x2EF0C47F)
-val FajrHaloGlow = Color(0x47F0C47F)
-val FajrDivider = Color(0x1CF7F1F8)
-
-// ==========================================
-// 3. Morning Light Palette ("ضحى النور")
-// ==========================================
-val DawnBackground = Color(0xFFFBF7EF)
-val DawnSkyHorizon = Color(0xFFF2E8D5)
+val DawnBackground = Color(0xFFF5F4F0)
+val DawnSkyHorizon = Color(0xFFF5F4F0)
 val DawnSurface = Color(0xFFFFFFFF)
-val DawnSurfaceVariant = Color(0xFFF3EBDB)
-val DawnSurfaceContainer = Color(0xFFF7F1E5)
-val DawnTextPrimary = Color(0xFF1B202C)
-val DawnTextSecondary = Color(0xFF5D6577)
-val DawnGoldPrimary = Color(0xFF9B711E)
-val DawnGoldSoft = Color(0xFFC99B3B)
-val DawnEmerald = Color(0xFF157A5B)
-val DawnEmeraldContainer = Color(0xFFD9EFE6)
-val DawnGlassSurface = Color(0xE0FFFFFF)
-val DawnGlassBorder = Color(0x289B711E)
-val DawnHaloGlow = Color(0x36C99B3B)
-val DawnDivider = Color(0x181B202C)
-val DawnError = Color(0xFFB71C1C)
+val DawnSurfaceVariant = Color(0xFFEBE9E2)
+val DawnSurfaceContainer = Color(0xFFFFFFFF)
+val DawnTextPrimary = Color(0xFF141518)
+val DawnTextSecondary = Color(0xFF6B6F76)
+val DawnGoldPrimary = Color(0xFF9A7220)
+val DawnGoldSoft = Color(0xFFB58C36)
+val DawnEmerald = Color(0xFF8C6B28)
+val DawnEmeraldContainer = Color(0xFFF3EFE4)
+val DawnGlassSurface = Color(0xFFFFFFFF)
+val DawnGlassBorder = Color(0x14141518)
+val DawnHaloGlow = Color(0x1A9A7220)
+val DawnDivider = Color(0x12141518)
+val DawnError = Color(0xFFB3261E)
 
 // ==========================================
-// 4. Asr Amber Palette ("نسائم العصر")
+// 3. Legacy Semantic Aliases (Unified to Matte Tokens)
 // ==========================================
-val AsrBackground = Color(0xFFF9F1E4)
-val AsrSkyHorizon = Color(0xFFEDD9BB)
-val AsrSurface = Color(0xFFFFFAF2)
-val AsrSurfaceVariant = Color(0xFFF1E3CD)
-val AsrSurfaceContainer = Color(0xFFF5E9D6)
-val AsrTextPrimary = Color(0xFF261E16)
-val AsrTextSecondary = Color(0xFF6B5C4C)
-val AsrGoldPrimary = Color(0xFFA36214)
-val AsrGoldSoft = Color(0xFFD58C2E)
-val AsrEmerald = Color(0xFF1A7358)
-val AsrEmeraldContainer = Color(0xFFDCEEE5)
-val AsrGlassSurface = Color(0xE2FFFBF4)
-val AsrGlassBorder = Color(0x2CA36214)
-val AsrHaloGlow = Color(0x3CD58C2E)
-val AsrDivider = Color(0x18261E16)
+val FajrBackground = NightBackground
+val FajrSkyHorizon = NightSkyHorizon
+val FajrSurface = NightSurface
+val FajrSurfaceVariant = NightSurfaceVariant
+val FajrSurfaceContainer = NightSurfaceContainer
+val FajrTextPrimary = NightTextPrimary
+val FajrTextSecondary = NightTextSecondary
+val FajrGoldPrimary = NightGoldPrimary
+val FajrGoldSoft = NightGoldSoft
+val FajrEmerald = NightEmerald
+val FajrEmeraldContainer = NightEmeraldContainer
+val FajrGlassSurface = NightGlassSurface
+val FajrGlassBorder = NightGlassBorder
+val FajrHaloGlow = NightHaloGlow
+val FajrDivider = NightDivider
 
-// ==========================================
-// 5. Maghrib Dusk Palette ("شفق الغروب")
-// ==========================================
-val MaghribBackground = Color(0xFF1A1120)
-val MaghribSkyHorizon = Color(0xFF3E202C)
-val MaghribSurface = Color(0xFF25182B)
-val MaghribSurfaceVariant = Color(0xFF332138)
-val MaghribSurfaceContainer = Color(0xFF2B1C31)
-val MaghribTextPrimary = Color(0xFFFDF2EC)
-val MaghribTextSecondary = Color(0xFFD3B4BC)
-val MaghribGoldPrimary = Color(0xFFF2AF6B)
-val MaghribGoldSoft = Color(0xFFFFD8A8)
-val MaghribEmerald = Color(0xFF4AC29A)
-val MaghribEmeraldContainer = Color(0xFF1B3A35)
-val MaghribGlassSurface = Color(0xBA2A1B30)
-val MaghribGlassBorder = Color(0x30F2AF6B)
-val MaghribHaloGlow = Color(0x4DF2AF6B)
-val MaghribDivider = Color(0x1DFDF2EC)
+val AsrBackground = DawnBackground
+val AsrSkyHorizon = DawnSkyHorizon
+val AsrSurface = DawnSurface
+val AsrSurfaceVariant = DawnSurfaceVariant
+val AsrSurfaceContainer = DawnSurfaceContainer
+val AsrTextPrimary = DawnTextPrimary
+val AsrTextSecondary = DawnTextSecondary
+val AsrGoldPrimary = DawnGoldPrimary
+val AsrGoldSoft = DawnGoldSoft
+val AsrEmerald = DawnEmerald
+val AsrEmeraldContainer = DawnEmeraldContainer
+val AsrGlassSurface = DawnGlassSurface
+val AsrGlassBorder = DawnGlassBorder
+val AsrHaloGlow = DawnHaloGlow
+val AsrDivider = DawnDivider
+
+val MaghribBackground = NightBackground
+val MaghribSkyHorizon = NightSkyHorizon
+val MaghribSurface = NightSurface
+val MaghribSurfaceVariant = NightSurfaceVariant
+val MaghribSurfaceContainer = NightSurfaceContainer
+val MaghribTextPrimary = NightTextPrimary
+val MaghribTextSecondary = NightTextSecondary
+val MaghribGoldPrimary = NightGoldPrimary
+val MaghribGoldSoft = NightGoldSoft
+val MaghribEmerald = NightEmerald
+val MaghribEmeraldContainer = NightEmeraldContainer
+val MaghribGlassSurface = NightGlassSurface
+val MaghribGlassBorder = NightGlassBorder
+val MaghribHaloGlow = NightHaloGlow
+val MaghribDivider = NightDivider

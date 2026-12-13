@@ -248,7 +248,7 @@ class ExampleUnitTest {
     val validSha = "a".repeat(64)
     val newerManifest = """
       {
-        "appName": "نور الأبد",
+        "appName": "أَنْسَقُور",
         "packageName": "com.aistudio.nooralabad.qmrkzt",
         "versionName": "1.2.0",
         "versionCode": 14,

@@ -1,15 +1,8 @@
 package com.example.ui.components
 
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -17,7 +10,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -26,17 +19,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import com.example.ui.icons.NoorIcons
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,28 +44,34 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.domain.engine.SmartHapticEngine
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
+import com.example.ui.theme.AnasqorPhysics
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.anasqorTranslucentChromeBackground
 
 data class LuminousRealmDestination(
     val route: String,
-    val labelRes: Int,
+    val labelArabic: String,
     val icon: ImageVector
 )
 
 /**
- * Floating luminous portal/orb switcher replacing any rigid Bottom Nav Bar or Navigation Rail.
- * Supports tap-to-unfold all realms with spring physics AND quick horizontal swipe on the orb to step realms.
+ * Apple HIG Floating Translucent Capsule Tab Bar (4 primary tabs: Today, Quran, Dhikr, More)
+ * with spring selection highlights, Taptic ticks, swipe-switching, and a compact all-realms sheet.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -84,137 +82,118 @@ fun FloatingLuminousOrbDock(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
-    val haptic = LocalHapticFeedback.current
+    val strings = LocalAppStrings.current
+    val context = LocalContext.current
+    val layoutDirection = LocalLayoutDirection.current
     var expanded by remember { mutableStateOf(false) }
     var dragAccum by remember { mutableFloatStateOf(0f) }
 
-    val activeDest = remember(destinations, currentRoute) {
-        destinations.firstOrNull { it.route == currentRoute } ?: destinations.first()
+    val primaryRoutes = remember(destinations) {
+        destinations.take(3)
     }
-    val activeLabel = stringResource(activeDest.labelRes)
-
-    val infinite = rememberInfiniteTransition(label = "orb_dock_breath")
-    val haloBreath by infinite.animateFloat(
-        initialValue = 0.88f,
-        targetValue = 1.14f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "orb_halo"
-    )
-    val ringAngle by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(16000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "orb_ring_angle"
+    val moreLabel = if (strings.language == AppLanguage.AR) "المزيد" else "More"
+    val isMoreSelected = primaryRoutes.none { it.route == currentRoute }
+    val chromeBackground = anasqorTranslucentChromeBackground(
+        isDark = noorColors.isSacredNight,
+        baseSurface = MaterialTheme.colorScheme.surface
     )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
         AnimatedContent(
             targetState = expanded,
             transitionSpec = {
-                (fadeIn(tween(220)) + scaleIn(
-                    initialScale = 0.84f,
-                    animationSpec = spring(dampingRatio = 0.68f, stiffness = 360f)
-                )) togetherWith (fadeOut(tween(160)) + scaleOut(targetScale = 0.88f))
+                (fadeIn(tween(180)) + scaleIn(
+                    initialScale = 0.92f,
+                    animationSpec = AnasqorPhysics.SnappySpring
+                )) togetherWith (fadeOut(tween(130)) + scaleOut(targetScale = 0.94f))
             },
-            label = "luminous_orb_expand"
+            label = "ios_capsule_dock"
         ) { isExpanded ->
             if (!isExpanded) {
-                Box(contentAlignment = Alignment.Center) {
-                    Canvas(modifier = Modifier.size(86.dp)) {
-                        val r = size.minDimension * 0.42f * haloBreath
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                listOf(noorColors.goldPrimary.copy(alpha = 0.30f), Color.Transparent)
-                            ),
-                            radius = r * 1.25f
-                        )
-                        drawCircle(
-                            color = noorColors.goldPrimary.copy(alpha = 0.35f),
-                            radius = r,
-                            style = Stroke(width = 1.2.dp.toPx())
-                        )
-                    }
-
-                    Surface(
-                        shape = CircleShape,
-                        color = noorColors.glassSurface.copy(alpha = 0.94f),
-                        border = BorderStroke(1.3.dp, noorColors.goldPrimary.copy(alpha = 0.62f)),
-                        shadowElevation = 10.dp,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .clip(CircleShape)
-                            .pointerInput(currentRoute, destinations) {
-                                detectHorizontalDragGestures(
-                                    onDragEnd = {
-                                        if (kotlin.math.abs(dragAccum) > 65f) {
-                                            val currentIndex = destinations.indexOfFirst { it.route == currentRoute }
-                                                .coerceAtLeast(0)
-                                            val delta = if (dragAccum > 0) 1 else -1
-                                            val nextIdx = (currentIndex + delta + destinations.size) % destinations.size
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            onNavigateRoute(destinations[nextIdx].route)
+                Surface(
+                    shape = CircleShape,
+                    color = chromeBackground,
+                    border = BorderStroke(0.6.dp, noorColors.glassBorder),
+                    shadowElevation = 8.dp,
+                    modifier = Modifier
+                        .widthIn(max = 500.dp)
+                        .fillMaxWidth()
+                        .pointerInput(currentRoute, primaryRoutes, layoutDirection) {
+                            detectHorizontalDragGestures(
+                                onDragEnd = {
+                                    if (kotlin.math.abs(dragAccum) > 64f && primaryRoutes.isNotEmpty()) {
+                                        val dirSign = if (layoutDirection == LayoutDirection.Rtl) -1 else 1
+                                        val idx = primaryRoutes.indexOfFirst { it.route == currentRoute }
+                                        val nextIdx = if (idx < 0) {
+                                            0
+                                        } else {
+                                            val delta = if (dragAccum > 0) -dirSign else dirSign
+                                            (idx + delta + primaryRoutes.size) % primaryRoutes.size
                                         }
-                                        dragAccum = 0f
-                                    },
-                                    onDragCancel = { dragAccum = 0f },
-                                    onHorizontalDrag = { _, dragAmount ->
-                                        dragAccum += dragAmount
+                                        SmartHapticEngine.triggerUiTick(context)
+                                        onNavigateRoute(primaryRoutes[nextIdx].route)
                                     }
-                                )
-                            }
-                            .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                expanded = true
-                            }
-                            .testTag("floating_portal_orb")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = activeDest.icon,
-                                contentDescription = stringResource(R.string.orb_dock_active_content_desc, activeLabel),
-                                tint = noorColors.goldPrimary,
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .graphicsLayer { rotationZ = (ringAngle % 360f) * 0.02f }
-                            )
-                            Text(
-                                text = activeLabel,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = noorColors.textPrimary
-                            )
-                            Icon(
-                                imageVector = NoorIcons.AsmaStar,
-                                contentDescription = null,
-                                tint = noorColors.emeraldAccent,
-                                modifier = Modifier.size(15.dp)
+                                    dragAccum = 0f
+                                },
+                                onDragCancel = { dragAccum = 0f },
+                                onHorizontalDrag = { _, dragAmount ->
+                                    dragAccum += dragAmount
+                                }
                             )
                         }
+                        .testTag("floating_portal_orb")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        primaryRoutes.forEach { dest ->
+                            val selected = dest.route == currentRoute
+                            CapsuleDockTabItem(
+                                label = dest.labelArabic,
+                                icon = dest.icon,
+                                selected = selected,
+                                onClick = {
+                                    SmartHapticEngine.triggerUiTick(context)
+                                    expanded = false
+                                    onNavigateRoute(dest.route)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("orb_tab_${dest.route}")
+                            )
+                        }
+                        CapsuleDockTabItem(
+                            label = moreLabel,
+                            icon = Icons.Rounded.GridView,
+                            selected = isMoreSelected,
+                            onClick = {
+                                SmartHapticEngine.triggerUiTick(context)
+                                expanded = true
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("orb_tab_more")
+                        )
                     }
                 }
             } else {
                 Surface(
-                    shape = RoundedCornerShape(30.dp),
-                    color = noorColors.glassSurface.copy(alpha = 0.96f),
-                    border = BorderStroke(1.3.dp, noorColors.goldPrimary.copy(alpha = 0.58f)),
-                    shadowElevation = 14.dp,
+                    shape = RoundedCornerShape(24.dp),
+                    color = chromeBackground,
+                    border = BorderStroke(0.75.dp, noorColors.glassBorder),
+                    shadowElevation = 10.dp,
                     modifier = Modifier
+                        .widthIn(max = 520.dp)
                         .fillMaxWidth()
                         .testTag("floating_portal_expanded_menu")
                 ) {
@@ -228,20 +207,23 @@ fun FloatingLuminousOrbDock(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = stringResource(R.string.orb_dock_title),
+                                text = strings.realmsDrawerTitle,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = noorColors.goldPrimary,
-                                fontWeight = FontWeight.Bold
+                                color = noorColors.textSecondary,
+                                fontWeight = FontWeight.SemiBold
                             )
                             IconButton(
-                                onClick = { expanded = false },
+                                onClick = {
+                                    SmartHapticEngine.triggerUiTick(context)
+                                    expanded = false
+                                },
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
                                     .testTag("close_portal_orb_menu")
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.orb_dock_collapse),
+                                    contentDescription = strings.closeNavigationMenu,
                                     tint = noorColors.textSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -256,39 +238,39 @@ fun FloatingLuminousOrbDock(
                             destinations.forEach { dest ->
                                 val selected = dest.route == currentRoute
                                 Surface(
-                                    shape = CircleShape,
+                                    shape = RoundedCornerShape(14.dp),
                                     color = if (selected) {
                                         noorColors.goldPrimary
                                     } else {
-                                        MaterialTheme.colorScheme.background.copy(alpha = 0.45f)
+                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
                                     },
                                     border = BorderStroke(
-                                        1.dp,
-                                        if (selected) noorColors.goldPrimary else noorColors.glassBorder
+                                        0.5.dp,
+                                        if (selected) noorColors.goldPrimary else noorColors.subtleDivider
                                     ),
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
-                                        .clip(CircleShape)
+                                        .clip(RoundedCornerShape(14.dp))
                                         .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            SmartHapticEngine.triggerSelectionClick(context)
                                             expanded = false
                                             onNavigateRoute(dest.route)
                                         }
                                         .testTag("orb_dest_${dest.route}")
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Icon(
                                             imageVector = dest.icon,
-                                            contentDescription = stringResource(dest.labelRes),
-                                            tint = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.goldPrimary,
+                                            contentDescription = dest.labelArabic,
+                                            tint = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.textPrimary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
-                                            text = stringResource(dest.labelRes),
+                                            text = dest.labelArabic,
                                             style = MaterialTheme.typography.labelLarge,
                                             color = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.textPrimary,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
@@ -301,5 +283,61 @@ fun FloatingLuminousOrbDock(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CapsuleDockTabItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val noorColors = LocalNoorColors.current
+    val pillColor by animateColorAsState(
+        targetValue = if (selected) noorColors.goldPrimary.copy(alpha = 0.16f) else Color.Transparent,
+        animationSpec = tween(180),
+        label = "dock_pill_bg"
+    )
+    val contentTint by animateColorAsState(
+        targetValue = if (selected) noorColors.goldPrimary else noorColors.textSecondary,
+        animationSpec = tween(180),
+        label = "dock_pill_fg"
+    )
+    val itemScale by animateFloatAsState(
+        targetValue = if (selected) 1f else 0.96f,
+        animationSpec = AnasqorPhysics.SnappySpring,
+        label = "dock_item_scale"
+    )
+
+    Column(
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .graphicsLayer {
+                scaleX = itemScale
+                scaleY = itemScale
+            }
+            .clip(CircleShape)
+            .background(pillColor)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = contentTint,
+            modifier = Modifier.size(19.dp)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+            color = contentTint,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

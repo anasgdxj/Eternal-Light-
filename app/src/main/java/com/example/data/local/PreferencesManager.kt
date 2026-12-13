@@ -8,10 +8,13 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.model.CustomPushReminder
+import com.example.membership.CachedMembershipRecord
+import com.example.membership.CloudSyncPayload
 import com.example.domain.model.OverlayCustomizationSettings
 import com.example.domain.model.PrayerCalculationMethod
 import com.example.domain.model.PrayerKey
@@ -19,6 +22,7 @@ import com.example.domain.model.PrayerReminderOffset
 import com.example.domain.model.ReminderKind
 import com.example.domain.model.ReminderSettingsState
 import com.example.domain.model.ReminderTargetDestination
+import com.example.ui.localization.AppLanguage
 import com.example.ui.theme.NoorLightingMode
 import com.example.ui.theme.NoorUiFont
 import kotlinx.coroutines.flow.Flow
@@ -29,8 +33,10 @@ import java.util.Base64
 private val Context.noorDataStore: DataStore<Preferences> by preferencesDataStore(name = "noor_preferences")
 
 data class UserPreferencesState(
+    val appLanguage: AppLanguage = AppLanguage.AR,
     val lightingMode: NoorLightingMode = NoorLightingMode.SACRED_NIGHT,
-    val uiFontId: String = NoorUiFont.defaultFont.id,
+    val uiFontId: String = NoorUiFont.IBM_PLEX.id,
+    val uiTextScale: Float = 1.0f,
     val selectedCityId: String = "makkah",
     val gpsLatitude: Double? = null,
     val gpsLongitude: Double? = null,
@@ -60,8 +66,10 @@ data class UserPreferencesState(
 class PreferencesManager(private val context: Context) {
 
     private object Keys {
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
         val LIGHTING_MODE = stringPreferencesKey("lighting_mode")
         val UI_FONT_ID = stringPreferencesKey("ui_font_id")
+        val UI_TEXT_SCALE = floatPreferencesKey("ui_text_scale")
         val SELECTED_CITY_ID = stringPreferencesKey("selected_city_id")
         val GPS_LAT = doublePreferencesKey("gps_lat")
         val GPS_LON = doublePreferencesKey("gps_lon")
@@ -111,6 +119,14 @@ class PreferencesManager(private val context: Context) {
         val OVERLAY_DURATION_SEC = intPreferencesKey("overlay_duration_sec")
         val OVERLAY_REPEAT_INTERVAL_SEC = intPreferencesKey("overlay_repeat_interval_sec")
         val OVERLAY_HAPTIC = booleanPreferencesKey("overlay_haptic")
+        val MEMBERSHIP_CACHED_UID = stringPreferencesKey("membership_cached_uid")
+        val MEMBERSHIP_CACHED_EMAIL = stringPreferencesKey("membership_cached_email")
+        val MEMBERSHIP_CACHED_PLAN_ID = stringPreferencesKey("membership_cached_plan_id")
+        val MEMBERSHIP_CACHED_PLAN_AR = stringPreferencesKey("membership_cached_plan_ar")
+        val MEMBERSHIP_CACHED_PLAN_EN = stringPreferencesKey("membership_cached_plan_en")
+        val MEMBERSHIP_CACHED_STATUS = stringPreferencesKey("membership_cached_status")
+        val MEMBERSHIP_CACHED_EXPIRES_AT = stringPreferencesKey("membership_cached_expires_at")
+        val MEMBERSHIP_LAST_VERIFIED_MS = longPreferencesKey("membership_last_verified_ms")
     }
 
     val preferencesFlow: Flow<UserPreferencesState> = context.noorDataStore.data.map { prefs ->
@@ -137,9 +153,15 @@ class PreferencesManager(private val context: Context) {
             .filter { it in 1..114 }
             .toSet()
 
+        val resolvedLanguage = AppLanguage.fromCode(prefs[Keys.APP_LANGUAGE])
+        val resolvedFontId = prefs[Keys.UI_FONT_ID]?.let { NoorUiFont.fromId(it).id }
+            ?: NoorUiFont.IBM_PLEX.id
+
         UserPreferencesState(
+            appLanguage = resolvedLanguage,
             lightingMode = mode,
-            uiFontId = NoorUiFont.fromId(prefs[Keys.UI_FONT_ID]).id,
+            uiFontId = resolvedFontId,
+            uiTextScale = (prefs[Keys.UI_TEXT_SCALE] ?: 1.0f).coerceIn(0.90f, 1.20f),
             selectedCityId = prefs[Keys.SELECTED_CITY_ID] ?: "makkah",
             gpsLatitude = prefs[Keys.GPS_LAT],
             gpsLongitude = prefs[Keys.GPS_LON],
@@ -167,6 +189,10 @@ class PreferencesManager(private val context: Context) {
         )
     }
 
+    suspend fun setAppLanguage(language: AppLanguage) {
+        context.noorDataStore.edit { it[Keys.APP_LANGUAGE] = language.code }
+    }
+
     suspend fun setLightingMode(mode: NoorLightingMode) {
         context.noorDataStore.edit { it[Keys.LIGHTING_MODE] = mode.name }
     }
@@ -174,6 +200,10 @@ class PreferencesManager(private val context: Context) {
     suspend fun setUiFontId(fontId: String) {
         val safeFontId = NoorUiFont.fromId(fontId).id
         context.noorDataStore.edit { it[Keys.UI_FONT_ID] = safeFontId }
+    }
+
+    suspend fun setUiTextScale(scale: Float) {
+        context.noorDataStore.edit { it[Keys.UI_TEXT_SCALE] = scale.coerceIn(0.90f, 1.20f) }
     }
 
     suspend fun selectCity(cityId: String) {
@@ -443,11 +473,71 @@ class PreferencesManager(private val context: Context) {
         }
         return updated
     }
+
+    val membershipCacheFlow: Flow<CachedMembershipRecord> = context.noorDataStore.data.map { prefs ->
+        CachedMembershipRecord(
+            uid = prefs[Keys.MEMBERSHIP_CACHED_UID].orEmpty(),
+            email = prefs[Keys.MEMBERSHIP_CACHED_EMAIL].orEmpty(),
+            planId = prefs[Keys.MEMBERSHIP_CACHED_PLAN_ID] ?: "free",
+            planNameAr = prefs[Keys.MEMBERSHIP_CACHED_PLAN_AR] ?: "العضوية المجانية",
+            planNameEn = prefs[Keys.MEMBERSHIP_CACHED_PLAN_EN] ?: "ANASQOR Free",
+            status = prefs[Keys.MEMBERSHIP_CACHED_STATUS] ?: "free",
+            expiresAt = prefs[Keys.MEMBERSHIP_CACHED_EXPIRES_AT]?.takeIf { it.isNotBlank() },
+            lastVerifiedMs = prefs[Keys.MEMBERSHIP_LAST_VERIFIED_MS] ?: 0L
+        )
+    }
+
+    suspend fun saveMembershipCache(record: CachedMembershipRecord) {
+        context.noorDataStore.edit { prefs ->
+            prefs[Keys.MEMBERSHIP_CACHED_UID] = record.uid
+            prefs[Keys.MEMBERSHIP_CACHED_EMAIL] = record.email
+            prefs[Keys.MEMBERSHIP_CACHED_PLAN_ID] = record.planId
+            prefs[Keys.MEMBERSHIP_CACHED_PLAN_AR] = record.planNameAr
+            prefs[Keys.MEMBERSHIP_CACHED_PLAN_EN] = record.planNameEn
+            prefs[Keys.MEMBERSHIP_CACHED_STATUS] = record.status
+            prefs[Keys.MEMBERSHIP_CACHED_EXPIRES_AT] = record.expiresAt.orEmpty()
+            prefs[Keys.MEMBERSHIP_LAST_VERIFIED_MS] = record.lastVerifiedMs
+        }
+    }
+
+    suspend fun clearMembershipCache() {
+        context.noorDataStore.edit { prefs ->
+            prefs.remove(Keys.MEMBERSHIP_CACHED_UID)
+            prefs.remove(Keys.MEMBERSHIP_CACHED_EMAIL)
+            prefs.remove(Keys.MEMBERSHIP_CACHED_PLAN_ID)
+            prefs.remove(Keys.MEMBERSHIP_CACHED_PLAN_AR)
+            prefs.remove(Keys.MEMBERSHIP_CACHED_PLAN_EN)
+            prefs.remove(Keys.MEMBERSHIP_CACHED_STATUS)
+            prefs.remove(Keys.MEMBERSHIP_CACHED_EXPIRES_AT)
+            prefs.remove(Keys.MEMBERSHIP_LAST_VERIFIED_MS)
+        }
+    }
+
+    suspend fun applyCloudSync(payload: CloudSyncPayload) {
+        context.noorDataStore.edit { prefs ->
+            prefs[Keys.LAST_SURAH_ID] = payload.lastReadSurahId.coerceIn(1, 114)
+            prefs[Keys.LAST_AYAH_NUM] = payload.lastReadAyahNumber.coerceAtLeast(1)
+            prefs[Keys.KHATMAH_TARGET_DAYS] = payload.khatmahTargetDays.coerceIn(7, 90)
+            val existingJuz = prefs[Keys.KHATMAH_COMPLETED_JUZ] ?: emptySet()
+            prefs[Keys.KHATMAH_COMPLETED_JUZ] = existingJuz + payload.completedKhatmahJuz
+                .filter { it in 1..30 }.map { it.toString() }
+            val existingFavSurahs = prefs[Keys.QURAN_FAVORITE_SURAHS] ?: emptySet()
+            prefs[Keys.QURAN_FAVORITE_SURAHS] = existingFavSurahs + payload.favoriteSurahIds
+                .filter { it in 1..114 }.map { it.toString() }
+            val existingFavAsma = prefs[Keys.FAVORITE_ASMA_IDS] ?: emptySet()
+            prefs[Keys.FAVORITE_ASMA_IDS] = existingFavAsma + payload.favoriteAsmaIds
+                .filter { it in 1..99 }.map { it.toString() }
+            val existingBookmarks = prefs[Keys.QURAN_BOOKMARKED_AYAHS] ?: emptySet()
+            prefs[Keys.QURAN_BOOKMARKED_AYAHS] = existingBookmarks + payload.bookmarkedAyahKeys
+            val currentLifetime = prefs[Keys.DHIKR_LIFETIME] ?: 0
+            prefs[Keys.DHIKR_LIFETIME] = maxOf(currentLifetime, payload.dhikrLifetimeCount.coerceAtLeast(0))
+        }
+    }
 }
 
 object CustomPushReminderCodec {
     fun encode(items: List<CustomPushReminder>): String {
-        return items.take(50).joinToString("\n") { item ->
+        return items.take(100).joinToString("\n") { item ->
             val fields = listOf(
                 encodeText(item.id),
                 encodeText(item.titleArabic),

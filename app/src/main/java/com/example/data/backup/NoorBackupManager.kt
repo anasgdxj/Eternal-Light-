@@ -105,7 +105,7 @@ object NoorBackupManager {
         val root = BackupJsonParser(rawJson).parseObject()
         val appId = (root["app"] as? BackupJsonValue.Str)?.value
         require(appId == "NoorAlAbad") {
-            "الملف المختار ليس نسخة احتياطية صالحة من نُور الأَبَد."
+            "الملف المختار ليس نسخة احتياطية صالحة من أَنْسَقُور."
         }
 
         val schemaVersion = root.intValue("schemaVersion", 1).coerceAtLeast(1)

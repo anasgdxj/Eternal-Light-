@@ -13,14 +13,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -68,8 +65,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,7 +74,10 @@ import com.example.domain.model.RecitationRepeatMode
 import com.example.domain.model.RecitationState
 import com.example.domain.model.Reciter
 import com.example.domain.model.Surah
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.tabularNumerals
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.abs
@@ -105,10 +103,6 @@ private fun formatDurationMmSs(ms: Int): String {
     return String.format(Locale.US, "%02d:%02d", m, s)
 }
 
-/**
- * Compact live media banner shown on the Quran Surah index so users can immediately play,
- * pause, stop, or adjust speed of recitation without leaving the index.
- */
 @Composable
 fun QuranIndexMiniMediaPlayer(
     activeSurah: Surah,
@@ -123,6 +117,7 @@ fun QuranIndexMiniMediaPlayer(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val isPlaying = recitationState.status == AudioPlaybackStatus.PLAYING
     val isActive = recitationState.status != AudioPlaybackStatus.IDLE
     var showSpeedRow by remember { mutableStateOf(false) }
@@ -157,7 +152,7 @@ fun QuranIndexMiniMediaPlayer(
                     } else {
                         Icon(
                             imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (isPlaying) stringResource(R.string.quran_player_pause) else stringResource(R.string.quran_player_play),
+                            contentDescription = if (isPlaying) strings.pauseLabel else strings.playLabel,
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
@@ -171,11 +166,11 @@ fun QuranIndexMiniMediaPlayer(
             ) {
                 Text(
                     text = if (isActive) {
-                        "${activeSurah.nameArabic} • آية ${recitationState.ayahNumber}"
+                        "${activeSurah.nameArabic} • ${strings.ayahWord} ${recitationState.ayahNumber}"
                     } else {
-                        "مشغّل التلاوة • ${activeSurah.nameArabic}"
+                        activeSurah.nameArabic
                     },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.tabularNumerals(),
                     fontWeight = FontWeight.Bold,
                     color = noorColors.textPrimary,
                     maxLines = 1,
@@ -191,11 +186,11 @@ fun QuranIndexMiniMediaPlayer(
             }
 
             Surface(
-                shape = CircleShape,
-                color = if (showSpeedRow) noorColors.goldPrimary.copy(alpha = 0.2f) else noorColors.subtleDivider,
+                shape = RoundedCornerShape(10.dp),
+                color = if (showSpeedRow) noorColors.goldPrimary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(10.dp))
                     .clickable { showSpeedRow = !showSpeedRow }
                     .testTag("index_player_speed_toggle")
             ) {
@@ -206,13 +201,13 @@ fun QuranIndexMiniMediaPlayer(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Speed,
-                        contentDescription = stringResource(R.string.quran_player_speed),
+                        contentDescription = null,
                         tint = noorColors.goldPrimary,
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
                         text = formatQuranSpeedLabel(playbackSpeed),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.tabularNumerals(),
                         color = noorColors.goldPrimary,
                         fontWeight = FontWeight.Bold
                     )
@@ -227,8 +222,8 @@ fun QuranIndexMiniMediaPlayer(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.RecordVoiceOver,
-                    contentDescription = stringResource(R.string.quran_player_select_reciter),
-                    tint = noorColors.emeraldAccent
+                    contentDescription = strings.quranFilterRecitations,
+                    tint = noorColors.textSecondary
                 )
             }
 
@@ -241,7 +236,7 @@ fun QuranIndexMiniMediaPlayer(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Stop,
-                        contentDescription = stringResource(R.string.quran_player_stop),
+                        contentDescription = strings.pauseLabel,
                         tint = noorColors.textSecondary
                     )
                 }
@@ -263,11 +258,11 @@ fun QuranIndexMiniMediaPlayer(
                         label = {
                             Text(
                                 text = formatQuranSpeedLabel(preset),
-                                style = MaterialTheme.typography.labelMedium
+                                style = MaterialTheme.typography.labelMedium.tabularNumerals()
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                            selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.18f),
                             selectedLabelColor = noorColors.goldPrimary
                         )
                     )
@@ -277,11 +272,6 @@ fun QuranIndexMiniMediaPlayer(
     }
 }
 
-/**
- * Collapsible, uncluttered Quran media player dock hosted inside the Surah Reader view
- * with animated harmonic visualizer, Play/Pause/Next/Previous transport, speed presets,
- * Hifz memorization loop & hide-words test, and offline Surah audio download management.
- */
 @Composable
 fun QuranInteractiveMediaPlayerDock(
     surah: Surah,
@@ -306,6 +296,7 @@ fun QuranInteractiveMediaPlayerDock(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     var isExpanded by remember { mutableStateOf(false) }
     var showSpeedStrip by remember { mutableStateOf(false) }
     var showHifzStrip by remember { mutableStateOf(false) }
@@ -325,13 +316,14 @@ fun QuranInteractiveMediaPlayerDock(
     val isDownloaded = downloadMatchesCurrent && audioDownloadState.isComplete
 
     Surface(
-        color = noorColors.glassSurface,
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            1.1.dp,
+            0.9.dp,
             if (isCurrentSurah || hifz.enabled) noorColors.goldPrimary.copy(alpha = 0.65f) else noorColors.glassBorder
         ),
-        shape = RoundedCornerShape(24.dp),
-        shadowElevation = 10.dp,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
         modifier = modifier
             .fillMaxWidth()
             .testTag("advanced_audio_player_dock")
@@ -340,7 +332,6 @@ fun QuranInteractiveMediaPlayerDock(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Compact Primary Row (always visible)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -365,7 +356,7 @@ fun QuranInteractiveMediaPlayerDock(
                         } else {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = if (isPlaying) stringResource(R.string.quran_player_pause) else stringResource(R.string.quran_player_play),
+                                contentDescription = if (isPlaying) strings.pauseLabel else strings.playLabel,
                                 tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
@@ -389,17 +380,17 @@ fun QuranInteractiveMediaPlayerDock(
                         )
                         Text(
                             text = if (isCurrentSurah) {
-                                stringResource(R.string.quran_player_ayah_position, currentAyahNum, surah.ayahCount)
+                                "${strings.ayahWord} $currentAyahNum / ${surah.ayahCount}"
                             } else {
-                                stringResource(R.string.quran_player_recitation_title, surah.nameArabic)
+                                surah.nameArabic
                             },
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge.tabularNumerals(),
                             color = noorColors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         if (hifz.enabled) {
-                            LuminousPillBadge(text = stringResource(R.string.quran_player_hifz_badge, hifz.currentRepeatIndex, hifz.repeatPerAyah))
+                            LuminousPillBadge(text = "${hifz.currentRepeatIndex}/${hifz.repeatPerAyah}")
                         }
                     }
                     Text(
@@ -408,11 +399,11 @@ fun QuranInteractiveMediaPlayerDock(
                         } else {
                             "${activeReciter.nameArabic} • ${formatQuranSpeedLabel(playbackSpeed)}"
                         },
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                         color = if (isCurrentSurah && recitationState.status == AudioPlaybackStatus.ERROR) {
                             MaterialTheme.colorScheme.error
                         } else {
-                            noorColors.emeraldAccent
+                            noorColors.textSecondary
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -427,7 +418,7 @@ fun QuranInteractiveMediaPlayerDock(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.SkipNext,
-                        contentDescription = stringResource(R.string.quran_player_previous_ayah),
+                        contentDescription = strings.prevSurahLabel,
                         tint = noorColors.textPrimary
                     )
                 }
@@ -440,7 +431,7 @@ fun QuranInteractiveMediaPlayerDock(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.SkipPrevious,
-                        contentDescription = stringResource(R.string.quran_player_next_ayah),
+                        contentDescription = strings.nextSurahLabel,
                         tint = noorColors.textPrimary
                     )
                 }
@@ -453,7 +444,7 @@ fun QuranInteractiveMediaPlayerDock(
                 ) {
                     Icon(
                         imageVector = if (isExpanded) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
-                        contentDescription = if (isExpanded) stringResource(R.string.quran_player_collapse) else stringResource(R.string.quran_player_expand),
+                        contentDescription = null,
                         tint = noorColors.goldPrimary
                     )
                 }
@@ -466,12 +457,11 @@ fun QuranInteractiveMediaPlayerDock(
                     trackColor = noorColors.subtleDivider,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(3.dp)
+                        .height(2.5.dp)
                         .clip(CircleShape)
                 )
             }
 
-            // Expanded Controls Sheet
             AnimatedVisibility(visible = isExpanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (isCurrentSurah) {
@@ -495,30 +485,29 @@ fun QuranInteractiveMediaPlayerDock(
                             ) {
                                 Text(
                                     text = formatDurationMmSs(recitationState.positionMs),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                                     color = noorColors.textSecondary
                                 )
                                 Text(
                                     text = formatDurationMmSs(recitationState.durationMs),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                                     color = noorColors.textSecondary
                                 )
                             }
                         }
                     }
 
-                    // Contextual Utility Controls Row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = CircleShape,
-                            color = if (showSpeedStrip) noorColors.goldPrimary.copy(alpha = 0.2f) else noorColors.subtleDivider,
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (showSpeedStrip) noorColors.goldPrimary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .clip(CircleShape)
+                                .clip(RoundedCornerShape(10.dp))
                                 .clickable {
                                     showSpeedStrip = !showSpeedStrip
                                     if (showSpeedStrip) showHifzStrip = false
@@ -532,13 +521,13 @@ fun QuranInteractiveMediaPlayerDock(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Speed,
-                                    contentDescription = stringResource(R.string.quran_player_speed),
+                                    contentDescription = null,
                                     tint = noorColors.goldPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = formatQuranSpeedLabel(playbackSpeed),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                                     color = noorColors.goldPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -546,15 +535,15 @@ fun QuranInteractiveMediaPlayerDock(
                         }
 
                         Surface(
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(10.dp),
                             color = if (hifz.enabled || showHifzStrip) {
-                                noorColors.emeraldAccent.copy(alpha = 0.2f)
+                                noorColors.goldPrimary.copy(alpha = 0.16f)
                             } else {
-                                noorColors.subtleDivider
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
                             },
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .clip(CircleShape)
+                                .clip(RoundedCornerShape(10.dp))
                                 .clickable {
                                     showHifzStrip = !showHifzStrip
                                     if (showHifzStrip) showSpeedStrip = false
@@ -568,14 +557,19 @@ fun QuranInteractiveMediaPlayerDock(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.AutoStories,
-                                    contentDescription = stringResource(R.string.quran_player_hifz_title),
-                                    tint = noorColors.emeraldAccent,
+                                    contentDescription = null,
+                                    tint = if (hifz.enabled || showHifzStrip) noorColors.goldPrimary else noorColors.textSecondary,
                                     modifier = Modifier.size(16.dp)
                                 )
+                                val hifzLabel = when {
+                                    hifz.enabled -> "${hifz.currentRepeatIndex}/${hifz.repeatPerAyah}"
+                                    strings.language == AppLanguage.AR -> "حلقة الحفظ"
+                                    else -> "Hifz Loop"
+                                }
                                 Text(
-                                    text = if (hifz.enabled) stringResource(R.string.quran_player_hifz_badge, hifz.currentRepeatIndex, hifz.repeatPerAyah) else stringResource(R.string.quran_player_hifz_title),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = noorColors.emeraldAccent,
+                                    text = hifzLabel,
+                                    style = MaterialTheme.typography.labelSmall.tabularNumerals(),
+                                    color = if (hifz.enabled || showHifzStrip) noorColors.goldPrimary else noorColors.textSecondary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -589,7 +583,7 @@ fun QuranInteractiveMediaPlayerDock(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.RecordVoiceOver,
-                                contentDescription = stringResource(R.string.quran_player_select_reciter),
+                                contentDescription = strings.quranFilterRecitations,
                                 tint = noorColors.goldPrimary
                             )
                         }
@@ -608,7 +602,7 @@ fun QuranInteractiveMediaPlayerDock(
                             val repeatTint = if (recitationState.repeatMode == RecitationRepeatMode.NONE) {
                                 noorColors.textSecondary
                             } else {
-                                noorColors.emeraldAccent
+                                noorColors.goldPrimary
                             }
                             Icon(
                                 imageVector = repeatIcon,
@@ -626,13 +620,12 @@ fun QuranInteractiveMediaPlayerDock(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Stop,
-                                contentDescription = stringResource(R.string.quran_player_stop),
+                                contentDescription = strings.pauseLabel,
                                 tint = if (isCurrentSurah) noorColors.textPrimary else noorColors.textSecondary.copy(alpha = 0.4f)
                             )
                         }
                     }
 
-                    // Playback Speed Presets
                     AnimatedVisibility(visible = showSpeedStrip) {
                         LazyRow(
                             modifier = Modifier.fillMaxWidth(),
@@ -646,11 +639,11 @@ fun QuranInteractiveMediaPlayerDock(
                                     label = {
                                         Text(
                                             text = formatQuranSpeedLabel(preset),
-                                            style = MaterialTheme.typography.labelMedium
+                                            style = MaterialTheme.typography.labelMedium.tabularNumerals()
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                                        selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.18f),
                                         selectedLabelColor = noorColors.goldPrimary
                                     ),
                                     modifier = Modifier.testTag("speed_preset_$preset")
@@ -659,7 +652,6 @@ fun QuranInteractiveMediaPlayerDock(
                         }
                     }
 
-                    // Hifz Memorization Loop & Word-Hide Test Strip
                     AnimatedVisibility(visible = showHifzStrip) {
                         val safeStart = hifz.startAyah.coerceIn(1, surah.ayahCount)
                         val safeEnd = hifz.endAyah.coerceIn(safeStart, surah.ayahCount)
@@ -679,13 +671,17 @@ fun QuranInteractiveMediaPlayerDock(
                                     },
                                     label = {
                                         Text(
-                                            text = stringResource(if (hifz.enabled) R.string.hifz_loop_enabled else R.string.hifz_loop_enable),
+                                            text = if (strings.language == AppLanguage.AR) {
+                                                if (hifz.enabled) "تكرار الحفظ مفعّل" else "تفعيل حلقة الحفظ"
+                                            } else {
+                                                if (hifz.enabled) "Loop Active" else "Enable Loop"
+                                            },
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = noorColors.emeraldAccent.copy(alpha = 0.22f),
-                                        selectedLabelColor = noorColors.emeraldAccent
+                                        selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.18f),
+                                        selectedLabelColor = noorColors.goldPrimary
                                     ),
                                     modifier = Modifier.testTag("hifz_enable_chip")
                                 )
@@ -702,12 +698,16 @@ fun QuranInteractiveMediaPlayerDock(
                                     },
                                     label = {
                                         Text(
-                                            text = stringResource(if (hideWordsForHifzTest) R.string.hifz_show_ayahs else R.string.hifz_memorization_test),
+                                            text = if (strings.language == AppLanguage.AR) {
+                                                if (hideWordsForHifzTest) "إظهار الآيات" else "اختبار الحفظ"
+                                            } else {
+                                                if (hideWordsForHifzTest) "Show Verses" else "Hifz Quiz"
+                                            },
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                                        selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.18f),
                                         selectedLabelColor = noorColors.goldPrimary
                                     ),
                                     modifier = Modifier.testTag("hifz_hide_words_chip")
@@ -724,15 +724,15 @@ fun QuranInteractiveMediaPlayerDock(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
-                                        text = stringResource(R.string.hifz_range, safeStart, safeEnd),
-                                        style = MaterialTheme.typography.labelSmall,
+                                        text = "$safeStart – $safeEnd",
+                                        style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                                         color = noorColors.textSecondary
                                     )
                                     Surface(
-                                        shape = CircleShape,
-                                        color = noorColors.subtleDivider,
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
                                         modifier = Modifier
-                                            .clip(CircleShape)
+                                            .clip(RoundedCornerShape(8.dp))
                                             .clickable {
                                                 val nextEnd = if (safeEnd < surah.ayahCount) safeEnd + 1 else safeStart
                                                 onUpdateHifzLoop(hifz.enabled, safeStart, nextEnd, hifz.repeatPerAyah)
@@ -740,8 +740,8 @@ fun QuranInteractiveMediaPlayerDock(
                                             .testTag("hifz_expand_range")
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.hifz_extend_range),
-                                            style = MaterialTheme.typography.labelSmall,
+                                            text = "+1",
+                                            style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                                             color = noorColors.goldPrimary,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
@@ -751,14 +751,14 @@ fun QuranInteractiveMediaPlayerDock(
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     listOf(1, 3, 5, 10).forEach { reps ->
                                         Surface(
-                                            shape = CircleShape,
+                                            shape = RoundedCornerShape(8.dp),
                                             color = if (hifz.repeatPerAyah == reps) {
-                                                noorColors.goldPrimary.copy(alpha = 0.25f)
+                                                noorColors.goldPrimary.copy(alpha = 0.2f)
                                             } else {
-                                                noorColors.subtleDivider
+                                                MaterialTheme.colorScheme.surfaceVariant
                                             },
                                             modifier = Modifier
-                                                .clip(CircleShape)
+                                                .clip(RoundedCornerShape(8.dp))
                                                 .clickable {
                                                     onUpdateHifzLoop(true, safeStart, safeEnd, reps)
                                                 }
@@ -766,7 +766,7 @@ fun QuranInteractiveMediaPlayerDock(
                                         ) {
                                             Text(
                                                 text = "${reps}×",
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                                                 color = if (hifz.repeatPerAyah == reps) noorColors.goldPrimary else noorColors.textSecondary,
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -780,7 +780,6 @@ fun QuranInteractiveMediaPlayerDock(
 
                     HorizontalDivider(color = noorColors.subtleDivider)
 
-                    // Dedicated Full-Width Offline Audio Download Section (never squeezed inside transport row)
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -798,22 +797,22 @@ fun QuranInteractiveMediaPlayerDock(
                                 Icon(
                                     imageVector = if (isDownloaded) Icons.Rounded.CloudDone else Icons.Rounded.CloudDownload,
                                     contentDescription = null,
-                                    tint = if (isDownloaded) noorColors.emeraldAccent else noorColors.goldPrimary,
+                                    tint = noorColors.goldPrimary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Column {
                                     Text(
-                                        text = stringResource(R.string.quran_offline_save_title),
+                                        text = if (strings.language == AppLanguage.AR) "حفظ التلاوة دون إنترنت" else "Offline Audio",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = noorColors.textPrimary
                                     )
                                     Text(
                                         text = if (isDownloadingAnotherSurah) {
-                                            stringResource(R.string.quran_offline_other_download)
+                                            if (strings.language == AppLanguage.AR) "هناك تنزيل آخر قيد التنفيذ" else "Another download in progress"
                                         } else {
-                                            stringResource(R.string.quran_offline_saved_ayahs, downloadedAyahs, surah.ayahCount)
+                                            "$downloadedAyahs / ${surah.ayahCount}"
                                         },
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall.tabularNumerals(),
                                         color = noorColors.textSecondary
                                     )
                                 }
@@ -828,11 +827,12 @@ fun QuranInteractiveMediaPlayerDock(
                             ) {
                                 Text(
                                     text = when {
-                                        isDownloadingThisSurah || isDownloadingAnotherSurah -> stringResource(R.string.quran_offline_cancel)
-                                        isDownloaded -> stringResource(R.string.quran_offline_delete)
-                                        downloadedAyahs > 0 -> stringResource(R.string.quran_offline_resume)
-                                        else -> stringResource(R.string.quran_offline_download_surah)
-                                    }
+                                        isDownloadingThisSurah || isDownloadingAnotherSurah -> strings.cancel
+                                        isDownloaded -> if (strings.language == AppLanguage.AR) "حذف" else "Delete"
+                                        downloadedAyahs > 0 -> if (strings.language == AppLanguage.AR) "استكمال" else "Resume"
+                                        else -> if (strings.language == AppLanguage.AR) "تنزيل" else "Download"
+                                    },
+                                    color = noorColors.goldPrimary
                                 )
                             }
                         }
@@ -846,11 +846,11 @@ fun QuranInteractiveMediaPlayerDock(
                                         0f
                                     }
                                 },
-                                color = noorColors.emeraldAccent,
+                                color = noorColors.goldPrimary,
                                 trackColor = noorColors.subtleDivider,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(4.dp)
+                                    .height(3.dp)
                                     .clip(CircleShape)
                             )
                         }
@@ -891,7 +891,7 @@ private fun AudioHarmonicVisualizer(
         0f
     }
     val gold = noorColors.goldPrimary
-    val emerald = noorColors.emeraldAccent
+    val muted = noorColors.textSecondary.copy(alpha = 0.55f)
 
     Canvas(modifier = modifier) {
         val barCount = 5
@@ -907,7 +907,7 @@ private fun AudioHarmonicVisualizer(
             val x = i * (barWidth + spacing * 0.85f)
             val y = (size.height - barH) / 2f
             drawRoundRect(
-                color = if (i % 2 == 0) gold else emerald,
+                color = if (i % 2 == 0) gold else muted,
                 topLeft = Offset(x, y),
                 size = Size(barWidth.coerceAtMost(3.5.dp.toPx()), barH),
                 cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())

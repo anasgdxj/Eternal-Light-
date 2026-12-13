@@ -192,7 +192,7 @@ object ReminderScheduler {
             val reqCode = CUSTOM_PUSH_BASE_CODE + index
             if (item.enabled) {
                 val triggerAt = computeNextTriggerMillis(item.hour24, item.minute)
-                val safeTitle = item.titleArabic.trim().ifEmpty { "تذكير نُور الأَبَد" }
+                val safeTitle = item.titleArabic.trim().ifEmpty { "تذكير أَنْسَقُور" }
                 val safeBody = item.bodyArabic.trim().ifEmpty { "ألا بذكر الله تطمئن القلوب." }
                 scheduleAlarm(
                     context = context,
@@ -260,13 +260,13 @@ object ReminderScheduler {
 
     private fun defaultReminderCopy(kind: ReminderKind): Pair<String, String> = when (kind) {
         ReminderKind.CUSTOM_PRAYER ->
-            "نُور الأَبَد • تذكير الصلاة" to "حافظ على صلاتك في وقتها؛ أرحنا بها يا بلال."
+            "أَنْسَقُور • تذكير الصلاة" to "حافظ على صلاتك في وقتها؛ أرحنا بها يا بلال."
         ReminderKind.MORNING_ADHKAR ->
-            "نُور الأَبَد • أذكار الصباح" to "أصبحنا وأصبح الملك لله؛ ابدأ يومك بحصن الذكر والطمأنينة."
+            "أَنْسَقُور • أذكار الصباح" to "أصبحنا وأصبح الملك لله؛ ابدأ يومك بحصن الذكر والطمأنينة."
         ReminderKind.EVENING_ADHKAR ->
-            "نُور الأَبَد • أذكار المساء" to "أمسينا وأمسى الملك لله؛ وقت السكينة وأذكار المساء."
+            "أَنْسَقُور • أذكار المساء" to "أمسينا وأمسى الملك لله؛ وقت السكينة وأذكار المساء."
         ReminderKind.DAILY_WIRD ->
-            "نُور الأَبَد • الورد والمحاسبة" to "دقائق خاشعة مع ورد القرآن وتدوين أثرك اليومي."
+            "أَنْسَقُور • الورد والمحاسبة" to "دقائق خاشعة مع ورد القرآن وتدوين أثرك اليومي."
     }
 
     private fun scheduleAlarm(

@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 class NoorReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val appContext = context.applicationContext
-        val title = intent.getStringExtra(ReminderScheduler.EXTRA_TITLE) ?: "نُور الأَبَد"
+        val title = intent.getStringExtra(ReminderScheduler.EXTRA_TITLE) ?: "أَنْسَقُور"
         val body = intent.getStringExtra(ReminderScheduler.EXTRA_BODY) ?: "حان وقت الذكر والصلاة"
         val targetRoute = intent.getStringExtra(ReminderScheduler.EXTRA_TARGET_ROUTE) ?: "portal"
         val requestCode = intent.getIntExtra(ReminderScheduler.EXTRA_REQUEST_CODE, 1001)

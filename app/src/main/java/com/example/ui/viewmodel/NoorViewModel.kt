@@ -50,6 +50,10 @@ import com.example.data.update.UpdateCheckResult
 import com.example.domain.notifications.NoorNotificationHelper
 import com.example.domain.notifications.ReminderScheduler
 import com.example.domain.overlay.FloatingAthkarOverlayService
+import com.example.membership.MembershipCachePolicy
+import com.example.membership.MembershipRepository
+import com.example.membership.MembershipUiState
+import com.example.ui.localization.AppLanguage
 import com.example.ui.theme.NoorLightingMode
 import com.example.widget.NoorHomeWidgetUpdater
 import com.google.android.gms.location.CurrentLocationRequest
@@ -91,6 +95,9 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     private val audioController = QuranAudioController(application, viewModelScope)
     private val ambientSoundEngine = AmbientSoundEngine(viewModelScope)
     private val compassManager = CompassSensorManager(application)
+    private val membershipRepository = MembershipRepository(application, prefsManager)
+
+    val membershipUiState: StateFlow<MembershipUiState> = membershipRepository.uiState
 
     private val _todayKey = MutableStateFlow(PrayerTimeCalculator.currentDateKey())
 
@@ -108,6 +115,7 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, OverlayCustomizationSettings())
 
     val recitationState: StateFlow<RecitationState> = audioController.state
+    val sleepTimerRemainingSeconds: StateFlow<Int?> = audioController.sleepTimerRemainingSeconds
 
     private val _quranAudioDownloadState = MutableStateFlow(QuranAudioDownloadState())
     val quranAudioDownloadState: StateFlow<QuranAudioDownloadState> =
@@ -263,6 +271,10 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         checkForAppUpdates(silent = true)
+        viewModelScope.launch {
+            val isArabic = prefsManager.preferencesFlow.first().appLanguage == AppLanguage.AR
+            membershipRepository.initializeAndSync(isArabic = isArabic)
+        }
         viewModelScope.launch(Dispatchers.IO) {
             val initialPrefs = prefsManager.preferencesFlow.first()
             val initialReminders = prefsManager.reminderSettingsFlow.first()
@@ -300,8 +312,20 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch { prefsManager.setAppLanguage(language) }
+    }
+
     fun selectUiFont(fontId: String) {
+        val plusActive = membershipUiState.value.isPlusActive
+        if (!MembershipCachePolicy.isFontAllowed(fontId, plusActive)) {
+            return
+        }
         viewModelScope.launch { prefsManager.setUiFontId(fontId) }
+    }
+
+    fun setUiTextScale(scale: Float) {
+        viewModelScope.launch { prefsManager.setUiTextScale(scale) }
     }
 
     fun setSmartHapticsEnabled(enabled: Boolean) {
@@ -875,12 +899,15 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         errorMessage = null
     )
 
+    fun setRecitationSleepTimerMinutes(minutes: Int?) {
+        audioController.setSleepTimerMinutes(minutes)
+    }
+
     /**
-     * The app does not provide background media playback. Stop both local audio engines as
-     * soon as its Activity leaves the foreground, even if Android retains this ViewModel.
+     * Quran recitation continues in the background via [com.example.domain.engine.QuranRecitationService]
+     * with lock-screen MediaSession controls; only non-media ambient soundscape stops on background.
      */
     fun stopAudioForBackground() {
-        audioController.stop()
         ambientSoundEngine.stopForBackground()
     }
 
@@ -1067,15 +1094,23 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
     fun upsertCustomPushReminder(reminder: CustomPushReminder) {
         viewModelScope.launch {
             val clean = reminder.copy(
-                titleArabic = reminder.titleArabic.trim().ifEmpty { "تذكير نُور الأَبَد" }.take(80),
+                titleArabic = reminder.titleArabic.trim().ifEmpty { "تذكير أَنْسَقُور" }.take(80),
                 bodyArabic = reminder.bodyArabic.trim().ifEmpty { "ألا بذكر الله تطمئن القلوب." }.take(240)
             )
+            val maxAllowed = membershipUiState.value.entitlements.maxCustomReminders.coerceAtLeast(2)
             val updated = prefsManager.updateReminderSettings { current ->
                 val exists = current.customPushReminders.any { it.id == clean.id }
                 val nextList = if (exists) {
                     current.customPushReminders.map { if (it.id == clean.id) clean else it }
+                } else if (MembershipCachePolicy.canAddCustomReminder(
+                        currentCount = current.customPushReminders.size,
+                        maxAllowed = maxAllowed,
+                        isEditExisting = false
+                    )
+                ) {
+                    (current.customPushReminders + clean).take(maxAllowed)
                 } else {
-                    (current.customPushReminders + clean).take(50)
+                    current.customPushReminders
                 }
                 current.copy(customPushReminders = nextList)
             }
@@ -1319,6 +1354,15 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     // ---- Floating Athkar Overlay Actions ----
     fun selectOverlayStyle(styleId: Int) {
+        val state = membershipUiState.value
+        if (!MembershipCachePolicy.isOverlayStyleAllowed(
+                styleId = styleId,
+                maxFreeStyles = state.entitlements.maxFloatingOverlayStyles,
+                isPlusActive = state.isPlusActive
+            )
+        ) {
+            return
+        }
         viewModelScope.launch {
             prefsManager.updateOverlaySettings { it.copy(selectedStyleId = styleId.coerceIn(1, 30)) }
         }
@@ -1363,6 +1407,81 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
 
     fun stopLiveOverlay() {
         FloatingAthkarOverlayService.stop(getApplication())
+    }
+
+    // ---- ANASQOR PLUS Membership & Cloud Sync ----
+    fun refreshMembershipOnForeground() {
+        viewModelScope.launch {
+            val isArabic = preferences.value.appLanguage == AppLanguage.AR
+            membershipRepository.refreshPlans()
+            if (membershipUiState.value.isSignedIn) {
+                membershipRepository.refreshMembershipFromServer(isArabic = isArabic)
+            }
+        }
+    }
+
+    fun refreshMembershipStatus() {
+        viewModelScope.launch {
+            val isArabic = preferences.value.appLanguage == AppLanguage.AR
+            membershipRepository.refreshPlans()
+            membershipRepository.refreshMembershipFromServer(isArabic = isArabic)
+        }
+    }
+
+    fun signInMember(email: String, password: String) {
+        viewModelScope.launch {
+            val isArabic = preferences.value.appLanguage == AppLanguage.AR
+            membershipRepository.signIn(email, password, isArabic)
+        }
+    }
+
+    fun signUpMember(email: String, password: String, displayName: String) {
+        viewModelScope.launch {
+            val isArabic = preferences.value.appLanguage == AppLanguage.AR
+            membershipRepository.signUp(email, password, displayName, isArabic)
+        }
+    }
+
+    fun sendMemberPasswordReset(email: String) {
+        viewModelScope.launch {
+            val isArabic = preferences.value.appLanguage == AppLanguage.AR
+            membershipRepository.sendPasswordReset(email, isArabic)
+        }
+    }
+
+    fun signOutMember() {
+        viewModelScope.launch {
+            membershipRepository.signOut()
+        }
+    }
+
+    fun uploadCloudProgress() {
+        viewModelScope.launch {
+            val isArabic = preferences.value.appLanguage == AppLanguage.AR
+            membershipRepository.uploadCloudProgress(preferences.value, isArabic)
+        }
+    }
+
+    fun restoreCloudProgress() {
+        viewModelScope.launch {
+            val isArabic = preferences.value.appLanguage == AppLanguage.AR
+            val restored = membershipRepository.restoreCloudProgress(isArabic)
+            if (restored != null) {
+                prefsManager.applyCloudSync(restored)
+                NoorHomeWidgetUpdater.refreshAll(getApplication())
+            }
+        }
+    }
+
+    fun requestMembershipCheckout(planId: String) {
+        viewModelScope.launch {
+            val isArabic = preferences.value.appLanguage == AppLanguage.AR
+            membershipRepository.requestPlanCheckout(planId, isArabic)
+        }
+    }
+
+    fun clearMembershipFeedback() {
+        membershipRepository.clearFeedback()
     }
 
     override fun onCleared() {

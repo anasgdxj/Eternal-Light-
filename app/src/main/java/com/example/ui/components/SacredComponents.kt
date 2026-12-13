@@ -1,18 +1,12 @@
 package com.example.ui.components
 
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -34,15 +28,24 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Brightness4
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -53,18 +56,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.domain.engine.AmbientSoundState
+import com.example.domain.engine.SmartHapticEngine
+import com.example.ui.localization.LocalAppStrings
+import com.example.ui.theme.AnasqorPhysics
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
 
@@ -81,36 +88,26 @@ fun SanctuaryCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     highlighted: Boolean = false,
-    cornerRadius: Dp = 26.dp,
+    cornerRadius: Dp = 16.dp,
+    contentPadding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val noorColors = LocalNoorColors.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val infinite = rememberInfiniteTransition(label = "card_shimmer")
-    val borderBreath by infinite.animateFloat(
-        initialValue = 0.34f,
-        targetValue = 0.72f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "border_breath"
-    )
-
     val scale by animateFloatAsState(
-        targetValue = if (isPressed && onClick != null) 0.975f else 1f,
-        animationSpec = spring(dampingRatio = 0.65f, stiffness = 380f),
+        targetValue = if (isPressed && onClick != null) 0.982f else 1f,
+        animationSpec = AnasqorPhysics.TactilePressSpring,
         label = "card_press_scale"
     )
     val borderColor by animateColorAsState(
         targetValue = if (highlighted) {
-            noorColors.goldPrimary.copy(alpha = borderBreath)
+            noorColors.goldPrimary.copy(alpha = 0.58f)
         } else {
-            noorColors.glassBorder
+            noorColors.subtleDivider
         },
-        animationSpec = tween(260),
+        animationSpec = tween(200),
         label = "card_border"
     )
 
@@ -134,22 +131,350 @@ fun SanctuaryCard(
             }
             .then(clickModifier),
         shape = RoundedCornerShape(cornerRadius),
-        color = noorColors.glassSurface,
-        border = BorderStroke(if (highlighted) 1.2.dp else 0.75.dp, borderColor),
-        tonalElevation = if (noorColors.isSacredNight) 2.dp else 4.dp,
-        shadowElevation = if (noorColors.isSacredNight) 1.dp else 3.dp
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (highlighted) 1.dp else 0.5.dp, borderColor),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.padding(contentPadding),
             content = content
         )
     }
 }
 
-/**
- * Sleek segmented tab switcher used across unified spiritual hubs
- * (e.g., Prayer+Lunar, Dhikr+Adhkar+Island+Mihrab, Knowledge+Asma, Journal+Khatmah).
- */
+@Composable
+fun GroupedSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier
+) {
+    val noorColors = LocalNoorColors.current
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        color = noorColors.textPrimary,
+        modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+    )
+}
+
+@Composable
+fun GroupedSettingsCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val noorColors = LocalNoorColors.current
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.5.dp, noorColors.subtleDivider),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
+    ) {
+        Column(modifier = Modifier.fillMaxWidth(), content = content)
+    }
+}
+
+@Composable
+fun GroupedHairlineDivider(
+    insetStart: Dp = 16.dp
+) {
+    val noorColors = LocalNoorColors.current
+    HorizontalDivider(
+        modifier = Modifier.padding(start = insetStart),
+        thickness = 0.6.dp,
+        color = noorColors.subtleDivider
+    )
+}
+
+@Composable
+fun GroupedSettingRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    valueText: String? = null,
+    icon: ImageVector? = null,
+    showChevron: Boolean = false,
+    accentValue: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null
+) {
+    val noorColors = LocalNoorColors.current
+    val baseModifier = modifier
+        .fillMaxWidth()
+        .minimumInteractiveComponentSize()
+        .then(
+            if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+        )
+        .padding(horizontal = 16.dp, vertical = 14.dp)
+
+    Row(
+        modifier = baseModifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = noorColors.textSecondary,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = noorColors.textPrimary
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = noorColors.textSecondary
+                )
+            }
+        }
+        if (!valueText.isNullOrBlank()) {
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (accentValue) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (accentValue) noorColors.goldPrimary else noorColors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (trailingContent != null) {
+            trailingContent()
+        } else if (showChevron) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = noorColors.textSecondary,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun GroupedSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    switchTestTag: String? = null
+) {
+    val noorColors = LocalNoorColors.current
+    GroupedSettingRow(
+        title = title,
+        subtitle = subtitle,
+        icon = icon,
+        onClick = { onCheckedChange(!checked) },
+        modifier = modifier,
+        trailingContent = {
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = noorColors.goldPrimary,
+                    uncheckedThumbColor = noorColors.textSecondary,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    uncheckedBorderColor = noorColors.glassBorder
+                ),
+                modifier = if (switchTestTag != null) Modifier.testTag(switchTestTag) else Modifier
+            )
+        }
+    )
+}
+
+@Composable
+fun EditorialSegmentedControl(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    testTagPrefix: String = "seg_option"
+) {
+    val noorColors = LocalNoorColors.current
+    val context = LocalContext.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.75f))
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        options.forEachIndexed { index, label ->
+            val selected = index == selectedIndex
+            val containerColor by animateColorAsState(
+                targetValue = if (selected) noorColors.goldPrimary else Color.Transparent,
+                animationSpec = tween(180),
+                label = "seg_ctrl_bg_$index"
+            )
+            val labelColor by animateColorAsState(
+                targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.textSecondary,
+                animationSpec = tween(180),
+                label = "seg_ctrl_fg_$index"
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .minimumInteractiveComponentSize()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(containerColor)
+                    .clickable {
+                        if (!selected) SmartHapticEngine.triggerUiTick(context)
+                        onSelect(index)
+                    }
+                    .padding(horizontal = 10.dp, vertical = 10.dp)
+                    .testTag("${testTagPrefix}_$index"),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = labelColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun EditorialLoadingState(
+    message: String? = null,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalAppStrings.current
+    val noorColors = LocalNoorColors.current
+    SanctuaryCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            CircularProgressIndicator(
+                color = noorColors.goldPrimary,
+                strokeWidth = 2.5.dp,
+                modifier = Modifier.size(28.dp)
+            )
+            Text(
+                text = message ?: strings.loadingDefault,
+                style = MaterialTheme.typography.bodyMedium,
+                color = noorColors.textSecondary,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+fun EditorialEmptyState(
+    title: String,
+    subtitle: String? = null,
+    icon: ImageVector = Icons.Rounded.Inbox,
+    modifier: Modifier = Modifier
+) {
+    val noorColors = LocalNoorColors.current
+    SanctuaryCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 22.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = noorColors.textSecondary,
+                modifier = Modifier.size(34.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = noorColors.textPrimary,
+                textAlign = TextAlign.Center
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = noorColors.textSecondary,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun EditorialErrorState(
+    title: String,
+    message: String,
+    onRetry: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val strings = LocalAppStrings.current
+    val noorColors = LocalNoorColors.current
+    SanctuaryCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 18.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.ErrorOutline,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(32.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = noorColors.textPrimary,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = noorColors.textSecondary,
+                textAlign = TextAlign.Center
+            )
+            if (onRetry != null) {
+                Button(
+                    onClick = onRetry,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = noorColors.goldPrimary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.minimumInteractiveComponentSize()
+                ) {
+                    Text(strings.retry, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun NoorSegmentedTabs(
     tabs: List<Pair<String, ImageVector?>>,
@@ -159,11 +484,13 @@ fun NoorSegmentedTabs(
     testTagPrefix: String = "noor_tab"
 ) {
     val noorColors = LocalNoorColors.current
+    val context = LocalContext.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = noorColors.glassSurface,
-        border = BorderStroke(0.75.dp, noorColors.glassBorder)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.5.dp, noorColors.subtleDivider),
+        shadowElevation = 0.dp
     ) {
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
@@ -174,21 +501,24 @@ fun NoorSegmentedTabs(
                 val selected = index == selectedIndex
                 val bgColor by animateColorAsState(
                     targetValue = if (selected) noorColors.goldPrimary else Color.Transparent,
-                    animationSpec = tween(220),
+                    animationSpec = tween(180),
                     label = "seg_tab_bg_$index"
                 )
                 val fgColor by animateColorAsState(
                     targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.textSecondary,
-                    animationSpec = tween(220),
+                    animationSpec = tween(180),
                     label = "seg_tab_fg_$index"
                 )
                 Surface(
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(12.dp),
                     color = bgColor,
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
-                        .clip(CircleShape)
-                        .clickable { onSelectTab(index) }
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                            if (!selected) SmartHapticEngine.triggerUiTick(context)
+                            onSelectTab(index)
+                        }
                         .testTag("${testTagPrefix}_$index")
                 ) {
                     Row(
@@ -219,17 +549,14 @@ fun NoorSegmentedTabs(
     }
 }
 
-/**
- * Glowing circular progress indicator with custom center content.
- */
 @Composable
 fun NoorCircularProgressRing(
     progress: Float,
     modifier: Modifier = Modifier,
     size: Dp = 76.dp,
-    strokeWidth: Dp = 6.dp,
+    strokeWidth: Dp = 5.dp,
     accentColor: Color = LocalNoorColors.current.goldPrimary,
-    secondaryColor: Color = LocalNoorColors.current.emeraldAccent,
+    secondaryColor: Color = LocalNoorColors.current.goldSoft,
     centerContent: @Composable BoxScope.() -> Unit
 ) {
     val noorColors = LocalNoorColors.current
@@ -259,7 +586,7 @@ fun NoorCircularProgressRing(
             )
             if (animatedProgress > 0.005f) {
                 drawArc(
-                    brush = Brush.sweepGradient(listOf(accentColor, secondaryColor, accentColor)),
+                    color = accentColor,
                     startAngle = -90f,
                     sweepAngle = 360f * animatedProgress,
                     useCenter = false,
@@ -273,9 +600,6 @@ fun NoorCircularProgressRing(
     }
 }
 
-/**
- * Airy Bento tile for Portal & Dashboard highlights without heavy visual clutter.
- */
 @Composable
 fun NoorBentoTile(
     title: String,
@@ -292,7 +616,7 @@ fun NoorBentoTile(
     SanctuaryCard(
         onClick = onClick,
         highlighted = highlighted,
-        cornerRadius = 24.dp,
+        cornerRadius = 16.dp,
         modifier = modifier
     ) {
         Row(
@@ -301,23 +625,23 @@ fun NoorBentoTile(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = CircleShape,
-                color = accentColor.copy(alpha = 0.16f),
-                modifier = Modifier.size(38.dp)
+                shape = RoundedCornerShape(10.dp),
+                color = accentColor.copy(alpha = 0.12f),
+                modifier = Modifier.size(36.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = accentColor,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
             if (!trailingBadge.isNullOrBlank()) {
                 LuminousPillBadge(
                     text = trailingBadge,
-                    containerColor = accentColor.copy(alpha = 0.14f),
+                    containerColor = accentColor.copy(alpha = 0.12f),
                     contentColor = accentColor
                 )
             }
@@ -355,17 +679,8 @@ fun AmbientSoundControlPill(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val isLive = !soundState.isMuted
-    val infinite = rememberInfiniteTransition(label = "sound_pill_pulse")
-    val pulse by infinite.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "sound_wave_pulse"
-    )
 
     Row(
         modifier = modifier,
@@ -375,14 +690,14 @@ fun AmbientSoundControlPill(
         Surface(
             modifier = Modifier
                 .minimumInteractiveComponentSize()
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onToggleMute)
                 .testTag("ambient_sound_mute_toggle"),
-            shape = CircleShape,
-            color = if (isLive) noorColors.emeraldSoftContainer.copy(alpha = 0.85f) else noorColors.glassSurface,
+            shape = RoundedCornerShape(12.dp),
+            color = if (isLive) noorColors.goldPrimary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
             border = BorderStroke(
-                1.dp,
-                if (isLive) noorColors.emeraldAccent.copy(alpha = 0.6f) else noorColors.glassBorder
+                0.75.dp,
+                if (isLive) noorColors.goldPrimary else noorColors.glassBorder
             )
         ) {
             Row(
@@ -392,22 +707,15 @@ fun AmbientSoundControlPill(
             ) {
                 Icon(
                     imageVector = if (isLive) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
-                    contentDescription = if (isLive) stringResource(R.string.ambient_mute_content_desc) else stringResource(R.string.ambient_unmute_content_desc),
-                    tint = if (isLive) noorColors.emeraldAccent else noorColors.textSecondary,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .graphicsLayer {
-                            if (isLive) {
-                                scaleX = pulse
-                                scaleY = pulse
-                            }
-                        }
+                    contentDescription = strings.quietAmbientTitle,
+                    tint = if (isLive) noorColors.goldPrimary else noorColors.textSecondary,
+                    modifier = Modifier.size(18.dp)
                 )
                 if (!compact) {
                     Text(
-                        text = if (isLive) soundState.soundscape.titleArabic else stringResource(R.string.ambient_quiet_label),
+                        text = if (isLive) strings.soundscapeTitle(soundState.soundscape) else strings.quietSoundLabel,
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (isLive) noorColors.emeraldAccent else noorColors.textPrimary
+                        color = if (isLive) noorColors.goldPrimary else noorColors.textPrimary
                     )
                 }
             }
@@ -417,12 +725,12 @@ fun AmbientSoundControlPill(
             Surface(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(12.dp))
                     .clickable(onClick = onCycleSoundscape)
                     .testTag("ambient_soundscape_cycle"),
-                shape = CircleShape,
-                color = noorColors.glassSurface,
-                border = BorderStroke(1.dp, noorColors.glassBorder)
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(0.75.dp, noorColors.glassBorder)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
@@ -431,12 +739,12 @@ fun AmbientSoundControlPill(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.GraphicEq,
-                        contentDescription = stringResource(R.string.ambient_cycle_content_desc),
+                        contentDescription = strings.cycleAmbientButton,
                         tint = noorColors.goldPrimary,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = stringResource(R.string.ambient_cycle_label),
+                        text = strings.cycleSoundLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = noorColors.goldPrimary
                     )
@@ -451,26 +759,26 @@ fun LuminousPillBadge(
     text: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    containerColor: Color = LocalNoorColors.current.goldPrimary.copy(alpha = 0.14f),
+    containerColor: Color = LocalNoorColors.current.goldPrimary.copy(alpha = 0.12f),
     contentColor: Color = LocalNoorColors.current.goldPrimary
 ) {
     Surface(
         modifier = modifier,
-        shape = CircleShape,
+        shape = RoundedCornerShape(10.dp),
         color = containerColor,
-        border = BorderStroke(0.75.dp, contentColor.copy(alpha = 0.35f))
+        border = BorderStroke(0.6.dp, contentColor.copy(alpha = 0.25f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             if (icon != null) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(13.dp)
                 )
             }
             Text(
@@ -528,34 +836,35 @@ fun ThemeModeToggleChip(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val icon = when (lightingMode) {
         NoorLightingMode.SACRED_NIGHT -> Icons.Rounded.NightsStay
         NoorLightingMode.MORNING_LIGHT -> Icons.Rounded.WbSunny
         NoorLightingMode.AUTO_TIME -> Icons.Rounded.Brightness4
     }
     val displayLabel = if (lightingMode == NoorLightingMode.AUTO_TIME) {
-        noorColors.skyMood.arabicLabel
+        strings.skyMoodLabel(noorColors.skyMood)
     } else {
-        lightingMode.arabicLabel
+        strings.lightingModeLabel(lightingMode)
     }
     Surface(
         modifier = modifier
             .minimumInteractiveComponentSize()
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onCycleMode)
             .testTag("theme_mode_toggle"),
-        shape = CircleShape,
-        color = noorColors.glassSurface,
-        border = BorderStroke(1.dp, noorColors.glassBorder)
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.75.dp, noorColors.glassBorder)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = stringResource(R.string.ambient_lighting_content_desc),
+                contentDescription = strings.lightingModeLabel(lightingMode),
                 tint = noorColors.goldPrimary,
                 modifier = Modifier.size(18.dp)
             )

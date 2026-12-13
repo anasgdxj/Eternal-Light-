@@ -49,6 +49,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -60,7 +61,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -73,12 +73,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.model.AthkarOverlayStyle
@@ -89,9 +90,9 @@ import com.example.ui.theme.CairoFontFamily
 import com.example.ui.theme.NightBackground
 import com.example.ui.theme.NightGoldPrimary
 import com.example.ui.theme.NightGoldSoft
-import com.example.ui.theme.NightEmerald
 import com.example.ui.theme.NightTextPrimary
 import com.example.ui.theme.NightTextSecondary
+import com.example.ui.theme.tabularNumerals
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
@@ -212,53 +213,55 @@ fun AthkarOverlayRenderer(
         }
     }
 
-    Box(
-        modifier = modifier
-            .then(gestureModifier)
-            .alpha(animatedAlpha)
-            .testTag("overlay_renderer_${style.id}")
-    ) {
-        AnimatedContent(
-            targetState = expanded,
-            transitionSpec = {
-                (fadeIn(tween(240)) + scaleIn(initialScale = 0.92f)) togetherWith
-                    (fadeOut(tween(180)) + scaleOut(targetScale = 0.94f))
-            },
-            label = "overlay_expand_state"
-        ) { isExpanded ->
-            if (isExpanded) {
-                ExpandedOverlayCard(
-                    style = style,
-                    dhikrText = dhikrText,
-                    dhikrSource = dhikrSource,
-                    fontSizeSp = fontSizeSp,
-                    tasbihCount = tasbihCount,
-                    autoDismissProgress = autoDismissProgress,
-                    surfaceColor = surfaceColor,
-                    borderColor = borderColor,
-                    onIncrementTasbih = {
-                        if (hapticEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onIncrementTasbih()
-                    },
-                    onCollapse = onToggleExpand,
-                    onDismiss = onDismiss
-                )
-            } else {
-                CompactStyleBody(
-                    style = style,
-                    dhikrText = dhikrText,
-                    fontSizeSp = fontSizeSp,
-                    tasbihCount = tasbihCount,
-                    entryValue = entryProgress.value,
-                    pulseAlpha = pulseAlpha,
-                    orbitAngle = orbitAngle,
-                    breathScale = breathScale,
-                    tickerShift = tickerShift,
-                    autoDismissProgress = autoDismissProgress,
-                    surfaceColor = surfaceColor,
-                    borderColor = borderColor,
-                    onTap = ::handleTap
-                )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Box(
+            modifier = modifier
+                .then(gestureModifier)
+                .alpha(animatedAlpha)
+                .testTag("overlay_renderer_${style.id}")
+        ) {
+            AnimatedContent(
+                targetState = expanded,
+                transitionSpec = {
+                    (fadeIn(tween(240)) + scaleIn(initialScale = 0.92f)) togetherWith
+                        (fadeOut(tween(180)) + scaleOut(targetScale = 0.94f))
+                },
+                label = "overlay_expand_state"
+            ) { isExpanded ->
+                if (isExpanded) {
+                    ExpandedOverlayCard(
+                        style = style,
+                        dhikrText = dhikrText,
+                        dhikrSource = dhikrSource,
+                        fontSizeSp = fontSizeSp,
+                        tasbihCount = tasbihCount,
+                        autoDismissProgress = autoDismissProgress,
+                        surfaceColor = surfaceColor,
+                        borderColor = borderColor,
+                        onIncrementTasbih = {
+                            if (hapticEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onIncrementTasbih()
+                        },
+                        onCollapse = onToggleExpand,
+                        onDismiss = onDismiss
+                    )
+                } else {
+                    CompactStyleBody(
+                        style = style,
+                        dhikrText = dhikrText,
+                        fontSizeSp = fontSizeSp,
+                        tasbihCount = tasbihCount,
+                        entryValue = entryProgress.value,
+                        pulseAlpha = pulseAlpha,
+                        orbitAngle = orbitAngle,
+                        breathScale = breathScale,
+                        tickerShift = tickerShift,
+                        autoDismissProgress = autoDismissProgress,
+                        surfaceColor = surfaceColor,
+                        borderColor = borderColor,
+                        onTap = ::handleTap
+                    )
+                }
             }
         }
     }
@@ -300,7 +303,7 @@ private fun CompactStyleBody(
                 shape = RoundedCornerShape(cornerRadius),
                 color = surfaceColor,
                 border = BorderStroke(1.dp, borderColor),
-                shadowElevation = 8.dp,
+                shadowElevation = 0.dp,
                 modifier = Modifier
                     .widthIn(min = 44.dp, max = targetWidth)
                     .clickable(onClick = onTap)
@@ -341,10 +344,10 @@ private fun CompactStyleBody(
             }
             val scale = if (style.animationType == OverlayAnimationType.AMBIENT_CARD) 0.92f + 0.08f * p else 1f
             Surface(
-                shape = if (style.animationType == OverlayAnimationType.AMBIENT_CARD) RoundedCornerShape(22.dp) else CircleShape,
+                shape = if (style.animationType == OverlayAnimationType.AMBIENT_CARD) RoundedCornerShape(16.dp) else CircleShape,
                 color = surfaceColor,
                 border = BorderStroke(1.dp, borderColor),
-                shadowElevation = 6.dp,
+                shadowElevation = 0.dp,
                 modifier = Modifier
                     .widthIn(max = 285.dp)
                     .graphicsLayer {
@@ -501,7 +504,7 @@ private fun CompactStyleBody(
             Surface(
                 shape = CircleShape,
                 color = surfaceColor,
-                border = BorderStroke(1.dp, if (doneCycle) NightEmerald else borderColor),
+                border = BorderStroke(1.dp, if (doneCycle) NightGoldPrimary else borderColor),
                 modifier = Modifier
                     .graphicsLayer {
                         scaleX = cycleScale
@@ -529,6 +532,7 @@ private fun CompactStyleBody(
                     ) {
                         Text(
                             text = "${tasbihCount % 3}/٣",
+                            style = MaterialTheme.typography.labelMedium.tabularNumerals(),
                             fontFamily = CairoFontFamily,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
@@ -641,7 +645,7 @@ private fun CompactStyleBody(
                         } else {
                             Icons.Rounded.NightsStay
                         },
-                        contentDescription = stringResource(style.localizedNameRes()),
+                        contentDescription = style.nameAr,
                         tint = NightGoldPrimary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -754,7 +758,7 @@ private fun CompactStyleBody(
                     )
                 }
                 Text(
-                    text = stringResource(com.example.R.string.overlay_remember_allah),
+                    text = "اذكر الله",
                     fontFamily = AmiriFontFamily,
                     fontSize = 11.sp,
                     color = NightGoldSoft
@@ -779,12 +783,11 @@ private fun ExpandedOverlayCard(
     onDismiss: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(16.dp),
         color = surfaceColor,
-        border = BorderStroke(1.2.dp, borderColor),
-        modifier = Modifier
-            .widthIn(min = 260.dp, max = 320.dp)
-            .shadow(12.dp, RoundedCornerShape(24.dp))
+        border = BorderStroke(1.dp, borderColor),
+        shadowElevation = 0.dp,
+        modifier = Modifier.widthIn(min = 260.dp, max = 320.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -798,7 +801,7 @@ private fun ExpandedOverlayCard(
                 ) {
                     Icon(Icons.Rounded.NightsStay, null, tint = NightGoldPrimary, modifier = Modifier.size(16.dp))
                     Text(
-                        text = stringResource(style.localizedNameRes()),
+                        text = style.nameAr,
                         fontFamily = CairoFontFamily,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -811,7 +814,7 @@ private fun ExpandedOverlayCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(com.example.R.string.overlay_hide_dhikr),
+                        contentDescription = "إخفاء الذكر",
                         tint = NightTextSecondary,
                         modifier = Modifier.size(16.dp)
                     )
@@ -833,7 +836,7 @@ private fun ExpandedOverlayCard(
                 text = dhikrSource,
                 fontFamily = CairoFontFamily,
                 fontSize = 11.sp,
-                color = NightEmerald,
+                color = NightTextSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -845,15 +848,16 @@ private fun ExpandedOverlayCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(12.dp),
                     color = NightGoldPrimary,
                     modifier = Modifier
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable(onClick = onIncrementTasbih)
                         .testTag("overlay_expanded_tasbih_button")
                 ) {
                     Text(
-                        text = stringResource(com.example.R.string.overlay_tasbih_count, tasbihCount),
+                        text = "تسبيح ($tasbihCount) +",
+                        style = MaterialTheme.typography.labelMedium.tabularNumerals(),
                         fontFamily = CairoFontFamily,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
@@ -862,7 +866,7 @@ private fun ExpandedOverlayCard(
                     )
                 }
                 Text(
-                    text = stringResource(com.example.R.string.overlay_collapse),
+                    text = "طي",
                     fontFamily = CairoFontFamily,
                     fontSize = 12.sp,
                     color = NightTextSecondary,

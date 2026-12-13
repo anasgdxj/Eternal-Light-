@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BrightnessMedium
 import androidx.compose.material.icons.rounded.NavigateBefore
@@ -42,6 +42,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -51,14 +52,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.domain.engine.AmbientSoundState
 import com.example.domain.engine.ShareCardPayload
@@ -67,42 +67,45 @@ import com.example.ui.components.ArabicSectionHeader
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.SanctuaryCard
 import com.example.ui.components.ShareCardDesignerSheet
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.tabularNumerals
 import kotlinx.coroutines.delay
 import java.util.Locale
 
 private data class ContemplationVerse(
     val ayahText: String,
     val surahRef: String,
-    val tafsirHintRes: Int
+    val tafsirHint: String
 )
 
 private val curatedContemplationVerses = listOf(
     ContemplationVerse(
         "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾",
         "سورة الرعد • الآية ٢٨",
-        R.string.mihrab_reflection_hint_1
+        "سكينة القلب الحقيقية تنبع من صلة العبد بخالقه واستحضار معيته."
     ),
     ContemplationVerse(
         "﴿وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ﴾",
         "سورة الحديد • الآية ٤",
-        R.string.mihrab_reflection_hint_2
+        "معية علمٍ وإحاطةٍ ولطفٍ تُبدد وحشة الليل ومخاوف النفس."
     ),
     ContemplationVerse(
         "﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾",
         "سورة الشرح • الآيتان ٥-٦",
-        R.string.mihrab_reflection_hint_3
+        "الفرج مصاحبٌ للضيق لا ينتظر انتهاءه؛ فاطمئن لوعد الله."
     ),
     ContemplationVerse(
         "﴿أَمَّن يُجِيبُ الْمُضْطَرَّ إِذَا دَعَاهُ وَيَكْشِفُ السُّوءَ﴾",
         "سورة النمل • الآية ٦٢",
-        R.string.mihrab_reflection_hint_4
+        "انكسر بين يدي ربك في خلوة السكينة فباب الإجابة مفتوح."
     ),
     ContemplationVerse(
         "﴿وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ﴾",
         "سورة الفرقان • الآية ٥٨",
-        R.string.mihrab_reflection_hint_5
+        "تفويض الأمر للحي القيوم يريح العقل من أعباء المستقبل."
     )
 )
 
@@ -117,34 +120,31 @@ fun MihrabKhushuScreen(
     showHeader: Boolean = true
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
+    val isAr = strings.language == AppLanguage.AR
+
     var sessionActive by remember { mutableStateOf(false) }
     var selectedDurationMin by remember { mutableIntStateOf(10) }
     var remainingSeconds by remember { mutableIntStateOf(10 * 60) }
-    var duskDimming by remember { mutableFloatStateOf(0.12f) }
+    var duskDimming by remember { mutableFloatStateOf(0.08f) }
     var verseIndex by remember { mutableIntStateOf(0) }
-    val breathStart = stringResource(R.string.mihrab_breath_start)
-    val breathIdle = stringResource(R.string.mihrab_breath_idle)
-    val breathInhale = stringResource(R.string.mihrab_breath_inhale)
-    val breathStill = stringResource(R.string.mihrab_breath_still)
-    val breathExhale = stringResource(R.string.mihrab_breath_exhale)
-    val mihrabShareLabel = stringResource(R.string.mihrab_share_label)
-    var breathCue by remember { mutableStateOf(breathStart) }
+    var breathPhase by remember { mutableIntStateOf(0) } // 0 idle, 1 inhale, 2 hold, 3 exhale
     var sharePayload by remember { mutableStateOf<ShareCardPayload?>(null) }
 
     val breathProgress = remember { Animatable(0.35f) }
 
     LaunchedEffect(sessionActive) {
         if (!sessionActive) {
-            breathCue = breathIdle
+            breathPhase = 0
             breathProgress.animateTo(0.35f, tween(700))
             return@LaunchedEffect
         }
         while (sessionActive) {
-            breathCue = breathInhale
+            breathPhase = 1
             breathProgress.animateTo(1f, tween(4000, easing = FastOutSlowInEasing))
-            breathCue = breathStill
+            breathPhase = 2
             delay(2000L)
-            breathCue = breathExhale
+            breathPhase = 3
             breathProgress.animateTo(0.25f, tween(6000, easing = FastOutSlowInEasing))
         }
     }
@@ -159,6 +159,13 @@ fun MihrabKhushuScreen(
             sessionActive = false
             onAutoMuteWhenTimerEnds()
         }
+    }
+
+    val breathCue = when (breathPhase) {
+        1 -> if (isAr) "شهيق هادئ مع استحضار الطمأنينة…" else "Calm inhale — invite stillness…"
+        2 -> if (isAr) "سكونٌ ووقارٌ في القلب…" else "Hold gently in quiet presence…"
+        3 -> if (isAr) "زفيرٌ يُذهب القلق والضيق…" else "Slow exhale — release worry…"
+        else -> if (isAr) "تنفّس بعمق وتأمّل الآية بهدوء" else "Breathe slowly and reflect on the verse"
     }
 
     val activeVerse = curatedContemplationVerses[verseIndex]
@@ -180,8 +187,12 @@ fun MihrabKhushuScreen(
             if (showHeader) {
                 item {
                     ArabicSectionHeader(
-                        title = stringResource(R.string.mihrab_title),
-                        subtitle = stringResource(R.string.mihrab_subtitle),
+                        title = if (isAr) "محراب الخشوع" else "Contemplation Mihrab",
+                        subtitle = if (isAr) {
+                            "خلوة تدبر وتنفس هادئ مع مؤقت الغسق"
+                        } else {
+                            "Guided breathing, quiet reflection, and dusk timer"
+                        },
                         trailing = {
                             AmbientSoundControlPill(
                                 soundState = ambientSoundState,
@@ -198,6 +209,7 @@ fun MihrabKhushuScreen(
             item {
                 SanctuaryCard(
                     highlighted = sessionActive,
+                    cornerRadius = 16.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("mihrab_breathing_card")
@@ -213,7 +225,7 @@ fun MihrabKhushuScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val timerLabel = if (selectedDurationMin == 0) {
-                                stringResource(R.string.mihrab_open_session)
+                                if (isAr) "جلسة مفتوحة" else "Open session"
                             } else {
                                 String.format(Locale.US, "%02d:%02d", remainingSeconds / 60, remainingSeconds % 60)
                             }
@@ -235,37 +247,40 @@ fun MihrabKhushuScreen(
                         ) {
                             val gold = noorColors.goldPrimary
                             val goldSoft = noorColors.goldSoft
-                            val emerald = noorColors.emeraldAccent
+                            val track = noorColors.subtleDivider
                             val p = breathProgress.value
                             Canvas(modifier = Modifier.fillMaxSize()) {
                                 val baseR = size.minDimension * 0.22f
-                                val maxR = size.minDimension * 0.46f
+                                val maxR = size.minDimension * 0.45f
                                 val r = baseR + (maxR - baseR) * p
                                 drawCircle(
-                                    brush = Brush.radialGradient(
-                                        listOf(gold.copy(alpha = 0.28f + 0.16f * p), Color.Transparent),
-                                        center = center,
-                                        radius = r * 1.18f
-                                    ),
-                                    radius = r * 1.18f
+                                    color = track,
+                                    radius = maxR,
+                                    style = Stroke(width = 1.dp.toPx())
                                 )
                                 drawCircle(
-                                    color = emerald.copy(alpha = 0.48f),
+                                    color = gold.copy(alpha = 0.08f + 0.08f * p),
+                                    radius = r
+                                )
+                                drawCircle(
+                                    color = gold.copy(alpha = 0.72f),
                                     radius = r,
                                     style = Stroke(width = 2.dp.toPx())
                                 )
                                 drawCircle(
-                                    color = goldSoft.copy(alpha = 0.6f),
+                                    color = goldSoft.copy(alpha = 0.55f),
                                     radius = r * 0.65f,
-                                    style = Stroke(width = 1.4.dp.toPx())
+                                    style = Stroke(width = 1.25.dp.toPx())
                                 )
                             }
-                            Text(
-                                text = if (sessionActive) stringResource(R.string.mihrab_focus) else stringResource(R.string.mihrab_stillness),
-                                style = MaterialTheme.typography.headlineMedium.copy(fontFamily = AmiriFontFamily),
-                                color = noorColors.goldPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                Text(
+                                    text = if (sessionActive) "خشوع" else "سكون",
+                                    style = MaterialTheme.typography.headlineMedium.copy(fontFamily = AmiriFontFamily),
+                                    color = noorColors.goldPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
 
                         Text(
@@ -282,7 +297,7 @@ fun MihrabKhushuScreen(
                                 }
                                 sessionActive = !sessionActive
                             },
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = noorColors.goldPrimary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -297,7 +312,11 @@ fun MihrabKhushuScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (sessionActive) stringResource(R.string.mihrab_pause_session) else stringResource(R.string.mihrab_start_session),
+                                text = if (sessionActive) {
+                                    if (isAr) "إيقاف الجلسة مؤقتاً" else "Pause Session"
+                                } else {
+                                    if (isAr) "بدء جلسة التدبر والتنفس" else "Start Reflection Session"
+                                },
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -307,14 +326,15 @@ fun MihrabKhushuScreen(
 
             // Single Selected Contemplation Ayah
             item {
-                SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
-                    val reflectionHint = stringResource(activeVerse.tafsirHintRes)
+                SanctuaryCard(cornerRadius = 16.dp, modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        LuminousPillBadge(text = activeVerse.surahRef)
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            LuminousPillBadge(text = activeVerse.surahRef)
+                        }
                         Row {
                             IconButton(
                                 onClick = {
@@ -322,7 +342,11 @@ fun MihrabKhushuScreen(
                                 },
                                 modifier = Modifier.minimumInteractiveComponentSize()
                             ) {
-                                Icon(Icons.Rounded.NavigateNext, contentDescription = stringResource(R.string.mihrab_previous_ayah), tint = noorColors.textPrimary)
+                                Icon(
+                                    imageVector = if (isAr) Icons.Rounded.NavigateNext else Icons.Rounded.NavigateBefore,
+                                    contentDescription = if (isAr) "الآية السابقة" else "Previous Ayah",
+                                    tint = noorColors.textPrimary
+                                )
                             }
                             IconButton(
                                 onClick = {
@@ -330,66 +354,88 @@ fun MihrabKhushuScreen(
                                 },
                                 modifier = Modifier.minimumInteractiveComponentSize()
                             ) {
-                                Icon(Icons.Rounded.NavigateBefore, contentDescription = stringResource(R.string.mihrab_next_ayah), tint = noorColors.textPrimary)
+                                Icon(
+                                    imageVector = if (isAr) Icons.Rounded.NavigateBefore else Icons.Rounded.NavigateNext,
+                                    contentDescription = if (isAr) "الآية التالية" else "Next Ayah",
+                                    tint = noorColors.textPrimary
+                                )
                             }
                             IconButton(
                                 onClick = {
                                     sharePayload = ShareCardPayload(
-                                        categoryLabel = mihrabShareLabel,
+                                        categoryLabel = "تدبر من محراب الخشوع",
                                         mainTextArabic = activeVerse.ayahText,
                                         attributionArabic = activeVerse.surahRef,
-                                        reflectionHint = reflectionHint
+                                        reflectionHint = activeVerse.tafsirHint
                                     )
                                 },
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
                                     .testTag("mihrab_share_verse_button")
                             ) {
-                                Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.mihrab_share_ayah), tint = noorColors.goldPrimary)
+                                Icon(
+                                    imageVector = Icons.Rounded.Share,
+                                    contentDescription = strings.shareLabel,
+                                    tint = noorColors.goldPrimary
+                                )
                             }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = activeVerse.ayahText,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontFamily = AmiriFontFamily),
-                        color = noorColors.goldPrimary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(activeVerse.tafsirHintRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = noorColors.textSecondary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = activeVerse.ayahText,
+                                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = AmiriFontFamily),
+                                color = noorColors.goldPrimary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = activeVerse.tafsirHint,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = noorColors.textSecondary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
                 }
             }
 
             // Dusk Timer & Progressive Screen Dimming Inline Controls
             item {
-                SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
+                SanctuaryCard(cornerRadius = 16.dp, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = stringResource(R.string.mihrab_dusk_timer),
+                        text = if (isAr) "مؤقت الغسق لإطفاء الصوت تلقائياً" else "Sleep Timer for Quiet Sound",
                         style = MaterialTheme.typography.titleMedium,
                         color = noorColors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(duskTimerMinutesOptions) { mins ->
-                            val label = if (mins == 0) stringResource(R.string.mihrab_open) else stringResource(R.string.mihrab_minutes_short, mins)
+                            val label = if (mins == 0) {
+                                if (isAr) "مفتوح" else "Open"
+                            } else {
+                                if (isAr) "$mins د" else "${mins}m"
+                            }
                             FilterChip(
                                 selected = selectedDurationMin == mins,
                                 onClick = {
                                     selectedDurationMin = mins
                                     remainingSeconds = mins * 60
                                 },
-                                label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelMedium.tabularNumerals()
+                                    )
+                                },
+                                shape = RoundedCornerShape(12.dp),
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.22f),
+                                    selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
                                     selectedLabelColor = noorColors.goldPrimary
                                 ),
                                 modifier = Modifier.testTag("mihrab_timer_$mins")
@@ -404,13 +450,17 @@ fun MihrabKhushuScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.BrightnessMedium,
-                            contentDescription = stringResource(R.string.mihrab_night_dimming),
+                            contentDescription = if (isAr) "تخفيت الإضاءة الليلية" else "Screen dimming",
                             tint = noorColors.goldPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = stringResource(R.string.mihrab_dimming_percent, (duskDimming * 100).toInt()),
-                            style = MaterialTheme.typography.labelLarge,
+                            text = if (isAr) {
+                                "تعتيم الغسق: ${(duskDimming * 100).toInt()}%"
+                            } else {
+                                "Screen Dimming: ${(duskDimming * 100).toInt()}%"
+                            },
+                            style = MaterialTheme.typography.labelLarge.tabularNumerals(),
                             color = noorColors.textPrimary
                         )
                     }

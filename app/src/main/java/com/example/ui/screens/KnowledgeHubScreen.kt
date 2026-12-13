@@ -45,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,9 +56,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.CuratedIslamicRepository
@@ -67,10 +70,13 @@ import com.example.domain.model.KnowledgeCategory
 import com.example.domain.model.KnowledgeEntry
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.ArabicSectionHeader
+import com.example.ui.components.EditorialEmptyState
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.NoorSegmentedTabs
 import com.example.ui.components.SanctuaryCard
 import com.example.ui.components.ShareCardDesignerSheet
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import java.util.Calendar
@@ -91,15 +97,18 @@ fun KnowledgeHubScreen(
     onToggleFavoriteAsma: (Int) -> Unit = {},
     initialTab: Int = 0
 ) {
+    val strings = LocalAppStrings.current
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
     LaunchedEffect(initialTab) {
         selectedTab = initialTab.coerceIn(0, 1)
     }
 
-    val tabs = listOf(
-        stringResource(R.string.knowledge_tab_hadith) to Icons.AutoMirrored.Rounded.MenuBook,
-        stringResource(R.string.knowledge_tab_asma) to Icons.Rounded.AutoAwesome
-    )
+    val tabs = remember(strings) {
+        listOf(
+            strings.knowledgeTabHadith to Icons.AutoMirrored.Rounded.MenuBook,
+            strings.knowledgeTabAsma to Icons.Rounded.AutoAwesome
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -116,8 +125,8 @@ fun KnowledgeHubScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArabicSectionHeader(
-                title = stringResource(R.string.knowledge_title),
-                subtitle = stringResource(R.string.knowledge_subtitle),
+                title = strings.knowledgeHubTitle,
+                subtitle = strings.knowledgeHubSubtitle,
                 trailing = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -132,14 +141,15 @@ fun KnowledgeHubScreen(
                             FilterChip(
                                 selected = showOnlyBookmarked,
                                 onClick = onToggleBookmarkedFilter,
-                                label = { Text(stringResource(R.string.knowledge_saved), style = MaterialTheme.typography.labelMedium) },
+                                label = { Text(strings.knowledgeSavedChip, style = MaterialTheme.typography.labelMedium) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = if (showOnlyBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                        contentDescription = stringResource(R.string.knowledge_filter_saved),
+                                        contentDescription = strings.knowledgeSavedChip,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
+                                shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.testTag("knowledge_saved_filter")
                             )
                         }
@@ -196,6 +206,9 @@ private fun EditorialKnowledgeStream(
     onToggleBookmark: (KnowledgeEntry) -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
+    val isAr = strings.language == AppLanguage.AR
+
     var sharePayload by remember { mutableStateOf<ShareCardPayload?>(null) }
     val expandedCardIds = remember { mutableStateMapOf<String, Boolean>() }
 
@@ -231,6 +244,7 @@ private fun EditorialKnowledgeStream(
                 item {
                     SanctuaryCard(
                         highlighted = true,
+                        cornerRadius = 16.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -239,7 +253,11 @@ private fun EditorialKnowledgeStream(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             LuminousPillBadge(
-                                text = stringResource(R.string.knowledge_gift, dailyWisdom.category.titleArabic),
+                                text = if (isAr) {
+                                    "هدية اليوم • ${dailyWisdom.category.titleArabic}"
+                                } else {
+                                    "Daily Wisdom • ${strings.knowledgeCategoryLabel(dailyWisdom.category)}"
+                                },
                                 icon = Icons.Rounded.AutoAwesome
                             )
                             IconButton(
@@ -255,29 +273,33 @@ private fun EditorialKnowledgeStream(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Share,
-                                    contentDescription = stringResource(R.string.knowledge_share_gift),
+                                    contentDescription = strings.shareLabel,
                                     tint = noorColors.goldPrimary
                                 )
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = dailyWisdom.titleArabic,
-                            style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
-                            color = noorColors.goldPrimary
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = dailyWisdom.bodyArabic,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = noorColors.textPrimary
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "${dailyWisdom.sourceArabic}${dailyWisdom.grade?.let { " • ${it.labelArabic}" } ?: ""}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = noorColors.emeraldAccent
-                        )
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = dailyWisdom.titleArabic,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
+                                    color = noorColors.goldPrimary
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = dailyWisdom.bodyArabic,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = noorColors.textPrimary
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "${dailyWisdom.sourceArabic}${dailyWisdom.grade?.let { " • ${it.labelArabic}" } ?: ""}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = noorColors.textSecondary
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -285,28 +307,31 @@ private fun EditorialKnowledgeStream(
             // Scholarly Integrity Charter
             item {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = noorColors.emeraldSoftContainer.copy(alpha = 0.65f),
-                    border = BorderStroke(0.8.dp, noorColors.emeraldAccent.copy(alpha = 0.35f))
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(0.75.dp, noorColors.glassBorder)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
+                            .padding(14.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.VerifiedUser,
-                            contentDescription = stringResource(R.string.knowledge_verify),
-                            tint = noorColors.emeraldAccent,
+                            contentDescription = if (isAr) "ميثاق التثبت العلمي" else "Scholarly integrity",
+                            tint = noorColors.goldPrimary,
                             modifier = Modifier.size(20.dp)
                         )
-                        Text(
-                            text = stringResource(id = R.string.scholarly_integrity_notice),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = noorColors.textPrimary
-                        )
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Text(
+                                text = stringResource(id = R.string.scholarly_integrity_notice),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = noorColors.textSecondary,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
@@ -319,15 +344,15 @@ private fun EditorialKnowledgeStream(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("knowledge_search_field"),
-                    placeholder = { Text(stringResource(R.string.knowledge_search), style = MaterialTheme.typography.bodyMedium) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.common_search)) },
+                    placeholder = { Text(strings.knowledgeSearchPlaceholder, style = MaterialTheme.typography.bodyMedium) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = noorColors.textSecondary) },
                     singleLine = true,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = noorColors.goldPrimary,
                         unfocusedBorderColor = noorColors.glassBorder,
-                        focusedContainerColor = noorColors.glassSurface,
-                        unfocusedContainerColor = noorColors.glassSurface
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
                     )
                 )
             }
@@ -339,9 +364,10 @@ private fun EditorialKnowledgeStream(
                         FilterChip(
                             selected = cat == selectedCategory,
                             onClick = { onSelectCategory(cat) },
-                            label = { Text(cat.titleArabic, style = MaterialTheme.typography.labelLarge) },
+                            label = { Text(strings.knowledgeCategoryLabel(cat), style = MaterialTheme.typography.labelLarge) },
+                            shape = RoundedCornerShape(12.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.2f),
+                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
                                 selectedLabelColor = noorColors.goldPrimary
                             ),
                             modifier = Modifier.testTag("knowledge_category_${cat.name}")
@@ -352,26 +378,10 @@ private fun EditorialKnowledgeStream(
 
             if (filteredEntries.isEmpty()) {
                 item {
-                    SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 22.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = stringResource(R.string.knowledge_no_results),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = noorColors.textPrimary
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.knowledge_try_again),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = noorColors.textSecondary
-                            )
-                        }
-                    }
+                    EditorialEmptyState(
+                        title = strings.knowledgeEmptySearch,
+                        subtitle = if (isAr) "جرّب تغيير التصنيف أو مسح عبارة البحث" else "Try switching categories or clearing your search"
+                    )
                 }
             } else {
                 items(filteredEntries, key = { it.id }) { entry ->
@@ -380,6 +390,7 @@ private fun EditorialKnowledgeStream(
 
                     SanctuaryCard(
                         highlighted = isBookmarked,
+                        cornerRadius = 16.dp,
                         onClick = { expandedCardIds[entry.id] = !isExpanded },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -391,12 +402,12 @@ private fun EditorialKnowledgeStream(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                LuminousPillBadge(text = entry.category.titleArabic)
+                                LuminousPillBadge(text = strings.knowledgeCategoryLabel(entry.category))
                                 entry.grade?.let { grade ->
                                     LuminousPillBadge(
-                                        text = grade.labelArabic,
-                                        containerColor = noorColors.emeraldAccent.copy(alpha = 0.16f),
-                                        contentColor = noorColors.emeraldAccent
+                                        text = strings.hadithGradeLabel(grade),
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                                        contentColor = noorColors.textSecondary
                                     )
                                 }
                             }
@@ -416,8 +427,8 @@ private fun EditorialKnowledgeStream(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
-                                        contentDescription = stringResource(R.string.knowledge_share_card),
-                                        tint = noorColors.emeraldAccent
+                                        contentDescription = strings.shareLabel,
+                                        tint = noorColors.textSecondary
                                     )
                                 }
                                 IconButton(
@@ -428,7 +439,7 @@ private fun EditorialKnowledgeStream(
                                 ) {
                                     Icon(
                                         imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                                        contentDescription = stringResource(if (isBookmarked) R.string.knowledge_remove_saved else R.string.knowledge_save),
+                                        contentDescription = strings.bookmarkLabel,
                                         tint = if (isBookmarked) noorColors.goldPrimary else noorColors.textSecondary
                                     )
                                 }
@@ -436,72 +447,80 @@ private fun EditorialKnowledgeStream(
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = entry.titleArabic,
-                            style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
-                            color = noorColors.goldPrimary
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = entry.bodyArabic,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = noorColors.textPrimary
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = entry.sourceArabic,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = noorColors.emeraldAccent,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Icon(
-                                imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                contentDescription = stringResource(if (isExpanded) R.string.knowledge_hide_details else R.string.knowledge_show_details),
-                                tint = noorColors.textSecondary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-
-                        AnimatedVisibility(visible = isExpanded) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                             Column(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = entry.titleArabic,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = AmiriFontFamily),
+                                    color = noorColors.goldPrimary
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = entry.bodyArabic,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = noorColors.textPrimary
+                                )
                                 Spacer(modifier = Modifier.height(10.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = MaterialTheme.colorScheme.background.copy(alpha = 0.45f),
-                                    border = BorderStroke(0.75.dp, noorColors.subtleDivider)
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        entry.narratorArabic?.let { narrator ->
-                                            Text(
-                                                text = stringResource(R.string.knowledge_narrator, narrator),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = noorColors.textSecondary
-                                            )
+                                    Text(
+                                        text = entry.sourceArabic,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = noorColors.textSecondary,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Icon(
+                                        imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                        contentDescription = if (isExpanded) {
+                                            if (isAr) "إخفاء التفاصيل" else "Hide details"
+                                        } else {
+                                            if (isAr) "عرض التخريج والثمرة" else "Show source & reflection"
+                                        },
+                                        tint = noorColors.textSecondary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+
+                                AnimatedVisibility(visible = isExpanded) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                            border = BorderStroke(0.75.dp, noorColors.subtleDivider)
+                                        ) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(12.dp),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                entry.narratorArabic?.let { narrator ->
+                                                    Text(
+                                                        text = "الراوي: $narrator",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = noorColors.textSecondary
+                                                    )
+                                                }
+                                                Text(
+                                                    text = "المصدر والتخريج: ${entry.sourceArabic}",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = noorColors.goldPrimary,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Text(
+                                                    text = "ثمرة العمل: ${entry.reflectionTipArabic}",
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = noorColors.textPrimary
+                                                )
+                                            }
                                         }
-                                        Text(
-                                            text = stringResource(R.string.knowledge_source, entry.sourceArabic),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = noorColors.emeraldAccent,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = stringResource(R.string.knowledge_reflection, entry.reflectionTipArabic),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = noorColors.textPrimary
-                                        )
                                     }
                                 }
                             }

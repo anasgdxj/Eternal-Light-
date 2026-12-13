@@ -53,6 +53,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -63,8 +64,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CuratedIslamicRepository
 import com.example.data.local.JournalEntryEntity
@@ -73,14 +76,16 @@ import com.example.domain.engine.PrayerTimeCalculator
 import com.example.domain.model.ReflectionMood
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.ArabicSectionHeader
+import com.example.ui.components.EditorialEmptyState
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.NoorCircularProgressRing
 import com.example.ui.components.NoorSegmentedTabs
 import com.example.ui.components.SanctuaryCard
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
-import androidx.compose.ui.res.stringResource
-import com.example.R
+import com.example.ui.theme.tabularNumerals
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -101,17 +106,20 @@ fun JournalWirdScreen(
     onOpenQuranSurah: (Int) -> Unit = {},
     initialTab: Int = 0
 ) {
-    val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
+    val isAr = strings.language == AppLanguage.AR
     val hijriToday = remember { PrayerTimeCalculator.formatHijriDateArabic() }
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
     LaunchedEffect(initialTab) {
         selectedTab = initialTab.coerceIn(0, 1)
     }
 
-    val tabs = listOf(
-        stringResource(R.string.journal_tab_wird) to Icons.Rounded.EditNote,
-        stringResource(R.string.journal_tab_khatmah) to Icons.Rounded.AutoAwesome
-    )
+    val tabs = remember(strings) {
+        listOf(
+            strings.journalTabWird to Icons.Rounded.EditNote,
+            strings.journalTabKhatmah to Icons.Rounded.AutoAwesome
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -128,8 +136,8 @@ fun JournalWirdScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArabicSectionHeader(
-                title = stringResource(R.string.journal_title),
-                subtitle = stringResource(R.string.journal_subtitle, hijriToday),
+                title = strings.journalHubTitle,
+                subtitle = if (isAr) "$hijriToday • وردك اليومي ومدار الختمة" else "$hijriToday • Daily Wird & Khatmah",
                 trailing = {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -141,7 +149,7 @@ fun JournalWirdScreen(
                             compact = true
                         )
                         LuminousPillBadge(
-                            text = stringResource(R.string.journal_days, activeDaysCount),
+                            text = "$activeDaysCount ${strings.dayUnit}",
                             icon = Icons.Rounded.LocalFireDepartment
                         )
                     }
@@ -204,6 +212,9 @@ private fun JournalAndWirdContent(
     onOpenKhatmahTab: () -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
+    val isAr = strings.language == AppLanguage.AR
+
     val templates = CuratedIslamicRepository.dailyWirdTemplates
     val completedCount = templates.count { completedWirdIds.contains(it.id) }
     val wirdProgress = if (templates.isNotEmpty()) completedCount.toFloat() / templates.size.toFloat() else 0f
@@ -222,7 +233,7 @@ private fun JournalAndWirdContent(
         ) {
             // 3-Ring Progress Trio Summary Card
             item {
-                SanctuaryCard(highlighted = true, modifier = Modifier.fillMaxWidth()) {
+                SanctuaryCard(highlighted = true, cornerRadius = 16.dp, modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -233,19 +244,19 @@ private fun JournalAndWirdContent(
                                 progress = wirdProgress,
                                 size = 78.dp,
                                 strokeWidth = 6.dp,
-                                accentColor = noorColors.emeraldAccent,
-                                secondaryColor = noorColors.goldPrimary
+                                accentColor = noorColors.goldPrimary,
+                                secondaryColor = noorColors.goldSoft
                             ) {
                                 Text(
                                     text = "$completedCount/${templates.size}",
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.titleSmall.tabularNumerals(),
                                     fontWeight = FontWeight.Bold,
-                                    color = noorColors.emeraldAccent
+                                    color = noorColors.goldPrimary
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = stringResource(R.string.journal_daily_wird),
+                                text = strings.dailyWirdTitle,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = noorColors.textSecondary
                             )
@@ -261,14 +272,14 @@ private fun JournalAndWirdContent(
                             ) {
                                 Text(
                                     text = "$activeDaysCount",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleMedium.tabularNumerals(),
                                     fontWeight = FontWeight.Bold,
                                     color = noorColors.goldPrimary
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = stringResource(R.string.journal_streak),
+                                text = strings.streakDaysTitle,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = noorColors.textSecondary
                             )
@@ -286,18 +297,18 @@ private fun JournalAndWirdContent(
                                 size = 78.dp,
                                 strokeWidth = 6.dp,
                                 accentColor = noorColors.goldSoft,
-                                secondaryColor = noorColors.emeraldAccent
+                                secondaryColor = noorColors.goldPrimary
                             ) {
                                 Text(
                                     text = "$completedKhatmahCount/30",
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.titleSmall.tabularNumerals(),
                                     fontWeight = FontWeight.Bold,
                                     color = noorColors.textPrimary
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = stringResource(R.string.journal_khatmah),
+                                text = strings.khatmahOrbitTitle,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = noorColors.goldPrimary
                             )
@@ -310,13 +321,15 @@ private fun JournalAndWirdContent(
                             val done = completedWirdIds.contains(habit.id)
                             Surface(
                                 onClick = { onToggleWirdHabit(habit.id) },
-                                shape = RoundedCornerShape(16.dp),
-                                color = if (done) noorColors.emeraldSoftContainer.copy(alpha = 0.55f)
-                                else MaterialTheme.colorScheme.background.copy(alpha = 0.35f),
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (done) {
+                                    noorColors.goldPrimary.copy(alpha = 0.12f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                },
                                 border = BorderStroke(
-                                    width = 0.8.dp,
-                                    color = if (done) noorColors.emeraldAccent.copy(alpha = 0.5f)
-                                    else noorColors.subtleDivider
+                                    width = 0.75.dp,
+                                    color = if (done) noorColors.goldPrimary.copy(alpha = 0.55f) else noorColors.subtleDivider
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -330,21 +343,23 @@ private fun JournalAndWirdContent(
                                 ) {
                                     Icon(
                                         imageVector = if (done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                                        contentDescription = stringResource(if (done) R.string.journal_complete else R.string.journal_incomplete),
-                                        tint = if (done) noorColors.emeraldAccent else noorColors.textSecondary,
+                                        contentDescription = if (done) "Done" else "Pending",
+                                        tint = if (done) noorColors.goldPrimary else noorColors.textSecondary,
                                         modifier = Modifier.size(22.dp)
                                     )
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = habit.titleArabic,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = noorColors.textPrimary
-                                        )
-                                        Text(
-                                            text = habit.subtitleArabic,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = noorColors.textSecondary
-                                        )
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = habit.titleArabic,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = noorColors.textPrimary
+                                            )
+                                            Text(
+                                                text = habit.subtitleArabic,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = noorColors.textSecondary
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -361,13 +376,13 @@ private fun JournalAndWirdContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.journal_notes),
+                        text = if (isAr) "خطّ الأثر والخواطر" else "Reflections Timeline",
                         style = MaterialTheme.typography.titleLarge,
                         color = noorColors.textPrimary
                     )
                     Button(
                         onClick = { showNewEntrySheet = true },
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = noorColors.goldPrimary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -378,54 +393,30 @@ private fun JournalAndWirdContent(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(R.string.journal_new_note), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Text(strings.newReflectionButton, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
             if (journalEntries.isEmpty()) {
                 item {
-                    SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 22.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.EditNote,
-                                contentDescription = null,
-                                tint = noorColors.goldPrimary,
-                                modifier = Modifier.size(40.dp)
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text(
-                                text = stringResource(R.string.journal_empty_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = noorColors.textPrimary
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.journal_empty_body),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = noorColors.textSecondary
-                            )
-                        }
-                    }
+                    EditorialEmptyState(
+                        title = strings.journalEmptyTitle,
+                        subtitle = strings.journalEmptyBody,
+                        icon = Icons.Rounded.EditNote
+                    )
                 }
             } else {
                 itemsIndexed(journalEntries, key = { _, e -> e.id }) { idx, entry ->
                     val mood = ReflectionMood.entries.firstOrNull { it.name == entry.moodKey }
                         ?: ReflectionMood.CONTEMPLATION
 
-                    // Vertical Hijri Timeline Entry Row
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        // Timeline node & line
                         Column(
                             modifier = Modifier.fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -433,14 +424,14 @@ private fun JournalAndWirdContent(
                             Spacer(modifier = Modifier.height(18.dp))
                             Box(
                                 modifier = Modifier
-                                    .size(10.dp)
+                                    .size(9.dp)
                                     .clip(CircleShape)
                                     .background(noorColors.goldPrimary)
                             )
                             if (idx < journalEntries.lastIndex) {
                                 Box(
                                     modifier = Modifier
-                                        .width(1.5.dp)
+                                        .width(1.dp)
                                         .weight(1f)
                                         .padding(vertical = 4.dp)
                                         .background(noorColors.subtleDivider)
@@ -449,7 +440,7 @@ private fun JournalAndWirdContent(
                         }
 
                         SanctuaryCard(
-                            cornerRadius = 22.dp,
+                            cornerRadius = 16.dp,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("journal_entry_${entry.id}")
@@ -463,10 +454,10 @@ private fun JournalAndWirdContent(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    LuminousPillBadge(text = mood.labelArabic)
+                                    LuminousPillBadge(text = strings.reflectionMoodLabel(mood))
                                     Text(
                                         text = entry.hijriDate,
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = MaterialTheme.typography.labelMedium.tabularNumerals(),
                                         color = noorColors.textSecondary
                                     )
                                 }
@@ -478,7 +469,7 @@ private fun JournalAndWirdContent(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.DeleteOutline,
-                                        contentDescription = stringResource(R.string.journal_delete),
+                                        contentDescription = if (isAr) "حذف الخاطرة" else "Delete reflection",
                                         tint = noorColors.textSecondary
                                     )
                                 }
@@ -518,13 +509,13 @@ private fun JournalAndWirdContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.journal_add_note),
+                    text = if (isAr) "تدوين خاطرة وأثر جديد" else "New Reflection",
                     style = MaterialTheme.typography.headlineMedium,
                     color = noorColors.textPrimary
                 )
 
                 Text(
-                    text = stringResource(R.string.journal_mood),
+                    text = if (isAr) "الحالة القلبية" else "Mood",
                     style = MaterialTheme.typography.labelLarge,
                     color = noorColors.textSecondary
                 )
@@ -536,9 +527,10 @@ private fun JournalAndWirdContent(
                         FilterChip(
                             selected = selectedMood == mood,
                             onClick = { selectedMood = mood },
-                            label = { Text(mood.labelArabic, style = MaterialTheme.typography.labelLarge) },
+                            label = { Text(strings.reflectionMoodLabel(mood), style = MaterialTheme.typography.labelLarge) },
+                            shape = RoundedCornerShape(12.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.2f),
+                                selectedContainerColor = noorColors.goldPrimary.copy(alpha = 0.16f),
                                 selectedLabelColor = noorColors.goldPrimary
                             ),
                             modifier = Modifier.testTag("mood_chip_${mood.name}")
@@ -552,9 +544,9 @@ private fun JournalAndWirdContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("journal_title_input"),
-                    label = { Text(stringResource(R.string.journal_note_title)) },
+                    label = { Text(if (isAr) "عنوان الخاطرة (اختياري)" else "Title (optional)") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = noorColors.goldPrimary,
                         unfocusedBorderColor = noorColors.glassBorder
@@ -568,8 +560,8 @@ private fun JournalAndWirdContent(
                         .fillMaxWidth()
                         .height(130.dp)
                         .testTag("journal_body_input"),
-                    label = { Text(stringResource(R.string.journal_note_body)) },
-                    shape = RoundedCornerShape(16.dp),
+                    label = { Text(if (isAr) "اكتب تأملك أو دعاءك هنا…" else "Write your reflection or dua…") },
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = noorColors.goldPrimary,
                         unfocusedBorderColor = noorColors.glassBorder
@@ -588,14 +580,14 @@ private fun JournalAndWirdContent(
                         .fillMaxWidth()
                         .minimumInteractiveComponentSize()
                         .testTag("save_journal_button"),
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = noorColors.goldPrimary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text(
-                        text = stringResource(R.string.journal_save),
+                        text = strings.saveReflectionButton,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )

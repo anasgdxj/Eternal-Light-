@@ -1,11 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -41,14 +35,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
@@ -65,11 +56,12 @@ import com.example.ui.components.ArabicSectionHeader
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.RemindersBadgeButton
 import com.example.ui.components.SanctuaryCard
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.tabularNumerals
 import kotlin.math.abs
-import androidx.compose.ui.res.stringResource
-import com.example.R
 
 @Composable
 fun LunarCalendarScreen(
@@ -82,6 +74,7 @@ fun LunarCalendarScreen(
     showHeader: Boolean = true
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val snapshot = remember { HijriLunarEngine.computeSnapshot() }
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -91,16 +84,16 @@ fun LunarCalendarScreen(
                 .fillMaxSize()
                 .let { if (showHeader) it.statusBarsPadding() else it },
             contentPadding = PaddingValues(
-                horizontal = if (showHeader) 20.dp else 0.dp,
-                vertical = if (showHeader) 16.dp else 4.dp
+                horizontal = if (showHeader) 18.dp else 0.dp,
+                vertical = if (showHeader) 14.dp else 4.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (showHeader) {
                 item {
                     ArabicSectionHeader(
-                        title = stringResource(R.string.lunar_title),
-                        subtitle = stringResource(R.string.lunar_subtitle),
+                        title = strings.prayerTabLunar,
+                        subtitle = snapshot.formattedHijriArabic,
                         trailing = {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -121,7 +114,6 @@ fun LunarCalendarScreen(
                 }
             }
 
-            // Moon Phase Sanctuary Hero
             item {
                 SanctuaryCard(
                     highlighted = true,
@@ -142,20 +134,22 @@ fun LunarCalendarScreen(
                         BreathingMoonPhaseCanvas(
                             phaseFraction = snapshot.phaseFraction,
                             modifier = Modifier
-                                .size(190.dp)
+                                .size(172.dp)
                                 .testTag("lunar_moon_canvas")
                         )
 
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = snapshot.phaseKind.labelArabic,
-                            style = MaterialTheme.typography.headlineMedium.copy(fontFamily = AmiriFontFamily),
+                            text = strings.lunarPhaseLabel(snapshot.phaseKind),
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontFamily = if (strings.language == AppLanguage.AR) AmiriFontFamily else MaterialTheme.typography.headlineMedium.fontFamily
+                            ),
                             color = noorColors.goldPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = stringResource(R.string.lunar_illumination, snapshot.illuminationPercent, snapshot.phaseKind.reflectionArabic),
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = "${strings.lunarIlluminationLabel}: ${snapshot.illuminationPercent}% • ${strings.lunarPhaseReflection(snapshot.phaseKind)}",
+                            style = MaterialTheme.typography.bodyMedium.tabularNumerals(),
                             color = noorColors.textSecondary,
                             textAlign = TextAlign.Center
                         )
@@ -163,7 +157,6 @@ fun LunarCalendarScreen(
                 }
             }
 
-            // Blessed Days & Sunnah Fasting Highlights
             item {
                 SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -173,10 +166,10 @@ fun LunarCalendarScreen(
                         Icon(
                             imageVector = Icons.Rounded.AutoAwesome,
                             contentDescription = null,
-                            tint = noorColors.emeraldAccent
+                            tint = noorColors.goldPrimary
                         )
                         Text(
-                            text = stringResource(R.string.lunar_month_blessings),
+                            text = if (strings.language == AppLanguage.AR) "نفحاتُ الشهر والأيام الفاضلة" else "Virtuous Fasting Days",
                             style = MaterialTheme.typography.titleLarge,
                             color = noorColors.textPrimary
                         )
@@ -185,9 +178,9 @@ fun LunarCalendarScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         snapshot.upcomingVirtuousHighlights.forEach { tip ->
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = noorColors.emeraldSoftContainer.copy(alpha = 0.5f),
-                                border = BorderStroke(0.75.dp, noorColors.emeraldAccent.copy(alpha = 0.35f))
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                border = BorderStroke(0.75.dp, noorColors.glassBorder)
                             ) {
                                 Text(
                                     text = "• $tip",
@@ -206,10 +199,10 @@ fun LunarCalendarScreen(
                         OutlinedButton(
                             onClick = onScheduleSunnahFastingReminder,
                             enabled = !hasSunnahFastingReminder,
-                            shape = CircleShape,
+                            shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(
-                                1.dp,
-                                if (hasSunnahFastingReminder) noorColors.emeraldAccent else noorColors.goldPrimary.copy(alpha = 0.55f)
+                                0.75.dp,
+                                if (hasSunnahFastingReminder) noorColors.goldPrimary else noorColors.glassBorder
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -223,18 +216,18 @@ fun LunarCalendarScreen(
                                     Icons.Rounded.NotificationsActive
                                 },
                                 contentDescription = null,
-                                tint = if (hasSunnahFastingReminder) noorColors.emeraldAccent else noorColors.goldPrimary,
+                                tint = noorColors.goldPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (hasSunnahFastingReminder) {
-                                    stringResource(R.string.lunar_sunnah_reminder_enabled)
+                                    strings.sunnahFastingScheduledLabel
                                 } else {
-                                    stringResource(R.string.lunar_sunnah_reminder_enable)
+                                    strings.sunnahFastingReminderBtn
                                 },
                                 style = MaterialTheme.typography.labelLarge,
-                                color = if (hasSunnahFastingReminder) noorColors.emeraldAccent else noorColors.textPrimary
+                                color = if (hasSunnahFastingReminder) noorColors.goldPrimary else noorColors.textPrimary
                             )
                         }
                     }
@@ -242,7 +235,7 @@ fun LunarCalendarScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = onOpenReminders,
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = noorColors.goldPrimary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -254,17 +247,16 @@ fun LunarCalendarScreen(
                     ) {
                         Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.lunar_reminder), style = MaterialTheme.typography.labelLarge)
+                        Text(strings.remindersLabel, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
 
-            // Interactive 30-Day Hijri Month Grid
             item {
                 SanctuaryCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = stringResource(R.string.lunar_month, snapshot.hijriMonthNameArabic, snapshot.hijriYear),
-                        style = MaterialTheme.typography.titleLarge,
+                        text = "${snapshot.hijriMonthNameArabic} ${snapshot.hijriYear} هـ",
+                        style = MaterialTheme.typography.titleLarge.tabularNumerals(),
                         color = noorColors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(6.dp))
@@ -272,9 +264,18 @@ fun LunarCalendarScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        LegendDot(color = noorColors.goldPrimary, label = stringResource(R.string.lunar_today))
-                        LegendDot(color = noorColors.emeraldAccent, label = stringResource(R.string.lunar_white_days))
-                        LegendDot(color = noorColors.goldSoft, label = stringResource(R.string.lunar_monday_thursday))
+                        LegendDot(
+                            color = noorColors.goldPrimary,
+                            label = if (strings.language == AppLanguage.AR) "اليوم" else "Today"
+                        )
+                        LegendDot(
+                            color = noorColors.goldPrimary.copy(alpha = 0.45f),
+                            label = if (strings.language == AppLanguage.AR) "الأيام البيض (١٣-١٥)" else "White Days (13-15)"
+                        )
+                        LegendDot(
+                            color = noorColors.textSecondary,
+                            label = if (strings.language == AppLanguage.AR) "إثنين / خميس" else "Mon / Thu"
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -328,26 +329,26 @@ private fun HijriDayCell(entry: HijriDayEntry, modifier: Modifier = Modifier) {
     val noorColors = LocalNoorColors.current
     val bgColor = when {
         entry.isToday -> noorColors.goldPrimary
-        entry.isWhiteDay -> noorColors.emeraldAccent.copy(alpha = 0.22f)
-        entry.isSunnahFastingDay -> noorColors.goldSoft.copy(alpha = 0.14f)
-        else -> MaterialTheme.colorScheme.background.copy(alpha = 0.4f)
+        entry.isWhiteDay -> noorColors.goldPrimary.copy(alpha = 0.16f)
+        entry.isSunnahFastingDay -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
     }
     val borderColor = when {
         entry.isToday -> noorColors.goldPrimary
-        entry.isWhiteDay -> noorColors.emeraldAccent.copy(alpha = 0.7f)
-        entry.isSunnahFastingDay -> noorColors.goldSoft.copy(alpha = 0.45f)
+        entry.isWhiteDay -> noorColors.goldPrimary.copy(alpha = 0.45f)
+        entry.isSunnahFastingDay -> noorColors.glassBorder
         else -> noorColors.subtleDivider
     }
     val txtColor = when {
         entry.isToday -> MaterialTheme.colorScheme.onPrimary
-        entry.isWhiteDay -> noorColors.emeraldAccent
+        entry.isWhiteDay -> noorColors.goldPrimary
         else -> noorColors.textPrimary
     }
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(10.dp),
         color = bgColor,
-        border = BorderStroke(if (entry.isToday) 1.5.dp else 0.8.dp, borderColor),
+        border = BorderStroke(if (entry.isToday) 1.2.dp else 0.75.dp, borderColor),
         modifier = modifier
             .aspectRatio(1f)
             .testTag("hijri_day_${entry.hijriDay}")
@@ -359,25 +360,21 @@ private fun HijriDayCell(entry: HijriDayEntry, modifier: Modifier = Modifier) {
         ) {
             Text(
                 text = "${entry.hijriDay}",
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.tabularNumerals(),
                 fontWeight = if (entry.isToday || entry.isWhiteDay) FontWeight.Bold else FontWeight.Medium,
                 color = txtColor
             )
-            if (entry.specialOccasionArabic != null) {
+            if (entry.specialOccasionArabic != null || entry.isSunnahFastingDay) {
                 Box(
                     modifier = Modifier
                         .padding(top = 2.dp)
                         .size(4.dp)
                         .clip(CircleShape)
-                        .background(if (entry.isToday) MaterialTheme.colorScheme.onPrimary else noorColors.emeraldAccent)
-                )
-            } else if (entry.isSunnahFastingDay) {
-                Box(
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .size(4.dp)
-                        .clip(CircleShape)
-                        .background(if (entry.isToday) MaterialTheme.colorScheme.onPrimary else noorColors.goldSoft)
+                        .background(
+                            if (entry.isToday) MaterialTheme.colorScheme.onPrimary
+                            else if (entry.specialOccasionArabic != null) noorColors.goldPrimary
+                            else noorColors.textSecondary
+                        )
                 )
             }
         }
@@ -390,44 +387,21 @@ private fun BreathingMoonPhaseCanvas(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
-    val infinite = rememberInfiniteTransition(label = "moon_halo")
-    val pulse by infinite.animateFloat(
-        initialValue = 0.92f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(3200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "moon_pulse"
-    )
     val gold = noorColors.goldPrimary
     val goldSoft = noorColors.goldSoft
-    val darkShadow = MaterialTheme.colorScheme.background
+    val darkShadow = MaterialTheme.colorScheme.surfaceVariant
 
     Canvas(modifier = modifier) {
-        val r = size.minDimension * 0.34f
-        // Outer luminous aura
+        val r = size.minDimension * 0.38f
         drawCircle(
-            brush = Brush.radialGradient(
-                listOf(goldSoft.copy(alpha = 0.32f), Color.Transparent),
-                center = center,
-                radius = r * 1.55f * pulse
-            ),
-            radius = r * 1.55f * pulse
-        )
-
-        // Moon dark base disc
-        drawCircle(
-            color = darkShadow.copy(alpha = 0.85f),
+            color = darkShadow,
             radius = r,
             center = center
         )
 
-        // Exact lunar illumination silhouette via geometric Path difference
         val moonDisc = Path().apply {
             addOval(Rect(center.x - r, center.y - r, center.x + r, center.y + r))
         }
-        // At phaseFraction=0.5 (full moon), shadow is completely off the disc
         val distanceFromFull = (abs(phaseFraction - 0.5f) * 2f).coerceIn(0f, 1f)
         val fullness = 1f - distanceFromFull
         val dir = if (phaseFraction < 0.5f) -1f else 1f
@@ -445,19 +419,14 @@ private fun BreathingMoonPhaseCanvas(
         val litPath = Path.combine(PathOperation.Difference, moonDisc, shadowPath)
         drawPath(
             path = litPath,
-            brush = Brush.radialGradient(
-                listOf(goldSoft, gold),
-                center = center,
-                radius = r
-            )
+            color = goldSoft
         )
 
-        // Subtle rim stroke
         drawCircle(
             color = gold.copy(alpha = 0.55f),
             radius = r,
             center = center,
-            style = Stroke(width = 1.4.dp.toPx())
+            style = Stroke(width = 1.2.dp.toPx())
         )
     }
 }

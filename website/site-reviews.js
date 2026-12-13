@@ -80,7 +80,7 @@ function createReviewCard(review, { pending = false } = {}) {
 
   const nameEl = document.createElement("span");
   nameEl.className = "review-card-name";
-  nameEl.textContent = review.name || tr("home.form.defaultGuestName", "زائر نُور الأَبَد");
+  nameEl.textContent = review.name || tr("home.form.defaultGuestName", "زائر أَنْسَقُور");
 
   const dateEl = document.createElement("small");
   dateEl.className = "review-card-date";
@@ -530,7 +530,7 @@ if (form) {
         localStorage.setItem(
           PENDING_STORAGE_KEY,
           JSON.stringify({
-            name: payload.name || tr("home.form.defaultGuestName", "زائر نُور الأَبَد"),
+            name: payload.name || tr("home.form.defaultGuestName", "زائر أَنْسَقُور"),
             rating: payload.rating,
             comment: payload.comment,
             savedAt: Date.now()

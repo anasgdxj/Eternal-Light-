@@ -25,7 +25,7 @@ export async function onRequestPost({request,env}) {
   if (comment.length < 12 || comment.length > 400) return reply({error:"يجب أن يتراوح التعليق بين 12 و400 حرف."},400);
 
   const id = crypto.randomUUID();
-  const displayName = name || "زائر نُور الأَبَد";
+  const displayName = name || "زائر أَنْسَقُور";
   const createdAt = new Date().toISOString();
   try {
     await env.SITE_DB.prepare(

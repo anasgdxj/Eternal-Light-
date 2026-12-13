@@ -147,67 +147,31 @@
   // Restore manual motion preference if saved
   try {
     const savedMotion = localStorage.getItem("noor-site-motion");
-    if (savedMotion === "paused") {
+    if (savedMotion === "paused" && !reduceMotionQuery.matches) {
       root.dataset.motionPaused = "true";
     }
   } catch (_) {}
 
-  // Hero spotlight: keep only the newest pointer sample and cancel stale work.
+  // Hero opening spotlight + universal .spotlight-surface cursor glow
   const heroSpotlight = $(".keynote-hero");
-  let heroSpotlightFrame = 0;
-  let latestHeroPointer = null;
-  const clearHeroSpotlight = () => {
-    if (heroSpotlightFrame) window.cancelAnimationFrame(heroSpotlightFrame);
-    heroSpotlightFrame = 0;
-    latestHeroPointer = null;
-    heroSpotlight?.classList.remove("has-pointer-focus");
-  };
-
-  if (finePointer) {
+  if (finePointer && !reduceMotionQuery.matches) {
     if (heroSpotlight) {
-      const updateHeroSpotlight = event => {
-        if (isMotionReducedOrPaused()) {
-          clearHeroSpotlight();
-          return;
-        }
-
-        latestHeroPointer = { clientX: event.clientX, clientY: event.clientY };
-        if (heroSpotlightFrame) return;
-
-        heroSpotlightFrame = window.requestAnimationFrame(() => {
-          heroSpotlightFrame = 0;
-          if (isMotionReducedOrPaused() || !latestHeroPointer) {
-            if (isMotionReducedOrPaused()) clearHeroSpotlight();
-            return;
-          }
-
-          const pointer = latestHeroPointer;
-          latestHeroPointer = null;
+      let spotlightFrame = 0;
+      heroSpotlight.addEventListener("pointermove", event => {
+        if (isMotionReducedOrPaused() || spotlightFrame) return;
+        spotlightFrame = window.requestAnimationFrame(() => {
           const rect = heroSpotlight.getBoundingClientRect();
-          if (!rect.width || !rect.height) {
-            clearHeroSpotlight();
-            return;
-          }
-
-          const x = ((pointer.clientX - rect.left) / rect.width) * 100;
-          const y = ((pointer.clientY - rect.top) / rect.height) * 100;
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
           heroSpotlight.style.setProperty("--pointer-x", x.toFixed(2) + "%");
           heroSpotlight.style.setProperty("--pointer-y", y.toFixed(2) + "%");
           heroSpotlight.classList.add("has-pointer-focus");
+          spotlightFrame = 0;
         });
-      };
-
-      heroSpotlight.addEventListener("pointermove", updateHeroSpotlight, { passive: true });
-      heroSpotlight.addEventListener("pointerleave", clearHeroSpotlight, { passive: true });
-      if (typeof reduceMotionQuery.addEventListener === "function") {
-        reduceMotionQuery.addEventListener("change", event => {
-          if (event.matches) clearHeroSpotlight();
-        });
-      } else if (typeof reduceMotionQuery.addListener === "function") {
-        reduceMotionQuery.addListener(event => {
-          if (event.matches) clearHeroSpotlight();
-        });
-      }
+      }, { passive: true });
+      heroSpotlight.addEventListener("pointerleave", () => {
+        heroSpotlight.classList.remove("has-pointer-focus");
+      }, { passive: true });
     }
 
     let activeSpotSurface = null;
@@ -231,12 +195,6 @@
       lastSpotEvent = event;
       if (spotFrame) return;
       spotFrame = window.requestAnimationFrame(() => {
-        if (isMotionReducedOrPaused()) {
-          activeSpotSurface?.removeAttribute("data-spot-active");
-          activeSpotSurface = null;
-          spotFrame = 0;
-          return;
-        }
         if (activeSpotSurface && lastSpotEvent) {
           const rect = activeSpotSurface.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) {
@@ -297,7 +255,7 @@
 
   // 3D Tilt Preview Stage (Hero Phone & Cinema Stage Phone)
   const tiltStages = $$("[data-tilt-stage]");
-  if (tiltStages.length && finePointer) {
+  if (tiltStages.length && finePointer && !reduceMotionQuery.matches) {
     tiltStages.forEach(stage => {
       const container = stage.closest(".keynote-hero-device, .cinema-center-device") || stage;
       let tiltFrame = 0;
@@ -324,11 +282,6 @@
         if (tiltFrame) return;
 
         tiltFrame = window.requestAnimationFrame(() => {
-          if (isMotionReducedOrPaused()) {
-            resetTilt();
-            tiltFrame = 0;
-            return;
-          }
           const rx = ((0.5 - pointerY) * 14).toFixed(2);
           const ry = ((pointerX - 0.5) * 16).toFixed(2);
           stage.classList.add("is-tilting");
@@ -597,10 +550,10 @@
 
   // Motion Pause/Play controller (governs ambient canvas, 3D tilt, and floating device)
   const motionToggle = $("[data-motion-toggle]");
+  const reduceMotion = reduceMotionQuery.matches;
   const syncMotionToggle = () => {
     if (!motionToggle) return;
-    const reduced = reduceMotionQuery.matches;
-    const paused = root.dataset.motionPaused === "true" || reduced;
+    const paused = root.dataset.motionPaused === "true" || reduceMotion;
     motionToggle.setAttribute("aria-pressed", String(paused));
     motionToggle.textContent = paused
       ? tr("common.theme.motionPlay", "تشغيل الحركة")
@@ -613,52 +566,22 @@
     );
   };
 
-  const syncMotionPreference = () => {
-    const reduced = reduceMotionQuery.matches;
-    if (motionToggle) {
-      motionToggle.hidden = reduced;
-      syncMotionToggle();
-    }
-
-    if (reduced) {
-      clearHeroSpotlight();
-
-      $$(".spotlight-surface[data-spot-active]").forEach(surface => {
-        surface.removeAttribute("data-spot-active");
-      });
-
-      tiltStages.forEach(stage => {
-        stage.classList.remove("is-tilting");
-        stage.style.setProperty("--tilt-rx", "0deg");
-        stage.style.setProperty("--tilt-ry", "0deg");
-        stage.style.setProperty("--glare-x", "50%");
-        stage.style.setProperty("--glare-y", "25%");
-      });
-    }
-
-    if (ambientController) ambientController.sync();
-  };
-
   if (motionToggle) {
-    motionToggle.hidden = reduceMotionQuery.matches;
-    syncMotionToggle();
-    motionToggle.addEventListener("click", () => {
-      if (reduceMotionQuery.matches) return;
-      const paused = root.dataset.motionPaused !== "true";
-      root.dataset.motionPaused = String(paused);
-      if (paused) clearHeroSpotlight();
-      try {
-        localStorage.setItem("noor-site-motion", paused ? "paused" : "play");
-      } catch (_) {}
+    if (reduceMotion) {
+      motionToggle.hidden = true;
+    } else {
+      motionToggle.hidden = false;
       syncMotionToggle();
-      if (ambientController) ambientController.sync();
-    });
-  }
-
-  if (typeof reduceMotionQuery.addEventListener === "function") {
-    reduceMotionQuery.addEventListener("change", syncMotionPreference);
-  } else if (typeof reduceMotionQuery.addListener === "function") {
-    reduceMotionQuery.addListener(syncMotionPreference);
+      motionToggle.addEventListener("click", () => {
+        const paused = root.dataset.motionPaused !== "true";
+        root.dataset.motionPaused = String(paused);
+        try {
+          localStorage.setItem("noor-site-motion", paused ? "paused" : "play");
+        } catch (_) {}
+        syncMotionToggle();
+        if (ambientController) ambientController.sync();
+      });
+    }
   }
 
   // Live update.json release metadata and SHA-256 verification

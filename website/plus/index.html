@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANASQOR PLUS — أَنْسَقُور بلس | العضويات والمزامنة السحابية</title>
+  <meta name="description" content="منظومة عضويات أَنْسَقُور بلس (ANASQOR PLUS): تظل العبادات الأساسية مجانية 100%، مع باقات اختيارية للمزامنة السحابية والتخصيص المتقدم." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://noor-alabad.pages.dev/plus/" />
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ANASQOR — أَنْسَقُور" />
+  <meta property="og:title" content="ANASQOR PLUS — أَنْسَقُور بلس" />
+  <meta property="og:description" content="حساب موحد بين الموقع وتطبيق الأندرويد، خطط شفافة، والقرآن والأذكار مجانية بالكامل." />
+  <meta property="og:url" content="https://noor-alabad.pages.dev/plus/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg-primary: #101827;
+      --bg-surface: rgba(24, 35, 56, 0.88);
+      --bg-elevated: rgba(32, 45, 67, 0.94);
+      --border-subtle: rgba(232, 237, 245, 0.11);
+      --border-strong: rgba(216, 174, 86, 0.48);
+      --text-primary: #F5F1E8;
+      --text-secondary: #C5CEDC;
+      --text-muted: #929FB3;
+      --accent: #D8AE56;
+      --accent-soft: rgba(216, 174, 86, 0.14);
+      --accent-contrast: #111827;
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="warm"] {
+      --bg-primary: #F6F1E7;
+      --bg-surface: rgba(255, 251, 244, 0.88);
+      --bg-elevated: rgba(242, 234, 220, 0.95);
+      --border-subtle: rgba(34, 28, 20, 0.11);
+      --border-strong: rgba(168, 108, 28, 0.44);
+      --text-primary: #1E1A14;
+      --text-secondary: #5A5246;
+      --text-muted: #7F7568;
+      --accent: #A86C1C;
+      --accent-soft: rgba(168, 108, 28, 0.12);
+      --accent-contrast: #FFFDF9;
+      --ok: #047857;
+      --ok-soft: rgba(4, 120, 87, 0.11);
+      --danger: #B91C1C;
+      --danger-soft: rgba(185, 28, 28, 0.11);
+      --shadow: 0 22px 54px -18px rgba(70, 50, 22, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%, var(--accent-soft), transparent 40%),
+        radial-gradient(circle at 10% 90%, var(--accent-soft), transparent 36%),
+        var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+
+    .container {
+      width: min(1140px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+      padding: 14px 0 0;
+    }
+
+    .topbar-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-family: 'Amiri', serif;
+      font-size: 1.15rem;
+    }
+
+    .plus-pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    main {
+      padding: 40px 0 72px;
+      display: grid;
+      gap: 32px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: clamp(20px, 3vw, 32px);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .hero {
+      display: grid;
+      gap: 16px;
+      text-align: center;
+      justify-items: center;
+      padding: clamp(28px, 4vw, 44px);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: var(--text-secondary);
+      font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+    }
+
+    .notice-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+    }
+
+    .notice-banner strong { color: var(--accent); }
+
+    .notice-error {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--text-primary);
+    }
+
+    .notice-ok {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--text-primary);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+      font-weight: 800;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .plan-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px;
+      border-radius: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      position: relative;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .plan-card.highlighted {
+      border-color: var(--border-strong);
+      box-shadow: 0 18px 42px -18px var(--accent-soft);
+    }
+
+    .plan-badge {
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .plan-price {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .plan-duration {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .plan-features {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .plan-features li::before {
+      content: "✦";
+      color: var(--accent);
+      margin-inline-end: 8px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 800;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--border-strong);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+    }
+
+    .status-pill.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .status-pill.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .meta-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .meta-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .meta-box small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+    }
+
+    .meta-box strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .entitlement-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .entitlement-chip.active {
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: start;
+    }
+
+    .compare-table th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 26px 0 40px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .plans-grid { grid-template-columns: 1fr; }
+      .meta-list { grid-template-columns: 1fr; }
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar-wrap">
+    <nav class="container topbar-pill" aria-label="التنقل العلوي">
+      <a class="brand-link" href="/">
+        <span class="brand-mark">أ</span>
+        <span id="nav-brand-name">أَنْسَقُور</span>
+        <span class="plus-pill">PLUS</span>
+      </a>
+      <div class="topbar-actions">
+        <button id="plus-lang-toggle" type="button" class="btn">EN / العربية</button>
+        <button id="plus-theme-toggle" type="button" class="btn">المظهر</button>
+        <a href="/" class="btn btn-accent" id="nav-back-home">العودة للموقع</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="container">
+    <section class="card hero">
+      <span class="hero-eyebrow" id="hero-eyebrow">القرآن والأذكار مجاناً للجميع · حساب واحد للموقع والتطبيق</span>
+      <h1 id="hero-title">ANASQOR PLUS — أَنْسَقُور بلس</h1>
+      <p id="hero-subtitle">
+        تبقى عباداتك اليومية من مصحف عثماني وتفسير وتلاوات وأذكار ومواقيت صلاة مجانية 100% بلا إعلانات. تمنحك عضوية PLUS مزايا التخصيص المتقدم والمزامنة السحابية عبر أجهزتك ودعم استمرارية التطوير.
+      </p>
+    </section>
+
+    <div id="payment-readiness-banner" class="notice-banner" role="status" aria-live="polite">
+      <span>ⓘ</span>
+      <div id="payment-readiness-text">
+        <strong>حالة بوابة الدفع:</strong> جارٍ التحقق من إعدادات الخطط والدفع من الخادم…
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2 id="plans-heading">باقات العضوية المباشرة</h2>
+          <p id="plans-subheading">تُجلب الأسعار والمزايا مباشرة من قاعدة بيانات المنظومة.</p>
+        </div>
+        <button id="reload-plans-btn" type="button" class="btn">تحديث الخطط ↻</button>
+      </div>
+      <div id="plans-grid" class="plans-grid">
+        <div class="plan-card"><p>جارٍ تحميل الباقات…</p></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <div class="section-head">
+          <div>
+            <h2 id="account-heading">حسابك الموحد (الموقع والتطبيق)</h2>
+            <p id="account-subheading">استخدم نفس البريد الإلكتروني في تطبيق الأندرويد لعرض حالة عضويتك.</p>
+          </div>
+        </div>
+
+        <div id="auth-config-warning" class="notice-banner notice-error" hidden>
+          إعدادات حسابات المستخدمين غير مكتملة.
+        </div>
+
+        <div id="auth-guest-panel">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" data-auth-tab="signin" id="tab-signin">تسجيل الدخول</button>
+            <button type="button" class="auth-tab" data-auth-tab="signup" id="tab-signup">إنشاء حساب</button>
+            <button type="button" class="auth-tab" data-auth-tab="reset" id="tab-reset">استعادة كلمة المرور</button>
+          </div>
+
+          <form id="plus-auth-form">
+            <div class="field" id="display-name-field" hidden>
+              <label for="auth-display-name" id="label-display-name">الاسم الظاهر (اختياري)</label>
+              <input id="auth-display-name" type="text" maxlength="60" placeholder="مثال: أحمد" />
+            </div>
+            <div class="field">
+              <label for="auth-email" id="label-email">البريد الإلكتروني</label>
+              <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" required />
+            </div>
+            <div class="field" id="password-field">
+              <label for="auth-password" id="label-password">كلمة المرور</label>
+              <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="••••••••" required />
+            </div>
+            <button id="auth-submit-btn" type="submit" class="btn btn-accent" style="width: 100%;">دخول إلى الحساب</button>
+          </form>
+        </div>
+
+        <div id="auth-member-panel" hidden>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <strong id="member-email-display" style="display:block;font-size:1rem;">—</strong>
+              <small id="member-uid-display" style="color:var(--text-muted);font-size:0.76rem;direction:ltr;display:inline-block;">UID: —</small>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="refresh-me-btn" type="button" class="btn">مزامنة الحالة ↻</button>
+              <button id="signout-btn" type="button" class="btn btn-ghost">خروج</button>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;padding:18px;border-radius:18px;background:var(--bg-elevated);border:1px solid var(--border-subtle);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <strong id="membership-plan-label" style="font-size:1.1rem;">—</strong>
+              <span id="membership-status-pill" class="status-pill">—</span>
+            </div>
+
+            <div class="meta-list">
+              <div class="meta-box">
+                <small id="meta-expiry-label">تاريخ الانتهاء</small>
+                <strong id="membership-expiry-display">—</strong>
+              </div>
+              <div class="meta-box">
+                <small id="meta-days-label">المتبقي / المصدر</small>
+                <strong id="membership-source-display">—</strong>
+              </div>
+            </div>
+
+            <div class="chip-wrap" id="entitlements-chips"></div>
+          </div>
+
+          <div id="cloud-sync-box" style="margin-top:16px;padding:18px;border-radius:18px;background:var(--bg-elevated);border:1px solid var(--border-subtle);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <strong id="sync-title">اللقطة السحابية لآخر قراءة وختمة</strong>
+              <button id="refresh-sync-btn" type="button" class="btn">تحديث ↻</button>
+            </div>
+            <p id="sync-status-note" style="margin:8px 0 0;color:var(--text-secondary);font-size:0.84rem;">
+              —
+            </p>
+          </div>
+        </div>
+
+        <div id="auth-feedback" class="notice-banner" style="margin-top:14px;" hidden></div>
+      </article>
+
+      <article class="card">
+        <div class="section-head">
+          <div>
+            <h2 id="compare-heading">مقارنة المجاني مع ANASQOR PLUS</h2>
+            <p id="compare-subheading">التزام واضح بأن العبادات الأساسية متاحة مجاناً دائماً.</p>
+          </div>
+        </div>
+
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th id="th-feature">الميزة</th>
+              <th id="th-free">المجاني (Free)</th>
+              <th id="th-plus">ANASQOR PLUS</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody">
+            <tr>
+              <td>القرآن العثماني، التفسير الميسر، والتلاوات الصوتية</td>
+              <td>مجاني 100%</td>
+              <td>مجاني 100%</td>
+            </tr>
+            <tr>
+              <td>الأذكار، مواقيت الصلاة، القبلة، المسبحة، القمر الهجري</td>
+              <td>مجاني 100%</td>
+              <td>مجاني 100%</td>
+            </tr>
+            <tr>
+              <td>المزامنة والنسخ السحابي الآمن بين أجهزتك</td>
+              <td>—</td>
+              <td>مفعّلة</td>
+            </tr>
+            <tr>
+              <td>الخطوط الإضافية (الخط الأميري/الكوفي) وأيقونات التطبيق</td>
+              <td>الأساسي</td>
+              <td>كاملة</td>
+            </tr>
+            <tr>
+              <td>أنماط النافذة العائمة للأذكار</td>
+              <td>8 أنماط</td>
+              <td>30 نمطاً كاملاً</td>
+            </tr>
+            <tr>
+              <td>التذكيرات الدورية المخصصة</td>
+              <td>حتى 2</td>
+              <td>غير محدودة (حتى 100)</td>
+            </tr>
+            <tr>
+              <td>تحليلات الختمة الممتدة وشارة الداعم</td>
+              <td>—</td>
+              <td>مفعّلة</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>ANASQOR — أَنْسَقُور · جميع الحقوق محفوظة</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <a href="/">الرئيسية</a>
+        <a href="/privacy/">سياسة الخصوصية</a>
+        <a href="/tv/">نسخة التلفاز</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./plus.js"></script>
+</body>
+</html>

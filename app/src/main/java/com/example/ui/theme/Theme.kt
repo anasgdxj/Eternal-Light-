@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.LocalAppStrings
+import com.example.ui.localization.stringsFor
 import java.util.Calendar
 
 enum class NoorLightingMode(val arabicLabel: String) {
@@ -69,13 +72,13 @@ val LocalNoorColors = staticCompositionLocalOf {
 
 private val SacredNightColorScheme = darkColorScheme(
     primary = NightGoldPrimary,
-    onPrimary = NightBackground,
-    primaryContainer = Color(0xFF2B2414),
+    onPrimary = Color(0xFF14110B),
+    primaryContainer = Color(0xFF282117),
     onPrimaryContainer = NightGoldSoft,
     secondary = NightEmerald,
     onSecondary = NightBackground,
     secondaryContainer = NightEmeraldContainer,
-    onSecondaryContainer = Color(0xFFA7F3D0),
+    onSecondaryContainer = NightGoldSoft,
     tertiary = NightGoldSoft,
     onTertiary = NightBackground,
     background = NightBackground,
@@ -91,39 +94,15 @@ private val SacredNightColorScheme = darkColorScheme(
     onError = NightBackground
 )
 
-private val FajrDawnColorScheme = darkColorScheme(
-    primary = FajrGoldPrimary,
-    onPrimary = FajrBackground,
-    primaryContainer = Color(0xFF33264D),
-    onPrimaryContainer = FajrGoldSoft,
-    secondary = FajrEmerald,
-    onSecondary = FajrBackground,
-    secondaryContainer = FajrEmeraldContainer,
-    onSecondaryContainer = Color(0xFFB5F7DF),
-    tertiary = FajrGoldSoft,
-    onTertiary = FajrBackground,
-    background = FajrBackground,
-    onBackground = FajrTextPrimary,
-    surface = FajrSurface,
-    onSurface = FajrTextPrimary,
-    surfaceVariant = FajrSurfaceVariant,
-    onSurfaceVariant = FajrTextSecondary,
-    surfaceContainer = FajrSurfaceContainer,
-    outline = FajrGlassBorder,
-    outlineVariant = FajrDivider,
-    error = NightError,
-    onError = FajrBackground
-)
-
 private val MorningLightColorScheme = lightColorScheme(
     primary = DawnGoldPrimary,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFF3E4C2),
-    onPrimaryContainer = Color(0xFF3E2B05),
+    primaryContainer = Color(0xFFF3ECE0),
+    onPrimaryContainer = Color(0xFF3E2D08),
     secondary = DawnEmerald,
     onSecondary = Color.White,
     secondaryContainer = DawnEmeraldContainer,
-    onSecondaryContainer = Color(0xFF093B2A),
+    onSecondaryContainer = Color(0xFF3E2D08),
     tertiary = DawnGoldSoft,
     onTertiary = Color.White,
     background = DawnBackground,
@@ -139,59 +118,11 @@ private val MorningLightColorScheme = lightColorScheme(
     onError = Color.White
 )
 
-private val AsrAmberColorScheme = lightColorScheme(
-    primary = AsrGoldPrimary,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFF3DEC0),
-    onPrimaryContainer = Color(0xFF3E2405),
-    secondary = AsrEmerald,
-    onSecondary = Color.White,
-    secondaryContainer = AsrEmeraldContainer,
-    onSecondaryContainer = Color(0xFF0D3A2B),
-    tertiary = AsrGoldSoft,
-    onTertiary = Color.White,
-    background = AsrBackground,
-    onBackground = AsrTextPrimary,
-    surface = AsrSurface,
-    onSurface = AsrTextPrimary,
-    surfaceVariant = AsrSurfaceVariant,
-    onSurfaceVariant = AsrTextSecondary,
-    surfaceContainer = AsrSurfaceContainer,
-    outline = AsrGlassBorder,
-    outlineVariant = AsrDivider,
-    error = DawnError,
-    onError = Color.White
-)
-
-private val MaghribDuskColorScheme = darkColorScheme(
-    primary = MaghribGoldPrimary,
-    onPrimary = MaghribBackground,
-    primaryContainer = Color(0xFF472531),
-    onPrimaryContainer = MaghribGoldSoft,
-    secondary = MaghribEmerald,
-    onSecondary = MaghribBackground,
-    secondaryContainer = MaghribEmeraldContainer,
-    onSecondaryContainer = Color(0xFFB4F4DE),
-    tertiary = MaghribGoldSoft,
-    onTertiary = MaghribBackground,
-    background = MaghribBackground,
-    onBackground = MaghribTextPrimary,
-    surface = MaghribSurface,
-    onSurface = MaghribTextPrimary,
-    surfaceVariant = MaghribSurfaceVariant,
-    onSurfaceVariant = MaghribTextSecondary,
-    surfaceContainer = MaghribSurfaceContainer,
-    outline = MaghribGlassBorder,
-    outlineVariant = MaghribDivider,
-    error = NightError,
-    onError = MaghribBackground
-)
-
 private val NoorShapes = Shapes(
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(22.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp)
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(22.dp)
 )
 
 fun resolveSkyMood(
@@ -202,10 +133,10 @@ fun resolveSkyMood(
         NoorLightingMode.SACRED_NIGHT -> NoorSkyMood.SACRED_NIGHT
         NoorLightingMode.MORNING_LIGHT -> NoorSkyMood.MORNING_LIGHT
         NoorLightingMode.AUTO_TIME -> when (hour24) {
-            in 4..6 -> NoorSkyMood.FAJR_DAWN
-            in 7..14 -> NoorSkyMood.MORNING_LIGHT
+            in 4..5 -> NoorSkyMood.FAJR_DAWN
+            in 6..14 -> NoorSkyMood.MORNING_LIGHT
             in 15..16 -> NoorSkyMood.ASR_AMBER
-            in 17..19 -> NoorSkyMood.MAGHRIB_DUSK
+            in 17..18 -> NoorSkyMood.MAGHRIB_DUSK
             else -> NoorSkyMood.SACRED_NIGHT
         }
     }
@@ -218,84 +149,17 @@ fun resolveIsSacredNight(mode: NoorLightingMode): Boolean {
 @Composable
 fun NoorAlAbadTheme(
     lightingMode: NoorLightingMode = NoorLightingMode.SACRED_NIGHT,
-    uiFontId: String = NoorUiFont.defaultFont.id,
+    uiFontId: String = NoorUiFont.IBM_PLEX.id,
+    uiTextScale: Float = 1.0f,
+    appLanguage: AppLanguage = AppLanguage.AR,
     content: @Composable () -> Unit
 ) {
     val skyMood = resolveSkyMood(lightingMode)
-    val colorScheme: ColorScheme = when (skyMood) {
-        NoorSkyMood.FAJR_DAWN -> FajrDawnColorScheme
-        NoorSkyMood.MORNING_LIGHT -> MorningLightColorScheme
-        NoorSkyMood.ASR_AMBER -> AsrAmberColorScheme
-        NoorSkyMood.MAGHRIB_DUSK -> MaghribDuskColorScheme
-        NoorSkyMood.SACRED_NIGHT -> SacredNightColorScheme
-    }
+    val isDark = skyMood.isDark
+    val colorScheme: ColorScheme = if (isDark) SacredNightColorScheme else MorningLightColorScheme
 
-    val extendedColors = when (skyMood) {
-        NoorSkyMood.FAJR_DAWN -> NoorExtendedColors(
-            isSacredNight = true,
-            skyMood = skyMood,
-            skyTop = FajrBackground,
-            skyHorizon = FajrSkyHorizon,
-            goldPrimary = FajrGoldPrimary,
-            goldSoft = FajrGoldSoft,
-            emeraldAccent = FajrEmerald,
-            emeraldSoftContainer = FajrEmeraldContainer,
-            glassSurface = FajrGlassSurface,
-            glassBorder = FajrGlassBorder,
-            haloGlow = FajrHaloGlow,
-            subtleDivider = FajrDivider,
-            textPrimary = FajrTextPrimary,
-            textSecondary = FajrTextSecondary
-        )
-        NoorSkyMood.MORNING_LIGHT -> NoorExtendedColors(
-            isSacredNight = false,
-            skyMood = skyMood,
-            skyTop = DawnBackground,
-            skyHorizon = DawnSkyHorizon,
-            goldPrimary = DawnGoldPrimary,
-            goldSoft = DawnGoldSoft,
-            emeraldAccent = DawnEmerald,
-            emeraldSoftContainer = DawnEmeraldContainer,
-            glassSurface = DawnGlassSurface,
-            glassBorder = DawnGlassBorder,
-            haloGlow = DawnHaloGlow,
-            subtleDivider = DawnDivider,
-            textPrimary = DawnTextPrimary,
-            textSecondary = DawnTextSecondary
-        )
-        NoorSkyMood.ASR_AMBER -> NoorExtendedColors(
-            isSacredNight = false,
-            skyMood = skyMood,
-            skyTop = AsrBackground,
-            skyHorizon = AsrSkyHorizon,
-            goldPrimary = AsrGoldPrimary,
-            goldSoft = AsrGoldSoft,
-            emeraldAccent = AsrEmerald,
-            emeraldSoftContainer = AsrEmeraldContainer,
-            glassSurface = AsrGlassSurface,
-            glassBorder = AsrGlassBorder,
-            haloGlow = AsrHaloGlow,
-            subtleDivider = AsrDivider,
-            textPrimary = AsrTextPrimary,
-            textSecondary = AsrTextSecondary
-        )
-        NoorSkyMood.MAGHRIB_DUSK -> NoorExtendedColors(
-            isSacredNight = true,
-            skyMood = skyMood,
-            skyTop = MaghribBackground,
-            skyHorizon = MaghribSkyHorizon,
-            goldPrimary = MaghribGoldPrimary,
-            goldSoft = MaghribGoldSoft,
-            emeraldAccent = MaghribEmerald,
-            emeraldSoftContainer = MaghribEmeraldContainer,
-            glassSurface = MaghribGlassSurface,
-            glassBorder = MaghribGlassBorder,
-            haloGlow = MaghribHaloGlow,
-            subtleDivider = MaghribDivider,
-            textPrimary = MaghribTextPrimary,
-            textSecondary = MaghribTextSecondary
-        )
-        NoorSkyMood.SACRED_NIGHT -> NoorExtendedColors(
+    val extendedColors = if (isDark) {
+        NoorExtendedColors(
             isSacredNight = true,
             skyMood = skyMood,
             skyTop = NightBackground,
@@ -311,15 +175,36 @@ fun NoorAlAbadTheme(
             textPrimary = NightTextPrimary,
             textSecondary = NightTextSecondary
         )
+    } else {
+        NoorExtendedColors(
+            isSacredNight = false,
+            skyMood = skyMood,
+            skyTop = DawnBackground,
+            skyHorizon = DawnSkyHorizon,
+            goldPrimary = DawnGoldPrimary,
+            goldSoft = DawnGoldSoft,
+            emeraldAccent = DawnEmerald,
+            emeraldSoftContainer = DawnEmeraldContainer,
+            glassSurface = DawnGlassSurface,
+            glassBorder = DawnGlassBorder,
+            haloGlow = DawnHaloGlow,
+            subtleDivider = DawnDivider,
+            textPrimary = DawnTextPrimary,
+            textSecondary = DawnTextSecondary
+        )
     }
+
+    val layoutDirection = if (appLanguage.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val appStrings = stringsFor(appLanguage)
 
     CompositionLocalProvider(
         LocalNoorColors provides extendedColors,
-        LocalLayoutDirection provides LayoutDirection.Rtl
+        LocalAppStrings provides appStrings,
+        LocalLayoutDirection provides layoutDirection
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = NoorTypography(uiFontId),
+            typography = NoorTypography(uiFontId = uiFontId, textScale = uiTextScale),
             shapes = NoorShapes,
             content = content
         )

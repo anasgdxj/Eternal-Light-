@@ -1,9 +1,6 @@
 package com.example.ui.components
 
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,17 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.HorizontalDivider
-import com.example.ui.icons.NoorIcons
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,25 +25,32 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.local.AsmaAllahEntry
 import com.example.data.local.CuratedAsmaAllahCatalog
 import com.example.data.local.CuratedIslamicRepository
 import com.example.domain.engine.QuranSearchHelper
-import com.example.domain.model.DhikrCategory
 import com.example.domain.model.DhikrPreset
 import com.example.domain.model.KnowledgeEntry
 import com.example.domain.model.Surah
+import com.example.ui.icons.NoorIcons
+import com.example.ui.localization.AppLanguage
+import com.example.ui.localization.AppStrings
+import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
+import com.example.ui.theme.tabularNumerals
 
 sealed interface PortalSearchResultItem {
     val key: String
@@ -58,12 +59,25 @@ sealed interface PortalSearchResultItem {
     val categoryBadge: String
     val icon: ImageVector
 
+    fun localizedBadge(strings: AppStrings): String
+    fun localizedSubtitle(strings: AppStrings): String
+
     data class SurahResult(val surah: Surah) : PortalSearchResultItem {
         override val key = "surah_${surah.id}"
         override val titleArabic = surah.nameArabic
         override val subtitleArabic = "${surah.revelationTypeArabic} • ${surah.ayahCount} آية"
         override val categoryBadge = "سورة"
         override val icon = NoorIcons.MushafOpen
+
+        override fun localizedBadge(strings: AppStrings): String =
+            if (strings.language == AppLanguage.AR) "سورة" else "Surah"
+
+        override fun localizedSubtitle(strings: AppStrings): String =
+            if (strings.language == AppLanguage.AR) {
+                subtitleArabic
+            } else {
+                "${surah.revelationTypeArabic} • ${surah.ayahCount} ${strings.ayahWord}"
+            }
     }
 
     data class AyahResult(val surah: Surah, val ayahNumber: Int, val textArabic: String) : PortalSearchResultItem {
@@ -72,6 +86,11 @@ sealed interface PortalSearchResultItem {
         override val subtitleArabic = textArabic
         override val categoryBadge = "آية"
         override val icon = NoorIcons.MushafOpen
+
+        override fun localizedBadge(strings: AppStrings): String =
+            if (strings.language == AppLanguage.AR) "آية" else "Ayah"
+
+        override fun localizedSubtitle(strings: AppStrings): String = subtitleArabic
     }
 
     data class DhikrResult(val preset: DhikrPreset) : PortalSearchResultItem {
@@ -80,6 +99,11 @@ sealed interface PortalSearchResultItem {
         override val subtitleArabic = preset.virtueArabic
         override val categoryBadge = preset.category.titleArabic
         override val icon = NoorIcons.TasbihRosary
+
+        override fun localizedBadge(strings: AppStrings): String =
+            strings.dhikrCategoryLabel(preset.category)
+
+        override fun localizedSubtitle(strings: AppStrings): String = subtitleArabic
     }
 
     data class KnowledgeResult(val entry: KnowledgeEntry) : PortalSearchResultItem {
@@ -88,6 +112,11 @@ sealed interface PortalSearchResultItem {
         override val subtitleArabic = entry.sourceArabic
         override val categoryBadge = entry.category.titleArabic
         override val icon = NoorIcons.KnowledgeLantern
+
+        override fun localizedBadge(strings: AppStrings): String =
+            strings.knowledgeCategoryLabel(entry.category)
+
+        override fun localizedSubtitle(strings: AppStrings): String = subtitleArabic
     }
 
     data class AsmaResult(val entry: AsmaAllahEntry) : PortalSearchResultItem {
@@ -96,6 +125,11 @@ sealed interface PortalSearchResultItem {
         override val subtitleArabic = entry.meaningArabic
         override val categoryBadge = "أسماء الله"
         override val icon = NoorIcons.AsmaStar
+
+        override fun localizedBadge(strings: AppStrings): String =
+            if (strings.language == AppLanguage.AR) "أسماء الله" else "99 Names"
+
+        override fun localizedSubtitle(strings: AppStrings): String = subtitleArabic
     }
 }
 
@@ -111,6 +145,7 @@ fun PortalQuickSearchSection(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    val strings = LocalAppStrings.current
     val normalizedQuery = remember(query) {
         QuranSearchHelper.normalizeArabicForSearch(query, expandSuperscriptAlef = true)
     }
@@ -189,11 +224,11 @@ fun PortalQuickSearchSection(
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
-            shape = CircleShape,
+            shape = RoundedCornerShape(16.dp),
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.Search,
-                    contentDescription = stringResource(R.string.portal_search_content_desc),
+                    contentDescription = strings.searchPlaceholderPortal,
                     tint = noorColors.goldPrimary
                 )
             },
@@ -207,7 +242,7 @@ fun PortalQuickSearchSection(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Clear,
-                            contentDescription = stringResource(R.string.portal_search_clear_content_desc),
+                            contentDescription = strings.close,
                             tint = noorColors.textSecondary
                         )
                     }
@@ -215,7 +250,7 @@ fun PortalQuickSearchSection(
             },
             placeholder = {
                 Text(
-                    text = stringResource(R.string.portal_search_placeholder),
+                    text = strings.searchPlaceholderPortal,
                     style = MaterialTheme.typography.bodySmall,
                     color = noorColors.textSecondary,
                     maxLines = 1,
@@ -223,8 +258,8 @@ fun PortalQuickSearchSection(
                 )
             },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = noorColors.glassSurface,
-                unfocusedContainerColor = noorColors.glassSurface,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                 focusedBorderColor = noorColors.goldPrimary,
                 unfocusedBorderColor = noorColors.glassBorder,
                 focusedTextColor = noorColors.textPrimary,
@@ -236,25 +271,25 @@ fun PortalQuickSearchSection(
         )
 
         AnimatedVisibility(visible = query.isNotBlank()) {
-            SanctuaryCard(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("portal_quick_search_results")
             ) {
                 if (results.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.portal_search_no_results, query.trim()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = noorColors.textSecondary
+                    EditorialEmptyState(
+                        title = strings.quranEmptySearch,
+                        subtitle = query.trim(),
+                        icon = Icons.Rounded.SearchOff
                     )
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    GroupedSettingsCard {
                         results.forEachIndexed { index, item ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .minimumInteractiveComponentSize()
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(12.dp))
                                     .clickable {
                                         when (item) {
                                             is PortalSearchResultItem.SurahResult ->
@@ -270,14 +305,14 @@ fun PortalQuickSearchSection(
                                         }
                                         onQueryChange("")
                                     }
-                                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                                    .padding(horizontal = 14.dp, vertical = 12.dp)
                                     .testTag("portal_search_result_${item.key}"),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Surface(
-                                    shape = CircleShape,
-                                    color = noorColors.goldPrimary.copy(alpha = 0.14f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = noorColors.goldPrimary.copy(alpha = 0.12f),
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -290,23 +325,26 @@ fun PortalQuickSearchSection(
                                     }
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                        Text(
+                                            text = item.titleArabic,
+                                            style = MaterialTheme.typography.titleSmall.copy(
+                                                fontFamily = if (item is PortalSearchResultItem.SurahResult || item is PortalSearchResultItem.AsmaResult) {
+                                                    AmiriFontFamily
+                                                } else {
+                                                    MaterialTheme.typography.titleSmall.fontFamily
+                                                }
+                                            ),
+                                            fontWeight = FontWeight.Bold,
+                                            color = noorColors.textPrimary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
                                     Text(
-                                        text = item.titleArabic,
-                                        style = MaterialTheme.typography.titleSmall.copy(
-                                            fontFamily = if (item is PortalSearchResultItem.SurahResult || item is PortalSearchResultItem.AsmaResult) {
-                                                AmiriFontFamily
-                                            } else {
-                                                MaterialTheme.typography.titleSmall.fontFamily
-                                            }
-                                        ),
-                                        fontWeight = FontWeight.Bold,
-                                        color = noorColors.textPrimary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = item.subtitleArabic,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        text = item.localizedSubtitle(strings),
+                                        style = MaterialTheme.typography.bodySmall.tabularNumerals(),
                                         color = noorColors.textSecondary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -314,13 +352,13 @@ fun PortalQuickSearchSection(
                                 }
                                 Spacer(modifier = Modifier.width(4.dp))
                                 LuminousPillBadge(
-                                    text = item.categoryBadge,
-                                    containerColor = noorColors.emeraldAccent.copy(alpha = 0.14f),
-                                    contentColor = noorColors.emeraldAccent
+                                    text = item.localizedBadge(strings),
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = noorColors.textSecondary
                                 )
                             }
                             if (index < results.lastIndex) {
-                                HorizontalDivider(color = noorColors.subtleDivider)
+                                GroupedHairlineDivider(insetStart = 60.dp)
                             }
                         }
                     }

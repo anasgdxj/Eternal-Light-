@@ -158,10 +158,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_version.outputs.name }}-${{ steps.app_version.outputs.code }}
-          name: نُور الأَبَد ${{ steps.app_version.outputs.name }} (${{ steps.app_version.outputs.code }})
+          name: ANASQOR — أَنْسَقُور ${{ steps.app_version.outputs.name }} (${{ steps.app_version.outputs.code }})
           generate_release_notes: false
           body: |
-            🌙 نُور الأَبَد — تحديث رسمي جديد
+            🌙 ANASQOR — أَنْسَقُور | تحديث رسمي جديد
             الإصدار: ${{ steps.app_version.outputs.name }} (${{ steps.app_version.outputs.code }})
 
             ✨ أبرز التحسينات:

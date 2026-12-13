@@ -52,14 +52,14 @@
         navArrow: "↘",
         privacyNavArrow: "↗",
         mobileMenuCta: "Uygulamayı Şimdi İndir ↘",
-        heroCtaLabel: "أَنْسَقُور uygulamasını Android için ücretsiz indir",
-        heroCtaText: "أَنْسَقُور'i Ücretsiz İndir",
+        heroCtaLabel: "نُور الأَبَد uygulamasını Android için ücretsiz indir",
+        heroCtaText: "نُور الأَبَد'i Ücretsiz İndir",
         heroCtaArrow: "↘",
         heroNoteHtml: 'Android için doğrudan indirme <span aria-hidden="true">·</span> Tamamen Ücretsiz <span aria-hidden="true">·</span> Reklamsız',
         tvCta: "TV için APK İndir",
-        footerCta: "أَنْسَقُور (APK) İndir",
-        dockLabel: "أَنْسَقُور'i ücretsiz indir",
-        dockTitle: "أَنْسَقُور'i Şimdi İndir",
+        footerCta: "نُور الأَبَد (APK) İndir",
+        dockLabel: "نُور الأَبَد'i ücretsiz indir",
+        dockTitle: "نُور الأَبَد'i Şimdi İndir",
         dockSubtitle: "Ücretsiz · Reklamsız · Android",
         dockArrow: "→",
         ledgerLink: "APK İndir ↘"
@@ -74,77 +74,61 @@
         followTelegram: "Telegram ↗",
         followInstagram: "Instagram ↗",
         followYoutube: "YouTube ↗",
-        copyrightHtml: '© <span id="current-year">2026</span> أَنْسَقُور · Geliştirici: <b>anasgdxj</b>',
+        copyrightHtml: '© <span id="current-year">2026</span> نُور الأَبَد · Geliştirici: <b>anasgdxj</b>',
         backToTopLabel: "Yukarı çık"
       }
     },
     meta: {
       home: {
-        title: "أَنْسَقُور — Resmi Uygulama Vitrini",
-        description: "أَنْسَقُور: Osmani Mushaf, sesli tilavetler, Hatim Yörüngesi, günlük zikirler, namaz vakitleri ve kıble pusulası — Android ve Android TV için tamamen ücretsiz ve reklamsız.",
-        keywords: "أَنْسَقُور, Osmani Mushaf, Kur'an-ı Kerim, Hatim planı, Sabah Akşam Zikirleri, Namaz Vakitleri, Kıble, Esma-ül Hüsna, Android, Android TV",
-        ogTitle: "أَنْسَقُور — Vahyin Huzuru, Avucunun İçinde",
+        title: "نُور الأَبَد — Resmi Uygulama Vitrini",
+        description: "نُور الأَبَد: Osmani Mushaf, sesli tilavetler, Hatim Yörüngesi, günlük zikirler, namaz vakitleri ve kıble pusulası — Android ve Android TV için tamamen ücretsiz ve reklamsız.",
+        keywords: "نُور الأَبَد, Osmani Mushaf, Kur'an-ı Kerim, Hatim planı, Sabah Akşam Zikirleri, Namaz Vakitleri, Kıble, Esma-ül Hüsna, Android, Android TV",
+        ogTitle: "نُور الأَبَد — Vahyin Huzuru, Avucunun İçinde",
         ogDescription: "Reklamsız ve sade İslami deneyim: Osmani Mushaf, Hatim Yörüngesi, namaz vakitleri, kıble ve Esma-ül Hüsna.",
-        ogImageAlt: "أَنْسَقُور uygulama arayüzü",
-        twitterTitle: "أَنْسَقُور — Mushaf, Zikirler ve Namaz Vakitleri",
+        ogImageAlt: "نُور الأَبَد uygulama arayüzü",
+        twitterTitle: "نُور الأَبَد — Mushaf, Zikirler ve Namaz Vakitleri",
         twitterDescription: "Osmani Mushaf, hatim takibi, namaz vakitleri ve zikirler sıfır reklamla.",
         schemaDescription: "Osmani Mushaf, sesli tilavetler, Hatim Yörüngesi, sabah-akşam zikirleri, namaz vakitleri, kıble pusulası ve Esma-ül Hüsna içeren ücretsiz ve reklamsız İslami uygulama."
       },
       privacy: {
-        title: "Gizlilik Politikası — أَنْسَقُور",
-        description: "Android ve Akıllı TV tarayıcıları için أَنْسَقُور resmi gizlilik politikası, izinler ve şeffaflık taahhüdü.",
-        ogTitle: "Gizlilik Politikası — أَنْسَقُور",
+        title: "Gizlilik Politikası — نُور الأَبَد",
+        description: "Android ve Akıllı TV tarayıcıları için نُور الأَبَد resmi gizlilik politikası, izinler ve şeffaflık taahhüdü.",
+        ogTitle: "Gizlilik Politikası — نُور الأَبَد",
         ogDescription: "Gizliliğiniz korunur; tüm isteğe bağlı izinler tam şeffaflıkla açıklanır.",
-        schemaDescription: "أَنْسَقُور için gizlilik politikası, uygulama izinleri ve veri şeffaflığı."
+        schemaDescription: "نُور الأَبَد için gizlilik politikası, uygulama izinleri ve veri şeffaflığı."
       },
       tv: {
-        title: "أَنْسَقُور — Akıllı TV Sürümü",
-        description: "Akıllı TV için أَنْسَقُور: Bağlantılı Osmani Mushaf, 30 Cüz, Tilavet Stüdyosu ve kumanda destekli günlük zikirler.",
-        ogTitle: "Akıllı TV için أَنْسَقُور — Kur'an ve Zikirler",
+        title: "نُور الأَبَد — Akıllı TV Sürümü",
+        description: "Akıllı TV için نُور الأَبَد: Bağlantılı Osmani Mushaf, 30 Cüz, Tilavet Stüdyosu ve kumanda destekli günlük zikirler.",
+        ogTitle: "Akıllı TV için نُور الأَبَد — Kur'an ve Zikirler",
         ogDescription: "Büyük ekranlar ve tam uzaktan kumanda kontrolü için tasarlanmış Osmani Mushaf, kesintisiz tilavet ve günlük zikir arayüzü.",
         schemaDescription: "TV kumandasıyla Kur'an okumak, tilavet dinlemek ve zikirleri takip etmek için büyük ekran arayüzü."
       },
       notFound: {
-        title: "Sayfa Bulunamadı — أَنْسَقُور",
-        description: "Bu sayfa أَنْسَقُور resmi web sitesinde bulunmuyor."
+        title: "Sayfa Bulunamadı — نُور الأَبَد",
+        description: "Bu sayfa نُور الأَبَد resmi web sitesinde bulunmuyor."
       },
       sitemap: {
-        title: "Site Haritası | أَنْسَقُور",
-        description: "أَنْسَقُور resmi web sitesi sayfaları, indirme bağlantıları, gizlilik politikası ve Akıllı TV sürümü."
+        title: "Site Haritası | نُور الأَبَد",
+        description: "نُور الأَبَد resmi web sitesi sayfaları, indirme bağlantıları, gizlilik politikası ve Akıllı TV sürümü."
       }
     },
     home: {
-      share: {
-        eyebrow: "Faydayı paylaş",
-        title: "Güzel bir şeyi başkasına ulaştır.",
-        description: "أَنْسَقُور bağlantısını faydalanabilecek biriyle paylaşın.",
-        optionsLabel: "Sayfayı paylaşma seçenekleri",
-        native: "Cihazdan paylaş",
-        whatsapp: "WhatsApp",
-        telegram: "Telegram",
-        copy: "Bağlantıyı kopyala",
-        messagePrefix: "Paylaş:",
-        unavailable: "Bu tarayıcı doğrudan paylaşımı desteklemiyor. WhatsApp, Telegram veya bağlantıyı kopyalamayı kullanın.",
-        opened: "Cihazınızın paylaşım penceresi açıldı.",
-        error: "Paylaşım başarısız oldu. Başka bir yöntem deneyin veya bağlantıyı kopyalayın.",
-        copied: "Bağlantı kopyalandı. Yararlanabilecek biriyle paylaşın.",
-        copyFailed: "Otomatik kopyalama başarısız. Sayfa bağlantısını tarayıcıdan kopyalayın."
-      },
       hero: {
-        brandAriaLabel: "أَنْسَقُور — Ana Sayfa",
+        brandAriaLabel: "نُور الأَبَد — Ana Sayfa",
         tagline: "Osmani Mushaf, günlük zikirler ve namaz vakitleri.",
         exploreBtn: "Uygulamayı Keşfet",
         trustDownloadsSuffix: "web indirmesi",
         trustRatingsSuffix: "değerlendirme",
         trustTvLink: "Akıllı TV Sürümü →",
-        screenDarkAlt: "Kutsal Gece karanlık modunda أَنْسَقُور ana ekranının gerçek görüntüsü",
-        screenLightAlt: "Sıcak Akşam açık modunda أَنْسَقُور ana ekranının gerçek görüntüsü",
+        screenDarkAlt: "Kutsal Gece karanlık modunda نُور الأَبَد ana ekranının gerçek görüntüsü",
+        screenLightAlt: "Sıcak Akşam açık modunda نُور الأَبَد ana ekranının gerçek görüntüsü",
         moodGroupLabel: "Uygulama ekranı görünümünü seçin",
         moodDark: "☾ Kutsal Gece",
         moodLight: "☀ Sıcak Akşam"
       },
       cinema: {
-        sectionLabel: "أَنْسَقُور uygulama ekranlarının etkileşimli vitrini",
+        sectionLabel: "نُور الأَبَد uygulama ekranlarının etkileşimli vitrini",
         dotsLabel: "Sahneler arasında hızlı geçiş",
         dot0Label: "Sahne 1: Günlük Vaha",
         dot1Label: "Sahne 2: Hatim Yörüngesi",
@@ -291,7 +275,7 @@
         }
       },
       community: {
-        titleHtml: "Görüşlerin <em>أَنْسَقُور</em>'i geliştirir.",
+        titleHtml: "Görüşlerin <em>نُور الأَبَد</em>'i geliştirir.",
         rateCta: "Deneyimini puanla",
         approvedSuffix: "onaylı değerlendirme",
         captionEmpty: "Okurlardan gerçek değerlendirmeler bekleniyor.",
@@ -373,14 +357,14 @@
         errorSubmit: "Değerlendirme gönderilemedi.",
         errorNetwork: "Değerlendirme gönderilemedi. Bağlantını kontrol edip tekrar dene.",
         submitSuccess: "Paylaştığın için teşekkürler! Değerlendirmen alındı ve onaylandığında herkese görünecek.",
-        defaultGuestName: "أَنْسَقُور Ziyaretçisi",
+        defaultGuestName: "نُور الأَبَد Ziyaretçisi",
         pendingDateText: "Onay bekliyor",
         pendingTagText: "Senin yorumun",
         starsAriaLabel: "5 üzerinden {rating} puan"
       },
       footerDownload: {
         titleHtml: "Günlük virdine <em>bugün</em> başla.",
-        subtitle: "Android ve Android TV cihazlar için resmi أَنْسَقُور paketini doğrudan indir.",
+        subtitle: "Android ve Android TV cihazlar için resmi نُور الأَبَد paketini doğrudan indir.",
         statusDefault: "Resmi indirme bağlantısı",
         statusLatest: "En güncel resmi sürüm",
         statusUpdatedPrefix: "Son güncelleme · ",
@@ -390,13 +374,13 @@
     privacy: {
       pillHtml: '<span class="eyebrow-dot"></span> Resmi Gizlilik Politikası',
       title: "Gizliliğiniz korunur, her izin açıkça belirtilir.",
-      intro: "Bu sayfa; «أَنْسَقُور» (Android ve Android TV), resmi web sitesi ve Akıllı TV tarayıcı deneyiminin verileri ve izinleri nasıl işlediğini açıklar. Hassas kişisel verileri asla toplamama, satmama ve rahatsız edici reklamlar göstermeme ilkesine tam bağlıyız.",
+      intro: "Bu sayfa; «نُور الأَبَد» (Android ve Android TV), resmi web sitesi ve Akıllı TV tarayıcı deneyiminin verileri ve izinleri nasıl işlediğini açıklar. Hassas kişisel verileri asla toplamama, satmama ve rahatsız edici reklamlar göstermeme ilkesine tam bağlıyız.",
       metaDomain: "Resmi alan adı: noor-alabad.pages.dev",
       metaUpdated: "Son güncelleme: Aralık 2026",
       metaPackage: "Paket: com.aistudio.nooralabad.qmrkzt",
       sectionsAriaLabel: "Gizlilik politikası maddeleri",
       s1Title: "1. Asla Toplamadığımız Veriler",
-      s1Intro: "«أَنْسَقُور» kullanımı kişisel hesap açmayı gerektirmez ve aşağıdaki verilerin hiçbirini toplamaz veya talep etmez:",
+      s1Intro: "«نُور الأَبَد» kullanımı kişisel hesap açmayı gerektirmez ve aşağıdaki verilerin hiçbirini toplamaz veya talep etmez:",
       s1Item1: "Gerçek adınız, e-posta adresiniz, telefon numaranız veya kişi listeniz.",
       s1Item2: "Hassas GPS konumunuz veya konum geçmişiniz.",
       s1Item3: "Kur'an okuma kayıtlarınız, «Eser Defteri» notlarınız, favorileriniz ve ayraçlarınız — tümü yalnızca kendi cihazınızda yerel olarak saklanır.",
@@ -431,7 +415,7 @@
       btnHome: "Ana Siteye Dön"
     },
     tv: {
-      brandAriaLabel: "أَنْسَقُور web sitesine dön",
+      brandAriaLabel: "نُور الأَبَد web sitesine dön",
       statusDefault: "Büyük Ekran Sürümü",
       statusOfflineReady: "Kesintisiz kullanıma hazır",
       statusBrowser: "Tarayıcı TV Deneyimi",
@@ -598,7 +582,7 @@
         ayahTitleFmt: "{surah} · Ayet {ayah}"
       },
       footer: {
-        textHtml: 'أَنْسَقُور · Mushaf metni <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Sesler EveryAyah.',
+        textHtml: 'نُور الأَبَد · Mushaf metni <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Sesler EveryAyah.',
         privacyLink: "Gizlilik Politikası",
         returnSite: "Uygulama Sitesi ↗",
         selectedPrefix: "Seçili: ",
@@ -616,11 +600,11 @@
     notFound: {
       eyebrow: "404 · NOT FOUND",
       heading: "Sayfa Mevcut Değil",
-      message: "Açmaya çalıştığınız bağlantı أَنْسَقُور genel sayfaları arasında yer almıyor.",
+      message: "Açmaya çalıştığınız bağlantı نُور الأَبَد genel sayfaları arasında yer almıyor.",
       homeCta: "Siteye Dön"
     },
     sitemap: {
-      eyebrow: "أَنْسَقُور · Site Haritası",
+      eyebrow: "نُور الأَبَد · Site Haritası",
       heading: "Web Sitesi Sayfaları",
       subtitle: "Resmi web sitesi bölümleri ve yardımcı sayfalar.",
       linkHome: "Ana Sayfa — Resmi Uygulama Vitrini",
@@ -629,7 +613,7 @@
       linkDownload: "En Güncel Android APK'yı İndir",
       linkPrivacy: "Gizlilik Politikası",
       linkTv: "Akıllı TV Sürümü",
-      backCta: "أَنْسَقُور'e Dön"
+      backCta: "نُور الأَبَد'e Dön"
     }
   });
 
@@ -683,14 +667,14 @@
         navArrow: "↘",
         privacyNavArrow: "↗",
         mobileMenuCta: "App jetzt herunterladen ↘",
-        heroCtaLabel: "أَنْسَقُور kostenlos für Android herunterladen",
-        heroCtaText: "أَنْسَقُور kostenlos laden",
+        heroCtaLabel: "نُور الأَبَد kostenlos für Android herunterladen",
+        heroCtaText: "نُور الأَبَد kostenlos laden",
         heroCtaArrow: "↘",
         heroNoteHtml: 'Direkter Android-Download <span aria-hidden="true">·</span> 100 % kostenlos <span aria-hidden="true">·</span> Keine Werbung',
         tvCta: "APK für TV laden",
-        footerCta: "أَنْسَقُور (APK) laden",
-        dockLabel: "أَنْسَقُور kostenlos laden",
-        dockTitle: "أَنْسَقُور jetzt laden",
+        footerCta: "نُور الأَبَد (APK) laden",
+        dockLabel: "نُور الأَبَد kostenlos laden",
+        dockTitle: "نُور الأَبَد jetzt laden",
         dockSubtitle: "Kostenlos · Werbefrei · Android",
         dockArrow: "→",
         ledgerLink: "APK laden ↘"
@@ -705,77 +689,61 @@
         followTelegram: "Telegram ↗",
         followInstagram: "Instagram ↗",
         followYoutube: "YouTube ↗",
-        copyrightHtml: '© <span id="current-year">2026</span> أَنْسَقُور · Entwickelt von <b>anasgdxj</b>',
+        copyrightHtml: '© <span id="current-year">2026</span> نُور الأَبَد · Entwickelt von <b>anasgdxj</b>',
         backToTopLabel: "Nach oben"
       }
     },
     meta: {
       home: {
-        title: "أَنْسَقُور — Offizielle App-Präsentation",
-        description: "أَنْسَقُور: Der Uthmani-Mushaf, Audiorezitationen, Khatmah-Orbit, tägliche Adhkar, Gebetszeiten & Qibla-Kompass — kostenlos und komplett werbefrei für Android & Android TV.",
-        keywords: "أَنْسَقُور, Uthmani Mushaf, Koran App, Khatmah, Adhkar, Gebetszeiten, Qibla, Namen Allahs, Android, Android TV",
-        ogTitle: "أَنْسَقُور — Die Ruhe der Offenbarung, direkt in deiner Hand",
+        title: "نُور الأَبَد — Offizielle App-Präsentation",
+        description: "نُور الأَبَد: Der Uthmani-Mushaf, Audiorezitationen, Khatmah-Orbit, tägliche Adhkar, Gebetszeiten & Qibla-Kompass — kostenlos und komplett werbefrei für Android & Android TV.",
+        keywords: "نُور الأَبَد, Uthmani Mushaf, Koran App, Khatmah, Adhkar, Gebetszeiten, Qibla, Namen Allahs, Android, Android TV",
+        ogTitle: "نُور الأَبَد — Die Ruhe der Offenbarung, direkt in deiner Hand",
         ogDescription: "Eine reine islamische App ohne Werbung: Uthmani-Mushaf, Khatmah-Orbit, Gebetszeiten, Qibla und die 99 Namen Allahs.",
-        ogImageAlt: "Oberfläche der App أَنْسَقُور",
-        twitterTitle: "أَنْسَقُور — Mushaf, Adhkar & Gebetszeiten",
+        ogImageAlt: "Oberfläche der App نُور الأَبَد",
+        twitterTitle: "نُور الأَبَد — Mushaf, Adhkar & Gebetszeiten",
         twitterDescription: "Uthmani-Mushaf, Khatmah-Planer, Gebetszeiten und Adhkar ganz ohne Werbung.",
         schemaDescription: "Islamische App mit Uthmani-Mushaf, Audiorezitationen, Khatmah-Orbit, Morgen- und Abend-Adhkar, Gebetszeiten, Qibla und den 99 Namen Allahs — kostenlos und werbefrei."
       },
       privacy: {
-        title: "Datenschutzerklärung — أَنْسَقُور",
-        description: "Offizielle Datenschutzerklärung, optionale Berechtigungen und Transparenzhinweise für أَنْسَقُور auf Android und Smart TV.",
-        ogTitle: "Datenschutzerklärung — أَنْسَقُور",
+        title: "Datenschutzerklärung — نُور الأَبَد",
+        description: "Offizielle Datenschutzerklärung, optionale Berechtigungen und Transparenzhinweise für نُور الأَبَد auf Android und Smart TV.",
+        ogTitle: "Datenschutzerklärung — نُور الأَبَد",
         ogDescription: "Deine Privatsphäre bleibt geschützt — volle Transparenz über optionale Berechtigungen und null Werbung.",
-        schemaDescription: "Datenschutzerklärung und Berechtigungsübersicht für أَنْسَقُور."
+        schemaDescription: "Datenschutzerklärung und Berechtigungsübersicht für نُور الأَبَد."
       },
       tv: {
-        title: "أَنْسَقُور — Smart-TV-Edition",
-        description: "أَنْسَقُور für Smart TVs: Verbundener Uthmani-Mushaf, 30 Juz, Rezitationsstudio und tägliche Adhkar mit voller Fernbedienungssteuerung.",
-        ogTitle: "أَنْسَقُور für Smart TV — Koran & Adhkar",
+        title: "نُور الأَبَد — Smart-TV-Edition",
+        description: "نُور الأَبَد für Smart TVs: Verbundener Uthmani-Mushaf, 30 Juz, Rezitationsstudio und tägliche Adhkar mit voller Fernbedienungssteuerung.",
+        ogTitle: "نُور الأَبَد für Smart TV — Koran & Adhkar",
         ogDescription: "Breitbild-Erlebnis für Smart TVs mit Uthmani-Mushaf, fortlaufenden Rezitationen und Adhkar per Fernbedienung.",
         schemaDescription: "Smart-TV-Webansicht zum Lesen des Korans, Hören von Rezitationen und Durchblättern von Adhkar per Fernbedienung."
       },
       notFound: {
-        title: "Seite nicht gefunden — أَنْسَقُور",
-        description: "Diese Seite existiert nicht im öffentlichen Bereich von أَنْسَقُور."
+        title: "Seite nicht gefunden — نُور الأَبَد",
+        description: "Diese Seite existiert nicht im öffentlichen Bereich von نُور الأَبَد."
       },
       sitemap: {
-        title: "Sitemap | أَنْسَقُور",
-        description: "Übersicht aller offiziellen Seiten von أَنْسَقُور: Startseite, APK-Download, Datenschutz und Smart-TV-Modus."
+        title: "Sitemap | نُور الأَبَد",
+        description: "Übersicht aller offiziellen Seiten von نُور الأَبَد: Startseite, APK-Download, Datenschutz und Smart-TV-Modus."
       }
     },
     home: {
-      share: {
-        eyebrow: "Gutes weitergeben",
-        title: "Teile etwas Wertvolles.",
-        description: "Teile أَنْسَقُور mit Menschen, denen es nützlich sein könnte.",
-        optionsLabel: "Optionen zum Teilen der Seite",
-        native: "Über das Gerät teilen",
-        whatsapp: "WhatsApp",
-        telegram: "Telegram",
-        copy: "Link kopieren",
-        messagePrefix: "Teilen:",
-        unavailable: "Direktes Teilen wird in diesem Browser nicht unterstützt. Nutze WhatsApp, Telegram oder kopiere den Link.",
-        opened: "Das Teilen-Menü deines Geräts wurde geöffnet.",
-        error: "Das Teilen ist fehlgeschlagen. Nutze eine andere Option oder kopiere den Link.",
-        copied: "Link kopiert. Teile ihn mit jemandem, für den er hilfreich sein könnte.",
-        copyFailed: "Automatisches Kopieren fehlgeschlagen. Kopiere die Seitenadresse aus der Browserleiste."
-      },
       hero: {
-        brandAriaLabel: "أَنْسَقُور — Startseite",
+        brandAriaLabel: "نُور الأَبَد — Startseite",
         tagline: "Der Uthmani-Mushaf, tägliche Adhkar und Gebetszeiten.",
         exploreBtn: "App entdecken",
         trustDownloadsSuffix: "Website-Downloads",
         trustRatingsSuffix: "Bewertungen",
         trustTvLink: "Smart-TV-Modus →",
-        screenDarkAlt: "Echter Screenshot des Startbildschirms von أَنْسَقُور im dunklen Modus Heilige Nacht",
-        screenLightAlt: "Echter Screenshot des Startbildschirms von أَنْسَقُور im hellen Elfenbein-Modus Warme Dämmerung",
+        screenDarkAlt: "Echter Screenshot des Startbildschirms von نُور الأَبَد im dunklen Modus Heilige Nacht",
+        screenLightAlt: "Echter Screenshot des Startbildschirms von نُور الأَبَد im hellen Elfenbein-Modus Warme Dämmerung",
         moodGroupLabel: "App-Erscheinungsbild wählen",
         moodDark: "☾ Heilige Nacht",
         moodLight: "☀ Warme Dämmerung"
       },
       cinema: {
-        sectionLabel: "Interaktive Bildschirm-Galerie von أَنْسَقُور",
+        sectionLabel: "Interaktive Bildschirm-Galerie von نُور الأَبَد",
         dotsLabel: "Zwischen den App-Szenen wechseln",
         dot0Label: "Szene 1: Tägliche Übersicht",
         dot1Label: "Szene 2: Khatmah-Orbit",
@@ -922,7 +890,7 @@
         }
       },
       community: {
-        titleHtml: "Dein Feedback verbessert <em>أَنْسَقُور.</em>",
+        titleHtml: "Dein Feedback verbessert <em>نُور الأَبَد.</em>",
         rateCta: "Erfahrung bewerten",
         approvedSuffix: "geprüfte Bewertungen",
         captionEmpty: "Wartet auf echte Rückmeldungen von Leserinnen und Lesern.",
@@ -1004,14 +972,14 @@
         errorSubmit: "Bewertung konnte nicht gesendet werden.",
         errorNetwork: "Senden fehlgeschlagen. Prüfe bitte deine Verbindung und versuche es erneut.",
         submitSuccess: "Vielen Dank! Deine Bewertung wurde gespeichert und erscheint nach kurzer Prüfung.",
-        defaultGuestName: "Leser von أَنْسَقُور",
+        defaultGuestName: "Leser von نُور الأَبَد",
         pendingDateText: "Wartet auf Freigabe",
         pendingTagText: "Dein Beitrag",
         starsAriaLabel: "{rating} von 5 Sternen"
       },
       footerDownload: {
         titleHtml: "Beginne dein Tagespensum <em>noch heute.</em>",
-        subtitle: "Direkter Download des offiziellen Pakets أَنْسَقُور für Android und Android TV.",
+        subtitle: "Direkter Download des offiziellen Pakets نُور الأَبَد für Android und Android TV.",
         statusDefault: "Offizieller Download-Link",
         statusLatest: "Aktuelle offizielle Version",
         statusUpdatedPrefix: "Zuletzt aktualisiert · ",
@@ -1021,13 +989,13 @@
     privacy: {
       pillHtml: '<span class="eyebrow-dot"></span> Offizielle Datenschutzerklärung',
       title: "Deine Privatsphäre bleibt geschützt — jede Berechtigung klar erklärt.",
-      intro: "Diese Seite erläutert, wie «أَنْسَقُور» (für Android und Android TV), die offizielle Website und das Smart-TV-Webangebot mit Daten und Berechtigungen umgehen — mit klarem Verzicht auf den Verkauf persönlicher Daten, Tracking oder störende Werbung.",
+      intro: "Diese Seite erläutert, wie «نُور الأَبَد» (für Android und Android TV), die offizielle Website und das Smart-TV-Webangebot mit Daten und Berechtigungen umgehen — mit klarem Verzicht auf den Verkauf persönlicher Daten, Tracking oder störende Werbung.",
       metaDomain: "Offizielle Domain: noor-alabad.pages.dev",
       metaUpdated: "Stand: Dezember 2026",
       metaPackage: "Paket: com.aistudio.nooralabad.qmrkzt",
       sectionsAriaLabel: "Abschnitte der Datenschutzerklärung",
       s1Title: "1. Daten, die wir niemals erheben",
-      s1Intro: "Für die Nutzung von «أَنْسَقُور» ist kein Benutzerkonto erforderlich. Die App fragt oder sammelt keine der folgenden Daten:",
+      s1Intro: "Für die Nutzung von «نُور الأَبَد» ist kein Benutzerkonto erforderlich. Die App fragt oder sammelt keine der folgenden Daten:",
       s1Item1: "Deinen Klarnamen, deine E-Mail-Adresse, Telefonnummer oder Kontakte.",
       s1Item2: "Deinen genauen GPS-Standort oder ein Bewegungsprofil.",
       s1Item3: "Deine Koran-Leseverläufe, Einträge im «Athar-Tagebuch», Favoriten oder Lesezeichen — alles bleibt ausschließlich lokal auf deinem Gerät.",
@@ -1062,7 +1030,7 @@
       btnHome: "Zurück zur Hauptseite"
     },
     tv: {
-      brandAriaLabel: "Zur Website von أَنْسَقُور",
+      brandAriaLabel: "Zur Website von نُور الأَبَد",
       statusDefault: "Großbild-Edition",
       statusOfflineReady: "Unterbrechungsfrei offline bereit",
       statusBrowser: "TV-Browser-Ansicht",
@@ -1229,7 +1197,7 @@
         ayahTitleFmt: "{surah} · Vers {ayah}"
       },
       footer: {
-        textHtml: 'أَنْسَقُور · Korantext von <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Audio von EveryAyah.',
+        textHtml: 'نُور الأَبَد · Korantext von <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Audio von EveryAyah.',
         privacyLink: "Datenschutz",
         returnSite: "App-Website ↗",
         selectedPrefix: "Fokus: ",
@@ -1247,11 +1215,11 @@
     notFound: {
       eyebrow: "404 · NOT FOUND",
       heading: "Seite nicht verfügbar",
-      message: "Der aufgerufene Link gehört nicht zu den öffentlichen Seiten von أَنْسَقُور.",
+      message: "Der aufgerufene Link gehört nicht zu den öffentlichen Seiten von نُور الأَبَد.",
       homeCta: "Zur Startseite"
     },
     sitemap: {
-      eyebrow: "أَنْسَقُور · Übersicht",
+      eyebrow: "نُور الأَبَد · Übersicht",
       heading: "Seiten der Website",
       subtitle: "Alle offiziellen Bereiche und Unterseiten im Überblick.",
       linkHome: "Startseite — Offizielle App-Präsentation",
@@ -1260,7 +1228,7 @@
       linkDownload: "Aktuelle Android-APK herunterladen",
       linkPrivacy: "Datenschutzerklärung",
       linkTv: "Smart-TV-Edition",
-      backCta: "Zurück zu أَنْسَقُور"
+      backCta: "Zurück zu نُور الأَبَد"
     }
   });
 
@@ -1314,14 +1282,14 @@
         navArrow: "↘",
         privacyNavArrow: "↗",
         mobileMenuCta: "Télécharger l'application ↘",
-        heroCtaLabel: "Télécharger أَنْسَقُور gratuitement pour Android",
-        heroCtaText: "Télécharger أَنْسَقُور Gratuitement",
+        heroCtaLabel: "Télécharger نُور الأَبَد gratuitement pour Android",
+        heroCtaText: "Télécharger نُور الأَبَد Gratuitement",
         heroCtaArrow: "↘",
         heroNoteHtml: 'Téléchargement Android direct <span aria-hidden="true">·</span> 100 % gratuit <span aria-hidden="true">·</span> Sans publicité',
         tvCta: "Télécharger APK pour TV",
-        footerCta: "Télécharger أَنْسَقُور (APK)",
-        dockLabel: "Télécharger أَنْسَقُور gratuitement",
-        dockTitle: "Télécharger أَنْسَقُور",
+        footerCta: "Télécharger نُور الأَبَد (APK)",
+        dockLabel: "Télécharger نُور الأَبَد gratuitement",
+        dockTitle: "Télécharger نُور الأَبَد",
         dockSubtitle: "Gratuit · Sans pub · Android",
         dockArrow: "→",
         ledgerLink: "Télécharger APK ↘"
@@ -1336,77 +1304,61 @@
         followTelegram: "Telegram ↗",
         followInstagram: "Instagram ↗",
         followYoutube: "YouTube ↗",
-        copyrightHtml: '© <span id="current-year">2026</span> أَنْسَقُور · Développé par <b>anasgdxj</b>',
+        copyrightHtml: '© <span id="current-year">2026</span> نُور الأَبَد · Développé par <b>anasgdxj</b>',
         backToTopLabel: "Haut de page"
       }
     },
     meta: {
       home: {
-        title: "أَنْسَقُور — Vitrine officielle de l'application",
-        description: "أَنْسَقُور : le Mushaf uthmani, récitations audio, Orbite de Khatma, invocations quotidiennes, horaires de prière et boussole Qibla — gratuit et sans publicité sur Android et Android TV.",
-        keywords: "أَنْسَقُور, Mushaf uthmani, Coran, Khatma, Adhkar, Horaires de prière, Qibla, Noms d'Allah, Android, Android TV",
-        ogTitle: "أَنْسَقُور — La sérénité de la Révélation, au creux de la main",
+        title: "نُور الأَبَد — Vitrine officielle de l'application",
+        description: "نُور الأَبَد : le Mushaf uthmani, récitations audio, Orbite de Khatma, invocations quotidiennes, horaires de prière et boussole Qibla — gratuit et sans publicité sur Android et Android TV.",
+        keywords: "نُور الأَبَد, Mushaf uthmani, Coran, Khatma, Adhkar, Horaires de prière, Qibla, Noms d'Allah, Android, Android TV",
+        ogTitle: "نُور الأَبَد — La sérénité de la Révélation, au creux de la main",
         ogDescription: "Une expérience spirituelle pure et sans publicité : Mushaf uthmani, Orbite de Khatma, prières, Qibla et les 99 Noms d'Allah.",
-        ogImageAlt: "Interface de l'application أَنْسَقُور",
-        twitterTitle: "أَنْسَقُور — Coran, Adhkar et Prières",
+        ogImageAlt: "Interface de l'application نُور الأَبَد",
+        twitterTitle: "نُور الأَبَد — Coran, Adhkar et Prières",
         twitterDescription: "Mushaf uthmani, suivi de Khatma, horaires de prière et invocations sans aucune publicité.",
         schemaDescription: "Application islamique gratuite et sans publicité réunissant le Mushaf uthmani, les récitations audio, l'Orbite de Khatma, les Adhkar, les horaires de prière, la Qibla et les 99 Noms d'Allah."
       },
       privacy: {
-        title: "Politique de confidentialité — أَنْسَقُور",
-        description: "Politique officielle de confidentialité, gestion des autorisations et engagement de transparence de أَنْسَقُور sur Android et Smart TV.",
-        ogTitle: "Politique de confidentialité — أَنْسَقُور",
+        title: "Politique de confidentialité — نُور الأَبَد",
+        description: "Politique officielle de confidentialité, gestion des autorisations et engagement de transparence de نُور الأَبَد sur Android et Smart TV.",
+        ogTitle: "Politique de confidentialité — نُور الأَبَد",
         ogDescription: "Votre vie privée est préservée : aucune donnée personnelle collectée et zéro publicité.",
-        schemaDescription: "Politique de confidentialité et détail des autorisations de أَنْسَقُور."
+        schemaDescription: "Politique de confidentialité et détail des autorisations de نُور الأَبَد."
       },
       tv: {
-        title: "أَنْسَقُور — Édition Smart TV",
-        description: "أَنْسَقُور pour Smart TV : Mushaf uthmani connecté, 30 Juz, Studio de récitations et Adhkar quotidiens pilotés par télécommande.",
-        ogTitle: "أَنْسَقُور pour Smart TV — Coran et Adhkar",
+        title: "نُور الأَبَد — Édition Smart TV",
+        description: "نُور الأَبَد pour Smart TV : Mushaf uthmani connecté, 30 Juz, Studio de récitations et Adhkar quotidiens pilotés par télécommande.",
+        ogTitle: "نُور الأَبَد pour Smart TV — Coran et Adhkar",
         ogDescription: "Interface grand écran conçue pour les téléviseurs avec Mushaf uthmani, récitation continue et navigation complète à la télécommande.",
         schemaDescription: "Expérience Smart TV pour lire le Coran, écouter les récitations et réciter les Adhkar à la télécommande."
       },
       notFound: {
-        title: "Page introuvable — أَنْسَقُور",
-        description: "Cette page n'existe pas sur le site officiel de أَنْسَقُور."
+        title: "Page introuvable — نُور الأَبَد",
+        description: "Cette page n'existe pas sur le site officiel de نُور الأَبَد."
       },
       sitemap: {
-        title: "Plan du site | أَنْسَقُور",
-        description: "Répertoire des pages officielles de أَنْسَقُور : accueil, téléchargement APK, confidentialité et édition Smart TV."
+        title: "Plan du site | نُور الأَبَد",
+        description: "Répertoire des pages officielles de نُور الأَبَد : accueil, téléchargement APK, confidentialité et édition Smart TV."
       }
     },
     home: {
-      share: {
-        eyebrow: "Partager le bien",
-        title: "Faites circuler ce qui est utile.",
-        description: "Partagez أَنْسَقُور avec une personne à qui cela pourrait être utile.",
-        optionsLabel: "Options de partage de la page",
-        native: "Partager depuis l'appareil",
-        whatsapp: "WhatsApp",
-        telegram: "Telegram",
-        copy: "Copier le lien",
-        messagePrefix: "Partager :",
-        unavailable: "Le partage direct n'est pas pris en charge par ce navigateur. Utilisez WhatsApp, Telegram ou copiez le lien.",
-        opened: "Le panneau de partage de votre appareil est ouvert.",
-        error: "Le partage a échoué. Essayez une autre option ou copiez le lien.",
-        copied: "Lien copié. Envoyez-le à une personne qui pourrait en profiter.",
-        copyFailed: "La copie automatique a échoué. Copiez l'adresse depuis la barre du navigateur."
-      },
       hero: {
-        brandAriaLabel: "أَنْسَقُور — Accueil",
+        brandAriaLabel: "نُور الأَبَد — Accueil",
         tagline: "Le Mushaf uthmani, les invocations et les horaires de prière.",
         exploreBtn: "Découvrir l'application",
         trustDownloadsSuffix: "téléchargements",
         trustRatingsSuffix: "avis",
         trustTvLink: "Édition Smart TV →",
-        screenDarkAlt: "Capture réelle de l'écran d'accueil أَنْسَقُور en mode sombre Nuit sacrée",
-        screenLightAlt: "Capture réelle de l'écran d'accueil أَنْسَقُور en mode clair Crépuscule doux",
+        screenDarkAlt: "Capture réelle de l'écran d'accueil نُور الأَبَد en mode sombre Nuit sacrée",
+        screenLightAlt: "Capture réelle de l'écran d'accueil نُور الأَبَد en mode clair Crépuscule doux",
         moodGroupLabel: "Choisir l'apparence de l'écran",
         moodDark: "☾ Nuit sacrée",
         moodLight: "☀ Crépuscule doux"
       },
       cinema: {
-        sectionLabel: "Présentation interactive des écrans de أَنْسَقُور",
+        sectionLabel: "Présentation interactive des écrans de نُور الأَبَد",
         dotsLabel: "Navigation rapide entre les scènes",
         dot0Label: "Scène 1 : Portail quotidien",
         dot1Label: "Scène 2 : Orbite de Khatma",
@@ -1553,7 +1505,7 @@
         }
       },
       community: {
-        titleHtml: "Votre avis perfectionne <em>أَنْسَقُور.</em>",
+        titleHtml: "Votre avis perfectionne <em>نُور الأَبَد.</em>",
         rateCta: "Noter l'expérience",
         approvedSuffix: "avis vérifiés",
         captionEmpty: "En attente des premiers retours authentiques des lecteurs.",
@@ -1635,14 +1587,14 @@
         errorSubmit: "Impossible d'envoyer l'avis.",
         errorNetwork: "Échec de l'envoi. Vérifiez votre connexion puis réessayez.",
         submitSuccess: "Merci pour votre retour ! Votre avis a bien été reçu et sera publié après validation.",
-        defaultGuestName: "Lecteur de أَنْسَقُور",
+        defaultGuestName: "Lecteur de نُور الأَبَد",
         pendingDateText: "En attente de validation",
         pendingTagText: "Votre avis",
         starsAriaLabel: "Note de {rating} sur 5"
       },
       footerDownload: {
         titleHtml: "Commencez votre lecture <em>dès aujourd'hui.</em>",
-        subtitle: "Téléchargement direct du paquet officiel أَنْسَقُور pour Android et Android TV.",
+        subtitle: "Téléchargement direct du paquet officiel نُور الأَبَد pour Android et Android TV.",
         statusDefault: "Lien de téléchargement officiel",
         statusLatest: "Dernière version officielle",
         statusUpdatedPrefix: "Mise à jour · ",
@@ -1652,13 +1604,13 @@
     privacy: {
       pillHtml: '<span class="eyebrow-dot"></span> Politique officielle de confidentialité',
       title: "Votre vie privée est préservée, chaque autorisation expliquée.",
-      intro: "Cette page détaille la façon dont «أَنْسَقُور» (sur Android et Android TV), son site officiel et son mode Smart TV traitent les données et autorisations — avec l'engagement strict de ne collecter aucune donnée personnelle sensible, de ne rien vendre et de n'afficher aucune publicité.",
+      intro: "Cette page détaille la façon dont «نُور الأَبَد» (sur Android et Android TV), son site officiel et son mode Smart TV traitent les données et autorisations — avec l'engagement strict de ne collecter aucune donnée personnelle sensible, de ne rien vendre et de n'afficher aucune publicité.",
       metaDomain: "Domaine officiel : noor-alabad.pages.dev",
       metaUpdated: "Dernière mise à jour : décembre 2026",
       metaPackage: "Paquet : com.aistudio.nooralabad.qmrkzt",
       sectionsAriaLabel: "Sections de la politique de confidentialité",
       s1Title: "1. Données que nous ne collectons jamais",
-      s1Intro: "L'utilisation de «أَنْسَقُور» ne nécessite aucun compte personnel. L'application ne demande ni ne collecte jamais :",
+      s1Intro: "L'utilisation de «نُور الأَبَد» ne nécessite aucun compte personnel. L'application ne demande ni ne collecte jamais :",
       s1Item1: "Votre nom réel, adresse e-mail, numéro de téléphone ou liste de contacts.",
       s1Item2: "Votre géolocalisation GPS précise ni votre historique de déplacements.",
       s1Item3: "Vos lectures du Coran, vos notes personnelles dans « Carnet Athar », vos favoris ou marque-pages — tout reste stocké localement sur votre appareil.",
@@ -1693,7 +1645,7 @@
       btnHome: "Retour au site principal"
     },
     tv: {
-      brandAriaLabel: "Retour au site أَنْسَقُور",
+      brandAriaLabel: "Retour au site نُور الأَبَد",
       statusDefault: "Édition Grand Écran",
       statusOfflineReady: "Prêt hors ligne sans interruption",
       statusBrowser: "Mode TV sur navigateur",
@@ -1860,7 +1812,7 @@
         ayahTitleFmt: "{surah} · Verset {ayah}"
       },
       footer: {
-        textHtml: 'أَنْسَقُور · Texte du Coran par <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Audio par EveryAyah.',
+        textHtml: 'نُور الأَبَد · Texte du Coran par <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Audio par EveryAyah.',
         privacyLink: "Confidentialité",
         returnSite: "Site de l'app ↗",
         selectedPrefix: "Sélectionné : ",
@@ -1878,11 +1830,11 @@
     notFound: {
       eyebrow: "404 · NOT FOUND",
       heading: "Page indisponible",
-      message: "Le lien ouvert ne figure pas parmi les pages publiques de أَنْسَقُور.",
+      message: "Le lien ouvert ne figure pas parmi les pages publiques de نُور الأَبَد.",
       homeCta: "Retour au site"
     },
     sitemap: {
-      eyebrow: "أَنْسَقُور · Index",
+      eyebrow: "نُور الأَبَد · Index",
       heading: "Pages du site",
       subtitle: "Liens directs vers les rubriques officielles.",
       linkHome: "Accueil — Vitrine officielle",
@@ -1891,7 +1843,7 @@
       linkDownload: "Télécharger la dernière APK Android",
       linkPrivacy: "Politique de confidentialité",
       linkTv: "Édition Smart TV",
-      backCta: "Retour à أَنْسَقُور"
+      backCta: "Retour à نُور الأَبَد"
     }
   });
 
@@ -1945,14 +1897,14 @@
         navArrow: "↘",
         privacyNavArrow: "↗",
         mobileMenuCta: "Unduh Aplikasi Sekarang ↘",
-        heroCtaLabel: "Unduh أَنْسَقُور gratis untuk Android",
-        heroCtaText: "Unduh أَنْسَقُور Gratis",
+        heroCtaLabel: "Unduh نُور الأَبَد gratis untuk Android",
+        heroCtaText: "Unduh نُور الأَبَد Gratis",
         heroCtaArrow: "↘",
         heroNoteHtml: 'Unduhan Android langsung <span aria-hidden="true">·</span> 100% Gratis <span aria-hidden="true">·</span> Tanpa Iklan',
         tvCta: "Unduh APK untuk TV",
-        footerCta: "Unduh أَنْسَقُور (APK)",
-        dockLabel: "Unduh أَنْسَقُور gratis",
-        dockTitle: "Unduh أَنْسَقُور",
+        footerCta: "Unduh نُور الأَبَد (APK)",
+        dockLabel: "Unduh نُور الأَبَد gratis",
+        dockTitle: "Unduh نُور الأَبَد",
         dockSubtitle: "Gratis · Bebas Iklan · Android",
         dockArrow: "→",
         ledgerLink: "Unduh APK ↘"
@@ -1967,77 +1919,61 @@
         followTelegram: "Telegram ↗",
         followInstagram: "Instagram ↗",
         followYoutube: "YouTube ↗",
-        copyrightHtml: '© <span id="current-year">2026</span> أَنْسَقُور · Dikembangkan oleh <b>anasgdxj</b>',
+        copyrightHtml: '© <span id="current-year">2026</span> نُور الأَبَد · Dikembangkan oleh <b>anasgdxj</b>',
         backToTopLabel: "Kembali ke atas"
       }
     },
     meta: {
       home: {
-        title: "أَنْسَقُور — Pameran Resmi Aplikasi",
-        description: "أَنْسَقُور: Mushaf Utsmani, murottal audio, Orbit Khatam, dzikir pagi & petang, jadwal shalat, dan kompas kiblat — gratis sepenuhnya tanpa iklan untuk Android & Android TV.",
-        keywords: "أَنْسَقُور, Mushaf Utsmani, Al-Qur'an, Orbit Khatam, Dzikir Pagi Petang, Jadwal Shalat, Kiblat, Asmaul Husna, Android, Android TV",
-        ogTitle: "أَنْسَقُور — Ketenangan Wahyu di Genggaman Anda",
+        title: "نُور الأَبَد — Pameran Resmi Aplikasi",
+        description: "نُور الأَبَد: Mushaf Utsmani, murottal audio, Orbit Khatam, dzikir pagi & petang, jadwal shalat, dan kompas kiblat — gratis sepenuhnya tanpa iklan untuk Android & Android TV.",
+        keywords: "نُور الأَبَد, Mushaf Utsmani, Al-Qur'an, Orbit Khatam, Dzikir Pagi Petang, Jadwal Shalat, Kiblat, Asmaul Husna, Android, Android TV",
+        ogTitle: "نُور الأَبَد — Ketenangan Wahyu di Genggaman Anda",
         ogDescription: "Pengalaman Islami yang bersih tanpa iklan: Mushaf Utsmani, Orbit Khatam, jadwal shalat & kiblat, serta 99 Asmaul Husna.",
-        ogImageAlt: "Antarmuka aplikasi أَنْسَقُور",
-        twitterTitle: "أَنْسَقُور — Mushaf, Dzikir & Jadwal Shalat",
+        ogImageAlt: "Antarmuka aplikasi نُور الأَبَد",
+        twitterTitle: "نُور الأَبَد — Mushaf, Dzikir & Jadwal Shalat",
         twitterDescription: "Mushaf Utsmani, rencana khatam, jadwal shalat, dan dzikir harian bebas iklan.",
         schemaDescription: "Aplikasi Islami gratis tanpa iklan dengan Mushaf Utsmani, audio tilawah, Orbit Khatam, dzikir pagi dan petang, jadwal shalat, kiblat, dan 99 Asmaul Husna."
       },
       privacy: {
-        title: "Kebijakan Privasi — أَنْسَقُور",
-        description: "Kebijakan Privasi resmi, izin aplikasi, dan komitmen transparansi untuk أَنْسَقُور di Android serta Smart TV.",
-        ogTitle: "Kebijakan Privasi — أَنْسَقُور",
+        title: "Kebijakan Privasi — نُور الأَبَد",
+        description: "Kebijakan Privasi resmi, izin aplikasi, dan komitmen transparansi untuk نُور الأَبَد di Android serta Smart TV.",
+        ogTitle: "Kebijakan Privasi — نُور الأَبَد",
         ogDescription: "Privasi Anda terlindungi dengan penjelasan lengkap atas izin opsional dan bebas iklan.",
-        schemaDescription: "Kebijakan privasi, izin opsional, dan transparansi data aplikasi أَنْسَقُور."
+        schemaDescription: "Kebijakan privasi, izin opsional, dan transparansi data aplikasi نُور الأَبَد."
       },
       tv: {
-        title: "أَنْسَقُور — Edisi Smart TV",
-        description: "أَنْسَقُور untuk Smart TV: Mushaf Utsmani terhubung, 30 Juz, Studio Tilawah, dan Dzikir Harian dengan kendali penuh remot TV.",
-        ogTitle: "أَنْسَقُور untuk Smart TV — Al-Qur'an & Dzikir",
+        title: "نُور الأَبَد — Edisi Smart TV",
+        description: "نُور الأَبَد untuk Smart TV: Mushaf Utsmani terhubung, 30 Juz, Studio Tilawah, dan Dzikir Harian dengan kendali penuh remot TV.",
+        ogTitle: "نُور الأَبَد untuk Smart TV — Al-Qur'an & Dzikir",
         ogDescription: "Tampilan layar lebar untuk Smart TV dengan Mushaf Utsmani, tilawah berkelanjutan, dan navigasi penuh tombol arah remot.",
         schemaDescription: "Antarmuka web Smart TV untuk membaca Al-Qur'an, menyimak murottal, dan berdzikir memakai remot TV."
       },
       notFound: {
-        title: "Halaman Tidak Ditemukan — أَنْسَقُور",
-        description: "Tautan yang Anda buka tidak tersedia pada halaman publik أَنْسَقُور."
+        title: "Halaman Tidak Ditemukan — نُور الأَبَد",
+        description: "Tautan yang Anda buka tidak tersedia pada halaman publik نُور الأَبَد."
       },
       sitemap: {
-        title: "Peta Situs | أَنْسَقُور",
-        description: "Daftar halaman resmi أَنْسَقُور meliputi beranda, unduhan APK, kebijakan privasi, dan edisi Smart TV."
+        title: "Peta Situs | نُور الأَبَد",
+        description: "Daftar halaman resmi نُور الأَبَد meliputi beranda, unduhan APK, kebijakan privasi, dan edisi Smart TV."
       }
     },
     home: {
-      share: {
-        eyebrow: "Bagikan manfaat",
-        title: "Teruskan kebaikan kepada orang lain.",
-        description: "Bagikan أَنْسَقُور kepada seseorang yang mungkin mendapat manfaat darinya.",
-        optionsLabel: "Pilihan berbagi halaman",
-        native: "Bagikan dari perangkat",
-        whatsapp: "WhatsApp",
-        telegram: "Telegram",
-        copy: "Salin tautan",
-        messagePrefix: "Bagikan:",
-        unavailable: "Berbagi langsung tidak didukung browser ini. Gunakan WhatsApp, Telegram, atau salin tautan.",
-        opened: "Panel berbagi perangkat Anda telah dibuka.",
-        error: "Berbagi gagal. Gunakan cara lain atau salin tautannya.",
-        copied: "Tautan disalin. Kirimkan kepada orang yang mungkin membutuhkannya.",
-        copyFailed: "Penyalinan otomatis gagal. Salin alamat halaman dari bilah browser."
-      },
       hero: {
-        brandAriaLabel: "أَنْسَقُور — Beranda",
+        brandAriaLabel: "نُور الأَبَد — Beranda",
         tagline: "Mushaf Utsmani, dzikir harian, dan waktu shalat.",
         exploreBtn: "Jelajahi Aplikasi",
         trustDownloadsSuffix: "unduhan situs",
         trustRatingsSuffix: "ulasan",
         trustTvLink: "Edisi Smart TV →",
-        screenDarkAlt: "Tangkapan layar asli beranda أَنْسَقُور pada mode gelap Malam Kudus",
-        screenLightAlt: "Tangkapan layar asli beranda أَنْسَقُور pada mode terang Senja Hangat",
+        screenDarkAlt: "Tangkapan layar asli beranda نُور الأَبَد pada mode gelap Malam Kudus",
+        screenLightAlt: "Tangkapan layar asli beranda نُور الأَبَد pada mode terang Senja Hangat",
         moodGroupLabel: "Pilih tampilan layar aplikasi",
         moodDark: "☾ Malam Kudus",
         moodLight: "☀ Senja Hangat"
       },
       cinema: {
-        sectionLabel: "Tur visual interaktif layar aplikasi أَنْسَقُور",
+        sectionLabel: "Tur visual interaktif layar aplikasi نُور الأَبَد",
         dotsLabel: "Lompat cepat antar adegan tampilan",
         dot0Label: "Adegan 1: Gerbang Harian",
         dot1Label: "Adegan 2: Orbit Khatam",
@@ -2184,7 +2120,7 @@
         }
       },
       community: {
-        titleHtml: "Masukan Anda menyempurnakan <em>أَنْسَقُور.</em>",
+        titleHtml: "Masukan Anda menyempurnakan <em>نُور الأَبَد.</em>",
         rateCta: "Beri ulasan",
         approvedSuffix: "ulasan terverifikasi",
         captionEmpty: "Menantikan ulasan tulus dari para pembaca.",
@@ -2266,14 +2202,14 @@
         errorSubmit: "Gagal mengirim ulasan.",
         errorNetwork: "Tidak dapat mengirim ulasan. Periksa koneksi Anda lalu coba lagi.",
         submitSuccess: "Terima kasih atas ulasan Anda! Masukan Anda telah diterima dan akan tampil setelah disetujui.",
-        defaultGuestName: "Pembaca أَنْسَقُور",
+        defaultGuestName: "Pembaca نُور الأَبَد",
         pendingDateText: "Menunggu persetujuan",
         pendingTagText: "Ulasan Anda",
         starsAriaLabel: "Nilai {rating} dari 5"
       },
       footerDownload: {
         titleHtml: "Mulai wirid harian Anda <em>hari ini.</em>",
-        subtitle: "Unduh langsung paket resmi أَنْسَقُور untuk perangkat Android dan Android TV.",
+        subtitle: "Unduh langsung paket resmi نُور الأَبَد untuk perangkat Android dan Android TV.",
         statusDefault: "Tautan unduhan resmi",
         statusLatest: "Rilis resmi terbaru",
         statusUpdatedPrefix: "Diperbarui · ",
@@ -2283,13 +2219,13 @@
     privacy: {
       pillHtml: '<span class="eyebrow-dot"></span> Kebijakan Privasi Resmi',
       title: "Privasi Anda terjaga, seluruh izin dijelaskan dengan terang.",
-      intro: "Halaman ini menjelaskan bagaimana aplikasi «أَنْسَقُور» (untuk Android dan Android TV), situs resminya, serta pengalaman peramban Smart TV mengelola data dan izin — dengan komitmen penuh untuk tidak mengumpulkan data pribadi sensitif, tidak menjual data, dan tidak menampilkan iklan.",
+      intro: "Halaman ini menjelaskan bagaimana aplikasi «نُور الأَبَد» (untuk Android dan Android TV), situs resminya, serta pengalaman peramban Smart TV mengelola data dan izin — dengan komitmen penuh untuk tidak mengumpulkan data pribadi sensitif, tidak menjual data, dan tidak menampilkan iklan.",
       metaDomain: "Domain resmi: noor-alabad.pages.dev",
       metaUpdated: "Pembaruan terakhir: Desember 2026",
       metaPackage: "Paket: com.aistudio.nooralabad.qmrkzt",
       sectionsAriaLabel: "Pasal kebijakan privasi",
       s1Title: "1. Data yang Tidak Pernah Kami Kumpulkan",
-      s1Intro: "Menggunakan «أَنْسَقُور» tidak memerlukan akun pribadi, dan aplikasi tidak pernah meminta atau mengumpulkan hal-hal berikut:",
+      s1Intro: "Menggunakan «نُور الأَبَد» tidak memerlukan akun pribadi, dan aplikasi tidak pernah meminta atau mengumpulkan hal-hal berikut:",
       s1Item1: "Nama lengkap, alamat email, nomor telepon, atau daftar kontak Anda.",
       s1Item2: "Koordinat GPS presisi tinggi atau riwayat perpindahan Anda.",
       s1Item3: "Catatan bacaan Al-Qur'an, refleksi di «Jurnal Atsar», daftar favorit, atau penanda ayat — semuanya tersimpan secara lokal hanya di perangkat Anda.",
@@ -2324,7 +2260,7 @@
       btnHome: "Kembali ke Situs Utama"
     },
     tv: {
-      brandAriaLabel: "Kembali ke situs أَنْسَقُور",
+      brandAriaLabel: "Kembali ke situs نُور الأَبَد",
       statusDefault: "Edisi Layar Lebar",
       statusOfflineReady: "Siap luring tanpa gangguan",
       statusBrowser: "Mode TV Peramban",
@@ -2491,7 +2427,7 @@
         ayahTitleFmt: "{surah} · Ayat {ayah}"
       },
       footer: {
-        textHtml: 'أَنْسَقُور · Teks Al-Qur\'an oleh <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Audio oleh EveryAyah.',
+        textHtml: 'نُور الأَبَد · Teks Al-Qur\'an oleh <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Audio oleh EveryAyah.',
         privacyLink: "Privasi",
         returnSite: "Situs Aplikasi ↗",
         selectedPrefix: "Fokus: ",
@@ -2509,11 +2445,11 @@
     notFound: {
       eyebrow: "404 · NOT FOUND",
       heading: "Halaman Tidak Tersedia",
-      message: "Tautan yang Anda buka tidak ditemukan di antara halaman publik أَنْسَقُور.",
+      message: "Tautan yang Anda buka tidak ditemukan di antara halaman publik نُور الأَبَد.",
       homeCta: "Kembali ke Situs"
     },
     sitemap: {
-      eyebrow: "أَنْسَقُور · Peta Situs",
+      eyebrow: "نُور الأَبَد · Peta Situs",
       heading: "Halaman Situs",
       subtitle: "Tautan langsung ke seluruh halaman resmi.",
       linkHome: "Beranda — Pameran Resmi Aplikasi",
@@ -2522,7 +2458,7 @@
       linkDownload: "Unduh Android APK Terbaru",
       linkPrivacy: "Kebijakan Privasi",
       linkTv: "Edisi Smart TV",
-      backCta: "Kembali ke أَنْسَقُور"
+      backCta: "Kembali ke نُور الأَبَد"
     }
   });
 

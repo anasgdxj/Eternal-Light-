@@ -17,11 +17,13 @@ SET
   END,
   description_en = REPLACE(description_en, 'ANASQOR PLUS', 'Noor Al-Abad Plus'),
   features_json = REPLACE(
-    REPLACE(features_json, 'ANASQOR PLUS', 'Noor Al-Abad Plus'),
-    'شارة داعم Noor Al-Abad Plus',
-    'شارة داعم نُور الأَبَد بلس'
-  ),
-  features_json = REPLACE(features_json, 'أَنْسَقُور', 'نُور الأَبَد')
+    REPLACE(
+      REPLACE(features_json, 'ANASQOR PLUS', 'Noor Al-Abad Plus'),
+      'شارة داعم Noor Al-Abad Plus',
+      'شارة داعم نُور الأَبَد بلس'
+    ),
+    'أَنْسَقُور',
+    'نُور الأَبَد'
   ),
   updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 WHERE code IN ('monthly', 'yearly', 'lifetime');

@@ -1,4 +1,4 @@
--- ANASQOR PLUS Membership, Cloud Sync, Audit & Disabled Payment Schema (Cloudflare D1 / SQLite)
+-- Noor Al-Abad Plus Membership, Cloud Sync, Audit & Disabled Payment Schema (Cloudflare D1 / SQLite)
 
 PRAGMA foreign_keys = ON;
 
@@ -73,8 +73,8 @@ INSERT OR IGNORE INTO membership_plans (
 ),
 (
   'monthly',
-  'ANASQOR PLUS شهري',
-  'ANASQOR PLUS Monthly',
+  'نُور الأَبَد بلس شهري',
+  'Noor Al-Abad Plus Monthly',
   'مزامنة سحابية عبر أجهزتك وجميع الخطوط والأيقونات والأنماط المتقدمة.',
   'Cloud sync across devices plus all typography, app icons, and advanced styles.',
   'monthly',
@@ -91,8 +91,8 @@ INSERT OR IGNORE INTO membership_plans (
 ),
 (
   'yearly',
-  'ANASQOR PLUS سنوي',
-  'ANASQOR PLUS Yearly',
+  'نُور الأَبَد بلس سنوي',
+  'Noor Al-Abad Plus Yearly',
   'الخيار الأفضل قيمةً لمتابعة وردك ومزامنة حسابك طوال العام.',
   'Best annual value with uninterrupted cloud sync and all customization tools.',
   'yearly',
@@ -109,17 +109,17 @@ INSERT OR IGNORE INTO membership_plans (
 ),
 (
   'lifetime',
-  'ANASQOR PLUS دائم',
-  'ANASQOR PLUS Lifetime',
+  'نُور الأَبَد بلس دائم',
+  'Noor Al-Abad Plus Lifetime',
   'دعم دائم للمشروع مع تفعيل كامل لمزايا بلس دون تجديد.',
-  'One-time lifetime access to all ANASQOR PLUS features without renewal.',
+  'One-time lifetime access to all Noor Al-Abad Plus features without renewal.',
   'lifetime',
   NULL,
   5999,
   'USD',
   'عضوية دائمة',
   'Lifetime Access',
-  '[{"key":"cloud_backup_sync","titleAr":"مزامنة سحابية للختمة والمحفوظات بين الهاتف والموقع","titleEn":"Multi-device cloud sync for Khatmah, bookmarks & favorites","freeIncluded":false,"plusIncluded":true},{"key":"premium_typography_and_icons","titleAr":"حزمة الخطوط الكاملة (٥ خطوط) وأيقونات التطبيق البديلة","titleEn":"Full typography pack (5 fonts) & alternate launcher icons","freeIncluded":false,"plusIncluded":true},{"key":"all_floating_overlay_styles","titleAr":"جميع أنماط الجزيرة العائمة للأذكار (٣٠ نمطاً)","titleEn":"All 30 Dynamic Floating Dhikr overlay styles","freeIncluded":false,"plusIncluded":true},{"key":"unlimited_custom_reminders","titleAr":"تنبيهات دفع يومية مخصصة غير محدودة","titleEn":"Unlimited custom daily push reminders","freeIncluded":false,"plusIncluded":true},{"key":"extended_khatmah_analytics","titleAr":"تحليلات متقدمة لوتيرة الختمة والورد","titleEn":"Advanced Khatmah pace & habit analytics","freeIncluded":false,"plusIncluded":true},{"key":"plus_supporter_badge","titleAr":"شارة داعم ANASQOR PLUS وأولوية المزايا المستقبلية","titleEn":"ANASQOR PLUS supporter badge & early future features","freeIncluded":false,"plusIncluded":true}]',
+  '[{"key":"cloud_backup_sync","titleAr":"مزامنة سحابية للختمة والمحفوظات بين الهاتف والموقع","titleEn":"Multi-device cloud sync for Khatmah, bookmarks & favorites","freeIncluded":false,"plusIncluded":true},{"key":"premium_typography_and_icons","titleAr":"حزمة الخطوط الكاملة (٥ خطوط) وأيقونات التطبيق البديلة","titleEn":"Full typography pack (5 fonts) & alternate launcher icons","freeIncluded":false,"plusIncluded":true},{"key":"all_floating_overlay_styles","titleAr":"جميع أنماط الجزيرة العائمة للأذكار (٣٠ نمطاً)","titleEn":"All 30 Dynamic Floating Dhikr overlay styles","freeIncluded":false,"plusIncluded":true},{"key":"unlimited_custom_reminders","titleAr":"تنبيهات دفع يومية مخصصة غير محدودة","titleEn":"Unlimited custom daily push reminders","freeIncluded":false,"plusIncluded":true},{"key":"extended_khatmah_analytics","titleAr":"تحليلات متقدمة لوتيرة الختمة والورد","titleEn":"Advanced Khatmah pace & habit analytics","freeIncluded":false,"plusIncluded":true},{"key":"plus_supporter_badge","titleAr":"شارة داعم ANASQOR PLUS وأولوية المزايا المستقبلية","titleEn":"Noor Al-Abad Plus supporter badge & early future features","freeIncluded":false,"plusIncluded":true}]',
   1,
   4,
   '2026-12-13T00:00:00.000Z',

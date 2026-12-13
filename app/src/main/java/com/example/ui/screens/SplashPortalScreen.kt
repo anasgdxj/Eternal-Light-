@@ -93,6 +93,11 @@ import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
 import com.example.ui.theme.rememberIsHeaderCollapsed
 import com.example.ui.theme.tabularNumerals
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 import kotlinx.coroutines.delay
 import java.util.Calendar
 
@@ -338,6 +343,19 @@ private fun PortalGatewayContent(
 ) {
     val noorColors = LocalNoorColors.current
     val strings = LocalAppStrings.current
+    val portalHazeState = rememberHazeState()
+    val portalGlassStyle = remember(noorColors.isSacredNight) {
+        GlassStyle.regular.then {
+            tint(
+                if (noorColors.isSacredNight) Color(0xB31A1D23)
+                else Color(0xAFFFFFFF)
+            )
+            specularIntensity(0.72f)
+            ambientResponse(0.54f)
+            edgeSoftness(14.dp)
+            shape(RoundedCornerShape(22.dp))
+        }
+    }
     var portalSearchQuery by rememberSaveable { mutableStateOf("") }
     val greeting = remember(strings.language, prayerSchedule.nextPrayer?.key) {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -369,6 +387,7 @@ private fun PortalGatewayContent(
             modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxSize()
+                .hazeSource(portalHazeState)
                 .statusBarsPadding(),
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -450,12 +469,13 @@ private fun PortalGatewayContent(
             item {
                 Surface(
                     onClick = { onSelectIntent(SanctuaryIntentRoute.PRAYER) },
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(0.75.dp, noorColors.glassBorder),
-                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(0.8.dp, Color.White.copy(alpha = 0.23f)),
+                    color = Color.Transparent,
                     shadowElevation = 0.dp,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .hazeGlass(input = HazeInput.Sources(state = portalHazeState), style = portalGlassStyle)
                         .testTag("portal_next_prayer_card")
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
@@ -579,7 +599,8 @@ private fun PortalGatewayContent(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .testTag("portal_resume_quran_card")
+                            .testTag("portal_resume_quran_card"),
+                        hazeState = portalHazeState
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -617,7 +638,8 @@ private fun PortalGatewayContent(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .testTag("intent_card_dhikr")
+                            .testTag("intent_card_dhikr"),
+                        hazeState = portalHazeState
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

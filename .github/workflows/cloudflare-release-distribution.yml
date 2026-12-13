@@ -36,6 +36,7 @@ jobs:
       - name: Checkout commit
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 2
       - name: Avoid deploying an old APK before the new Android release exists
         id: release_gate
@@ -44,6 +45,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           HEAD_SHA: ${{ github.sha }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
@@ -61,6 +63,12 @@ jobs:
                 should_publish=false
                 echo "No GitHub Release matches ${expected_tag:-the current app version}; waiting for Android Release."
               fi
+            fi
+          elif [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            latest_main_sha="$(git rev-parse HEAD)"
+            if [[ -z "$RUN_HEAD_SHA" || "$RUN_HEAD_SHA" != "$latest_main_sha" ]]; then
+              should_publish=false
+              echo "This Android Release is not built from the latest main commit; skip duplicate/stale distribution."
             fi
           fi
           echo "should_publish=$should_publish" >> "$GITHUB_OUTPUT"

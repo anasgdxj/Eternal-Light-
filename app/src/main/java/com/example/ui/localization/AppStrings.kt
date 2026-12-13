@@ -255,7 +255,7 @@ data class AppStrings(
     val openExactAlarmSettings: String,
     val noCustomAlertsEmpty: String,
 
-    // ANASQOR PLUS Membership
+    // Noor Al-Abad Plus Membership
     val plusBrandTitle: String,
     val plusSettingsTitle: String,
     val plusSettingsSubtitleFree: String,
@@ -729,8 +729,8 @@ val ArabicStrings = AppStrings(
     openExactAlarmSettings = "فتح إعدادات المنبه",
     noCustomAlertsEmpty = "لا توجد تنبيهات مخصصة بعد.",
 
-    plusBrandTitle = "ANASQOR PLUS – أَنْسَقُور بلس",
-    plusSettingsTitle = "عضوية ANASQOR PLUS",
+    plusBrandTitle = "نُور الأَبَد بلس",
+    plusSettingsTitle = "عضوية نُور الأَبَد بلس",
     plusSettingsSubtitleFree = "العضوية المجانية • سجّل دخولك أو استعرض المزايا الإضافية",
     plusSettingsSubtitleActive = "عضوية بلس موثقة ومفعّلة",
     plusStatusFreeBadge = "مجاني",
@@ -738,7 +738,7 @@ val ArabicStrings = AppStrings(
     plusStatusExpiredBadge = "منتهية",
     plusStatusRevokedBadge = "ملغاة",
     plusStatusDisabledBadge = "معطّل",
-    plusAuthSectionTitle = "حساب أَنْسَقُور الموحّد",
+    plusAuthSectionTitle = "حساب نُور الأَبَد الموحّد",
     plusAuthSignInTab = "تسجيل الدخول",
     plusAuthSignUpTab = "حساب جديد",
     plusAuthEmailLabel = "البريد الإلكتروني",
@@ -755,7 +755,7 @@ val ArabicStrings = AppStrings(
     plusRestoreSyncButton = "استعادة من السحابة",
     plusFreeGuaranteeTitle = "العبادات الأساسية مجانية 100% دائماً",
     plusFreeGuaranteeBody = "القرآن الكريم والتفسير والتلاوات والأذكار ومواقيت الصلاة والقبلة والمسبحة ومنازل القمر والأسماء الحسنى والحديث تبقى مجانية بلا إعلانات وبلا قيود.",
-    plusPlansTitle = "خطط ANASQOR PLUS",
+    plusPlansTitle = "خطط نُور الأَبَد بلس",
     plusUpgradeNowCta = "الترقية إلى PLUS"
 )
 
@@ -971,8 +971,8 @@ val EnglishStrings = AppStrings(
     openExactAlarmSettings = "Alarm Settings",
     noCustomAlertsEmpty = "No custom reminders yet.",
 
-    plusBrandTitle = "ANASQOR PLUS",
-    plusSettingsTitle = "ANASQOR PLUS Membership",
+    plusBrandTitle = "Noor Al-Abad Plus",
+    plusSettingsTitle = "Noor Al-Abad Plus Membership",
     plusSettingsSubtitleFree = "Free plan • Sign in or explore optional PLUS enhancements",
     plusSettingsSubtitleActive = "Verified PLUS membership active",
     plusStatusFreeBadge = "Free",
@@ -980,7 +980,7 @@ val EnglishStrings = AppStrings(
     plusStatusExpiredBadge = "Expired",
     plusStatusRevokedBadge = "Revoked",
     plusStatusDisabledBadge = "Disabled",
-    plusAuthSectionTitle = "Unified ANASQOR Account",
+    plusAuthSectionTitle = "Unified Noor Al-Abad Account",
     plusAuthSignInTab = "Sign In",
     plusAuthSignUpTab = "Create Account",
     plusAuthEmailLabel = "Email address",
@@ -997,7 +997,7 @@ val EnglishStrings = AppStrings(
     plusRestoreSyncButton = "Restore from Cloud",
     plusFreeGuaranteeTitle = "Core Worship Remains 100% Free Forever",
     plusFreeGuaranteeBody = "Noble Quran, Tafsir, Recitations, Adhkar, Prayer Times, Qibla, Tasbih, Hijri Moon, 99 Names, and Hadith remain completely free with zero ads.",
-    plusPlansTitle = "ANASQOR PLUS Plans",
+    plusPlansTitle = "Noor Al-Abad Plus Plans",
     plusUpgradeNowCta = "Upgrade to PLUS"
 )
 

@@ -94,6 +94,7 @@ import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
 import com.example.ui.theme.rememberIsHeaderCollapsed
 import com.example.ui.theme.tabularNumerals
+import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -314,6 +315,7 @@ private fun BreathingLuminousSplash(onEnterNow: () -> Unit) {
 }
 
 @Composable
+@OptIn(ExperimentalHazeApi::class)
 private fun PortalGatewayContent(
     lightingMode: NoorLightingMode,
     onCycleLightingMode: () -> Unit,

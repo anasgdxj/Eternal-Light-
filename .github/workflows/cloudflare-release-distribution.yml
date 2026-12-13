@@ -27,15 +27,50 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    name: Wait for the matching Android release when app files change
+    runs-on: ubuntu-latest
+    outputs:
+      should_publish: ${{ steps.release_gate.outputs.should_publish }}
+    steps:
+      - name: Checkout commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Avoid deploying an old APK before the new Android release exists
+        id: release_gate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          should_publish=true
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            if git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" | grep -Eq '^(app/|gradle/|gradlew$|settings.gradle.kts$|build.gradle.kts$|gradle.properties$)'; then
+              should_publish=false
+              echo "Android source changed; deployment will run after Android Release succeeds."
+            fi
+          fi
+          echo "should_publish=$should_publish" >> "$GITHUB_OUTPUT"
+
   publish:
+    needs: gate
     name: Publish website, APK and update manifest
     if: >-
-      github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch' ||
+      needs.gate.outputs.should_publish == 'true' &&
       (
-        github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'workflow_dispatch'
+        github.event_name == 'push' ||
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'workflow_run' &&
+          github.event.workflow_run.conclusion == 'success' &&
+          (
+            github.event.workflow_run.event == 'workflow_dispatch' ||
+            github.event.workflow_run.event == 'push'
+          )
+        )
       )
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -89,7 +124,7 @@ jobs:
               )
           digest = hashlib.sha256(apk.read_bytes()).hexdigest()
           default_notes = (
-              "استعادة الربط بين تطبيق Android ومركز تحكم أَنْسَقُور بعد إصلاح إعدادات Firebase.\n"
+              "استعادة الربط بين تطبيق Android ومركز تحكم نُور الأَبَد بعد إصلاح إعدادات Firebase.\n"
               "تحسين احترام خيار التشخيص الاختياري؛ لا يبدأ القياس أو تسجيل الأعطال إلا بعد موافقة المستخدم.\n"
               "إبطال الأحداث المعلّقة عند إيقاف الموافقة، مع إبقاء جمع البيانات مغلقاً افتراضياً.\n"
               "توحيد تطبيق إعداد الخصوصية نفسه في مدخل Android TV."
@@ -98,7 +133,7 @@ jobs:
           generated_changelog = raw_body.startswith("**Full Changelog**") or raw_body.startswith("## What's Changed")
           release_notes = raw_body[:1400].strip() if raw_body and not generated_changelog else default_notes
           manifest = {
-              "appName": "أَنْسَقُور",
+              "appName": "نُور الأَبَد",
               "packageName": "com.aistudio.nooralabad.qmrkzt",
               "versionName": name.group(1),
               "versionCode": int(code.group(1)),
@@ -200,7 +235,7 @@ jobs:
           version_code = manifest["versionCode"]
           download_url = manifest["downloadUrl"]
           caption = (
-              "🌙 ANASQOR — أَنْسَقُور | تحديث رسمي جديد\n"
+              "🌙 نُور الأَبَد — نُور الأَبَد | تحديث رسمي جديد\n"
               f"الإصدار: {version_name} ({version_code})\n\n"
               "✨ " + manifest["releaseNotes"].replace("\n", " · ") + "\n\n"
               "⬇️ تنزيل التطبيق: "

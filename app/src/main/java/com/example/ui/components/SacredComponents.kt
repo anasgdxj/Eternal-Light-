@@ -74,6 +74,10 @@ import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AnasqorPhysics
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 
 @Composable
 fun NoorAtmosphericBackdrop(
@@ -90,11 +94,30 @@ fun SanctuaryCard(
     highlighted: Boolean = false,
     cornerRadius: Dp = 16.dp,
     contentPadding: Dp = 16.dp,
+    hazeState: HazeState? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val noorColors = LocalNoorColors.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val glassStyle = remember(noorColors.isSacredNight, cornerRadius) {
+        GlassStyle.regular.then {
+            tint(
+                if (noorColors.isSacredNight) Color(0xB31A1D23)
+                else Color(0xAFFFFFFF)
+            )
+            specularIntensity(0.68f)
+            ambientResponse(0.5f)
+            edgeSoftness(12.dp)
+            shape(RoundedCornerShape(cornerRadius))
+        }
+    }
+    val glassModifier = hazeState?.let {
+        Modifier.hazeGlass(
+            input = HazeInput.Sources(state = it),
+            style = glassStyle
+        )
+    } ?: Modifier
 
     val scale by animateFloatAsState(
         targetValue = if (isPressed && onClick != null) 0.982f else 1f,
@@ -129,10 +152,16 @@ fun SanctuaryCard(
                 scaleX = scale
                 scaleY = scale
             }
+            .then(glassModifier)
             .then(clickModifier),
         shape = RoundedCornerShape(cornerRadius),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(if (highlighted) 1.dp else 0.5.dp, borderColor),
+        color = if (hazeState != null) Color.Transparent else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            if (highlighted) 1.dp else 0.65.dp,
+            if (hazeState != null && highlighted) noorColors.goldPrimary.copy(alpha = 0.72f)
+            else if (hazeState != null) Color.White.copy(alpha = 0.24f)
+            else borderColor
+        ),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -610,6 +639,7 @@ fun NoorBentoTile(
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
     trailingBadge: String? = null,
+    hazeState: HazeState? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val noorColors = LocalNoorColors.current
@@ -617,6 +647,7 @@ fun NoorBentoTile(
         onClick = onClick,
         highlighted = highlighted,
         cornerRadius = 16.dp,
+        hazeState = hazeState,
         modifier = modifier
     ) {
         Row(

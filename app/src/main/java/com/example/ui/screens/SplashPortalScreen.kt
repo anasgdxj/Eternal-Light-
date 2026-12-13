@@ -461,7 +461,8 @@ private fun PortalGatewayContent(
                     onOpenSurahAyah = onOpenQuickSearchSurah,
                     onOpenDhikrPreset = onOpenQuickSearchDhikr,
                     onOpenKnowledgeSearch = onOpenQuickSearchKnowledge,
-                    onOpenAsmaAllah = { onSelectIntent(SanctuaryIntentRoute.ASMA) }
+                    onOpenAsmaAllah = { onSelectIntent(SanctuaryIntentRoute.ASMA) },
+                    hazeState = portalHazeState
                 )
             }
 

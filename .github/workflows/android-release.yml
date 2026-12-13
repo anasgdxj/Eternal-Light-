@@ -135,6 +135,20 @@ jobs:
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
 
+      - name: Enforce Cloudflare Pages APK size limit before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          SIZE_BYTES="$(stat -c '%s' "$APK")"
+          MAX_BYTES="$((25 * 1024 * 1024))"
+          echo "Signed production APK size: ${SIZE_BYTES} bytes"
+          if (( SIZE_BYTES > MAX_BYTES )); then
+            echo "::error::Signed production APK exceeds Cloudflare Pages 25 MiB limit (${SIZE_BYTES} > ${MAX_BYTES}). No GitHub Release will be published. Move APK delivery to Cloudflare R2 before retrying."
+            exit 1
+          fi
+          echo "Signed production APK is within the Cloudflare Pages per-file limit."
+
       - name: Read Android version
         id: app_version
         shell: bash

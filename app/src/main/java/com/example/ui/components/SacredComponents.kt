@@ -51,6 +51,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,6 +80,8 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 
+val LocalNoorHazeState = staticCompositionLocalOf<HazeState?> { null }
+
 @Composable
 fun NoorAtmosphericBackdrop(
     modifier: Modifier = Modifier,
@@ -98,6 +101,7 @@ fun SanctuaryCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val noorColors = LocalNoorColors.current
+    val effectiveHazeState = hazeState ?: LocalNoorHazeState.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val glassStyle = remember(noorColors.isSacredNight, cornerRadius) {
@@ -112,7 +116,7 @@ fun SanctuaryCard(
             shape(RoundedCornerShape(cornerRadius))
         }
     }
-    val glassModifier = hazeState?.let {
+    val glassModifier = effectiveHazeState?.let {
         Modifier.hazeGlass(
             input = HazeInput.Sources(state = it),
             style = glassStyle
@@ -155,11 +159,11 @@ fun SanctuaryCard(
             .then(glassModifier)
             .then(clickModifier),
         shape = RoundedCornerShape(cornerRadius),
-        color = if (hazeState != null) Color.Transparent else MaterialTheme.colorScheme.surface,
+        color = if (effectiveHazeState != null) Color.Transparent else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             if (highlighted) 1.dp else 0.65.dp,
-            if (hazeState != null && highlighted) noorColors.goldPrimary.copy(alpha = 0.72f)
-            else if (hazeState != null) Color.White.copy(alpha = 0.24f)
+            if (effectiveHazeState != null && highlighted) noorColors.goldPrimary.copy(alpha = 0.72f)
+            else if (effectiveHazeState != null) Color.White.copy(alpha = 0.24f)
             else borderColor
         ),
         tonalElevation = 0.dp,

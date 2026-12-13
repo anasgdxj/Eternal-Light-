@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Avoid deploying an old APK before the new Android release exists
         id: release_gate
         shell: bash

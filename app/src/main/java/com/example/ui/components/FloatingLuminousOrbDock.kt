@@ -62,6 +62,7 @@ import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AnasqorPhysics
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.anasqorTranslucentChromeBackground
+import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
@@ -77,7 +78,7 @@ data class LuminousRealmDestination(
  * Apple HIG Floating Translucent Capsule Tab Bar (4 primary tabs: Today, Quran, Dhikr, More)
  * with spring selection highlights, Taptic ticks, swipe-switching, and a compact all-realms sheet.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalHazeApi::class)
 @Composable
 fun FloatingLuminousOrbDock(
     destinations: List<LuminousRealmDestination>,

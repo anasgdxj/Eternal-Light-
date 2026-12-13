@@ -101,23 +101,18 @@ fun FloatingLuminousOrbDock(
     val isMoreSelected = primaryRoutes.none { it.route == currentRoute }
     val chromeBackground = Color.Transparent
     val glassStyle = remember(noorColors.isSacredNight) {
-        GlassStyle {
-            tint(
-                if (noorColors.isSacredNight) Color(0xB31A1D23)
-                else Color(0xAFFFFFFF)
-            )
-            specularIntensity(0.78f)
-            ambientResponse(0.58f)
-            shape(CircleShape)
-        }
+        NoorGlassMaterials.control(
+            isNight = noorColors.isSacredNight,
+            shape = CircleShape
+        )
     }
     val expandedGlassStyle = remember(noorColors.isSacredNight) {
         glassStyle.then { shape(RoundedCornerShape(24.dp)) }
     }
     val glassBorder = if (noorColors.isSacredNight) {
-        Color.White.copy(alpha = 0.24f)
+        Color.White.copy(alpha = 0.16f)
     } else {
-        Color.White.copy(alpha = 0.72f)
+        Color.White.copy(alpha = 0.48f)
     }
 
     Box(

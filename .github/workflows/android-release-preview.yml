@@ -1,0 +1,131 @@
+name: Android Signed Release Preview
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noor-android-signed-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and validate production-signed APK without publishing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout selected source
+        uses: actions/checkout@v4
+
+      - name: Validate Android Firebase client configuration
+        run: python scripts/validate-android-firebase-config.py
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "Android SDK command-line tools were not found."
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --channel=3 --install "platforms;android-37.0" "build-tools;36.0.0"
+
+      - name: Validate and prepare production signing key
+        shell: bash
+        env:
+          NOOR_KEYSTORE_BASE64: ${{ secrets.NOOR_KEYSTORE_BASE64 }}
+          NOOR_STORE_PASSWORD: ${{ secrets.NOOR_STORE_PASSWORD }}
+          NOOR_KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ runner.temp }}/noor-upload-key.jks
+        run: |
+          set -euo pipefail
+          for name in NOOR_KEYSTORE_BASE64 NOOR_STORE_PASSWORD NOOR_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Required repository secret $name is missing."
+              exit 1
+            fi
+          done
+          printf '%s' "$NOOR_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$NOOR_STORE_PASSWORD" -alias upload >/dev/null 2>&1 || {
+            echo "::error::The production keystore is invalid or does not contain alias 'upload'."
+            exit 1
+          }
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run tests and build production-signed APK
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/noor-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.NOOR_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.NOOR_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+
+      - name: Verify APK signature, package identity, alignment and distribution size
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          test -s "$APK"
+          unzip -t "$APK"
+          "$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/noor-apk-badging.txt
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          apk = Path("app/build/outputs/apk/release/app-release.apk")
+          gradle = Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          badging = Path("/tmp/noor-apk-badging.txt").read_text(encoding="utf-8")
+          expected = {
+              "name": re.search(r'applicationId\\s*=\\s*"([^"]+)"', gradle),
+              "versionCode": re.search(r'versionCode\\s*=\\s*(\\d+)', gradle),
+              "versionName": re.search(r'versionName\\s*=\\s*"([^"]+)"', gradle),
+          }
+          package_line = next((line for line in badging.splitlines() if line.startswith("package:")), "")
+          if not package_line:
+              raise SystemExit("APK package metadata is missing.")
+          for key, match in expected.items():
+              if match is None:
+                  raise SystemExit(f"Could not read {key} from app/build.gradle.kts.")
+              value = f"{key}='{match.group(1)}'"
+              if value not in package_line:
+                  raise SystemExit(f"APK metadata mismatch: expected {value}; found {package_line}")
+          if "sdkVersion:'24'" not in badging or "targetSdkVersion:'36'" not in badging:
+              raise SystemExit("APK minSdk/targetSdk metadata does not match the production policy.")
+          size = apk.stat().st_size
+          limit = 25 * 1024 * 1024
+          if size > limit:
+              raise SystemExit(
+                  f"Production APK is {size} bytes and exceeds Cloudflare Pages limit {limit}; "
+                  "do not publish it through Pages. Move APK delivery to R2 first."
+              )
+          print(f"Production APK size: {size} bytes ({size / 1024 / 1024:.2f} MiB)")
+          PY
+          mkdir -p release-preview
+          cp "$APK" release-preview/app-release.apk
+          sha256sum release-preview/app-release.apk | tee release-preview/SHA256SUMS.txt
+
+      - name: Upload production-signed preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-al-abad-production-signed-preview
+          path: release-preview/*
+          if-no-files-found: error
+          retention-days: 7

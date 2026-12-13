@@ -73,6 +73,8 @@ import com.example.ui.screens.SplashAndPortalScreen
 import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.NoorAlAbadTheme
 import com.example.ui.viewmodel.NoorViewModel
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 
 private const val ROUTE_PORTAL = "portal"
 private const val ROUTE_QURAN = "quran"
@@ -155,6 +157,7 @@ private fun NoorAppShell(
     onConsumeNotificationTarget: () -> Unit
 ) {
     val navController = rememberNavController()
+    val dockHazeState = rememberHazeState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: ROUTE_PORTAL
 
@@ -377,6 +380,7 @@ private fun NoorAppShell(
     LivingRealmCanvas(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
             NavHost(
+                modifier = Modifier.fillMaxSize().hazeSource(dockHazeState),
                 navController = navController,
                 startDestination = ROUTE_PORTAL,
                 enterTransition = {
@@ -749,6 +753,7 @@ private fun NoorAppShell(
 
                 if (showFloatingDock) {
                     FloatingLuminousOrbDock(
+                        hazeState = dockHazeState,
                         destinations = realmDestinations,
                         currentRoute = when (currentRoute) {
                             ROUTE_FLOATING_ATHKAR, ROUTE_ADHKAR -> ROUTE_DHIKR

@@ -75,7 +75,6 @@ import com.example.ui.screens.SplashAndPortalScreen
 import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.NoorAlAbadTheme
 import com.example.ui.viewmodel.NoorViewModel
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 private const val ROUTE_PORTAL = "portal"
@@ -383,7 +382,7 @@ private fun NoorAppShell(
         Box(modifier = Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalNoorHazeState provides dockHazeState) {
                 NavHost(
-                modifier = Modifier.fillMaxSize().hazeSource(dockHazeState, zIndex = 1f),
+                modifier = Modifier.fillMaxSize(),
                 navController = navController,
                 startDestination = ROUTE_PORTAL,
                 enterTransition = {

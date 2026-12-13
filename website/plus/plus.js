@@ -443,7 +443,7 @@ $("plus-auth-form")?.addEventListener("submit", async event => {
       if (displayName) {
         await updateProfile(cred.user, { displayName });
       }
-      showFeedback(currentLang === "en" ? "Account created and verified." : "تم إنشاء حسابك وربطه بمنظومة نُور الأَبَد.", "ok");
+      showFeedback(currentLang === "en" ? "Account created successfully." : "تم إنشاء حسابك بنجاح. استخدم البريد وكلمة المرور نفسيهما في التطبيق.", "ok");
     } else if (currentAuthMode === "reset") {
       await sendPasswordResetEmail(auth, email);
       showFeedback(currentLang === "en" ? "Password reset email sent." : "تم إرسال رسالة استعادة كلمة المرور إلى بريدك.", "ok");

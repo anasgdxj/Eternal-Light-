@@ -93,7 +93,7 @@ data class CachedMembershipRecord(
     val email: String = "",
     val planId: String = "free",
     val planNameAr: String = "العضوية المجانية",
-    val planNameEn: String = "ANASQOR Free",
+    val planNameEn: String = "Noor Al-Abad Free",
     val status: String = "free",
     val expiresAt: String? = null,
     val lastVerifiedMs: Long = 0L
@@ -120,7 +120,7 @@ data class MembershipUiState(
     val isPlusActive: Boolean = false,
     val planId: String = "free",
     val planNameAr: String = "العضوية المجانية",
-    val planNameEn: String = "ANASQOR Free",
+    val planNameEn: String = "Noor Al-Abad Free",
     val effectiveStatus: MembershipEffectiveStatus = MembershipEffectiveStatus.FREE,
     val expiresAt: String? = null,
     val daysRemaining: Int? = null,

@@ -65,10 +65,12 @@ jobs:
               fi
             fi
           elif [[ "$EVENT_NAME" == "workflow_run" ]]; then
-            latest_main_sha="$(git rev-parse HEAD)"
-            if [[ -z "$RUN_HEAD_SHA" || "$RUN_HEAD_SHA" != "$latest_main_sha" ]]; then
+            if [[ -z "$RUN_HEAD_SHA" ]]; then
               should_publish=false
-              echo "This Android Release is not built from the latest main commit; skip duplicate/stale distribution."
+              echo "Android Release head SHA is missing; skip unverified distribution."
+            elif git diff --name-only "$RUN_HEAD_SHA" HEAD | grep -Eq '^(app/|gradle/|gradlew$|settings.gradle.kts$|build.gradle.kts$|gradle.properties$|\.github/workflows/android-release.yml$)'; then
+              should_publish=false
+              echo "Android source changed after this release was built; skip stale distribution."
             fi
           fi
           echo "should_publish=$should_publish" >> "$GITHUB_OUTPUT"

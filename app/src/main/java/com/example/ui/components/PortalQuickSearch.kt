@@ -154,18 +154,10 @@ fun PortalQuickSearchSection(
     val noorColors = LocalNoorColors.current
     val strings = LocalAppStrings.current
     val searchGlassStyle = remember(noorColors.isSacredNight) {
-        GlassStyle {
-            tint(
-                if (noorColors.isSacredNight) {
-                    androidx.compose.ui.graphics.Color(0xA61A1D23)
-                } else {
-                    androidx.compose.ui.graphics.Color(0xAFFFFFFF)
-                }
-            )
-            specularIntensity(0.64f)
-            ambientResponse(0.46f)
-            shape(RoundedCornerShape(16.dp))
-        }
+        NoorGlassMaterials.control(
+            isNight = noorColors.isSacredNight,
+            shape = RoundedCornerShape(16.dp)
+        )
     }
     val normalizedQuery = remember(query) {
         QuranSearchHelper.normalizeArabicForSearch(query, expandSuperscriptAlef = true)

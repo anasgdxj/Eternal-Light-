@@ -51,6 +51,10 @@ import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.tabularNumerals
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 
 sealed interface PortalSearchResultItem {
     val key: String
@@ -142,10 +146,25 @@ fun PortalQuickSearchSection(
     onOpenDhikrPreset: (DhikrPreset) -> Unit,
     onOpenKnowledgeSearch: (String) -> Unit,
     onOpenAsmaAllah: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hazeState: HazeState? = null
 ) {
     val noorColors = LocalNoorColors.current
     val strings = LocalAppStrings.current
+    val searchGlassStyle = remember(noorColors.isSacredNight) {
+        GlassStyle.regular.then {
+            tint(
+                if (noorColors.isSacredNight) {
+                    androidx.compose.ui.graphics.Color(0xA61A1D23)
+                } else {
+                    androidx.compose.ui.graphics.Color(0xAFFFFFFF)
+                }
+            )
+            specularIntensity(0.64f)
+            ambientResponse(0.46f)
+            shape(RoundedCornerShape(16.dp))
+        }
+    }
     val normalizedQuery = remember(query) {
         QuranSearchHelper.normalizeArabicForSearch(query, expandSuperscriptAlef = true)
     }
@@ -258,8 +277,8 @@ fun PortalQuickSearchSection(
                 )
             },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedContainerColor = if (hazeState != null) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = if (hazeState != null) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
                 focusedBorderColor = noorColors.goldPrimary,
                 unfocusedBorderColor = noorColors.glassBorder,
                 focusedTextColor = noorColors.textPrimary,
@@ -267,6 +286,14 @@ fun PortalQuickSearchSection(
             ),
             modifier = Modifier
                 .fillMaxWidth()
+                .then(
+                    hazeState?.let {
+                        Modifier.hazeGlass(
+                            input = HazeInput.Sources(state = it),
+                            style = searchGlassStyle
+                        )
+                    } ?: Modifier
+                )
                 .testTag("portal_quick_search_input")
         )
 

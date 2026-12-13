@@ -156,7 +156,7 @@ class QuranRecitationService : Service() {
                 MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                     .putString(MediaMetadata.METADATA_KEY_ARTIST, reciterName)
-                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "ANASQOR • أَنْسَقُور")
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "Noor Al-Abad • نُور الأَبَد")
                     .putLong(MediaMetadata.METADATA_KEY_DURATION, state.durationMs.toLong())
                     .build()
             )

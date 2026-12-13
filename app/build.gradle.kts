@@ -11,7 +11,7 @@ plugins {
 
 android {
   namespace = "com.example"
-  compileSdk { version = release(37) }
+  compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
     applicationId = "com.aistudio.nooralabad.qmrkzt"
@@ -86,8 +86,8 @@ googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.W
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
   implementation(platform(libs.firebase.bom))
-  implementation("dev.chrisbanes.haze:haze:2.2.0")
-  implementation("dev.chrisbanes.haze:haze-glass:2.2.0")
+  implementation("dev.chrisbanes.haze:haze:2.0.0-alpha04")
+  implementation("dev.chrisbanes.haze:haze-glass:2.0.0-alpha04")
   // implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
   // implementation(libs.androidx.camera.camera2)

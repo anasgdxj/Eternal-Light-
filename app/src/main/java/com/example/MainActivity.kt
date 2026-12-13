@@ -383,7 +383,7 @@ private fun NoorAppShell(
         Box(modifier = Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalNoorHazeState provides dockHazeState) {
                 NavHost(
-                modifier = Modifier.fillMaxSize().hazeSource(dockHazeState),
+                modifier = Modifier.fillMaxSize().hazeSource(dockHazeState, zIndex = 1f),
                 navController = navController,
                 startDestination = ROUTE_PORTAL,
                 enterTransition = {

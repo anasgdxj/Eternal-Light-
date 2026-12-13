@@ -62,6 +62,10 @@ import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AnasqorPhysics
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.anasqorTranslucentChromeBackground
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 
 data class LuminousRealmDestination(
     val route: String,
@@ -79,6 +83,7 @@ fun FloatingLuminousOrbDock(
     destinations: List<LuminousRealmDestination>,
     currentRoute: String,
     onNavigateRoute: (String) -> Unit,
+    hazeState: HazeState,
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
@@ -93,10 +98,26 @@ fun FloatingLuminousOrbDock(
     }
     val moreLabel = if (strings.language == AppLanguage.AR) "المزيد" else "More"
     val isMoreSelected = primaryRoutes.none { it.route == currentRoute }
-    val chromeBackground = anasqorTranslucentChromeBackground(
-        isDark = noorColors.isSacredNight,
-        baseSurface = MaterialTheme.colorScheme.surface
-    )
+    val chromeBackground = Color.Transparent
+    val glassStyle = remember(noorColors.isSacredNight) {
+        GlassStyle.regular.then {
+            tint(
+                if (noorColors.isSacredNight) Color(0xB31A1D23)
+                else Color(0xAFFFFFFF)
+            )
+            specularIntensity(0.78f)
+            ambientResponse(0.58f)
+            shape(CircleShape)
+        }
+    }
+    val expandedGlassStyle = remember(noorColors.isSacredNight) {
+        glassStyle.then { shape(RoundedCornerShape(24.dp)) }
+    }
+    val glassBorder = if (noorColors.isSacredNight) {
+        Color.White.copy(alpha = 0.24f)
+    } else {
+        Color.White.copy(alpha = 0.72f)
+    }
 
     Box(
         modifier = modifier
@@ -119,11 +140,12 @@ fun FloatingLuminousOrbDock(
                 Surface(
                     shape = CircleShape,
                     color = chromeBackground,
-                    border = BorderStroke(0.6.dp, noorColors.glassBorder),
-                    shadowElevation = 8.dp,
+                    border = BorderStroke(0.8.dp, glassBorder),
+                    shadowElevation = 12.dp,
                     modifier = Modifier
                         .widthIn(max = 500.dp)
                         .fillMaxWidth()
+                        .hazeGlass(input = HazeInput.Sources(state = hazeState), style = glassStyle)
                         .pointerInput(currentRoute, primaryRoutes, layoutDirection) {
                             detectHorizontalDragGestures(
                                 onDragEnd = {
@@ -190,11 +212,12 @@ fun FloatingLuminousOrbDock(
                 Surface(
                     shape = RoundedCornerShape(24.dp),
                     color = chromeBackground,
-                    border = BorderStroke(0.75.dp, noorColors.glassBorder),
-                    shadowElevation = 10.dp,
+                    border = BorderStroke(0.85.dp, glassBorder),
+                    shadowElevation = 14.dp,
                     modifier = Modifier
                         .widthIn(max = 520.dp)
                         .fillMaxWidth()
+                        .hazeGlass(input = HazeInput.Sources(state = hazeState), style = expandedGlassStyle)
                         .testTag("floating_portal_expanded_menu")
                 ) {
                     Column(

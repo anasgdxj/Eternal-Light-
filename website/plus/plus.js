@@ -26,7 +26,7 @@ const COPY = {
     plansHeading: "باقات العضوية المباشرة",
     plansSub: "تُجلب الأسعار والمزايا مباشرة من قاعدة بيانات المنظومة.",
     accountHeading: "حسابك الموحد (الموقع والتطبيق)",
-    accountSub: "استخدم نفس البريد الإلكتروني في تطبيق الأندرويد لعرض حالة عضويتك.",
+    accountSub: "استخدم حساب Google نفسه في الموقع وتطبيق Android لمزامنة عضويتك.",
     compareHeading: "مقارنة المجاني مع نُور الأَبَد بلس",
     compareSub: "التزام واضح بأن العبادات الأساسية متاحة مجاناً دائماً.",
     paymentDisabled: "بوابة الدفع الإلكتروني قيد التجهيز والمراجعة حالياً، ولا توجد أي عملية تحصيل بطاقات أو اشتراك تلقائي عبر الموقع في هذه المرحلة.",
@@ -78,7 +78,7 @@ const COPY = {
     plansHeading: "Live Membership Plans",
     plansSub: "Pricing, durations, and entitlements are loaded live from the server.",
     accountHeading: "Unified Account (Web & Android)",
-    accountSub: "Sign in with the same email inside the Android app to sync your verified membership.",
+    accountSub: "Use the same Google account on the website and Android app to sync your verified membership.",
     compareHeading: "Free vs. Noor Al-Abad Plus",
     compareSub: "Core Islamic worship features always remain free for everyone.",
     paymentDisabled: "Online payment checkout is currently paused while gateway verification is finalized. No card details are collected here.",
@@ -128,11 +128,14 @@ let currentUser = null;
 
 function detectInitialLang() {
   try {
+    const requested = new URLSearchParams(window.location.search).get("lang");
+    if (requested && SUPPORTED_LANGS[requested]) return requested;
+  } catch (_) {}
+  try {
     const saved = localStorage.getItem("noor-site-lang");
     if (saved && SUPPORTED_LANGS[saved]) return saved;
   } catch (_) {}
-  const nav = (navigator.language || "ar").slice(0, 2).toLowerCase();
-  return nav === "ar" || nav === "ur" ? "ar" : (nav === "en" ? "en" : "ar");
+  return "ar";
 }
 
 function t() {

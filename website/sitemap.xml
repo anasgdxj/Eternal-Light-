@@ -4,13 +4,8 @@
   <url>
     <loc>https://noor-alabad.pages.dev/</loc>
     <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/?lang=tr"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/?lang=ur"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/?lang=en"/>
+
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/"/>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -18,12 +13,12 @@
   <url>
     <loc>https://noor-alabad.pages.dev/privacy/</loc>
     <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/privacy/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/privacy/?lang=tr"/>
+
     <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/privacy/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/privacy/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/privacy/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/privacy/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/privacy/?lang=ur"/>
+
+
+
+
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/privacy/?lang=en"/>
     <lastmod>2026-12-11</lastmod>
     <changefreq>yearly</changefreq>
@@ -32,12 +27,12 @@
   <url>
     <loc>https://noor-alabad.pages.dev/tv/</loc>
     <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tv/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/tv/?lang=tr"/>
+
     <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tv/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/tv/?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/tv/?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/tv/?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/tv/?lang=ur"/>
+
+
+
+
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/tv/?lang=en"/>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -46,12 +41,12 @@
   <url>
     <loc>https://noor-alabad.pages.dev/sitemap.html</loc>
     <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/sitemap.html?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://noor-alabad.pages.dev/sitemap.html?lang=tr"/>
+
     <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/sitemap.html?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://noor-alabad.pages.dev/sitemap.html?lang=de"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://noor-alabad.pages.dev/sitemap.html?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="id" href="https://noor-alabad.pages.dev/sitemap.html?lang=id"/>
-    <xhtml:link rel="alternate" hreflang="ur" href="https://noor-alabad.pages.dev/sitemap.html?lang=ur"/>
+
+
+
+
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/sitemap.html?lang=en"/>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>

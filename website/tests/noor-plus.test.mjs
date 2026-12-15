@@ -106,3 +106,12 @@ test("dynamic membership feature objects are rendered in the selected language, 
   assert.match(webAuth, /li\.textContent = String\(featureLabel\)/);
   assert.doesNotMatch(webAuth, /li\.textContent = String\(item\)/);
 });
+ 
+test("Noor Plus defaults to Arabic and respects an explicit supported language override", () => {
+  assert.match(webAuth, /const requested = new URLSearchParams\(window\.location\.search\)\.get\("lang"\)/);
+  assert.match(webAuth, /if \(requested && SUPPORTED_LANGS\[requested\]\) return requested/);
+  assert.match(webAuth, /if \(saved && SUPPORTED_LANGS\[saved\]\) return saved/);
+  assert.match(webAuth, /return "ar";/);
+  assert.match(webAuth, /accountSub: "استخدم حساب Google نفسه/);
+  assert.match(webAuth, /accountSub: "Use the same Google account/);
+});

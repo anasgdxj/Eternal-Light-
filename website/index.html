@@ -583,14 +583,14 @@
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-current"></span>
           </span>
-          <span>مجاني بالكامل · بلا إعلانات · Android & TV</span>
+          <span data-home-i18n="hero.eyebrow">مجاني بالكامل · بلا إعلانات · Android & TV</span>
         </div>
 
         <h1 class="hero-animate-2 text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] text-main">
           نُور الأَبَد
         </h1>
 
-        <p class="hero-animate-3 text-base sm:text-xl text-sub leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
+        <p class="hero-animate-3 text-base sm:text-xl text-sub leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium" data-home-i18n="hero.description">
           سكينة المصحف العثماني، الأذكار اليومية، ومواقيت الصلاة في تجربة بصرية هادئة صُممت للهواتف والشاشات الكبيرة دون أي ضجيج.
         </p>
 
@@ -600,20 +600,20 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>تحميل مباشر (APK)</span>
+            <span data-home-i18n="hero.download">تحميل مباشر (APK)</span>
           </button>
 
           <a href="#bento-tools" class="btn-tactile w-full sm:w-auto bento-card px-7 py-4 rounded-2xl font-bold text-sm sm:text-base text-main flex items-center justify-center gap-2">
-            <span>استكشف الأدوات الحية</span>
+            <span data-home-i18n="hero.explore">اكتشف الأدوات الحية</span>
             <span class="text-accent animate-bounce">↓</span>
           </a>
         </div>
 
         <!-- شارات الثقة السريعة -->
         <div class="hero-animate-4 pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-muted-custom">
-          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> يعمل دون إنترنت</span>
-          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> واجهة مخصصة للتلفاز TV</span>
-          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> رسم عثماني وتفسير ميسر</span>
+          <span class="flex items-center gap-1.5" data-home-i18n="hero.offline">✦ يعمل دون إنترنت</span>
+          <span class="flex items-center gap-1.5" data-home-i18n="hero.tv">✦ تجربة مخصصة للتلفاز</span>
+          <span class="flex items-center gap-1.5" data-home-i18n="hero.uthmani">✦ المصحف بالرسم العثماني</span>
         </div>
       </div>
 
@@ -622,7 +622,7 @@
         <div id="tilt-phone-card" class="tilt-phone bento-card w-full max-w-[350px] rounded-[2.4rem] p-4 sm:p-5 relative">
           <!-- شارة عائمة ثلاثية الأبعاد -->
           <div class="phone-floating-badge absolute -top-3 left-5 px-3 py-1 rounded-full bg-accent text-[11px] font-extrabold shadow-lg z-20">
-            معاينة تفاعلية
+            <span data-home-i18n="hero.preview">معاينة تفاعلية</span>
           </div>
 
           <!-- شريط حالة الهاتف -->
@@ -633,9 +633,9 @@
 
           <!-- أزرار التنقل داخل الهاتف -->
           <div class="bento-inner grid grid-cols-3 gap-1.5 theme-elevated p-1.5 rounded-2xl my-3.5 text-xs font-bold">
-            <button onclick="switchPhoneScreen('mushaf')" id="scr-btn-mushaf" class="py-2 rounded-xl bg-accent transition-all duration-300">المصحف</button>
-            <button onclick="switchPhoneScreen('khatma')" id="scr-btn-khatma" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300">الختمة</button>
-            <button onclick="switchPhoneScreen('adhkar')" id="scr-btn-adhkar" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300">الأذكار</button>
+            <button onclick="switchPhoneScreen('mushaf')" id="scr-btn-mushaf" class="py-2 rounded-xl bg-accent transition-all duration-300" data-home-i18n="hero.mushaf">المصحف</button>
+            <button onclick="switchPhoneScreen('khatma')" id="scr-btn-khatma" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300" data-home-i18n="hero.khatma">الختمة</button>
+            <button onclick="switchPhoneScreen('adhkar')" id="scr-btn-adhkar" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300" data-home-i18n="hero.adhkar">الأذكار</button>
           </div>
 
           <!-- شاشة العرض المتغيرة بحركة Morph -->
@@ -652,10 +652,10 @@
     <section id="bento-tools" class="space-y-8 scroll-mt-24">
       <div class="reveal-up flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-xs font-extrabold text-accent tracking-wider">أدوات حية في متصفحك</span>
-          <h2 class="text-3xl sm:text-4xl font-black text-main mt-1">تفاعل مباشر، بلا انتظار</h2>
+          <span class="text-xs font-extrabold text-accent tracking-wider" data-home-i18n="sections.toolsEyebrow">مرصد العبادات · أدوات تعمل مباشرة</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-main mt-1" data-home-i18n="sections.toolsTitle">كل ما تحتاجه، في موضعٍ هادئ.</h2>
         </div>
-        <p class="text-xs sm:text-sm text-sub max-w-md">
+        <p class="text-xs sm:text-sm text-sub max-w-md" data-home-i18n="sections.toolsIntro">
           جرّب المسبحة التفاعلية، وتابع قوس الشمس ومواقيت الصلاة لمدينتك، أو انسخ آية اليوم بلمسة واحدة.
         </p>
       </div>
@@ -668,8 +668,8 @@
           <div class="bento-inner space-y-5">
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-[11px] font-bold text-accent">تسبيح تفاعلي</span>
-                <h3 class="text-xl font-extrabold text-main">المسبحة الضوئية</h3>
+                <span class="text-[11px] font-bold text-accent" data-home-i18n="sections.tasbihEyebrow">وِردك بين يديك</span>
+                <h3 class="text-xl font-extrabold text-main" data-home-i18n="sections.tasbihTitle">مسبحة النور</h3>
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="toggleTasbihGoal()" class="px-3 py-1.5 rounded-xl theme-elevated text-xs font-bold text-sub hover:text-main transition-colors">
@@ -699,15 +699,15 @@
                 <button id="tasbih-tap-button" onclick="handleTasbihTap()" class="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full theme-elevated border border-accent-custom flex flex-col items-center justify-center gap-1 shadow-xl active:scale-90 transition-transform duration-150 cursor-pointer select-none group">
                   <span id="tasbih-phrase-display" class="font-quran text-xl sm:text-2xl font-bold text-accent px-3 text-center leading-snug">سُبْحَانَ اللَّهِ</span>
                   <span id="tasbih-number-display" class="text-3xl sm:text-4xl font-black text-main tabular-nums">0</span>
-                  <span class="text-[10px] text-muted-custom group-hover:text-sub">انقر للتسبيح</span>
+                  <span class="text-[10px] text-muted-custom group-hover:text-sub" data-home-i18n="sections.tap">انقر للتسبيح</span>
                 </button>
               </div>
             </div>
           </div>
 
           <div class="bento-inner pt-3 border-t border-subtle flex items-center justify-between text-xs text-muted-custom">
-            <span>إجمالي الجلسة: <strong id="tasbih-total-session" class="text-main">0</strong></span>
-            <span class="text-accent font-semibold">يحفظ تلقائياً</span>
+            <span><span data-home-i18n="sections.session">إجمالي الجلسة:</span> <strong id="tasbih-total-session" class="text-main">0</strong></span>
+            <span class="text-accent font-semibold" data-home-i18n="sections.saved">يحفظ تلقائياً</span>
           </div>
         </div>
 
@@ -718,25 +718,25 @@
           <div class="reveal-up bento-card rounded-[2rem] p-6 sm:p-7 space-y-5">
             <div class="bento-inner flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span class="text-[11px] font-bold text-accent">تتبع فلكي مباشر</span>
-                <h3 class="text-xl font-extrabold text-main">قوس الشمس ومواقيت الصلاة</h3>
+                <span class="text-[11px] font-bold text-accent" data-home-i18n="sections.prayerEyebrow">مرصد الوقت</span>
+                <h3 class="text-xl font-extrabold text-main" data-home-i18n="sections.prayerTitle">قوس الشمس ومواقيت الصلاة</h3>
               </div>
 
               <select id="prayer-city-select" onchange="changePrayerCity(this.value)" aria-label="اختر المدينة" class="theme-elevated text-main text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-subtle focus:outline-none focus:border-accent-custom cursor-pointer">
-                <option value="damascus">دمشق، سوريا</option>
-                <option value="aleppo">حلب، سوريا</option>
-                <option value="makkah">مكة المكرمة</option>
-                <option value="madinah">المدينة المنورة</option>
-                <option value="cairo">القاهرة، مصر</option>
-                <option value="amman">عمّان، الأردن</option>
-                <option value="istanbul">إسطنبول، تركيا</option>
+                <option value="damascus" data-home-i18n="cities.damascus">دمشق، سوريا</option>
+                <option value="aleppo" data-home-i18n="cities.aleppo">حلب، سوريا</option>
+                <option value="makkah" data-home-i18n="cities.makkah">مكة المكرمة</option>
+                <option value="madinah" data-home-i18n="cities.madinah">المدينة المنورة</option>
+                <option value="cairo" data-home-i18n="cities.cairo">القاهرة، مصر</option>
+                <option value="amman" data-home-i18n="cities.amman">عمّان، الأردن</option>
+                <option value="istanbul" data-home-i18n="cities.istanbul">إسطنبول، تركيا</option>
               </select>
             </div>
 
             <!-- قوس الشمس المتحرك SVG -->
             <div class="bento-inner theme-elevated rounded-2xl p-4 relative overflow-hidden">
               <div class="flex items-center justify-between text-xs mb-1">
-                <span class="text-muted-custom">مسار النهار</span>
+                <span class="text-muted-custom" data-home-i18n="sections.dayArc">مسار النهار</span>
                 <span id="next-prayer-pill" class="px-2.5 py-0.5 rounded-full bg-accent-soft font-bold text-[11px]">
                   الصلاة القادمة: العصر
                 </span>
@@ -777,10 +777,10 @@
                 سورة الشرح · الآية ٥ - ٦
               </span>
               <div class="flex items-center gap-2">
-                <button onclick="cycleDailyAyah()" class="btn-tactile px-3.5 py-1.5 rounded-xl theme-elevated text-xs font-bold text-main hover:border-accent-custom">
+                <button onclick="cycleDailyAyah()" class="btn-tactile px-3.5 py-1.5 rounded-xl theme-elevated text-xs font-bold text-main hover:border-accent-custom" data-home-i18n="sections.nextAyah">
                   آية أخرى ↻
                 </button>
-                <button onclick="copyDailyAyah(event)" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-accent text-xs font-extrabold">
+                <button onclick="copyDailyAyah(event)" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-accent text-xs font-extrabold" data-home-i18n="sections.copy">
                   نسخ
                 </button>
               </div>
@@ -803,20 +803,20 @@
     <!-- ======================================================================
          3. محاكي تجربة التلفاز التفاعلي (Android TV + D-Pad Remote)
          ====================================================================== -->
-    <section class="reveal-up bento-card rounded-[2.2rem] p-6 sm:p-10">
+    <section id="tv-showcase" class="reveal-up bento-card rounded-[2.2rem] p-6 sm:p-10 home-tv-section">
       <div class="bento-inner space-y-8">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <span class="inline-flex items-center gap-2 text-xs font-extrabold text-accent">
-              <span>نسخة الشاشات الكبيرة · Android TV</span>
+              <span data-home-i18n="sections.tvEyebrow">نسخة الشاشات الكبيرة · Android TV</span>
             </span>
-            <h2 class="text-2xl sm:text-4xl font-black text-main">نُور الأَبَد على شاشة منزلك</h2>
-            <p class="text-sm text-sub max-w-xl">
+            <h2 class="text-2xl sm:text-4xl font-black text-main" data-home-i18n="sections.tvTitle">نورٌ يمتدّ إلى مجلسك.</h2>
+            <p class="text-sm text-sub max-w-xl" data-home-i18n="sections.tvDescription">
               تصميم أفقي رحب مصمم للتحكم الكامل عبر جهاز التحكم عن بُعد (D-Pad)، بقراءة واضحة ومريحة للعين من بعيد.
             </p>
           </div>
 
-          <button onclick="openDownloadModal('tv', event)" class="btn-tactile bg-accent px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold self-start md:self-auto shrink-0">
+          <button onclick="openDownloadModal('tv', event)" class="btn-tactile bg-accent px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold self-start md:self-auto shrink-0" data-home-i18n="sections.tvDownload">
             تنزيل نسخة التلفاز (TV APK)
           </button>
         </div>
@@ -830,7 +830,7 @@
                 <span class="w-2 h-2 rounded-full bg-accent"></span>
                 <span class="font-extrabold text-main">نُور الأَبَد TV</span>
               </div>
-              <span class="text-[11px]">استخدم أزرار الريموت أو الأسهم للتنقل</span>
+              <span class="text-[11px]" data-home-i18n="sections.tvUse">استخدم أزرار الريموت أو الأسهم للتنقّل</span>
             </div>
 
             <!-- بطاقات التلفاز الأربع -->
@@ -846,7 +846,7 @@
 
           <!-- وحدة التحكم عن بعد التفاعلية (Remote D-Pad) -->
           <div class="lg:col-span-3 theme-elevated rounded-3xl p-5 flex flex-col items-center justify-center gap-4 border border-subtle">
-            <span class="text-xs font-extrabold text-sub">ريموت التحكم</span>
+            <span class="text-xs font-extrabold text-sub" data-home-i18n="sections.tvRemote">ريموت التحكم</span>
 
             <div class="relative w-36 h-36 rounded-full bento-card flex items-center justify-center shadow-inner">
               <!-- سهم أعلى -->
@@ -863,7 +863,7 @@
               <button onclick="moveTvFocus(2)" aria-label="أسفل" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-9 h-9 rounded-full hover:bg-accent-soft text-sub hover:text-accent font-bold transition-colors">▼</button>
             </div>
 
-            <span class="text-[11px] text-muted-custom text-center">جرّب الأسهم أو زر OK</span>
+            <span class="text-[11px] text-muted-custom text-center" data-home-i18n="sections.tvHint">جرّب الأسهم أو زر OK</span>
           </div>
         </div>
       </div>
@@ -872,12 +872,12 @@
     <!-- ======================================================================
          4. قسم التقييمات المضغوط والتفاعل الفوري
          ====================================================================== -->
-    <section class="reveal-up bento-card rounded-[2rem] p-6 sm:p-8">
+    <section id="community-section" class="reveal-up bento-card rounded-[2rem] p-6 sm:p-8">
       <div class="bento-inner grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div class="md:col-span-5 space-y-2.5">
-          <span class="text-xs font-extrabold text-accent">انطباعات المستخدمين</span>
-          <h3 class="text-2xl font-black text-main">شاركنا رأيك في التجربة</h3>
-          <p class="text-xs sm:text-sm text-sub leading-relaxed">
+          <span class="text-xs font-extrabold text-accent" data-home-i18n="sections.reviewsEyebrow">من أهل التجربة</span>
+          <h3 class="text-2xl font-black text-main" data-home-i18n="sections.reviewsTitle">كلمتك تترك أثراً.</h3>
+          <p class="text-xs sm:text-sm text-sub leading-relaxed" data-home-i18n="sections.reviewsDescription">
             «نُور الأَبَد» مشروع مستقل ومجاني بلا إعلانات. ملاحظتك تساعد في تحسين الإصدارات القادمة للهاتف والتلفاز.
           </p>
         </div>
@@ -885,7 +885,7 @@
         <div class="md:col-span-7 space-y-4">
           <form id="community-review-form" onsubmit="handleFeedbackSubmit(event)" class="theme-elevated rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-sub">تقييمك للتطبيق:</span>
+              <span class="text-xs font-bold text-sub" data-home-i18n="sections.yourRating">تقييمك للتطبيق:</span>
               <div class="flex items-center gap-1" id="rating-stars-bar">
                 <button type="button" onclick="selectRating(1)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
                 <button type="button" onclick="selectRating(2)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
@@ -896,8 +896,8 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5">
-              <input id="feedback-text-input" type="text" maxlength="140" placeholder="اكتب انطباعك أو اقتراحك باختصار..." class="flex-1 bento-card rounded-xl px-4 py-2.5 text-xs sm:text-sm text-main placeholder:text-muted-custom focus:outline-none focus:border-accent-custom" required />
-              <button type="submit" class="btn-tactile bg-accent px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shrink-0">
+              <input id="feedback-text-input" type="text" maxlength="140" placeholder="اكتب انطباعك أو اقتراحك باختصار..." data-home-i18n-attr="placeholder:sections.reviewPlaceholder" class="flex-1 bento-card rounded-xl px-4 py-2.5 text-xs sm:text-sm text-main placeholder:text-muted-custom focus:outline-none focus:border-accent-custom" required />
+              <button type="submit" class="btn-tactile bg-accent px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shrink-0" data-home-i18n="sections.publish">
                 نشر الرأي
               </button>
             </div>
@@ -906,20 +906,20 @@
           <div class="grid grid-cols-3 gap-2.5">
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="rating-average" class="block text-xl sm:text-2xl font-black text-accent tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub">متوسط التقييم / 5</span>
+              <span class="block mt-1 text-[10px] text-sub" data-home-i18n="sections.average">متوسط التقييم / 5</span>
             </div>
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="rating-count" class="block text-xl sm:text-2xl font-black text-main tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub">تقييم معتمد</span>
+              <span class="block mt-1 text-[10px] text-sub" data-home-i18n="sections.approved">تقييم معتمد</span>
             </div>
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="download-count" class="block text-xl sm:text-2xl font-black text-main tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub">تنزيل APK من الموقع</span>
+              <span class="block mt-1 text-[10px] text-sub" data-home-i18n="sections.downloads">تنزيل APK من الموقع</span>
             </div>
           </div>
           <div class="flex items-center justify-between gap-3 pt-1">
-            <h4 class="text-sm font-extrabold text-main">آراء القرّاء المعتمدة</h4>
-            <span id="community-stats-status" class="text-[10px] text-muted-custom" role="status" aria-live="polite">جارٍ تحميل الآراء…</span>
+            <h4 class="text-sm font-extrabold text-main" data-home-i18n="sections.approvedReviews">آراء القرّاء المعتمدة</h4>
+            <span id="community-stats-status" class="text-[10px] text-muted-custom" role="status" aria-live="polite" data-home-i18n="sections.loading">جارٍ تحميل الآراء…</span>
           </div>
           <div id="feedback-items-container" class="space-y-2" aria-live="polite">
             <p class="text-xs text-sub text-center py-3">جارٍ تحميل الآراء…</p>
@@ -938,7 +938,7 @@
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4">
         <span class="font-extrabold text-main text-sm">نُور الأَبَد</span>
         <span>·</span>
-        <span>المصادر المعتمدة:
+        <span data-home-i18n="footer.sources">المصادر المعتمدة:</span><span class="sr-only">
           <a href="https://tanzil.net" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">Tanzil</a> ·
           <a href="https://quranenc.com" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">QuranEnc</a> ·
           <a href="https://everyayah.com" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">EveryAyah</a>
@@ -946,13 +946,13 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-4">
-        <a href="/plus/" class="hover:text-accent transition-colors font-bold text-accent">نُور الأَبَد بلس</a>
+        <a href="/plus/" class="hover:text-accent transition-colors font-bold text-accent" data-home-i18n="footer.plus">نور الأبد بلس</a>
         <span>·</span>
-        <a href="/privacy" class="hover:text-accent transition-colors font-semibold">سياسة الخصوصية</a>
+        <a href="/privacy" class="hover:text-accent transition-colors font-semibold" data-home-i18n="footer.privacy">سياسة الخصوصية</a>
         <span>·</span>
-        <button onclick="copyShareLink()" class="hover:text-accent transition-colors font-semibold">مشاركة الموقع</button>
+        <button onclick="copyShareLink()" class="hover:text-accent transition-colors font-semibold" data-home-i18n="footer.share">مشاركة الموقع</button>
         <span>·</span>
-        <span>تطوير <strong class="text-main">anasgdxj</strong></span>
+        <span><span data-home-i18n="footer.developer">تطوير</span> <strong class="text-main">anasgdxj</strong></span>
       </div>
     </div>
   </footer>
@@ -964,18 +964,18 @@
     <div class="modal-panel bento-card max-w-md w-full rounded-[2rem] p-6 sm:p-7 space-y-5">
       <div class="bento-inner flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-bold text-accent">حزم تثبيت مباشرة · بلا إعلانات</span>
-          <h3 class="text-xl font-black text-main">تنزيل تطبيق نُور الأَبَد</h3>
+          <span class="text-[11px] font-bold text-accent" data-home-i18n="modal.downloadEyebrow">حزم تثبيت مباشرة · بلا إعلانات</span>
+          <h3 class="text-xl font-black text-main" data-home-i18n="modal.downloadTitle">تنزيل تطبيق نور الأبد</h3>
         </div>
-        <button onclick="closeDownloadModal()" aria-label="إغلاق" class="w-9 h-9 rounded-full theme-elevated flex items-center justify-center text-sub hover:text-main transition-colors">✕</button>
+        <button onclick="closeDownloadModal()" aria-label="إغلاق" data-home-i18n-attr="aria-label:modal.close" class="w-9 h-9 rounded-full theme-elevated flex items-center justify-center text-sub hover:text-main transition-colors">✕</button>
       </div>
 
       <div class="bento-inner space-y-3">
         <!-- بطاقة الهاتف -->
         <div id="modal-opt-mobile" class="theme-elevated rounded-2xl p-4 border-2 border-accent-custom flex items-center justify-between gap-3 transition-all">
           <div>
-            <div class="font-extrabold text-sm text-main">نسخة الهواتف والأجهزة اللوحية</div>
-            <div class="text-[11px] text-muted-custom mt-0.5">Android 7.0+ · حزمة APK مباشرة</div>
+            <div class="font-extrabold text-sm text-main" data-home-i18n="modal.phone">نسخة الهواتف والأجهزة اللوحية</div>
+            <div class="text-[11px] text-muted-custom mt-0.5" data-home-i18n="modal.phoneInfo">Android 7.0+ · حزمة APK مباشرة</div>
           </div>
           <button onclick="startApkDownload('نُور الأَبَد للهواتف (Android APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
             تنزيل APK
@@ -985,8 +985,8 @@
         <!-- بطاقة التلفاز -->
         <div id="modal-opt-tv" class="theme-elevated rounded-2xl p-4 border-2 border-transparent flex items-center justify-between gap-3 transition-all">
           <div>
-            <div class="font-extrabold text-sm text-main">نسخة الشاشات والتلفاز (TV)</div>
-            <div class="text-[11px] text-muted-custom mt-0.5">Android TV / Google TV · تحكم D-Pad</div>
+            <div class="font-extrabold text-sm text-main" data-home-i18n="modal.tv">نسخة الشاشات والتلفاز (TV)</div>
+            <div class="text-[11px] text-muted-custom mt-0.5" data-home-i18n="modal.tvInfo">Android TV / Google TV · تحكم D-Pad</div>
           </div>
           <button onclick="startApkDownload('نُور الأَبَد للتلفاز (Android TV APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
             تنزيل TV
@@ -995,9 +995,9 @@
       </div>
 
       <div class="bento-inner theme-elevated rounded-2xl p-3.5 text-[11px] text-sub leading-relaxed space-y-1">
-        <div class="font-bold text-accent">خطوات التثبيت السريعة:</div>
-        <p>١. افتح ملف APK بعد اكتمال التنزيل.</p>
-        <p>٢. فعّل خيار «السماح بتثبيت التطبيقات من هذا المصدر» عند الطلب.</p>
+        <div class="font-bold text-accent" data-home-i18n="modal.steps">خطوات التثبيت السريعة:</div>
+        <p data-home-i18n="modal.step1">١. افتح ملف APK بعد اكتمال التنزيل.</p>
+        <p data-home-i18n="modal.step2">٢. فعّل خيار «السماح بتثبيت التطبيقات من هذا المصدر» عند الطلب.</p>
       </div>
     </div>
   </div>
@@ -1006,10 +1006,10 @@
   <div id="privacy-modal" onclick="if(event.target===this) closePrivacyModal()" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
     <div class="modal-panel bento-card max-w-md w-full rounded-[2rem] p-6 space-y-4">
       <div class="bento-inner flex items-center justify-between">
-        <h3 class="text-lg font-black text-main">سياسة الخصوصية</h3>
+        <h3 class="text-lg font-black text-main" data-home-i18n="modal.privacy">سياسة الخصوصية</h3>
         <button onclick="closePrivacyModal()" class="w-8 h-8 rounded-full theme-elevated flex items-center justify-center text-sub">✕</button>
       </div>
-      <p class="bento-inner text-xs sm:text-sm text-sub leading-relaxed">
+      <p class="bento-inner text-xs sm:text-sm text-sub leading-relaxed" data-home-i18n="modal.privacyText">
         تطبيق <strong>نُور الأَبَد</strong> يحترم خصوصيتك بالكامل: لا يحتوي التطبيق على أي إعلانات، ولا يجمع بيانات شخصية أو مواقع جغرافية لإرسالها لخوادم خارجية. جميع تفضيلات القراءة والختمة والتسبيح تُحفظ محلياً على جهازك فقط.
       </p>
     </div>

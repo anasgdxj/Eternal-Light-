@@ -773,7 +773,7 @@
           <!-- بطاقة 3: آية اليوم بالرسم العثماني مع حركة ظهور ومشاركة -->
           <div class="reveal-up bento-card rounded-[2rem] p-6 sm:p-7 flex flex-col justify-between gap-4">
             <div class="bento-inner flex items-center justify-between">
-              <span class="px-3 py-1 rounded-full bg-accent-soft text-xs font-bold" id="daily-ayah-surah">
+              <span class="px-3 py-1 rounded-full bg-accent-soft text-xs font-bold" id="daily-ayah-surah" data-home-i18n="ayahs.surah1">
                 سورة الشرح · الآية ٥ - ٦
               </span>
               <div class="flex items-center gap-2">
@@ -1345,7 +1345,7 @@
       setTimeout(() => wave.remove(), 760);
 
       if (tasbihState.count === tasbihState.goal) {
-        showToast(`أتممت ${tasbihState.goal} تسبيحة — تقبّل الله طاعتك`);
+        showToast(homeText('status.tasbihComplete', 'أتممت {count} تسبيحة — تقبّل الله طاعتك.').replace('{count}', homeNumber(tasbihState.goal)));
       }
     }
 
@@ -1488,17 +1488,17 @@
        ========================================================================== */
     const ayahsCollection = [
       {
-        surah: 'سورة الشرح · الآية ٥ - ٦',
+        surah: 'سورة الشرح · الآية ٥ - ٦', surahKey: 'ayahs.surah1', tafsirKey: 'ayahs.tafsir1',
         text: '﴿ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴾',
         tafsir: 'التفسير الميسر: فإن مع الضيق والشدة سعةً وفرجاً، إن مع الضيق والشدة سعةً وفرجاً.'
       },
       {
-        surah: 'سورة الرعد · الآية ٢٨',
+        surah: 'سورة الرعد · الآية ٢٨', surahKey: 'ayahs.surah2', tafsirKey: 'ayahs.tafsir2',
         text: '﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾',
         tafsir: 'التفسير الميسر: ألا بذكر الله وطاعته تسكن القلوب وتستأنس وتزول عنها وحشتها.'
       },
       {
-        surah: 'سورة الطلاق · الآية ٣',
+        surah: 'سورة الطلاق · الآية ٣', surahKey: 'ayahs.surah3', tafsirKey: 'ayahs.tafsir3',
         text: '﴿ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ﴾',
         tafsir: 'التفسير الميسر: ومن يثق بالله في كفايته أمره فهو كافيه، إن الله منفذ أمره لا يفوته شيء.'
       }
@@ -1508,12 +1508,12 @@
     function cycleDailyAyah() {
       ayahIdx = (ayahIdx + 1) % ayahsCollection.length;
       const item = ayahsCollection[ayahIdx];
-      document.getElementById('daily-ayah-surah').textContent = item.surah;
+      document.getElementById('daily-ayah-surah').textContent = homeText(item.surahKey, item.surah);
       const body = document.getElementById('daily-ayah-body');
       body.innerHTML = `
         <div class="morph-in space-y-2">
           <p class="font-quran text-2xl sm:text-3xl leading-[2] text-main text-center">${item.text}</p>
-          <p class="text-xs text-sub text-center leading-relaxed">${item.tafsir}</p>
+          <p class="text-xs text-sub text-center leading-relaxed">${homeText(item.tafsirKey, item.tafsir)}</p>
         </div>
       `;
     }
@@ -1620,7 +1620,7 @@
         header.className = 'flex items-center justify-between gap-3';
         const author = document.createElement('strong');
         author.className = 'text-xs font-bold text-main';
-        author.textContent = String(rev.name || 'زائر نُور الأَبَد');
+        author.textContent = String(rev.name || homeText('status.visitor', 'زائر نور الأبد'));
         const stars = document.createElement('span');
         stars.className = 'text-xs text-accent shrink-0';
         const rating = Math.max(0, Math.min(5, Math.floor(Number(rev.rating) || 0)));
@@ -1886,6 +1886,7 @@
       changePrayerCity(city);
       renderTvStage();
       renderReviews();
+      window.NoorHomeLocale?.apply?.();
     });
 
     // التهيئة بعد اكتمال بناء DOM، دون انتظار الصور أو بقية موارد الصفحة.
@@ -1901,6 +1902,7 @@
       renderTvStage();
       renderReviews();
       loadSiteCommunityStats();
+      window.NoorHomeLocale?.apply?.();
       initScrollReveals();
     }
 

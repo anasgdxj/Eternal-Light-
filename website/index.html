@@ -7,6 +7,9 @@
   <meta name="description" content="تطبيق نُور الأَبَد (نور الأبد): سكينة المصحف العثماني، الأذكار اليومية، مواقيت الصلاة، واتجاه القبلة في تجربة هادئة للهواتف والشاشات الذكية دون إعلانات." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://noor-alabad.pages.dev/" />
+  <link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/?lang=ar" />
+  <link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/" />
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="نُور الأَبَد" />
@@ -25,8 +28,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Base utilities and the dedicated two-language homepage runtime -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="/i18n/runtime.js?v=20261215-celestial"></script>
+  <script defer src="/i18n/locales-rtl-en.js?v=20261215-celestial"></script>
+  <script defer src="/home-locale.js?v=20261215-celestial"></script>
+  <link rel="stylesheet" href="/home-signature.css?v=20261215-celestial" />
 
   <style>
     /* ==========================================================================
@@ -472,7 +479,7 @@
 
   </style>
 </head>
-<body id="top" class="antialiased selection:bg-amber-500/25">
+<body id="top" class="antialiased selection:bg-amber-500/25 noor-celestial-home">
 
   <!-- مؤشر التقدم العلوي -->
   <div id="scroll-progress"></div>
@@ -486,20 +493,35 @@
 
   <!-- الشريط العلوي العائم (Floating Pill Header) -->
   <header class="sticky top-4 z-40 px-4 sm:px-6 pointer-events-none">
-    <nav class="floating-pill pointer-events-auto max-w-4xl mx-auto rounded-full px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+    <nav class="floating-pill pointer-events-auto max-w-4xl mx-auto rounded-full px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 noor-home-nav">
       <!-- الشعار -->
       <a href="#top" class="flex items-center gap-2.5 group">
         <div class="w-9 h-9 rounded-full bg-accent-soft border border-accent-custom flex items-center justify-center transition-transform duration-500 group-hover:rotate-45">
           <svg class="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke-linecap="round"/>
-            <circle cx="12" cy="12" r="3.5"/>
+            <path d="M12 1.8 14.7 8.9 22.2 12 14.7 15.1 12 22.2 9.3 15.1 1.8 12 9.3 8.9Z" stroke-linejoin="round"/>
+            <path d="M12 5.6 18.4 12 12 18.4 5.6 12Z" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
           </svg>
         </div>
         <span class="font-extrabold text-base sm:text-lg tracking-tight text-main">نُور الأَبَد</span>
       </a>
 
-      <!-- كبسولة تبديل الثيم المتحركة + زر APK -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="home-nav-links" aria-label="روابط الموقع السريعة">
+        <a href="#bento-tools" data-home-i18n="nav.tools">الأدوات الحية</a>
+        <a href="#tv-showcase" data-home-i18n="nav.tv">نسخة التلفاز</a>
+        <a href="#community-section" data-home-i18n="nav.reviews">آراء القرّاء</a>
+      </div>
+
+      <!-- اللغة والمظهر والتنزيل -->
+      <div class="flex items-center gap-2 sm:gap-3 home-header-actions">
+        <div class="home-language-switcher" data-lang-switcher>
+          <button class="lang-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="اختيار اللغة">
+            <span data-current-lang-flag aria-hidden="true">🇸🇦</span>
+            <span data-current-lang-name>العربية</span>
+            <span aria-hidden="true">⌄</span>
+          </button>
+          <div class="lang-menu" role="listbox" aria-label="اختر لغة الموقع" hidden></div>
+        </div>
         <div class="relative theme-elevated rounded-full p-1 flex items-center text-xs font-bold" role="group" aria-label="تبديل المظهر">
           <!-- مؤشر خلفية منزلق -->
           <div id="theme-slider-pill" class="absolute top-1 bottom-1 right-1 w-[calc(50%-4px)] rounded-full bg-accent transition-transform duration-300 ease-out"></div>
@@ -508,7 +530,7 @@
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
             </svg>
-            <span class="hidden xs:inline">الليل القدسي</span>
+            <span class="hidden xs:inline" data-home-i18n="nav.dark">الليل القدسي</span>
           </button>
 
           <button id="btn-theme-warm" onclick="setTheme('warm')" class="relative z-10 px-3 sm:px-3.5 py-1.5 rounded-full transition-colors duration-300 flex items-center gap-1.5 text-sub">
@@ -516,27 +538,44 @@
               <circle cx="12" cy="12" r="4.5"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
             </svg>
-            <span class="hidden xs:inline">أصيل دافئ</span>
+            <span class="hidden xs:inline" data-home-i18n="nav.warm">أصيل دافئ</span>
           </button>
         </div>
 
-        <a href="/plus/#account-heading" class="theme-elevated px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold text-accent border border-accent-custom hover:opacity-90 transition-opacity">حسابي</a>
+        <a href="/plus/#account-heading" class="theme-elevated px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold text-accent border border-accent-custom hover:opacity-90 transition-opacity" data-home-i18n="nav.account">حسابي</a>
         <button onclick="openDownloadModal('mobile', event)" class="btn-tactile bg-accent px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-md">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>تنزيل APK</span>
+          <span data-home-i18n="nav.download">تنزيل APK</span>
         </button>
       </div>
     </nav>
   </header>
 
-  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-24 space-y-24 sm:space-y-32">
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-24 space-y-24 sm:space-y-32 site-main">
 
     <!-- ======================================================================
          1. الواجهة الافتتاحية (Hero + 3D Tilt Interactive Stage)
          ====================================================================== -->
     <section id="noor-hero" class="noor-hero-section grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+      <div class="hero-constellation" aria-hidden="true">
+        <svg viewBox="0 0 900 720" preserveAspectRatio="xMidYMid meet" fill="none">
+          <circle cx="610" cy="355" r="228" stroke="currentColor" stroke-opacity=".18" />
+          <circle cx="610" cy="355" r="192" stroke="var(--accent)" stroke-opacity=".24" stroke-dasharray="2 9" />
+          <circle cx="610" cy="355" r="146" stroke="currentColor" stroke-opacity=".12" />
+          <ellipse cx="610" cy="355" rx="268" ry="104" transform="rotate(-31 610 355)" stroke="var(--site-foil)" stroke-opacity=".25" />
+          <ellipse cx="610" cy="355" rx="268" ry="104" transform="rotate(48 610 355)" stroke="var(--accent)" stroke-opacity=".16" stroke-dasharray="3 8" />
+          <path d="M610 86V624M340 355H880M420 165 800 545M420 545 800 165" stroke="currentColor" stroke-opacity=".09" />
+          <path d="m610 118 14 63 63 14-63 14-14 63-14-63-63-14 63-14 14-63Z" stroke="var(--accent)" stroke-opacity=".35" />
+          <circle cx="610" cy="355" r="5" fill="var(--accent)" />
+          <circle cx="790" cy="251" r="3" fill="var(--site-foil)" />
+          <circle cx="462" cy="488" r="3" fill="var(--accent)" />
+          <circle cx="760" cy="472" r="2" fill="currentColor" fill-opacity=".55" />
+          <path d="M740 157h40m-20-20v40M396 520h32m-16-16v32" stroke="var(--site-foil)" stroke-opacity=".32" />
+          <text x="610" y="684" fill="currentColor" fill-opacity=".35" text-anchor="middle" font-size="9" letter-spacing="5">THE QUIET ORBIT · NOOR</text>
+        </svg>
+      </div>
       <!-- العمود النصي -->
       <div class="lg:col-span-7 space-y-6 text-center lg:text-right">
         <div class="hero-animate-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-soft border border-accent-custom text-xs font-bold">

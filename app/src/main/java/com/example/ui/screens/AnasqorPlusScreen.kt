@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -38,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,17 +47,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
 import com.example.membership.MembershipEffectiveStatus
 import com.example.membership.MembershipPlanInfo
 import com.example.membership.MembershipUiState
@@ -73,15 +73,16 @@ import com.example.ui.localization.AppLanguage
 import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.tabularNumerals
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
 
 @Composable
 fun AnasqorPlusScreen(
     state: MembershipUiState,
     onNavigateBack: () -> Unit,
     onRefreshStatus: () -> Unit,
-    onSignIn: (email: String, password: String) -> Unit,
-    onSignUp: (email: String, password: String, displayName: String) -> Unit,
-    onSendPasswordReset: (email: String) -> Unit,
+    onGoogleSignIn: (idToken: String) -> Unit,
     onSignOut: () -> Unit,
     onUploadCloudProgress: () -> Unit,
     onRestoreCloudProgress: () -> Unit,
@@ -94,10 +95,14 @@ fun AnasqorPlusScreen(
     val strings = LocalAppStrings.current
     val isAr = strings.language == AppLanguage.AR
 
-    var authTab by rememberSaveable { mutableIntStateOf(0) } // 0 = SignIn, 1 = SignUp
-    var emailInput by rememberSaveable { mutableStateOf("") }
-    var passwordInput by rememberSaveable { mutableStateOf("") }
-    var displayNameInput by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val googleWebClientId = remember(context) {
+        runCatching { context.getString(com.example.R.string.default_web_client_id) }.getOrDefault("")
+    }
+    val coroutineScope = rememberCoroutineScope()
+    var googleSignInPending by rememberSaveable { mutableStateOf(false) }
+    var googleAuthError by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         onRefreshStatus()
@@ -311,64 +316,101 @@ fun AnasqorPlusScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    verticalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
-                                    EditorialSegmentedControl(
-                                        options = listOf(strings.plusAuthSignInTab, strings.plusAuthSignUpTab),
-                                        selectedIndex = authTab,
-                                        onSelect = { authTab = it },
-                                        testTagPrefix = "plus_auth_tab"
-                                    )
-                                    if (authTab == 1) {
-                                        OutlinedTextField(
-                                            value = displayNameInput,
-                                            onValueChange = { displayNameInput = it },
-                                            label = { Text(strings.plusAuthNameLabel) },
-                                            singleLine = true,
-                                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .testTag("plus_name_input")
-                                        )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Surface(
+                                            shape = RoundedCornerShape(14.dp),
+                                            color = noorColors.goldPrimary.copy(alpha = 0.14f),
+                                            border = BorderStroke(1.dp, noorColors.goldPrimary.copy(alpha = 0.35f))
+                                        ) {
+                                            Box(
+                                                modifier = Modifier.size(48.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = "G",
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = noorColors.goldPrimary,
+                                                    style = MaterialTheme.typography.titleLarge
+                                                )
+                                            }
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = if (isAr) "دخول موحّد عبر Google" else "One account with Google",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = noorColors.textPrimary
+                                            )
+                                            Text(
+                                                text = if (isAr) {
+                                                    "استخدم حساب Google نفسه على الموقع والتطبيق لمزامنة عضويتك وتقدمك."
+                                                } else {
+                                                    "Use the same Google account on the website and app to verify membership and sync progress."
+                                                },
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = noorColors.textSecondary
+                                            )
+                                        }
                                     }
-                                    OutlinedTextField(
-                                        value = emailInput,
-                                        onValueChange = { emailInput = it },
-                                        label = { Text(strings.plusAuthEmailLabel) },
-                                        singleLine = true,
-                                        keyboardOptions = KeyboardOptions(
-                                            keyboardType = KeyboardType.Email,
-                                            imeAction = ImeAction.Next
-                                        ),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .testTag("plus_email_input")
-                                    )
-                                    OutlinedTextField(
-                                        value = passwordInput,
-                                        onValueChange = { passwordInput = it },
-                                        label = { Text(strings.plusAuthPasswordLabel) },
-                                        singleLine = true,
-                                        visualTransformation = PasswordVisualTransformation(),
-                                        keyboardOptions = KeyboardOptions(
-                                            keyboardType = KeyboardType.Password,
-                                            imeAction = ImeAction.Done
-                                        ),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .testTag("plus_password_input")
-                                    )
 
                                     Button(
                                         onClick = {
-                                            if (authTab == 0) {
-                                                onSignIn(emailInput, passwordInput)
-                                            } else {
-                                                onSignUp(emailInput, passwordInput, displayNameInput)
+                                            coroutineScope.launch {
+                                                googleAuthError = null
+                                                if (googleWebClientId.isBlank()) {
+                                                    googleAuthError = if (isAr) {
+                                                        "إعداد Google OAuth غير مكتمل في إعدادات Android."
+                                                    } else {
+                                                        "Google OAuth is not configured for this Android app."
+                                                    }
+                                                    return@launch
+                                                }
+                                                googleSignInPending = true
+                                                try {
+                                                    val googleOption = GetGoogleIdOption.Builder()
+                                                        .setFilterByAuthorizedAccounts(false)
+                                                        .setServerClientId(googleWebClientId)
+                                                        .setAutoSelectEnabled(false)
+                                                        .build()
+                                                    val request = GetCredentialRequest.Builder()
+                                                        .addCredentialOption(googleOption)
+                                                        .build()
+                                                    val result = credentialManager.getCredential(
+                                                        context = context,
+                                                        request = request
+                                                    )
+                                                    val credential = result.credential
+                                                    if (
+                                                        credential is CustomCredential &&
+                                                        credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                                                    ) {
+                                                        val googleToken = GoogleIdTokenCredential.createFrom(credential.data)
+                                                        onGoogleSignIn(googleToken.idToken)
+                                                    } else {
+                                                        googleAuthError = if (isAr) {
+                                                            "لم يتم استلام هوية Google صالحة. حاول مرة أخرى."
+                                                        } else {
+                                                            "Google did not return a valid identity. Please retry."
+                                                        }
+                                                    }
+                                                } catch (error: Exception) {
+                                                    googleAuthError = if (isAr) {
+                                                        "تعذر تسجيل الدخول عبر Google. تحقق من الاتصال وحاول مجدداً."
+                                                    } else {
+                                                        "Google sign-in failed. Check your connection and try again."
+                                                    }
+                                                } finally {
+                                                    googleSignInPending = false
+                                                }
                                             }
                                         },
-                                        enabled = !state.isLoading && emailInput.isNotBlank() && passwordInput.length >= 6,
-                                        shape = RoundedCornerShape(12.dp),
+                                        enabled = !state.isLoading && !googleSignInPending,
+                                        shape = RoundedCornerShape(13.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = noorColors.goldPrimary,
                                             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -377,26 +419,43 @@ fun AnasqorPlusScreen(
                                             .fillMaxWidth()
                                             .minimumInteractiveComponentSize()
                                             .testTag("plus_auth_submit_button")
+                                            .testTag("plus_google_sign_in")
                                     ) {
+                                        if (googleSignInPending || state.isLoading) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(17.dp),
+                                                strokeWidth = 2.dp,
+                                                color = MaterialTheme.colorScheme.onPrimary
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                        } else {
+                                            Text("G", fontWeight = FontWeight.ExtraBold)
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                        }
                                         Text(
-                                            text = if (authTab == 0) strings.plusAuthSignInButton else strings.plusAuthSignUpButton,
+                                            text = if (isAr) "المتابعة باستخدام Google" else "Continue with Google",
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
 
-                                    if (authTab == 0) {
-                                        TextButton(
-                                            onClick = { onSendPasswordReset(emailInput) },
-                                            enabled = !state.isLoading && emailInput.isNotBlank(),
-                                            modifier = Modifier
-                                                .align(Alignment.End)
-                                                .testTag("plus_forgot_password_button")
-                                        ) {
-                                            Text(strings.plusAuthForgotPasswordButton, color = noorColors.goldPrimary)
-                                        }
+                                    if (!googleAuthError.isNullOrBlank()) {
+                                        Text(
+                                            text = googleAuthError.orEmpty(),
+                                            color = MaterialTheme.colorScheme.error,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.testTag("plus_google_sign_in_error")
+                                        )
                                     }
-                                }
-                            } else {
+                                    Text(
+                                        text = if (isAr) {
+                                            "لا نطلب كلمة مرور Google ولا نخزنها. يتحقق Firebase من هويتك بأمان."
+                                        } else {
+                                            "We never ask for or store your Google password. Firebase securely verifies your identity."
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = noorColors.textSecondary
+                                    )
+                                }                            } else {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()

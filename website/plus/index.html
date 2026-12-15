@@ -1,717 +1,189 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نُور الأَبَد بلس | العضويات والمزامنة السحابية</title>
-  <meta name="description" content="منظومة عضويات نُور الأَبَد بلس: تظل العبادات الأساسية مجانية 100%، مع باقات اختيارية للمزامنة السحابية والتخصيص المتقدم." />
-  <meta name="robots" content="index,follow" />
-  <link rel="canonical" href="https://noor-alabad.pages.dev/plus/" />
-  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="نُور الأَبَد" />
-  <meta property="og:title" content="نُور الأَبَد بلس" />
-  <meta property="og:description" content="حساب موحد بين الموقع وتطبيق الأندرويد، خطط شفافة، والقرآن والأذكار مجانية بالكامل." />
-  <meta property="og:url" content="https://noor-alabad.pages.dev/plus/" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-
-  <style>
-    :root,
-    [data-theme="dark"] {
-      --bg-primary: #101827;
-      --bg-surface: rgba(24, 35, 56, 0.88);
-      --bg-elevated: rgba(32, 45, 67, 0.94);
-      --border-subtle: rgba(232, 237, 245, 0.11);
-      --border-strong: rgba(216, 174, 86, 0.48);
-      --text-primary: #F5F1E8;
-      --text-secondary: #C5CEDC;
-      --text-muted: #929FB3;
-      --accent: #D8AE56;
-      --accent-soft: rgba(216, 174, 86, 0.14);
-      --accent-contrast: #111827;
-      --ok: #34D399;
-      --ok-soft: rgba(52, 211, 153, 0.14);
-      --danger: #F87171;
-      --danger-soft: rgba(248, 113, 113, 0.14);
-      --shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.5);
-    }
-
-    [data-theme="warm"] {
-      --bg-primary: #F6F1E7;
-      --bg-surface: rgba(255, 251, 244, 0.88);
-      --bg-elevated: rgba(242, 234, 220, 0.95);
-      --border-subtle: rgba(34, 28, 20, 0.11);
-      --border-strong: rgba(168, 108, 28, 0.44);
-      --text-primary: #1E1A14;
-      --text-secondary: #5A5246;
-      --text-muted: #7F7568;
-      --accent: #A86C1C;
-      --accent-soft: rgba(168, 108, 28, 0.12);
-      --accent-contrast: #FFFDF9;
-      --ok: #047857;
-      --ok-soft: rgba(4, 120, 87, 0.11);
-      --danger: #B91C1C;
-      --danger-soft: rgba(185, 28, 28, 0.11);
-      --shadow: 0 22px 54px -18px rgba(70, 50, 22, 0.15);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      background:
-        radial-gradient(circle at 85% 0%, var(--accent-soft), transparent 40%),
-        radial-gradient(circle at 10% 90%, var(--accent-soft), transparent 36%),
-        var(--bg-primary);
-      color: var(--text-primary);
-      line-height: 1.7;
-      transition: background-color 0.35s ease, color 0.35s ease;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button, input { font-family: inherit; }
-
-    .container {
-      width: min(1140px, calc(100% - 32px));
-      margin: 0 auto;
-    }
-
-    .topbar-wrap {
-      position: sticky;
-      top: 14px;
-      z-index: 30;
-      padding: 14px 0 0;
-    }
-
-    .topbar-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 60px;
-      padding: 8px 18px;
-      border-radius: 999px;
-      background: var(--bg-surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow);
-      flex-wrap: wrap;
-    }
-
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 900;
-      font-size: 1.05rem;
-    }
-
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      background: var(--accent-soft);
-      border: 1px solid var(--border-strong);
-      color: var(--accent);
-      font-family: 'Amiri', serif;
-      font-size: 1.15rem;
-    }
-
-    .plus-pill {
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--accent-contrast);
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 40px;
-      padding: 8px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.2s ease, opacity 0.2s ease;
-    }
-
-    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-
-    .btn-accent {
-      background: var(--accent);
-      color: var(--accent-contrast);
-      border-color: transparent;
-      font-weight: 800;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-secondary);
-    }
-
-    main {
-      padding: 40px 0 72px;
-      display: grid;
-      gap: 32px;
-    }
-
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 24px;
-      padding: clamp(20px, 3vw, 32px);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-
-    .hero {
-      display: grid;
-      gap: 16px;
-      text-align: center;
-      justify-items: center;
-      padding: clamp(28px, 4vw, 44px);
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--border-strong);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(2rem, 5vw, 3.1rem);
-      font-weight: 900;
-      line-height: 1.2;
-    }
-
-    .hero p {
-      margin: 0;
-      max-width: 720px;
-      color: var(--text-secondary);
-      font-size: clamp(0.95rem, 1.5vw, 1.08rem);
-    }
-
-    .notice-banner {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 16px 20px;
-      border-radius: 18px;
-      border: 1px solid var(--border-strong);
-      background: var(--accent-soft);
-      color: var(--text-primary);
-      font-size: 0.88rem;
-    }
-
-    .notice-banner strong { color: var(--accent); }
-
-    .notice-error {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-      color: var(--text-primary);
-    }
-
-    .notice-ok {
-      border-color: var(--ok);
-      background: var(--ok-soft);
-      color: var(--text-primary);
-    }
-
-    .section-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: clamp(1.3rem, 2.5vw, 1.75rem);
-      font-weight: 800;
-    }
-
-    .section-head p {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .plans-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .plan-card {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 22px;
-      border-radius: 20px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      position: relative;
-      transition: border-color 0.25s ease, transform 0.25s ease;
-    }
-
-    .plan-card.highlighted {
-      border-color: var(--border-strong);
-      box-shadow: 0 18px 42px -18px var(--accent-soft);
-    }
-
-    .plan-badge {
-      align-self: flex-start;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
-
-    .plan-price {
-      font-size: 1.75rem;
-      font-weight: 900;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-
-    .plan-duration {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .plan-features {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-      flex: 1;
-    }
-
-    .plan-features li::before {
-      content: "✦";
-      color: var(--accent);
-      margin-inline-end: 8px;
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      padding: 4px;
-      border-radius: 14px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 18px;
-    }
-
-    .auth-tab {
-      border: 0;
-      border-radius: 10px;
-      padding: 9px 10px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .auth-tab.active {
-      background: var(--accent);
-      color: var(--accent-contrast);
-      font-weight: 800;
-    }
-
-    .field {
-      display: grid;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    .field input {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .field input:focus {
-      border-color: var(--border-strong);
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--border-strong);
-    }
-
-    .status-pill.ok {
-      background: var(--ok-soft);
-      color: var(--ok);
-      border-color: var(--ok);
-    }
-
-    .status-pill.danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: var(--danger);
-    }
-
-    .meta-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    .meta-box {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .meta-box small {
-      display: block;
-      color: var(--text-muted);
-      font-size: 0.74rem;
-    }
-
-    .meta-box strong {
-      display: block;
-      margin-top: 2px;
-      font-size: 0.94rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .chip-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .entitlement-chip {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-    }
-
-    .entitlement-chip.active {
-      border-color: var(--border-strong);
-      color: var(--accent);
-    }
-
-    .compare-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    .compare-table th,
-    .compare-table td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-      text-align: start;
-    }
-
-    .compare-table th {
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    footer {
-      border-top: 1px solid var(--border-subtle);
-      padding: 26px 0 40px;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    @media (max-width: 980px) {
-      .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 600px) {
-      .plans-grid { grid-template-columns: 1fr; }
-      .meta-list { grid-template-columns: 1fr; }
-    }
-
-    [hidden] { display: none !important; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08142B">
+  <meta name="description" content="نُور الأَبَد بلس — مزايا متقدمة ومزامنة سحابية وتجربة شخصية، مع بقاء العبادات الأساسية مجانية للجميع.">
+  <meta name="robots" content="index,follow">
+  <title>نُور الأَبَد بلس | مساحة الامتياز</title>
+  <link rel="canonical" href="https://noor-alabad.pages.dev/plus/">
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="نُور الأَبَد">
+  <meta property="og:title" content="نُور الأَبَد بلس">
+  <meta property="og:description" content="حساب موحد بين الموقع وتطبيق أندرويد، مزايا متقدمة ومزامنة سحابية، والعبادات الأساسية مجانية دائماً.">
+  <meta property="og:url" content="https://noor-alabad.pages.dev/plus/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./plus.css">
 </head>
 <body>
-  <div class="topbar-wrap">
-    <nav class="container topbar-pill" aria-label="التنقل العلوي">
-      <a class="brand-link" href="/">
-        <span class="brand-mark">أ</span>
-        <span id="nav-brand-name">نُور الأَبَد</span>
+  <div class="plus-noise" aria-hidden="true"></div>
+  <header class="plus-header">
+    <nav class="plus-nav container" aria-label="التنقل الرئيسي">
+      <a class="plus-brand" href="/" aria-label="نُور الأَبَد">
+        <span class="plus-brand-mark" aria-hidden="true">✦</span>
+        <span class="plus-brand-copy"><strong id="nav-brand-name">نُور الأَبَد</strong><small>THE QUIET PRIVILEGE</small></span>
         <span class="plus-pill">PLUS</span>
       </a>
-      <div class="topbar-actions">
-        <button id="plus-lang-toggle" type="button" class="btn">EN / العربية</button>
-        <button id="plus-theme-toggle" type="button" class="btn">المظهر</button>
-        <a href="/" class="btn btn-accent" id="nav-back-home">العودة للموقع</a>
+      <div class="plus-nav-links">
+        <a href="#membership-plans" id="nav-plans">العضويات</a>
+        <a href="#benefits" id="nav-benefits">المزايا</a>
+        <a href="#account-panel" id="nav-account">حسابي</a>
+      </div>
+      <div class="plus-nav-actions">
+        <button id="plus-lang-toggle" class="icon-text-button" type="button">EN</button>
+        <button id="plus-theme-toggle" class="icon-text-button" type="button">المظهر الدافئ</button>
+        <a href="/" class="nav-home-link" id="nav-back-home">الرئيسية <span aria-hidden="true">↗</span></a>
       </div>
     </nav>
-  </div>
+  </header>
 
-  <main class="container">
-    <section class="card hero">
-      <span class="hero-eyebrow" id="hero-eyebrow">القرآن والأذكار مجاناً للجميع · حساب واحد للموقع والتطبيق</span>
-      <h1 id="hero-title">نُور الأَبَد بلس</h1>
-      <p id="hero-subtitle">
-        تبقى عباداتك اليومية من مصحف عثماني وتفسير وتلاوات وأذكار ومواقيت صلاة مجانية 100% بلا إعلانات. تمنحك عضوية PLUS مزايا التخصيص المتقدم والمزامنة السحابية عبر أجهزتك ودعم استمرارية التطوير.
-      </p>
-    </section>
-
-    <div id="payment-readiness-banner" class="notice-banner" role="status" aria-live="polite">
-      <span>ⓘ</span>
-      <div id="payment-readiness-text">
-        <strong>حالة بوابة الدفع:</strong> جارٍ التحقق من إعدادات الخطط والدفع من الخادم…
-      </div>
-    </div>
-
-    <section class="card">
-      <div class="section-head">
-        <div>
-          <h2 id="plans-heading">باقات العضوية المباشرة</h2>
-          <p id="plans-subheading">تُجلب الأسعار والمزايا مباشرة من قاعدة بيانات المنظومة.</p>
+  <main class="container plus-main">
+    <section class="plus-hero" id="plus-hero" data-reveal>
+      <div class="plus-hero-copy">
+        <span class="eyebrow"><i></i><span id="hero-eyebrow">مساحة الامتياز · حساب واحد لكل أجهزتك</span></span>
+        <h1 id="hero-title">نُور الأَبَد <em>بلس</em></h1>
+        <p id="hero-subtitle">تجربة أكثر اتساعاً وهدوءاً. مزامنة سحابية آمنة، تخصيص متقدم، ومزايا حصرية ترافق رحلتك — مع بقاء القرآن والأذكار والعبادات الأساسية مجانية للجميع.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="#membership-plans" id="hero-plans-link">اكتشف العضويات <span aria-hidden="true">←</span></a>
+          <a class="button button-quiet" href="#benefits" id="hero-benefits-link">استكشف المزايا</a>
         </div>
-        <button id="reload-plans-btn" type="button" class="btn">تحديث الخطط ↻</button>
+        <div class="hero-assurances">
+          <span><b>01</b><span id="assurance-free">العبادات الأساسية مجانية دائماً</span></span>
+          <span><b>02</b><span id="assurance-account">حساب Google موحّد</span></span>
+          <span><b>03</b><span id="assurance-sync">مزامنة بين أجهزتك</span></span>
+        </div>
       </div>
-      <div id="plans-grid" class="plans-grid">
-        <div class="plan-card"><p>جارٍ تحميل الباقات…</p></div>
+      <div class="plus-hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="orbit orbit-three"></div>
+        <div class="orbit-core"><span>نُور</span><i>✦</i><small>PLUS</small></div>
+        <span class="orbit-star star-a">✧</span><span class="orbit-star star-b">✦</span><span class="orbit-star star-c">✧</span>
+        <span class="orbit-caption caption-a">CLOUD SYNC</span>
+        <span class="orbit-caption caption-b">PERSONAL SPACE</span>
       </div>
     </section>
 
-    <section class="grid-2">
-      <article class="card">
-        <div class="section-head">
-          <div>
-            <h2 id="account-heading">حسابك الموحد (الموقع والتطبيق)</h2>
-            <p id="account-subheading">استخدم نفس البريد الإلكتروني في تطبيق الأندرويد لعرض حالة عضويتك.</p>
-          </div>
+    <section class="trust-strip" aria-label="ضمانات نور بلس" data-reveal>
+      <div><span class="trust-icon">✧</span><p id="trust-core">لا نحجب القرآن أو الأذكار خلف اشتراك</p></div>
+      <div><span class="trust-icon">⌘</span><p id="trust-secure">دخول آمن عبر حساب Google</p></div>
+      <div><span class="trust-icon">↗</span><p id="trust-devices">حساب واحد للموقع وتطبيق Android</p></div>
+    </section>
+
+    <section id="payment-readiness-banner" class="payment-banner" role="status" aria-live="polite" data-reveal>
+      <span class="payment-symbol">i</span>
+      <div><strong id="payment-label">حالة بوابة الدفع</strong><p id="payment-readiness-text">جارٍ التحقق من إعدادات الخطط والدفع من الخادم…</p></div>
+      <span class="payment-pulse" aria-hidden="true"></span>
+    </section>
+
+    <section class="section-block" id="membership-plans" data-reveal>
+      <div class="section-heading">
+        <div><span class="section-kicker" id="plans-kicker">MEMBERSHIP COLLECTION</span><h2 id="plans-heading">اختر المساحة التي تناسبك</h2><p id="plans-subheading">تفاصيل الباقات وأسعارها تُحمّل مباشرة من الخادم.</p></div>
+        <button id="reload-plans-btn" class="button button-outline" type="button"><span aria-hidden="true">↻</span><span id="reload-plans-label">تحديث الخطط</span></button>
+      </div>
+      <div id="plans-grid" class="plans-grid" aria-live="polite">
+        <article class="plan-card plan-loading"><div class="loading-line"></div><div class="loading-line short"></div><div class="loading-line"></div></article>
+      </div>
+      <p class="section-footnote" id="plans-footnote">لا يتم تحصيل أي مبلغ ما لم تكن بوابة الدفع مفعّلة ويُعرض تأكيد واضح قبل المتابعة.</p>
+    </section>
+
+    <section class="section-block" id="benefits" data-reveal>
+      <div class="section-heading">
+        <div><span class="section-kicker" id="benefits-kicker">A MORE PERSONAL EXPERIENCE</span><h2 id="benefits-heading">مزايا صُمّمت لترافق يومك</h2><p id="benefits-subheading">تفاصيل عملية تجعل استخدامك أكثر اتصالاً ومرونة.</p></div>
+      </div>
+      <div class="benefit-grid">
+        <article class="benefit-card benefit-featured"><span class="benefit-index">01</span><span class="benefit-symbol">◉</span><h3 id="benefit-cloud-title">مزامنة سحابية</h3><p id="benefit-cloud-copy">تابع موضع قراءتك والختمة والمحفوظات من أجهزتك المرتبطة بالحساب نفسه.</p><span class="benefit-tag" id="benefit-cloud-tag">CONNECTED</span></article>
+        <article class="benefit-card"><span class="benefit-index">02</span><span class="benefit-symbol">✧</span><h3 id="benefit-design-title">هوية وتخصيص متقدم</h3><p id="benefit-design-copy">خطوط وأيقونات وأنماط إضافية تمنح تجربتك طابعاً شخصياً.</p><span class="benefit-tag" id="benefit-design-tag">YOUR STYLE</span></article>
+        <article class="benefit-card"><span class="benefit-index">03</span><span class="benefit-symbol">⌁</span><h3 id="benefit-reminders-title">تذكيرات مرنة</h3><p id="benefit-reminders-copy">أنشئ تذكيرات مخصصة أكثر، واضبطها بما يلائم روتينك.</p><span class="benefit-tag" id="benefit-reminders-tag">IN YOUR RHYTHM</span></article>
+        <article class="benefit-card"><span class="benefit-index">04</span><span class="benefit-symbol">◎</span><h3 id="benefit-khatmah-title">رؤية أوسع للختمة</h3><p id="benefit-khatmah-copy">متابعة موسعة للتقدم تساعدك على رؤية مسارك بوضوح.</p><span class="benefit-tag" id="benefit-khatmah-tag">CONTINUITY</span></article>
+      </div>
+      <div class="benefit-details">
+        <details>
+          <summary id="details-security-title">كيف نحافظ على حسابك ومزامنتك؟ <span>＋</span></summary>
+          <p id="details-security-copy">يُستخدم حساب Google للتحقق من هويتك، وتُرسل طلبات العضوية والمزامنة إلى خادم نور للأبد مع رمز Firebase ID Token. لا نطلب كلمة مرور Google ولا نخزنها.</p>
+        </details>
+        <details>
+          <summary id="details-free-title">ما الذي سيبقى مجانياً؟ <span>＋</span></summary>
+          <p id="details-free-copy">القرآن الكريم والتفسير والتلاوات والأذكار ومواقيت الصلاة والقبلة والمسبحة تبقى متاحة للجميع، ولا تتطلب عضوية بلس.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="workspace-grid" data-reveal>
+      <article class="workspace-card account-card" id="account-panel">
+        <div class="section-heading compact">
+          <div><span class="section-kicker" id="account-kicker">YOUR PRIVATE SPACE</span><h2 id="account-heading">مساحتك الشخصية</h2><p id="account-subheading">سجّل بحساب Google نفسه المستخدم في تطبيق Android.</p></div>
+          <span class="account-seal">✦ PLUS</span>
         </div>
-
-        <div id="auth-config-warning" class="notice-banner notice-error" hidden>
-          إعدادات حسابات المستخدمين غير مكتملة.
+        <div id="auth-config-warning" class="inline-notice error-notice" hidden>إعدادات حسابات المستخدمين غير مكتملة. تحقق من Firebase Authentication وتفعيل Google.</div>
+        <div id="auth-guest-panel" class="google-guest-panel">
+          <div class="google-visual"><span class="google-orbit">G</span><div><strong id="google-title">دخولك يبدأ من Google</strong><p id="google-copy">حساب واحد موحّد بين الموقع والتطبيق، دون كلمات مرور إضافية.</p></div></div>
+          <button id="google-signin-btn" class="google-signin-button" type="button">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20.4 20.4 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.6a12.2 12.2 0 0 1 0-7.2v-5.3H5.8a20.1 20.1 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20.4 20.4 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg>
+            <span id="google-signin-label">المتابعة باستخدام Google</span>
+            <span class="google-arrow" aria-hidden="true">←</span>
+          </button>
+          <p class="google-privacy" id="google-privacy">لن نطلب كلمة مرور Google. يمكنك تسجيل الخروج في أي وقت.</p>
         </div>
-
-        <div id="auth-guest-panel">
-          <div class="auth-tabs" role="tablist">
-            <button type="button" class="auth-tab active" data-auth-tab="signin" id="tab-signin">تسجيل الدخول</button>
-            <button type="button" class="auth-tab" data-auth-tab="signup" id="tab-signup">إنشاء حساب</button>
-            <button type="button" class="auth-tab" data-auth-tab="reset" id="tab-reset">استعادة كلمة المرور</button>
+        <div id="auth-member-panel" class="member-panel" hidden>
+          <div class="member-profile">
+            <div class="member-avatar" id="member-avatar">ن</div>
+            <div class="member-identity"><strong id="member-email-display">—</strong><small id="member-uid-display">UID: —</small></div>
+            <span id="membership-status-pill" class="status-pill">—</span>
           </div>
-
-          <form id="plus-auth-form">
-            <div class="field" id="display-name-field" hidden>
-              <label for="auth-display-name" id="label-display-name">الاسم الظاهر (اختياري)</label>
-              <input id="auth-display-name" type="text" maxlength="60" placeholder="مثال: أحمد" />
-            </div>
-            <div class="field">
-              <label for="auth-email" id="label-email">البريد الإلكتروني</label>
-              <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" required />
-            </div>
-            <div class="field" id="password-field">
-              <label for="auth-password" id="label-password">كلمة المرور</label>
-              <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="••••••••" required />
-            </div>
-            <button id="auth-submit-btn" type="submit" class="btn btn-accent" style="width: 100%;">دخول إلى الحساب</button>
-          </form>
-        </div>
-
-        <div id="auth-member-panel" hidden>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-            <div>
-              <strong id="member-email-display" style="display:block;font-size:1rem;">—</strong>
-              <small id="member-uid-display" style="color:var(--text-muted);font-size:0.76rem;direction:ltr;display:inline-block;">UID: —</small>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button id="refresh-me-btn" type="button" class="btn">مزامنة الحالة ↻</button>
-              <button id="signout-btn" type="button" class="btn btn-ghost">خروج</button>
-            </div>
-          </div>
-
-          <div style="margin-top:18px;padding:18px;border-radius:18px;background:var(--bg-elevated);border:1px solid var(--border-subtle);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-              <strong id="membership-plan-label" style="font-size:1.1rem;">—</strong>
-              <span id="membership-status-pill" class="status-pill">—</span>
-            </div>
-
+          <div class="membership-summary">
+            <span class="summary-overline" id="member-plan-caption">YOUR MEMBERSHIP</span>
+            <strong id="membership-plan-label">—</strong>
             <div class="meta-list">
-              <div class="meta-box">
-                <small id="meta-expiry-label">تاريخ الانتهاء</small>
-                <strong id="membership-expiry-display">—</strong>
-              </div>
-              <div class="meta-box">
-                <small id="meta-days-label">المتبقي / المصدر</small>
-                <strong id="membership-source-display">—</strong>
-              </div>
+              <div class="meta-box"><small id="meta-expiry-label">تاريخ الانتهاء</small><strong id="membership-expiry-display">—</strong></div>
+              <div class="meta-box"><small id="meta-days-label">المتبقي / المصدر</small><strong id="membership-source-display">—</strong></div>
             </div>
-
-            <div class="chip-wrap" id="entitlements-chips"></div>
+            <div id="entitlements-chips" class="chip-wrap"></div>
           </div>
-
-          <div id="cloud-sync-box" style="margin-top:16px;padding:18px;border-radius:18px;background:var(--bg-elevated);border:1px solid var(--border-subtle);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <strong id="sync-title">اللقطة السحابية لآخر قراءة وختمة</strong>
-              <button id="refresh-sync-btn" type="button" class="btn">تحديث ↻</button>
-            </div>
-            <p id="sync-status-note" style="margin:8px 0 0;color:var(--text-secondary);font-size:0.84rem;">
-              —
-            </p>
+          <div class="cloud-sync-box" id="cloud-sync-box">
+            <div class="cloud-sync-heading"><strong id="sync-title">حالة المزامنة السحابية</strong><button id="refresh-sync-btn" class="text-action" type="button">تحديث ↻</button></div>
+            <p id="sync-status-note">—</p>
+          </div>
+          <div class="member-actions">
+            <button id="refresh-me-btn" class="button button-outline" type="button">تحديث حالة العضوية</button>
+            <button id="signout-btn" class="button button-quiet" type="button">تسجيل الخروج</button>
           </div>
         </div>
-
-        <div id="auth-feedback" class="notice-banner" style="margin-top:14px;" hidden></div>
+        <div id="auth-feedback" class="inline-notice" role="status" aria-live="polite" hidden></div>
       </article>
 
-      <article class="card">
-        <div class="section-head">
-          <div>
-            <h2 id="compare-heading">مقارنة المجاني مع نُور الأَبَد بلس</h2>
-            <p id="compare-subheading">التزام واضح بأن العبادات الأساسية متاحة مجاناً دائماً.</p>
-          </div>
+      <article class="workspace-card compare-card">
+        <div class="section-heading compact">
+          <div><span class="section-kicker" id="compare-kicker">CLEAR BY DESIGN</span><h2 id="compare-heading">الأساسيات للجميع، والإضافات اختيارية</h2><p id="compare-subheading">الاشتراك يضيف مزايا ولا يحجب العبادة الأساسية.</p></div>
         </div>
-
-        <table class="compare-table">
-          <thead>
-            <tr>
-              <th id="th-feature">الميزة</th>
-              <th id="th-free">المجاني (Free)</th>
-              <th id="th-plus">نُور الأَبَد بلس</th>
-            </tr>
-          </thead>
-          <tbody id="compare-tbody">
-            <tr>
-              <td>القرآن العثماني، التفسير الميسر، والتلاوات الصوتية</td>
-              <td>مجاني 100%</td>
-              <td>مجاني 100%</td>
-            </tr>
-            <tr>
-              <td>الأذكار، مواقيت الصلاة، القبلة، المسبحة، القمر الهجري</td>
-              <td>مجاني 100%</td>
-              <td>مجاني 100%</td>
-            </tr>
-            <tr>
-              <td>المزامنة والنسخ السحابي الآمن بين أجهزتك</td>
-              <td>—</td>
-              <td>مفعّلة</td>
-            </tr>
-            <tr>
-              <td>الخطوط الإضافية (الخط الأميري/الكوفي) وأيقونات التطبيق</td>
-              <td>الأساسي</td>
-              <td>كاملة</td>
-            </tr>
-            <tr>
-              <td>أنماط النافذة العائمة للأذكار</td>
-              <td>8 أنماط</td>
-              <td>30 نمطاً كاملاً</td>
-            </tr>
-            <tr>
-              <td>التذكيرات الدورية المخصصة</td>
-              <td>حتى 2</td>
-              <td>غير محدودة (حتى 100)</td>
-            </tr>
-            <tr>
-              <td>تحليلات الختمة الممتدة وشارة الداعم</td>
-              <td>—</td>
-              <td>مفعّلة</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="comparison-scroll">
+          <table class="compare-table">
+            <thead><tr><th id="th-feature">الميزة</th><th id="th-free">المجاني</th><th id="th-plus">بلس</th></tr></thead>
+            <tbody id="compare-tbody">
+              <tr><td>القرآن والتفسير والتلاوات</td><td class="always-free">مجاني دائماً</td><td class="always-free">مجاني دائماً</td></tr>
+              <tr><td>الأذكار ومواقيت الصلاة والقبلة</td><td class="always-free">مجاني دائماً</td><td class="always-free">مجاني دائماً</td></tr>
+              <tr><td>المزامنة السحابية</td><td>—</td><td class="plus-value">متاحة</td></tr>
+              <tr><td>الخطوط والأيقونات المتقدمة</td><td>الأساسي</td><td class="plus-value">كاملة</td></tr>
+              <tr><td>أنماط النافذة العائمة</td><td>8 أنماط</td><td class="plus-value">30 نمطاً</td></tr>
+              <tr><td>التذكيرات المخصصة</td><td>حتى 2</td><td class="plus-value">حتى 100</td></tr>
+              <tr><td>تحليلات الختمة الممتدة</td><td>—</td><td class="plus-value">متاحة</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="compare-note"><span>✦</span><p id="compare-note">نور بلس اختيار لدعم التطوير والاستفادة من أدوات إضافية؛ لا يتوقف المحتوى التعبدي الأساسي على الاشتراك.</p></div>
       </article>
     </section>
   </main>
 
-  <footer>
+  <footer class="plus-footer">
     <div class="container footer-inner">
-      <span>نُور الأَبَد · جميع الحقوق محفوظة</span>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        <a href="/">الرئيسية</a>
-        <a href="/privacy/">سياسة الخصوصية</a>
-        <a href="/tv/">نسخة التلفاز</a>
-      </div>
+      <div><a class="plus-brand footer-brand" href="/"><span class="plus-brand-mark">✦</span><span class="plus-brand-copy"><strong>نُور الأَبَد</strong><small>QUIETLY WITH YOU</small></span></a><p id="footer-note">مزايا إضافية، مع بقاء النور متاحاً للجميع.</p></div>
+      <div class="footer-links"><a href="/" id="footer-home">الرئيسية</a><a href="/privacy/" id="footer-privacy">سياسة الخصوصية</a><a href="/tv/" id="footer-tv">نسخة التلفاز</a></div>
+      <span class="footer-copy">© <span id="footer-year">2026</span> NOOR AL-ABAD</span>
     </div>
   </footer>
 

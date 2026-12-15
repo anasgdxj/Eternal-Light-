@@ -51,6 +51,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check website/script.js
+          node --check website/plus/plus.js
           node --check website/tv/tv.js
           node --check website/tv/service-worker.js
           node --check dashboard/admin.js
@@ -175,14 +176,14 @@ jobs:
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")
 
-          for html_doc in (html_path, root / "privacy" / "index.html", root.parent / "dashboard" / "index.html", root / "tv" / "index.html"):
+          for html_doc in (html_path, root / "plus" / "index.html", root / "privacy" / "index.html", root.parent / "dashboard" / "index.html", root / "tv" / "index.html"):
               if not html_doc.is_file():
                   raise SystemExit(f"Missing required HTML page: {html_doc}")
               source = html_doc.read_text(encoding="utf-8")
               if 'lang="ar"' not in source or 'dir="rtl"' not in source:
                   raise SystemExit(f"Document must declare Arabic and RTL direction: {html_doc}")
 
-          for required in (css_path, root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
+          for required in (css_path, root / "plus" / "plus.css", root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
               if not required.is_file():
                   raise SystemExit(f"Required file is missing: {required}")
               if required.suffix == ".css":

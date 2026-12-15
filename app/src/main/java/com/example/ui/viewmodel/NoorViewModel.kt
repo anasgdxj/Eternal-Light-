@@ -1428,24 +1428,10 @@ class NoorViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun signInMember(email: String, password: String) {
+    fun signInMemberWithGoogle(idToken: String) {
         viewModelScope.launch {
             val isArabic = preferences.value.appLanguage == AppLanguage.AR
-            membershipRepository.signIn(email, password, isArabic)
-        }
-    }
-
-    fun signUpMember(email: String, password: String, displayName: String) {
-        viewModelScope.launch {
-            val isArabic = preferences.value.appLanguage == AppLanguage.AR
-            membershipRepository.signUp(email, password, displayName, isArabic)
-        }
-    }
-
-    fun sendMemberPasswordReset(email: String) {
-        viewModelScope.launch {
-            val isArabic = preferences.value.appLanguage == AppLanguage.AR
-            membershipRepository.sendPasswordReset(email, isArabic)
+            membershipRepository.signInWithGoogleIdToken(idToken, isArabic)
         }
     }
 

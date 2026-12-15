@@ -67,6 +67,14 @@
         fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر",
         maghrib: "المغرب", isha: "العشاء"
       },
+      ayahs: {
+        surah1: "سورة الشرح · الآيتان ٥–٦",
+        tafsir1: "التفسير الميسّر: مع العسر يسر، ويؤكد الله تعالى أن الفرج يصاحب الشدة.",
+        surah2: "سورة الرعد · الآية ٢٨",
+        tafsir2: "التفسير الميسّر: ألا بذكر الله وطاعته تسكن القلوب وتطمئن.",
+        surah3: "سورة الطلاق · الآية ٣",
+        tafsir3: "التفسير الميسّر: من يتوكل على الله فهو كافيه، والله نافذ أمره.",
+      },
       tvCards: {
         quran: "المصحف المتصل", quranDesc: "عرض صفحتين متقابلتين بالرسم العثماني بخط واضح للقراءة الجماعية.", quranBadge: "جاهز للقراءة",
         juz: "الأجزاء الثلاثون", juzDesc: "فهرس بصري سريع للانتقال بين الأجزاء والسور باستخدام الريموت.", juzBadge: "تنقّل سريع",
@@ -80,6 +88,9 @@
         reviewLoadError: "تعذّر تحميل الآراء والإحصاءات. حاول تحديث الصفحة.",
         reviewTooShort: "اكتب رأياً لا يقل عن 12 حرفاً", submitting: "جارٍ إرسال التقييم…",
         reviewReceived: "وصل تقييمك، وسيظهر بعد مراجعته واعتماده.",
+        copiedAyah: "تم نسخ الآية الكريمة مع مرجعها.",
+        tasbihComplete: "أتممت {count} تسبيحة — تقبّل الله طاعتك.",
+        visitor: "زائر نور الأبد",
         reviewFailed: "تعذّر إرسال التقييم حالياً.", copied: "تم نسخ رابط موقع نور الأبد",
         copyFailed: "تعذّر النسخ", downloadStarted: "بدأ التنزيل؛ تحقق من إشعارات التنزيل.",
         tvOpened: "تم فتح القسم", noReviews: "لا توجد تقييمات معتمدة للعرض حالياً."
@@ -156,6 +167,14 @@
         fajr: "Fajr", sunrise: "Sunrise", dhuhr: "Dhuhr", asr: "Asr",
         maghrib: "Maghrib", isha: "Isha"
       },
+      ayahs: {
+        surah1: "Surah Ash-Sharh · verses 5–6",
+        tafsir1: "With hardship comes ease. The passage reassures the heart that relief accompanies difficulty.",
+        surah2: "Surah Ar-Ra'd · verse 28",
+        tafsir2: "Surely in the remembrance of Allah do hearts find comfort and peace.",
+        surah3: "Surah At-Talaq · verse 3",
+        tafsir3: "Whoever puts their trust in Allah, He will be enough for them. Allah will accomplish His purpose.",
+      },
       tvCards: {
         quran: "Connected Mushaf", quranDesc: "Two facing pages in clear Uthmani script for shared reading.", quranBadge: "Ready to read",
         juz: "30 Juz", juzDesc: "A visual index for moving between sections and surahs with the remote.", juzBadge: "Quick navigation",
@@ -169,6 +188,9 @@
         reviewLoadError: "Could not load reviews and statistics. Please refresh the page.",
         reviewTooShort: "Please write at least 12 characters.", submitting: "Sending your review…",
         reviewReceived: "Your review has been received and will appear after moderation.",
+        copiedAyah: "The verse and its reference have been copied.",
+        tasbihComplete: "You completed {count} tasbih counts. May your worship be accepted.",
+        visitor: "نُور الأَبَد visitor",
         reviewFailed: "Your review could not be submitted right now.", copied: "Website link copied",
         copyFailed: "Could not copy the link", downloadStarted: "Download started. Check your notifications.",
         tvOpened: "Opened section", noReviews: "There are no approved reviews to show yet."

@@ -24,5 +24,5 @@ test("hero spotlight cancels stale work on leave and reduced-motion preference",
   assert.match(spotlight, /cancelAnimationFrame\(heroSpotlightFrame\)/);
   assert.match(spotlight, /pointerleave/);
   assert.match(script, /motionPreference\.addEventListener\('change'/);
-  assert.match(script, /if \(motionPaused\) clearHeroSpotlight\(\)/);
+  assert.match(script, /if \(motionPaused\) \{\s*clearHeroSpotlight\(\);/);
 });

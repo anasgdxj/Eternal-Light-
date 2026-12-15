@@ -2,17 +2,17 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/fireba
 import {
   getAuth,
   onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  updateProfile,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { firebaseConfig, firebaseConfigured } from "../firebase-config.js";
 
 const $ = id => document.getElementById(id);
 
-const SUPPORTED_LANGS = { ar: "rtl", en: "ltr", tr: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+const SUPPORTED_LANGS = { ar: "rtl", en: "ltr" };
 const COPY = {
   ar: {
     brand: "نُور الأَبَد",
@@ -46,7 +46,25 @@ const COPY = {
       disabled: "حساب موقوف"
     },
     syncFreeNote: "المزامنة السحابية متاحة لأعضاء نُور الأَبَد بلس لحفظ التقدم والختمة عبر الأجهزة.",
-    syncEmptyNote: "عضويتك PLUS مفعّلة. استخدم تطبيق الأندرويد لمزامنة تقدمك السحابي وسيظهر آخر ملخص هنا."
+    syncEmptyNote: "عضويتك PLUS مفعّلة. استخدم تطبيق الأندرويد لمزامنة تقدمك السحابي وسيظهر آخر ملخص هنا.",
+    navPlans: "العضويات", navBenefits: "المزايا", navAccount: "حسابي",
+    heroPlans: "اكتشف العضويات", heroBenefits: "استكشف المزايا",
+    assuranceFree: "العبادات الأساسية مجانية دائماً", assuranceAccount: "حساب Google موحّد",
+    assuranceSync: "مزامنة بين أجهزتك",
+    trustCore: "لا نحجب القرآن أو الأذكار خلف اشتراك", trustSecure: "دخول آمن عبر حساب Google",
+    trustDevices: "حساب واحد للموقع وتطبيق Android", paymentLabel: "حالة بوابة الدفع",
+    reloadPlans: "تحديث الخطط", benefitsKicker: "تجربة أكثر خصوصية",
+    benefitsHeading: "مزايا صُمّمت لترافق يومك",
+    benefitsSubheading: "تفاصيل عملية تجعل استخدامك أكثر اتصالاً ومرونة.",
+    accountKicker: "مساحتك الخاصة", googleTitle: "دخولك يبدأ من Google",
+    googleCopy: "حساب واحد موحّد بين الموقع والتطبيق، دون كلمات مرور إضافية.",
+    googleSignIn: "المتابعة باستخدام Google", googleSigningIn: "جارٍ الاتصال بـ Google…",
+    googlePrivacy: "لن نطلب كلمة مرور Google. يمكنك تسجيل الخروج في أي وقت.",
+    memberPlanCaption: "عضويتك الحالية", compareKicker: "وضوح من البداية",
+    compareNote: "نور بلس اختيار لدعم التطوير والاستفادة من أدوات إضافية؛ لا يتوقف المحتوى التعبدي الأساسي على الاشتراك.",
+    plansFootnote: "لا يتم تحصيل أي مبلغ ما لم تكن بوابة الدفع مفعّلة ويُعرض تأكيد واضح قبل المتابعة.",
+    footerNote: "مزايا إضافية، مع بقاء النور متاحاً للجميع.",
+    footerHome: "الرئيسية", footerPrivacy: "سياسة الخصوصية", footerTv: "نسخة التلفاز"
   },
   en: {
     brand: "Noor Al-Abad",
@@ -80,14 +98,32 @@ const COPY = {
       disabled: "Account Disabled"
     },
     syncFreeNote: "Cloud backup sync is reserved for Noor Al-Abad Plus members across devices.",
-    syncEmptyNote: "Your Noor Al-Abad Plus membership is active. Sync from the Android app to see your snapshot here."
+    syncEmptyNote: "Your Noor Al-Abad Plus membership is active. Sync from the Android app to see your snapshot here.",
+    navPlans: "Membership", navBenefits: "Benefits", navAccount: "My account",
+    heroPlans: "Explore memberships", heroBenefits: "Explore benefits",
+    assuranceFree: "Core worship tools always stay free", assuranceAccount: "One Google account",
+    assuranceSync: "Sync across your devices",
+    trustCore: "Quran and Adhkar are never paywalled", trustSecure: "Secure Google account sign-in",
+    trustDevices: "One account for web and Android", paymentLabel: "Payment gateway status",
+    reloadPlans: "Refresh plans", benefitsKicker: "A MORE PERSONAL EXPERIENCE",
+    benefitsHeading: "Thoughtful features for your day",
+    benefitsSubheading: "Practical upgrades that make your experience more connected and flexible.",
+    accountKicker: "YOUR PRIVATE SPACE", googleTitle: "Your account begins with Google",
+    googleCopy: "One account across the website and app, with no extra password to remember.",
+    googleSignIn: "Continue with Google", googleSigningIn: "Connecting to Google…",
+    googlePrivacy: "We never ask for your Google password. You can sign out at any time.",
+    memberPlanCaption: "YOUR MEMBERSHIP", compareKicker: "CLEAR BY DESIGN",
+    compareNote: "Noor Plus is an optional way to support development and unlock extra tools. Core worship content never depends on a subscription.",
+    plansFootnote: "No payment is collected unless checkout is enabled and a clear confirmation is shown before proceeding.",
+    footerNote: "More possibilities, while the essentials remain open to everyone.",
+    footerHome: "Home", footerPrivacy: "Privacy", footerTv: "TV Edition"
   }
 };
 
 let currentLang = detectInitialLang();
-let currentAuthMode = "signin";
 let cachedPlansPayload = null;
 let auth = null;
+let googleProvider = null;
 let currentUser = null;
 
 function detectInitialLang() {
@@ -109,6 +145,8 @@ function applyTheme(theme) {
   try { localStorage.setItem("noor_theme", value); } catch (_) {}
   const btn = $("plus-theme-toggle");
   if (btn) btn.textContent = value === "dark" ? t().themeDark : t().themeWarm;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = value === "dark" ? "#08142B" : "#F3EEE3";
 }
 
 function applyLanguage(lang) {
@@ -129,6 +167,27 @@ function applyLanguage(lang) {
   $("account-subheading").textContent = c.accountSub;
   $("compare-heading").textContent = c.compareHeading;
   $("compare-subheading").textContent = c.compareSub;
+  const localized = {
+    "nav-plans": c.navPlans, "nav-benefits": c.navBenefits, "nav-account": c.navAccount,
+    "hero-plans-link": c.heroPlans, "hero-benefits-link": c.heroBenefits,
+    "assurance-free": c.assuranceFree, "assurance-account": c.assuranceAccount,
+    "assurance-sync": c.assuranceSync, "trust-core": c.trustCore, "trust-secure": c.trustSecure,
+    "trust-devices": c.trustDevices, "payment-label": c.paymentLabel,
+    "reload-plans-label": c.reloadPlans, "benefits-kicker": c.benefitsKicker,
+    "benefits-heading": c.benefitsHeading, "benefits-subheading": c.benefitsSubheading,
+    "account-kicker": c.accountKicker, "google-title": c.googleTitle, "google-copy": c.googleCopy,
+    "google-signin-label": c.googleSignIn, "google-privacy": c.googlePrivacy,
+    "member-plan-caption": c.memberPlanCaption, "compare-kicker": c.compareKicker,
+    "compare-note": c.compareNote, "plans-footnote": c.plansFootnote,
+    "footer-note": c.footerNote, "footer-home": c.footerHome,
+    "footer-privacy": c.footerPrivacy, "footer-tv": c.footerTv
+  };
+  for (const [id, value] of Object.entries(localized)) {
+    const node = $(id);
+    if (node) node.textContent = value;
+  }
+  if (googleProvider) googleProvider.setCustomParameters({ prompt: "select_account" });
+  if (auth) auth.languageCode = currentLang;
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
   if (cachedPlansPayload) renderPlans(cachedPlansPayload);
 }
@@ -144,33 +203,6 @@ function showFeedback(message, tone = "info") {
   box.hidden = false;
   box.className = "notice-banner" + (tone === "error" ? " notice-error" : tone === "ok" ? " notice-ok" : "");
   box.textContent = message;
-}
-
-function setAuthTab(mode) {
-  currentAuthMode = mode;
-  document.querySelectorAll("[data-auth-tab]").forEach(btn => {
-    const selected = btn.dataset.authTab === mode;
-    btn.classList.toggle("active", selected);
-    btn.setAttribute("aria-selected", String(selected));
-  });
-  $("display-name-field").hidden = mode !== "signup";
-  $("password-field").hidden = mode === "reset";
-  const passwordInput = $("auth-password");
-  if (passwordInput) {
-    passwordInput.required = mode !== "reset";
-    passwordInput.autocomplete = mode === "signup" ? "new-password" : "current-password";
-    if (mode === "reset") passwordInput.value = "";
-  }
-  const submit = $("auth-submit-btn");
-  if (submit) {
-    submit.textContent =
-      mode === "signup"
-        ? (currentLang === "en" ? "Create Account" : "إنشاء حساب جديد")
-        : mode === "reset"
-          ? (currentLang === "en" ? "Send Reset Email" : "إرسال رابط استعادة كلمة المرور")
-          : (currentLang === "en" ? "Sign In" : "دخول إلى الحساب");
-  }
-  showFeedback("");
 }
 
 function renderPaymentBanner(gateway) {
@@ -246,8 +278,9 @@ function renderPlans(payload) {
     if (plan.id !== "free") {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn " + (gatewayEnabled ? "btn-accent" : "");
+      btn.className = "button plan-cta " + (gatewayEnabled ? "button-gold" : "button-outline");
       btn.textContent = gatewayEnabled ? t().checkoutBtn : t().gatewayPendingBtn;
+      btn.setAttribute("aria-label", title.textContent + " — " + btn.textContent);
       btn.addEventListener("click", () => handlePlanAction(plan.id));
       card.append(btn);
     }
@@ -271,7 +304,7 @@ async function loadPlans() {
 async function handlePlanAction(planId) {
   if (!currentUser) {
     showFeedback(currentLang === "en" ? "Please sign in first." : "سجّل الدخول أولاً للمتابعة.", "info");
-    $("auth-email")?.focus();
+    $("google-signin-btn")?.focus();
     return;
   }
   try {
@@ -399,30 +432,61 @@ async function loadCloudSyncSnapshot(token) {
 function friendlyAuthError(err) {
   const code = String(err?.code || "");
   const messages = {
-    "auth/invalid-credential": ["Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."],
-    "auth/wrong-password": ["Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."],
-    "auth/user-not-found": ["Invalid email or password.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."],
-    "auth/invalid-email": ["Enter a valid email address.", "أدخل بريداً إلكترونياً صحيحاً."],
-    "auth/email-already-in-use": ["This email is already registered. Sign in instead.", "هذا البريد مسجّل بالفعل. استخدم تسجيل الدخول."],
-    "auth/weak-password": ["Password must be at least 6 characters.", "يجب ألا تقل كلمة المرور عن 6 أحرف."],
-    "auth/user-disabled": ["This account has been disabled. Contact support.", "تم إيقاف هذا الحساب. تواصل مع الدعم."],
-    "auth/too-many-requests": ["Too many attempts. Try again later.", "محاولات كثيرة. حاول مرة أخرى لاحقاً."],
+    "auth/operation-not-allowed": ["Google sign-in is not enabled for this Firebase project yet.", "تسجيل الدخول عبر Google غير مفعّل بعد في إعدادات Firebase."],
+    "auth/unauthorized-domain": ["This website domain is not authorized in Firebase Authentication.", "نطاق الموقع غير مضاف إلى النطاقات المصرّح بها في Firebase."],
+    "auth/account-exists-with-different-credential": ["This email is linked to another sign-in method. Contact support to safely link the existing account.", "هذا البريد مرتبط بطريقة دخول قديمة. تواصل مع الدعم لربط الحساب الحالي بأمان."],
+    "auth/popup-blocked": ["The sign-in window was blocked. Trying secure redirect sign-in.", "تم حظر نافذة الدخول. سنحوّلك إلى تسجيل الدخول الآمن."],
+    "auth/popup-closed-by-user": ["Google sign-in was cancelled.", "تم إغلاق نافذة Google قبل اكتمال الدخول."],
+    "auth/cancelled-popup-request": ["Another sign-in window is already open.", "توجد نافذة تسجيل دخول أخرى مفتوحة بالفعل."],
     "auth/network-request-failed": ["Connection failed. Check your internet and retry.", "تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً."],
-    "auth/operation-not-allowed": ["This sign-in method is not enabled.", "طريقة تسجيل الدخول هذه غير مفعّلة حالياً."]
+    "auth/too-many-requests": ["Too many attempts. Try again later.", "محاولات كثيرة. حاول مرة أخرى لاحقاً."]
   };
   const match = messages[code];
-  return match
-    ? match[currentLang === "en" ? 0 : 1]
-    : (currentLang === "en" ? "Could not complete sign-in. Check your details and try again." : "تعذر إتمام تسجيل الدخول. تحقق من البيانات وحاول مجدداً.");
+  return match ? match[currentLang === "en" ? 0 : 1] :
+    (currentLang === "en" ? "Could not complete Google sign-in. Please retry." : "تعذر إكمال تسجيل الدخول عبر Google. حاول مجدداً.");
+}
+
+async function handleGoogleSignIn() {
+  const button = $("google-signin-btn");
+  const label = $("google-signin-label");
+  if (!auth || !googleProvider || !button || button.disabled) return;
+  button.disabled = true;
+  if (label) label.textContent = t().googleSigningIn;
+  showFeedback("");
+  try {
+    await signInWithPopup(auth, googleProvider);
+  } catch (err) {
+    const code = String(err?.code || "");
+    if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+      try {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      } catch (redirectError) {
+        showFeedback(friendlyAuthError(redirectError), "error");
+      }
+    } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+      showFeedback(friendlyAuthError(err), "error");
+    }
+  } finally {
+    button.disabled = false;
+    if (label) label.textContent = t().googleSignIn;
+  }
 }
 
 function initFirebase() {
   if (!firebaseConfigured) {
     $("auth-config-warning").hidden = false;
+    $("google-signin-btn").disabled = true;
     return;
   }
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
+  auth.languageCode = currentLang;
+  googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: "select_account" });
+  getRedirectResult(auth).catch(error => {
+    if (error?.code !== "auth/popup-closed-by-user") showFeedback(friendlyAuthError(error), "error");
+  });
   onAuthStateChanged(auth, async user => {
     currentUser = user;
     $("auth-guest-panel").hidden = Boolean(user);
@@ -430,48 +494,14 @@ function initFirebase() {
     if (user) {
       $("member-email-display").textContent = user.email || user.displayName || "Noor Al-Abad";
       $("member-uid-display").textContent = "UID: " + user.uid;
+      $("member-avatar").textContent = (user.displayName || user.email || "N").trim().charAt(0).toUpperCase();
       showFeedback("");
       await refreshMembershipStatus();
     }
   });
 }
 
-document.querySelectorAll("[data-auth-tab]").forEach(btn => {
-  btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
-});
-
-$("plus-auth-form")?.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!auth) return;
-  const email = $("auth-email").value.trim();
-  const password = $("auth-password").value;
-  const displayName = $("auth-display-name").value.trim();
-  const submit = $("auth-submit-btn");
-  submit.disabled = true;
-  showFeedback("");
-  try {
-    if (currentAuthMode === "signup") {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      if (displayName) {
-        try {
-          await updateProfile(cred.user, { displayName });
-        } catch (_) {
-          // Account creation is already complete; a profile-name update must not misreport it as failed.
-        }
-      }
-      showFeedback(currentLang === "en" ? "Account created successfully. Use the same email and password in the Android app." : "تم إنشاء حسابك بنجاح. استخدم البريد وكلمة المرور نفسيهما في التطبيق.", "ok");
-    } else if (currentAuthMode === "reset") {
-      await sendPasswordResetEmail(auth, email);
-      showFeedback(currentLang === "en" ? "Password reset email sent." : "تم إرسال رسالة استعادة كلمة المرور إلى بريدك.", "ok");
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
-    }
-  } catch (err) {
-    showFeedback(friendlyAuthError(err), "error");
-  } finally {
-    submit.disabled = false;
-  }
-});
+$("google-signin-btn")?.addEventListener("click", handleGoogleSignIn);
 
 $("signout-btn")?.addEventListener("click", async () => {
   if (auth) await signOut(auth);
@@ -495,3 +525,18 @@ applyLanguage(currentLang);
 applyTheme(savedTheme);
 initFirebase();
 loadPlans();
+$("footer-year").textContent = String(new Date().getFullYear());
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        revealObserver.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.12 });
+  document.querySelectorAll("[data-reveal]").forEach(node => revealObserver.observe(node));
+} else {
+  document.querySelectorAll("[data-reveal]").forEach(node => node.classList.add("is-visible"));
+}

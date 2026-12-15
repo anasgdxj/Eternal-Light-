@@ -673,7 +673,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="toggleTasbihGoal()" class="px-3 py-1.5 rounded-xl theme-elevated text-xs font-bold text-sub hover:text-main transition-colors">
-                  الهدف: <span id="tasbih-goal-label" class="text-accent">33</span>
+                  <span data-home-i18n="sections.goalLabel">الهدف:</span> <span id="tasbih-goal-label" class="text-accent">33</span>
                 </button>
                 <button onclick="resetTasbihCounter()" aria-label="تصفير العداد" class="w-8 h-8 rounded-xl theme-elevated flex items-center justify-center text-xs text-sub hover:text-accent transition-colors" title="تصفير">
                   ↺
@@ -722,7 +722,7 @@
                 <h3 class="text-xl font-extrabold text-main" data-home-i18n="sections.prayerTitle">قوس الشمس ومواقيت الصلاة</h3>
               </div>
 
-              <select id="prayer-city-select" onchange="changePrayerCity(this.value)" aria-label="اختر المدينة" class="theme-elevated text-main text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-subtle focus:outline-none focus:border-accent-custom cursor-pointer">
+              <select id="prayer-city-select" onchange="changePrayerCity(this.value)" aria-label="اختر المدينة" data-home-i18n-attr="aria-label:sections.citySelect" class="theme-elevated text-main text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-subtle focus:outline-none focus:border-accent-custom cursor-pointer">
                 <option value="damascus" data-home-i18n="cities.damascus">دمشق، سوريا</option>
                 <option value="aleppo" data-home-i18n="cities.aleppo">حلب، سوريا</option>
                 <option value="makkah" data-home-i18n="cities.makkah">مكة المكرمة</option>
@@ -790,7 +790,7 @@
               <p class="font-quran text-2xl sm:text-3xl leading-[2] text-main text-center">
                 ﴿ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴾
               </p>
-              <p class="text-xs text-sub text-center leading-relaxed">
+              <p class="text-xs text-sub text-center leading-relaxed" data-home-i18n="sections.tafsirText">
                 التفسير الميسر: فإن مع الضيق والشدة سعةً وفرجاً، إن مع الضيق والشدة سعةً وفرجاً.
               </p>
             </div>
@@ -887,11 +887,11 @@
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-sub" data-home-i18n="sections.yourRating">تقييمك للتطبيق:</span>
               <div class="flex items-center gap-1" id="rating-stars-bar">
-                <button type="button" onclick="selectRating(1)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
-                <button type="button" onclick="selectRating(2)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
-                <button type="button" onclick="selectRating(3)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
-                <button type="button" onclick="selectRating(4)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
-                <button type="button" onclick="selectRating(5)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(1)" aria-label="نجمة واحدة" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(2)" aria-label="نجمتان" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(3)" aria-label="ثلاث نجوم" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(4)" aria-label="أربع نجوم" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(5)" aria-label="خمس نجوم" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
               </div>
             </div>
 

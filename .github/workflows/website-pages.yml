@@ -101,12 +101,15 @@ jobs:
           if (root / "i18n" / "locales-tr-de-fr-id.js").exists():
               raise SystemExit("Unsupported locale dictionary must not be shipped.")
 
-          unsupported = re.compile(r"""(?:value|hreflang)=["'](?:tr|de|fr|id|ur)["']""")
+          unsupported_alternate = re.compile(r"""hreflang=["'](?:tr|de|fr|id|ur)["']""", re.I)
+          unsupported_option = re.compile(r"""<option\b[^>]*\bvalue=["'](?:tr|de|fr|id|ur)["']""", re.I)
           stale_bundle = re.compile(r"locales-tr-de-fr-id\.js")
           for path in [*root.rglob("*.html"), root / "sitemap.xml"]:
               source = path.read_text(encoding="utf-8")
-              if unsupported.search(source) or stale_bundle.search(source):
-                  raise SystemExit(f"Unsupported language option or SEO alternate remains in {path}")
+              if unsupported_alternate.search(source) or stale_bundle.search(source):
+                  raise SystemExit(f"Unsupported language SEO link or stale bundle remains in {path}")
+              if path.suffix == ".html" and unsupported_option.search(source):
+                  raise SystemExit(f"Unsupported language option remains in {path}")
 
           verse_script = (root / "verses.js").read_text(encoding="utf-8")
           if 'const supported=["ar","en"];' not in verse_script:

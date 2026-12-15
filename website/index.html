@@ -1020,6 +1020,13 @@
   </div>
 
   <script>
+    const homeText = (key, fallback = "") => window.NoorHomeLocale?.get(key, fallback) ?? fallback;
+    const homeNumber = value => {
+      const locale = window.NoorI18n?.getMeta?.()?.intl || "ar";
+      try { return new Intl.NumberFormat(locale).format(Number(value) || 0); }
+      catch (_) { return String(Number(value) || 0); }
+    };
+
     /* ==========================================================================
        1. خلفية Canvas الحية (نجوم وجزيئات ضوئية تتفاعل مع المؤشر والثيم)
        ========================================================================== */
@@ -1198,13 +1205,13 @@
         slider.style.transform = 'translateX(0%)';
         darkBtn.style.color = 'var(--accent-contrast)';
         warmBtn.style.color = 'var(--text-secondary)';
-        stageBadge.textContent = 'الليل القدسي';
+        stageBadge.textContent = homeText('nav.dark', 'الليل القدسي');
       } else {
         // في RTL التحرك لليسار يكون بقيمة سالبة
         slider.style.transform = 'translateX(-100%)';
         warmBtn.style.color = 'var(--accent-contrast)';
         darkBtn.style.color = 'var(--text-secondary)';
-        stageBadge.textContent = 'أصيل دافئ';
+        stageBadge.textContent = homeText('nav.warm', 'أصيل دافئ');
       }
     }
 
@@ -1215,8 +1222,8 @@
       mushaf: `
         <div class="morph-in space-y-3 my-auto">
           <div class="flex items-center justify-between text-[11px] text-muted-custom">
-            <span>سُورَةُ الفَاتِحَةِ</span>
-            <span>الجزء ١ · صفحة ١</span>
+            <span data-home-i18n="phone.surah">سُورَةُ الفَاتِحَةِ</span>
+            <span data-home-i18n="phone.partPage">الجزء ١ · صفحة ١</span>
           </div>
           <div class="bento-card rounded-2xl p-3.5 text-center">
             <p class="font-quran text-xl leading-[2.1] text-main">
@@ -1224,22 +1231,22 @@
             </p>
           </div>
           <div class="flex items-center justify-between text-[11px] pt-1">
-            <span class="text-accent font-bold">رسم عثماني · Tanzil</span>
-            <span class="text-muted-custom">تفسير ميسر ↗</span>
+            <span class="text-accent font-bold" data-home-i18n="phone.uthmani">رسم عثماني · Tanzil</span>
+            <span class="text-muted-custom" data-home-i18n="phone.tafsir">تفسير ميسّر ↗</span>
           </div>
         </div>
       `,
       khatma: `
         <div class="morph-in space-y-4 my-auto">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-main">خطة الختمة (٣٠ يوماً)</span>
+            <span class="text-xs font-extrabold text-main" data-home-i18n="phone.khatmaPlan">خطة الختمة (٣٠ يوماً)</span>
             <span class="text-xs font-black text-accent">٤٥٪</span>
           </div>
           <div class="w-full h-2.5 rounded-full bento-card overflow-hidden">
             <div class="h-full bg-accent rounded-full transition-all duration-700" style="width: 45%"></div>
           </div>
           <div class="bento-card rounded-2xl p-3.5 space-y-1">
-            <div class="text-[11px] text-muted-custom">ورد اليوم الرابع عشر</div>
+            <div class="text-[11px] text-muted-custom" data-home-i18n="phone.currentWird">وِرد اليوم الرابع عشر</div>
             <div class="text-xs font-extrabold text-main">سورة الحجر (١) — سورة النحل (١٢٨)</div>
           </div>
         </div>
@@ -1247,7 +1254,7 @@
       adhkar: `
         <div class="morph-in space-y-3 my-auto">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-extrabold text-accent">أذكار الصباح والمساء</span>
+            <span class="font-extrabold text-accent" data-home-i18n="phone.adhkarTitle">أذكار الصباح والمساء</span>
             <span class="px-2 py-0.5 rounded-full bg-accent-soft text-[11px] font-bold">٣ / ٣</span>
           </div>
           <div class="bento-card rounded-2xl p-3.5">
@@ -1386,6 +1393,12 @@
       return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date());
     }
 
+    const prayerLabelKeys = {
+      'الفجر': 'prayers.fajr', 'الشروق': 'prayers.sunrise', 'الظهر': 'prayers.dhuhr',
+      'العصر': 'prayers.asr', 'المغرب': 'prayers.maghrib', 'العشاء': 'prayers.isha'
+    };
+    const localizedPrayerName = name => homeText(prayerLabelKeys[name], name);
+
     function renderPrayerTimes(times, sourceLabel) {
       activePrayerTimes = times;
       const now = cityClock(prayerTimezone);
@@ -1411,7 +1424,7 @@
       const minutes = Math.floor((remaining % 3600) / 60);
       const seconds = remaining % 60;
       const countdown = [hours, minutes, seconds].map(v => String(v).padStart(2,'0')).join(':');
-      document.getElementById('next-prayer-pill').textContent = `القادمة: ${next[0]} · ${countdown}`;
+      document.getElementById('next-prayer-pill').textContent = `${homeText('sections.nextPrayer', 'القادمة')}: ${localizedPrayerName(next[0])} · ${countdown}`;
 
       const sunrise = times.find(([name]) => name === 'الشروق');
       const sunset = times.find(([name]) => name === 'المغرب');
@@ -1431,7 +1444,7 @@
       const highlightName = next[0];
       document.getElementById('prayer-times-grid').innerHTML = times.map(([name,time]) => `
         <div class="rounded-2xl p-3 text-center transition-all ${name === highlightName ? 'bg-accent-soft border border-accent-custom scale-[1.03]' : 'theme-elevated'}">
-          <div class="text-[11px] ${name === highlightName ? 'text-accent font-extrabold' : 'text-muted-custom'}">${name}</div>
+          <div class="text-[11px] ${name === highlightName ? 'text-accent font-extrabold' : 'text-muted-custom'}">${localizedPrayerName(name)}</div>
           <div class="text-base sm:text-lg font-black text-main mt-0.5 tabular-nums">${time}</div>
         </div>`).join('');
       let status = document.getElementById('prayer-source-status');
@@ -1447,7 +1460,7 @@
       activePrayerCity = citiesData[cityKey] ? cityKey : 'damascus';
       const city = citiesData[activePrayerCity];
       document.getElementById('prayer-city-select').value = activePrayerCity;
-      document.getElementById('prayer-times-grid').innerHTML = '<div class="col-span-full text-center text-xs text-sub py-3">جارٍ جلب مواقيت الصلاة…</div>';
+      document.getElementById('prayer-times-grid').innerHTML = `<div class="col-span-full text-center text-xs text-sub py-3">${homeText('status.loadingPrayer', 'جارٍ جلب مواقيت الصلاة…')}</div>`;
       try {
         const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city.city)}&country=${encodeURIComponent(city.country)}&method=3`;
         const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
@@ -1459,10 +1472,12 @@
         const mapped = [['الفجر',clean(t.Fajr)],['الشروق',clean(t.Sunrise)],['الظهر',clean(t.Dhuhr)],['العصر',clean(t.Asr)],['المغرب',clean(t.Maghrib)],['العشاء',clean(t.Isha)]];
         if (mapped.some(([,v]) => !v)) throw new Error('Incomplete prayer times');
         prayerTimezone = payload.data.meta?.timezone || 'UTC';
-        renderPrayerTimes(mapped, `المصدر: AlAdhan · ${city.label} · تُحدّث حسب التاريخ والمدينة`);
+        const cityLabel = homeText('cities.' + activePrayerCity, city.label);
+        renderPrayerTimes(mapped, `${homeText('status.source', 'المصدر: AlAdhan')} · ${cityLabel} · ${homeText('status.cityUpdated', 'تُحدّث حسب التاريخ والمدينة')}`);
       } catch (error) {
         prayerTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-        renderPrayerTimes(city.fallback, `تعذّر الاتصال بمصدر المواقيت؛ المعروض تقديري وغير مُحدّث · ${city.label}`);
+        const cityLabel = homeText('cities.' + activePrayerCity, city.label);
+        renderPrayerTimes(city.fallback, `${homeText('status.prayerFallback', 'تعذّر الاتصال بمصدر المواقيت؛ الأوقات المعروضة تقديرية.')} · ${cityLabel}`);
       }
       clearInterval(prayerTimer);
       prayerTimer = setInterval(() => renderPrayerTimes(activePrayerTimes, document.getElementById('prayer-source-status')?.textContent || ''), 1000);
@@ -1581,7 +1596,7 @@
       if (!userReviews.length) {
         const empty = document.createElement('p');
         empty.className = 'text-xs text-sub text-center py-3';
-        empty.textContent = 'لا توجد تقييمات معتمدة للعرض حالياً.';
+        empty.textContent = homeText('status.noReviews', 'لا توجد تقييمات معتمدة للعرض حالياً.');
         box.append(empty);
         return;
       }
@@ -1631,15 +1646,15 @@
 
         userReviews = Array.isArray(data.reviews) ? data.reviews : [];
         renderReviews();
-        if (status) status.textContent = 'بيانات مباشرة من الموقع';
+        if (status) status.textContent = homeText('status.live', 'بيانات مباشرة من الموقع');
       } catch (_) {
-        if (status) status.textContent = 'تعذر تحديث البيانات حالياً';
+        if (status) status.textContent = homeText('status.unavailable', 'تعذّر تحديث البيانات حالياً');
         const box = document.getElementById('feedback-items-container');
         if (box) {
           box.replaceChildren();
           const message = document.createElement('p');
           message.className = 'text-xs text-sub text-center py-3';
-          message.textContent = 'تعذر تحميل الآراء والإحصاءات. حاول تحديث الصفحة.';
+          message.textContent = homeText('status.reviewLoadError', 'تعذّر تحميل الآراء والإحصاءات. حاول تحديث الصفحة.');
           box.append(message);
         }
       }
@@ -1652,13 +1667,13 @@
       const txt = input.value.trim();
       const button = form.querySelector('button[type="submit"]');
       if (txt.length < 12) {
-        showToast('اكتب رأياً لا يقل عن 12 حرفاً');
+        showToast(homeText('status.reviewTooShort', 'اكتب رأياً لا يقل عن 12 حرفاً'));
         return;
       }
 
       if (button) {
         button.disabled = true;
-        button.textContent = 'جارٍ إرسال التقييم…';
+        button.textContent = homeText('status.submitting', 'جارٍ إرسال التقييم…');
       }
 
       try {
@@ -1675,7 +1690,7 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'تعذر إرسال التقييم.');
         input.value = '';
-        showToast('وصل تقييمك، وسيظهر للجميع بعد مراجعته واعتماده.');
+        showToast(homeText('status.reviewReceived', 'وصل تقييمك، وسيظهر بعد مراجعته واعتماده.'));
         await loadSiteCommunityStats();
       } catch (error) {
         showToast(error.message || 'تعذر إرسال التقييم حالياً.');
@@ -1783,14 +1798,14 @@
         if (!copied) throw new Error('clipboard_unavailable');
         showToast(msg);
       } catch (_) {
-        showToast('تعذّر النسخ');
+        showToast(homeText('status.copyFailed', 'تعذّر النسخ'));
       } finally {
         ta?.remove();
       }
     }
 
     function copyShareLink() {
-      copyStringToClipboard('https://noor-alabad.pages.dev/', 'تم نسخ رابط موقع نُور الأَبَد');
+      copyStringToClipboard('https://noor-alabad.pages.dev/', homeText('status.copied', 'تم نسخ رابط موقع نور الأبد'));
     }
 
     let toastTimeout;

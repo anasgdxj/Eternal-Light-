@@ -1521,7 +1521,7 @@
     function copyDailyAyah(e) {
       if (e) createRipple(e);
       const item = ayahsCollection[ayahIdx];
-      copyStringToClipboard(`${item.text}\n(${item.surah}) — تطبيق نُور الأَبَد`, 'تم نسخ الآية الكريمة');
+      copyStringToClipboard(`${item.text}\n(${homeText(item.surahKey, item.surah)}) — تطبيق نُور الأَبَد`, homeText('status.copiedAyah', 'تم نسخ الآية الكريمة مع مرجعها.'));
     }
 
     /* ==========================================================================

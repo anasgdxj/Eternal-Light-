@@ -79,20 +79,20 @@ jobs:
 
           root = Path("website")
           runtime = (root / "i18n" / "runtime.js").read_text(encoding="utf-8")
-          registry = re.search(r"const LANGUAGES = \\{([\\s\\S]*?)\\n  \\};", runtime)
+          registry = re.search(r"const LANGUAGES = \{([\s\S]*?)\n  \};", runtime)
           if not registry:
               raise SystemExit("Could not read the website language registry.")
-          codes = set(re.findall(r"^\\s{4}([a-z]{2}):", registry.group(1), re.M))
+          codes = set(re.findall(r"^\s{4}([a-z]{2}):", registry.group(1), re.M))
           if codes != {"ar", "en"} or 'const LANG_ORDER = ["ar", "en"];' not in runtime:
               raise SystemExit(f"Website languages must be exactly Arabic and English; found {sorted(codes)}")
 
           tools = (root / "tools-locales.js").read_text(encoding="utf-8")
-          tool_codes = set(re.findall(r"^    ([a-z]{2}): \\{$", tools, re.M))
+          tool_codes = set(re.findall(r"^    ([a-z]{2}): \{$", tools, re.M))
           if tool_codes != {"ar", "en"}:
               raise SystemExit(f"Tool locales must be exactly ar/en; found {sorted(tool_codes)}")
 
           verses = (root / "verses-locales.js").read_text(encoding="utf-8")
-          verse_codes = set(re.findall(r"^    ([a-z]{2}):\\{", verses, re.M))
+          verse_codes = set(re.findall(r"^    ([a-z]{2}):\{", verses, re.M))
           if verse_codes != {"ar", "en"}:
               raise SystemExit(f"Verse locales must be exactly ar/en; found {sorted(verse_codes)}")
 
@@ -101,8 +101,8 @@ jobs:
           if (root / "i18n" / "locales-tr-de-fr-id.js").exists():
               raise SystemExit("Unsupported locale dictionary must not be shipped.")
 
-          unsupported = re.compile(r'(?:value|hreflang)=["\\\\'](?:tr|de|fr|id|ur)["\\\\']')
-          stale_bundle = re.compile(r"locales-tr-de-fr-id\\.js")
+          unsupported = re.compile(r"""(?:value|hreflang)=["'](?:tr|de|fr|id|ur)["']""")
+          stale_bundle = re.compile(r"locales-tr-de-fr-id\.js")
           for path in [*root.rglob("*.html"), root / "sitemap.xml"]:
               source = path.read_text(encoding="utf-8")
               if unsupported.search(source) or stale_bundle.search(source):

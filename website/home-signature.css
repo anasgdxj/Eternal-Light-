@@ -229,11 +229,13 @@ main {
   pointer-events: none;
   opacity: .68;
 }
+.hero-constellation { width: auto !important; height: auto !important; gap: 0 !important; text-align: initial !important; }
 .hero-constellation svg { width: 100%; height: 100%; overflow: visible; }
-.noor-hero-section > div:first-child,
+.hero-copy { max-width: 660px; min-width: 0; }
+.noor-hero-section > .hero-copy,
 #phone-stage-wrapper { position: relative; z-index: 2; }
-.noor-hero-section > div:first-child { max-width: 660px; }
-.noor-hero-section > div:first-child > div:first-child {
+.noor-hero-section > .hero-copy { max-width: 660px; }
+.noor-hero-section > .hero-copy > div:first-child {
   border-color: var(--border-strong) !important;
   background: color-mix(in srgb, var(--accent-soft) 76%, transparent) !important;
   border-radius: 999px !important;
@@ -259,7 +261,7 @@ main {
   border-radius: 99px;
   background: linear-gradient(90deg, var(--accent), transparent);
 }
-.noor-hero-section > div:first-child p {
+.noor-hero-section > .hero-copy p {
   max-width: 36rem;
   margin-inline: 0;
   color: var(--text-secondary) !important;
@@ -414,7 +416,7 @@ footer { border-color: var(--border-subtle) !important; }
 footer > div { max-width: 1220px; }
 footer a:hover, footer button:hover { color: var(--accent) !important; }
 
-html[dir="ltr"] .noor-hero-section > div:first-child { text-align: left; }
+html[dir="ltr"] .noor-hero-section > .hero-copy { text-align: left; }
 html[dir="ltr"] .noor-hero-section h1::after { margin-inline-start: 0; }
 html[dir="ltr"] .noor-hero-section .hero-animate-4:last-child { justify-content: flex-start; }
 html[dir="ltr"] .home-nav-links { direction: ltr; }
@@ -436,7 +438,7 @@ html[dir="ltr"] .home-language-switcher .lang-menu { inset-inline-end: 0; }
     padding: clamp(28px, 6vw, 46px) clamp(19px, 5vw, 36px) 36px;
     gap: 18px !important;
   }
-  .noor-hero-section > div:first-child { text-align: center !important; margin-inline: auto; }
+  .noor-hero-section > .hero-copy { text-align: center !important; margin-inline: auto; }
   .noor-hero-section h1::after { margin-inline: auto; }
   .noor-hero-section .hero-animate-4:last-child { justify-content: center; }
   #phone-stage-wrapper { width: 100%; min-height: 440px; }
@@ -465,7 +467,7 @@ html[dir="ltr"] .home-language-switcher .lang-menu { inset-inline-end: 0; }
   .noor-hero-section { border-radius: 28px; }
   .noor-hero-section::after { top: 20px; inset-inline-start: 23px; font-size: 7px; }
   .noor-hero-section h1 { font-size: clamp(3.9rem, 17vw, 5.2rem) !important; }
-  .noor-hero-section > div:first-child p { font-size: 14px !important; }
+  .noor-hero-section > .hero-copy p { font-size: 14px !important; }
   #phone-stage-wrapper { min-height: 400px; padding-top: 12px; }
   #tilt-phone-card { max-width: min(100%, 330px) !important; }
   .phone-floating-badge { inset-inline-start: 0 !important; top: 8px !important; }

@@ -922,7 +922,7 @@
             <span id="community-stats-status" class="text-[10px] text-muted-custom" role="status" aria-live="polite" data-home-i18n="sections.loading">جارٍ تحميل الآراء…</span>
           </div>
           <div id="feedback-items-container" class="space-y-2" aria-live="polite">
-            <p class="text-xs text-sub text-center py-3">جارٍ تحميل الآراء…</p>
+            <p class="text-xs text-sub text-center py-3" data-home-i18n="sections.loading">جارٍ تحميل الآراء…</p>
           </div>
         </div>
       </div>
@@ -938,7 +938,7 @@
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4">
         <span class="font-extrabold text-main text-sm">نُور الأَبَد</span>
         <span>·</span>
-        <span data-home-i18n="footer.sources">المصادر المعتمدة:</span><span class="sr-only">
+        <span><span data-home-i18n="footer.sources">المصادر المعتمدة:</span>
           <a href="https://tanzil.net" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">Tanzil</a> ·
           <a href="https://quranenc.com" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">QuranEnc</a> ·
           <a href="https://everyayah.com" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">EveryAyah</a>
@@ -977,7 +977,7 @@
             <div class="font-extrabold text-sm text-main" data-home-i18n="modal.phone">نسخة الهواتف والأجهزة اللوحية</div>
             <div class="text-[11px] text-muted-custom mt-0.5" data-home-i18n="modal.phoneInfo">Android 7.0+ · حزمة APK مباشرة</div>
           </div>
-          <button onclick="startApkDownload('نُور الأَبَد للهواتف (Android APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
+          <button onclick="startApkDownload('نُور الأَبَد للهواتف (Android APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0" data-home-i18n="modal.downloadApk">
             تنزيل APK
           </button>
         </div>
@@ -988,7 +988,7 @@
             <div class="font-extrabold text-sm text-main" data-home-i18n="modal.tv">نسخة الشاشات والتلفاز (TV)</div>
             <div class="text-[11px] text-muted-custom mt-0.5" data-home-i18n="modal.tvInfo">Android TV / Google TV · تحكم D-Pad</div>
           </div>
-          <button onclick="startApkDownload('نُور الأَبَد للتلفاز (Android TV APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
+          <button onclick="startApkDownload('نُور الأَبَد للتلفاز (Android TV APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0" data-home-i18n="modal.downloadTv">
             تنزيل TV
           </button>
         </div>
@@ -1877,8 +1877,20 @@
       if (event.key === 'Enter' && document.activeElement?.closest('#tv-cards-container')) confirmTvFocus();
     });
 
+    let homeReady = false;
+    window.addEventListener('noor:langchange', () => {
+      if (!homeReady) return;
+      const city = document.getElementById('prayer-city-select')?.value || activePrayerCity || 'damascus';
+      switchPhoneScreen('mushaf');
+      renderTasbihPhrases();
+      changePrayerCity(city);
+      renderTvStage();
+      renderReviews();
+    });
+
     // التهيئة بعد اكتمال بناء DOM، دون انتظار الصور أو بقية موارد الصفحة.
     function initializeHomepage() {
+      homeReady = true;
       resizeCanvas();
       if (!motionPaused) animateCanvas();
       if (motionPaused) document.documentElement.classList.add('motion-paused');

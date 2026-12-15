@@ -201,7 +201,7 @@ function showFeedback(message, tone = "info") {
     return;
   }
   box.hidden = false;
-  box.className = "notice-banner" + (tone === "error" ? " notice-error" : tone === "ok" ? " notice-ok" : "");
+  box.className = "inline-notice" + (tone === "error" ? " error-notice" : tone === "ok" ? " success-notice" : "");
   box.textContent = message;
 }
 
@@ -209,12 +209,9 @@ function renderPaymentBanner(gateway) {
   const banner = $("payment-readiness-text");
   if (!banner) return;
   const enabled = Boolean(gateway?.enabled);
-  const label = currentLang === "en" ? "Payment Status:" : "حالة بوابة الدفع:";
-  const msg = enabled ? t().paymentEnabled : (gateway?.notice || t().paymentDisabled);
-  banner.replaceChildren();
-  const strong = document.createElement("strong");
-  strong.textContent = label + " ";
-  banner.append(strong, document.createTextNode(msg));
+  const label = $("payment-label");
+  if (label) label.textContent = currentLang === "en" ? "Payment gateway status" : "حالة بوابة الدفع";
+  banner.textContent = enabled ? t().paymentEnabled : (gateway?.notice || t().paymentDisabled);
 }
 
 function renderPlans(payload) {
@@ -226,7 +223,12 @@ function renderPlans(payload) {
   const gatewayEnabled = Boolean(payload?.paymentGateway?.enabled);
 
   if (!plans.length) {
-    grid.innerHTML = `<div class="plan-card"><p>${currentLang === "en" ? "No plans found." : "لم يتم العثور على باقات حالياً."}</p></div>`;
+    const empty = document.createElement("article");
+    empty.className = "plan-card";
+    const message = document.createElement("p");
+    message.textContent = currentLang === "en" ? "No plans found." : "لم يتم العثور على باقات حالياً.";
+    empty.append(message);
+    grid.replaceChildren(empty);
     return;
   }
 
@@ -297,7 +299,15 @@ async function loadPlans() {
     renderPlans(data);
   } catch (err) {
     renderPaymentBanner({ enabled: false, notice: t().paymentDisabled });
-    $("plans-grid").innerHTML = `<div class="plan-card"><p>${err.message || "تعذر تحميل الباقات حالياً."}</p></div>`;
+    const grid = $("plans-grid");
+    if (grid) {
+      const card = document.createElement("article");
+      card.className = "plan-card";
+      const message = document.createElement("p");
+      message.textContent = err.message || (currentLang === "en" ? "Plans are temporarily unavailable." : "تعذر تحميل الباقات حالياً.");
+      card.append(message);
+      grid.replaceChildren(card);
+    }
   }
 }
 

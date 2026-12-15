@@ -59,6 +59,7 @@ jobs:
           node --check website/site-reviews.js
           node --check website/i18n/runtime.js
           node --check website/i18n/locales-rtl-en.js
+          node --check website/home-locale.js
           node --check website/tools-locales.js
           node --check website/verses-locales.js
           node --check website/verses.js
@@ -69,6 +70,9 @@ jobs:
           node --check 'functions/api/admin/reviews/[id].js'
           node --check 'functions/downloads/[filename].js'
 
+
+      - name: Test the bespoke bilingual homepage
+        run: node --test website/tests/*.test.mjs
 
       - name: Enforce Arabic and English website languages only
         shell: bash

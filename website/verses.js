@@ -1,14 +1,14 @@
 (() => {
 "use strict";
 const locales=window.NoorVerseLocales||{};
-const supported=["ar","tr","en","de","fr","id","ur"];
+const supported=["ar","en"];
 const params=new URLSearchParams(location.search);
 const fromUrl=(params.get("lang")||"").toLowerCase().split("-")[0];
 let lang=supported.includes(fromUrl)?fromUrl:"";
 if(!lang){const runtimeLang=window.NoorI18n?.getLang?.();if(supported.includes(runtimeLang))lang=runtimeLang;}
 if(!lang){try{const saved=localStorage.getItem("noor-site-lang");if(supported.includes(saved))lang=saved;}catch(_){}}
 if(!lang){const documentLang=(document.documentElement.lang||"").toLowerCase().split("-")[0];if(supported.includes(documentLang))lang=documentLang;}
-if(!lang)lang="en";
+if(!lang)lang="ar";
 const root=document.documentElement;
 const page=document.body.dataset.versePage||"directory";
 const ids=["kursi","ikhlas","falaq","nas"];
@@ -23,7 +23,7 @@ const tr=(key)=>key.split(".").reduce((o,k)=>o?.[k],locale())||key;
 const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
 const meta=(selector,value)=>{const el=document.querySelector(selector);if(el&&value)el.setAttribute("content",value);};
 function apply(){
-const l=locale();root.lang=lang;root.dir=lang==="ar"||lang==="ur"?"rtl":"ltr";
+const l=locale();root.lang=lang;root.dir=lang==="ar"?"rtl":"ltr";
 document.querySelectorAll("[data-verse-i18n]").forEach(el=>{const key=el.dataset.verseI18n;el.textContent=tr(key);});
 const select=document.querySelector("[data-tool-language]");if(select){select.value=lang;select.setAttribute("aria-label",l.languageLabel);}
 const setControl=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};

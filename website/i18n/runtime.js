@@ -2,20 +2,15 @@
   "use strict";
 
   const STORAGE_KEY = "noor-site-lang";
-  const DEFAULT_LANG = "en";
+  const DEFAULT_LANG = "ar";
   const BASE_ORIGIN = "https://noor-alabad.pages.dev";
 
   const LANGUAGES = {
     ar: { code: "ar", name: "العربية", flag: "🇸🇦", dir: "rtl", ogLocale: "ar_AR", intl: "ar" },
-    tr: { code: "tr", name: "Türkçe", flag: "🇹🇷", dir: "ltr", ogLocale: "tr_TR", intl: "tr" },
-    en: { code: "en", name: "English", flag: "🇬🇧", dir: "ltr", ogLocale: "en_US", intl: "en" },
-    de: { code: "de", name: "Deutsch", flag: "🇩🇪", dir: "ltr", ogLocale: "de_DE", intl: "de" },
-    fr: { code: "fr", name: "Français", flag: "🇫🇷", dir: "ltr", ogLocale: "fr_FR", intl: "fr" },
-    id: { code: "id", name: "Bahasa Indonesia", flag: "🇮🇩", dir: "ltr", ogLocale: "id_ID", intl: "id" },
-    ur: { code: "ur", name: "اردو", flag: "🇵🇰", dir: "rtl", ogLocale: "ur_PK", intl: "ur" }
+    en: { code: "en", name: "English", flag: "🇬🇧", dir: "ltr", ogLocale: "en_US", intl: "en" }
   };
 
-  const LANG_ORDER = ["ar", "tr", "en", "de", "fr", "id", "ur"];
+  const LANG_ORDER = ["ar", "en"];
   const locales = Object.create(null);
 
   let activeLang = "ar";

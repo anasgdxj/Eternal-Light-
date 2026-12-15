@@ -67,7 +67,7 @@
   }
 
   function detectInitialLang() {
-    return readUrlLang() || readStoredLang() || detectBrowserLang() || DEFAULT_LANG;
+    return readUrlLang() || readStoredLang() || DEFAULT_LANG;
   }
 
   function register(code, dictionary) {

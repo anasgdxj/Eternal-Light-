@@ -31,12 +31,13 @@ function jsonResponse(payload: Record<string, unknown>, status: number): Respons
   return new Response(JSON.stringify(payload), { status, headers });
 }
 export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
-  if (!env.SITE_DB) {
+  const db = env.SITE_DB;
+  if (!db) {
     return jsonResponse({ error: "Statistics are temporarily unavailable." }, 503);
   }
   try {
     const [downloads, aggregate, distribution, recent] = await Promise.all([
-      env.SITE_DB.prepare("SELECT value FROM site_metrics WHERE metric = ?")
+      db.prepare("SELECT value FROM site_metrics WHERE metric = ?")
         .bind("apk_downloads").first<DownloadMetricRow>(),
       env.SITE_DB.prepare("SELECT COUNT(*) AS count, AVG(rating) AS average FROM site_reviews WHERE status = ?")
         .bind("approved").first<ReviewAggregateRow>(),

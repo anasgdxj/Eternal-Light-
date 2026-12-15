@@ -1363,9 +1363,9 @@
       persistTasbihState();
 
       document.getElementById('tasbih-phrase-display').textContent = tasbihList[tasbihState.phraseIdx];
-      document.getElementById('tasbih-number-display').textContent = tasbihState.count;
-      document.getElementById('tasbih-goal-label').textContent = tasbihState.goal;
-      document.getElementById('tasbih-total-session').textContent = tasbihState.total;
+      document.getElementById('tasbih-number-display').textContent = homeNumber(tasbihState.count);
+      document.getElementById('tasbih-goal-label').textContent = homeNumber(tasbihState.goal);
+      document.getElementById('tasbih-total-session').textContent = homeNumber(tasbihState.total);
 
       const progress = Math.min(1, (tasbihState.count % tasbihState.goal || (tasbihState.count > 0 && tasbihState.count % tasbihState.goal === 0 ? tasbihState.goal : 0)) / tasbihState.goal);
       const offset = RING_CIRCUMFERENCE * (1 - progress);

@@ -174,9 +174,9 @@ class MembershipRepository(
         }
     }
 
-    suspend fun signIn(email: String, password: String, isArabic: Boolean) {
+    suspend fun signInWithGoogleIdToken(idToken: String, isArabic: Boolean) {
         _uiState.update { it.copy(isLoading = true, feedbackMessage = null) }
-        val result = authClient.signIn(email, password)
+        val result = authClient.signInWithGoogleIdToken(idToken)
         if (result.isFailure) {
             _uiState.update {
                 it.copy(
@@ -192,60 +192,11 @@ class MembershipRepository(
                 isSignedIn = true,
                 uid = authClient.currentUid(),
                 email = authClient.currentEmail(),
-                feedbackMessage = if (isArabic) "تم تسجيل الدخول بنجاح." else "Signed in successfully.",
+                feedbackMessage = if (isArabic) "تم تسجيل الدخول باستخدام Google بنجاح." else "Signed in with Google successfully.",
                 feedbackIsError = false
             )
         }
         refreshMembershipFromServer(isArabic)
-    }
-
-    suspend fun signUp(email: String, password: String, displayName: String, isArabic: Boolean) {
-        _uiState.update { it.copy(isLoading = true, feedbackMessage = null) }
-        val result = authClient.signUp(email, password, displayName)
-        if (result.isFailure) {
-            _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    feedbackMessage = friendlyAuthError(result.exceptionOrNull(), isArabic),
-                    feedbackIsError = true
-                )
-            }
-            return
-        }
-        _uiState.update {
-            it.copy(
-                isSignedIn = true,
-                uid = authClient.currentUid(),
-                email = authClient.currentEmail(),
-                feedbackMessage = if (isArabic) "تم إنشاء حسابك بنجاح. استخدم البريد وكلمة المرور نفسيهما على الموقع." else "Account created. Use the same email and password on the website.",
-                feedbackIsError = false
-            )
-        }
-        refreshMembershipFromServer(isArabic)
-    }
-
-    suspend fun sendPasswordReset(email: String, isArabic: Boolean) {
-        _uiState.update { it.copy(isLoading = true, feedbackMessage = null) }
-        val result = authClient.sendPasswordReset(email)
-        _uiState.update {
-            if (result.isSuccess) {
-                it.copy(
-                    isLoading = false,
-                    feedbackMessage = if (isArabic) {
-                        "تم إرسال رابط استعادة كلمة المرور إلى بريدك."
-                    } else {
-                        "Password reset email sent."
-                    },
-                    feedbackIsError = false
-                )
-            } else {
-                it.copy(
-                    isLoading = false,
-                    feedbackMessage = friendlyAuthError(result.exceptionOrNull(), isArabic),
-                    feedbackIsError = true
-                )
-            }
-        }
     }
 
     suspend fun signOut() {

@@ -1537,7 +1537,16 @@
 
     function renderTvStage() {
       const container = document.getElementById('tv-cards-container');
-      container.innerHTML = tvSections.map((sec, idx) => {
+      const localizedSections = tvSections.map((sec, idx) => {
+        const key = ['quran', 'juz', 'recitations', 'adhkar'][idx];
+        return {
+          ...sec,
+          title: homeText('tvCards.' + key, sec.title),
+          desc: homeText('tvCards.' + key + 'Desc', sec.desc),
+          badge: homeText('tvCards.' + key + 'Badge', sec.badge)
+        };
+      });
+      container.innerHTML = localizedSections.map((sec, idx) => {
         const isFocused = idx === tvActiveIndex;
         return `
           <div onclick="tvActiveIndex=${idx}; renderTvStage();" class="cursor-pointer rounded-2xl p-4 transition-all duration-300 border-2 ${isFocused ? 'bento-card border-accent-custom scale-[1.04] shadow-xl' : 'border-transparent opacity-65 hover:opacity-90'}">
@@ -1551,7 +1560,7 @@
         `;
       }).join('');
 
-      const active = tvSections[tvActiveIndex];
+      const active = localizedSections[tvActiveIndex];
       document.getElementById('tv-live-preview-banner').innerHTML = `
         <div class="bento-inner morph-in space-y-0.5">
           <div class="text-xs font-extrabold text-accent">${active.title}</div>
@@ -1570,7 +1579,9 @@
 
     function confirmTvFocus(e) {
       if (e) createRipple(e);
-      showToast(`TV: تم فتح «${tvSections[tvActiveIndex].title}»`);
+      const active = tvSections[tvActiveIndex];
+      const key = ['quran', 'juz', 'recitations', 'adhkar'][tvActiveIndex];
+      showToast(`${homeText('status.tvOpened', 'تم فتح القسم')}: ${homeText('tvCards.' + key, active.title)}`);
     }
 
     /* ==========================================================================
@@ -1640,9 +1651,9 @@
           : '—';
 
         document.getElementById('rating-average').textContent = average;
-        document.getElementById('rating-count').textContent = count.toLocaleString('ar');
+        document.getElementById('rating-count').textContent = homeNumber(count);
         document.getElementById('download-count').textContent =
-          Math.max(0, Number(data.downloads) || 0).toLocaleString('ar');
+          homeNumber(Math.max(0, Number(data.downloads) || 0));
 
         userReviews = Array.isArray(data.reviews) ? data.reviews : [];
         renderReviews();
@@ -1693,11 +1704,11 @@
         showToast(homeText('status.reviewReceived', 'وصل تقييمك، وسيظهر بعد مراجعته واعتماده.'));
         await loadSiteCommunityStats();
       } catch (error) {
-        showToast(error.message || 'تعذر إرسال التقييم حالياً.');
+        showToast(error.message || homeText('status.reviewFailed', 'تعذّر إرسال التقييم حالياً.'));
       } finally {
         if (button) {
           button.disabled = false;
-          button.textContent = 'نشر الرأي';
+          button.textContent = homeText('sections.publish', 'نشر الرأي');
         }
       }
     }
@@ -1744,7 +1755,7 @@
       link.remove();
 
       closeDownloadModal();
-      showToast('بدأ تنزيل ' + (label || 'نُور الأَبَد') + '؛ تحقق من إشعارات التنزيل.');
+      showToast(homeText('status.downloadStarted', 'بدأ التنزيل؛ تحقق من إشعارات التنزيل.'));
     }
 
     function openPrivacyModal() {

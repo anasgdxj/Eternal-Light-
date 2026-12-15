@@ -72,13 +72,17 @@ test("homepage community panel is connected to the live stats and review APIs", 
   assert.match(html, /id="feedback-items-container"/);
   assert.match(html, /fetch\('\/api\/site-stats'/);
   assert.match(html, /fetch\('\/api\/reviews'/);
-  assert.match(html, /وصل تقييمك، وسيظهر للجميع بعد مراجعته واعتماده/);
+  assert.match(html, /homeText\('status\.reviewReceived'/);
   assert.doesNotMatch(html, /userReviews\.unshift\(/);
 });
 
-test("public statistics API exposes CORS only to the admin dashboard origin", () => {
+test("public statistics API uses same-origin Pages routing and approved D1 records", () => {
   const api = readFileSync("functions/api/site-stats.js", "utf8");
-  assert.match(api, /noor-alabad-admin\.pages\.dev/);
-  assert.match(api, /origin === ADMIN_ORIGIN/);
-  assert.match(api, /Access-Control-Allow-Origin/);
+  assert.match(api, /if \(!env\.SITE_DB\)/);
+  assert.match(api, /status: 503/);
+  assert.match(api, /SELECT value FROM site_metrics/);
+  assert.match(api, /WHERE status = \?/);
+  assert.match(api, /\.bind\("approved"\)/);
+  assert.match(api, /Cache-Control.*public, max-age=30/);
+  assert.doesNotMatch(api, /Access-Control-Allow-Origin/);
 });

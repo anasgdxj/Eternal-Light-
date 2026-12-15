@@ -451,7 +451,6 @@ function friendlyAuthError(err) {
   const code = String(err?.code || "");
   const messages = {
     "auth/operation-not-allowed": ["Google sign-in is not enabled for this Firebase project yet.", "تسجيل الدخول عبر Google غير مفعّل بعد في إعدادات Firebase."],
-    "auth/unauthorized-domain": ["This website domain is not authorized in Firebase Authentication.", "نطاق الموقع غير مضاف إلى النطاقات المصرّح بها في Firebase."],
     "auth/account-exists-with-different-credential": ["This email is linked to another sign-in method. Contact support to safely link the existing account.", "هذا البريد مرتبط بطريقة دخول قديمة. تواصل مع الدعم لربط الحساب الحالي بأمان."],
     "auth/popup-blocked": ["The sign-in window was blocked. Trying secure redirect sign-in.", "تم حظر نافذة الدخول. سنحوّلك إلى تسجيل الدخول الآمن."],
     "auth/popup-closed-by-user": ["Google sign-in was cancelled.", "تم إغلاق نافذة Google قبل اكتمال الدخول."],
@@ -459,6 +458,12 @@ function friendlyAuthError(err) {
     "auth/network-request-failed": ["Connection failed. Check your internet and retry.", "تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً."],
     "auth/too-many-requests": ["Too many attempts. Try again later.", "محاولات كثيرة. حاول مرة أخرى لاحقاً."]
   };
+  if (code === "auth/unauthorized-domain") {
+    const host = typeof window !== "undefined" ? window.location.hostname : "";
+    return currentLang === "en"
+      ? `This domain is not authorized in Firebase Authentication: ${host || "current website"}. Open Firebase Console → project noor-forever → Authentication → Settings → Authorized domains, then add this exact hostname.`
+      : `هذا النطاق غير مصرّح به في Firebase Authentication: ${host || "الموقع الحالي"}. افتح مشروع noor-forever في Firebase Console ← Authentication ← Settings ← Authorized domains، ثم أضف اسم النطاق هذا كما هو.`;
+  }
   const match = messages[code];
   return match ? match[currentLang === "en" ? 0 : 1] :
     (currentLang === "en" ? "Could not complete Google sign-in. Please retry." : "تعذر إكمال تسجيل الدخول عبر Google. حاول مجدداً.");

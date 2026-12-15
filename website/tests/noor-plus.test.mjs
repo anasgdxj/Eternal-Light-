@@ -115,3 +115,10 @@ test("Noor Plus defaults to Arabic and respects an explicit supported language o
   assert.match(webAuth, /accountSub: "استخدم حساب Google نفسه/);
   assert.match(webAuth, /accountSub: "Use the same Google account/);
 });
+
+test("unauthorized Google sign-in errors identify the exact website hostname and Firebase settings path", () => {
+  assert.ok(webAuth.includes('code === "auth/unauthorized-domain"'));
+  assert.ok(webAuth.includes("window.location.hostname"));
+  assert.ok(webAuth.includes("Authentication → Settings → Authorized domains"));
+  assert.ok(webAuth.includes("Authentication ← Settings ← Authorized domains"));
+});

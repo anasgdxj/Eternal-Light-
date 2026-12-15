@@ -98,3 +98,11 @@ test("the Plus page follows the premium navy, ivory and antique-gold design syst
   assert.match(css, /\.plan-card:hover/);
   assert.match(css, /\.benefit-details details\[open\]/);
 });
+
+test("dynamic membership feature objects are rendered in the selected language, not as JavaScript object strings", () => {
+  assert.match(webAuth, /typeof item === "string"/);
+  assert.match(webAuth, /item\?\.titleEn/);
+  assert.match(webAuth, /item\?\.titleAr/);
+  assert.match(webAuth, /li\.textContent = String\(featureLabel\)/);
+  assert.doesNotMatch(webAuth, /li\.textContent = String\(item\)/);
+});

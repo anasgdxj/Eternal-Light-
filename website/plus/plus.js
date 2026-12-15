@@ -272,7 +272,12 @@ function renderPlans(payload) {
     const features = Array.isArray(plan.features) ? plan.features : [];
     features.forEach(item => {
       const li = document.createElement("li");
-      li.textContent = String(item);
+      const featureLabel = typeof item === "string"
+        ? item
+        : currentLang === "en"
+          ? (item?.titleEn || item?.titleAr || item?.key || "")
+          : (item?.titleAr || item?.titleEn || item?.key || "");
+      li.textContent = String(featureLabel);
       list.append(li);
     });
     card.append(list);

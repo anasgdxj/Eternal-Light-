@@ -50,6 +50,11 @@ test("homepage uses only the approved Arabic and English runtime", () => {
   assert.match(html, /home-locale\.js/);
 });
 
+test("Arabic is the default unless a saved or URL language choice exists", () => {
+  assert.match(runtime, /const DEFAULT_LANG = "ar";/);
+  assert.match(runtime, /function detectInitialLang\(\)\s*\{\s*return readUrlLang\(\)\s*\|\|\s*readStoredLang\(\)\s*\|\|\s*DEFAULT_LANG;\s*\}/);
+});
+
 test("every visible homepage translation marker has Arabic and English copy", () => {
   const keys = new Set();
   for (const match of html.matchAll(/data-home-i18n(?:-html)?="([^"]+)"/g)) {

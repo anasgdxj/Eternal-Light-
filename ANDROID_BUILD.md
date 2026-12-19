@@ -1,4 +1,4 @@
-# نُور الأَبَد — نُور الأَبَد | Android build guide
+# ANASQOR — أَنْسَقُور | Android build guide
 
 ## Current project architecture
 

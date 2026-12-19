@@ -9,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -82,8 +84,8 @@ import com.example.domain.model.Surah
 import com.example.ui.localization.AppLanguage
 import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
+import com.example.ui.theme.LiquidGlassBackdropBox
 import com.example.ui.theme.LocalNoorColors
-import com.example.ui.theme.anasqorTranslucentChromeBackground
 import com.example.ui.theme.tabularNumerals
 import java.util.Locale
 
@@ -130,11 +132,7 @@ fun GlobalMiniRecitationPlayer(
 
     var expandedSheet by remember { mutableStateOf(false) }
     var verticalDrag by remember { mutableFloatStateOf(0f) }
-
-    val chromeBg = anasqorTranslucentChromeBackground(
-        isDark = noorColors.isSacredNight,
-        baseSurface = MaterialTheme.colorScheme.surface
-    )
+    val interactionSource = remember { MutableInteractionSource() }
 
     AnimatedVisibility(
         visible = visible && activeSurah != null,
@@ -147,11 +145,18 @@ fun GlobalMiniRecitationPlayer(
         val isLoading = recitationState.status == AudioPlaybackStatus.LOADING
         val reciter = recitationState.reciter ?: activeReciter
 
-        Surface(
+        LiquidGlassBackdropBox(
+            isDark = noorColors.isSacredNight,
+            baseSurface = MaterialTheme.colorScheme.surface,
+            accentColor = noorColors.goldPrimary,
             shape = RoundedCornerShape(20.dp),
-            color = chromeBg,
-            border = BorderStroke(0.6.dp, noorColors.glassBorder),
-            shadowElevation = 8.dp,
+            borderWidth = 0.75.dp,
+            elevation = 8.dp,
+            highlighted = isPlaying,
+            enableHoverLift = true,
+            interactionSource = interactionSource,
+            restBlurRadius = 16.dp,
+            hoverBlurRadius = 24.dp,
             modifier = Modifier
                 .widthIn(max = 500.dp)
                 .fillMaxWidth()
@@ -169,7 +174,10 @@ fun GlobalMiniRecitationPlayer(
                         onVerticalDrag = { _, dragAmount -> verticalDrag += dragAmount }
                     )
                 }
-                .clickable {
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = androidx.compose.material3.ripple(color = noorColors.goldPrimary)
+                ) {
                     SmartHapticEngine.triggerUiTick(context)
                     expandedSheet = true
                 }

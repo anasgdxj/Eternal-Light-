@@ -72,8 +72,10 @@ import com.example.domain.engine.AmbientSoundState
 import com.example.domain.engine.SmartHapticEngine
 import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AnasqorPhysics
+import com.example.ui.theme.LiquidGlassBackdropBox
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
+import com.example.ui.theme.liquidGlassSurface
 
 @Composable
 fun NoorAtmosphericBackdrop(
@@ -83,13 +85,18 @@ fun NoorAtmosphericBackdrop(
     LivingRealmCanvas(modifier = modifier, content = content)
 }
 
+/**
+ * Clean Tier-2 Quiet Structural Surface with hairline stroke and subtle tactile press scale.
+ * Prevents visual fatigue by reserving heavy Liquid Glass blur strictly for Tier-1 Hero surfaces.
+ */
 @Composable
-fun SanctuaryCard(
+fun NoorQuietCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    highlighted: Boolean = false,
     cornerRadius: Dp = 16.dp,
     contentPadding: Dp = 16.dp,
+    containerColor: Color = LocalNoorColors.current.quietSurface,
+    borderColor: Color = LocalNoorColors.current.quietBorder,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val noorColors = LocalNoorColors.current
@@ -97,23 +104,15 @@ fun SanctuaryCard(
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val scale by animateFloatAsState(
-        targetValue = if (isPressed && onClick != null) 0.982f else 1f,
+        targetValue = if (isPressed && onClick != null) 0.985f else 1f,
         animationSpec = AnasqorPhysics.TactilePressSpring,
-        label = "card_press_scale"
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (highlighted) {
-            noorColors.goldPrimary.copy(alpha = 0.58f)
-        } else {
-            noorColors.subtleDivider
-        },
-        animationSpec = tween(200),
-        label = "card_border"
+        label = "quiet_card_scale"
     )
 
+    val cardShape = RoundedCornerShape(cornerRadius)
     val clickModifier = if (onClick != null) {
         Modifier
-            .clip(RoundedCornerShape(cornerRadius))
+            .clip(cardShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = androidx.compose.material3.ripple(color = noorColors.goldPrimary),
@@ -130,11 +129,78 @@ fun SanctuaryCard(
                 scaleY = scale
             }
             .then(clickModifier),
-        shape = RoundedCornerShape(cornerRadius),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(if (highlighted) 1.dp else 0.5.dp, borderColor),
+        shape = cardShape,
+        color = containerColor,
+        border = BorderStroke(0.65.dp, borderColor),
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        shadowElevation = if (noorColors.isSacredNight) 0.dp else 1.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(contentPadding),
+            content = content
+        )
+    }
+}
+
+@Composable
+fun SanctuaryCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    highlighted: Boolean = false,
+    cornerRadius: Dp = 16.dp,
+    contentPadding: Dp = 16.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val noorColors = LocalNoorColors.current
+    if (!highlighted) {
+        NoorQuietCard(
+            modifier = modifier,
+            onClick = onClick,
+            cornerRadius = cornerRadius,
+            contentPadding = contentPadding,
+            content = content
+        )
+        return
+    }
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && onClick != null) 0.982f else 1f,
+        animationSpec = AnasqorPhysics.TactilePressSpring,
+        label = "card_press_scale"
+    )
+
+    val cardShape = RoundedCornerShape(cornerRadius)
+    val clickModifier = if (onClick != null) {
+        Modifier
+            .clip(cardShape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(color = noorColors.goldPrimary),
+                onClick = onClick
+            )
+    } else {
+        Modifier
+    }
+
+    LiquidGlassBackdropBox(
+        isDark = noorColors.isSacredNight,
+        baseSurface = MaterialTheme.colorScheme.surface,
+        accentColor = noorColors.goldPrimary,
+        shape = cardShape,
+        borderWidth = 1.dp,
+        elevation = 8.dp,
+        highlighted = true,
+        enableHoverLift = onClick != null,
+        interactionSource = interactionSource,
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .then(clickModifier)
     ) {
         Column(
             modifier = Modifier.padding(contentPadding),
@@ -167,10 +233,9 @@ fun GroupedSettingsCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(0.5.dp, noorColors.subtleDivider),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp
+        color = noorColors.quietSurface,
+        border = BorderStroke(0.65.dp, noorColors.quietBorder),
+        shadowElevation = if (noorColors.isSacredNight) 0.dp else 1.dp
     ) {
         Column(modifier = Modifier.fillMaxWidth(), content = content)
     }
@@ -847,15 +912,26 @@ fun ThemeModeToggleChip(
     } else {
         strings.lightingModeLabel(lightingMode)
     }
-    Surface(
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
         modifier = modifier
             .minimumInteractiveComponentSize()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onCycleMode)
-            .testTag("theme_mode_toggle"),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(0.75.dp, noorColors.glassBorder)
+            .liquidGlassSurface(
+                isDark = noorColors.isSacredNight,
+                baseSurface = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(12.dp),
+                borderWidth = 0.75.dp,
+                elevation = 4.dp,
+                interactionSource = interactionSource,
+                accentColor = noorColors.goldPrimary,
+                enableHoverLift = true
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(color = noorColors.goldPrimary),
+                onClick = onCycleMode
+            )
+            .testTag("theme_mode_toggle")
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),

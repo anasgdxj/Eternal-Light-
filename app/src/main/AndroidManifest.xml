@@ -14,26 +14,26 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MyApplication">
-        <meta-data
-            android:name="firebase_analytics_collection_enabled"
-            android:value="false" />
-        <meta-data
-            android:name="firebase_crashlytics_collection_enabled"
-            android:value="false" />
         <activity
             android:name=".TvLauncherActivity"
             android:banner="@drawable/tv_banner"
@@ -49,49 +49,13 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.MyApplication" />
-
-        <activity-alias
-            android:name="com.example.LauncherMishkat"
-            android:enabled="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity=".MainActivity">
+            android:theme="@style/Theme.MyApplication">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
 
-        <activity-alias
-            android:name="com.example.LauncherNight"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_night"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_night"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name="com.example.LauncherStar"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_star"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_star"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+        </activity>
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -113,9 +77,20 @@
         </service>
 
         <service
-            android:name=".domain.engine.QuranRecitationService"
+            android:name=".blurshield.overlay.BlurShieldForegroundService"
             android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
+            android:foregroundServiceType="mediaProjection" />
+
+        <service
+            android:name=".blurshield.overlay.BlurTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_noor"
+            android:label="@string/blur_shield_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <receiver
             android:name=".domain.notifications.NoorReminderReceiver"
@@ -145,42 +120,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/noor_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.NoorQuranWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_quran">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/noor_quran_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.NoorTasbihWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_tasbih">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/noor_tasbih_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.NoorAdhkarWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_adhkar">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/noor_adhkar_widget_info" />
         </receiver>
     </application>
 

@@ -3,23 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نُور الأَبَد | مساحة قرآنية تفاعلية</title>
-  <meta name="description" content="تطبيق نُور الأَبَد (نور الأبد): سكينة المصحف العثماني، الأذكار اليومية، مواقيت الصلاة، واتجاه القبلة في تجربة هادئة للهواتف والشاشات الذكية دون إعلانات." />
+  <title>ANASQOR — أَنْسَقُور | مساحة قرآنية تفاعلية</title>
+  <meta name="description" content="تطبيق أَنْسَقُور (ANASQOR): سكينة المصحف العثماني، الأذكار اليومية، مواقيت الصلاة، واتجاه القبلة في تجربة هادئة للهواتف والشاشات الذكية دون إعلانات." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://noor-alabad.pages.dev/" />
-  <link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/?lang=ar" />
-  <link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/?lang=en" />
-  <link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/" />
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="نُور الأَبَد" />
-  <meta property="og:title" content="نُور الأَبَد | مساحة قرآنية تفاعلية" />
+  <meta property="og:site_name" content="ANASQOR — أَنْسَقُور" />
+  <meta property="og:title" content="ANASQOR — أَنْسَقُور | مساحة قرآنية تفاعلية" />
   <meta property="og:description" content="سكينة المصحف العثماني، الأذكار اليومية، ومواقيت الصلاة في تجربة بصرية هادئة للهواتف والشاشات الكبيرة دون إعلانات." />
   <meta property="og:url" content="https://noor-alabad.pages.dev/" />
   <meta property="og:locale" content="ar_AR" />
   <meta property="og:image" content="https://noor-alabad.pages.dev/assets/screens/home-dark.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="نُور الأَبَد | مساحة قرآنية تفاعلية" />
+  <meta name="twitter:title" content="ANASQOR — أَنْسَقُور | مساحة قرآنية تفاعلية" />
   <meta name="twitter:description" content="سكينة المصحف العثماني، الأذكار اليومية، ومواقيت الصلاة في تجربة بصرية هادئة للهواتف والشاشات الكبيرة دون إعلانات." />
   <meta name="twitter:image" content="https://noor-alabad.pages.dev/assets/screens/home-dark.jpg" />
 
@@ -28,11 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Base utilities and the dedicated two-language homepage runtime -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script defer src="/i18n/runtime.js?v=20261215-celestial"></script>
-  <script defer src="/i18n/locales-rtl-en.js?v=20261215-celestial"></script>
-  <script defer src="/home-locale.js?v=20261215-celestial"></script>
 
   <style>
     /* ==========================================================================
@@ -41,21 +35,30 @@
        ========================================================================== */
     :root,
     [data-theme="dark"] {
-      --bg-primary: #101827;
-      --bg-surface: rgba(24, 35, 56, 0.84);
-      --bg-elevated: rgba(32, 45, 67, 0.94);
-      --bg-solid: #182338;
-      --border-subtle: rgba(232, 237, 245, 0.10);
-      --border-strong: rgba(216, 174, 86, 0.46);
-      --text-primary: #F5F1E8;
+      /* Synchronized with design-system/tokens.json & Android Color.kt */
+      --bg-primary: #070A0E;
+      --bg-surface: rgba(17, 22, 29, 0.86);
+      --bg-elevated: rgba(25, 33, 43, 0.94);
+      --bg-solid: #11161D;
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(218, 177, 102, 0.46);
+      --text-primary: #F6F5F0;
       --text-secondary: #C5CEDC;
-      --text-muted: #929FB3;
-      --accent: #D8AE56;
-      --accent-secondary: #E8D5A5;
-      --accent-soft: rgba(216, 174, 86, 0.14);
-      --accent-glow: rgba(216, 174, 86, 0.24);
-      --accent-contrast: #111827;
-      --spotlight-color: rgba(216, 174, 86, 0.14);
+      --text-muted: #9AA4B2;
+      --accent: #DAB166;
+      --accent-secondary: #EDD093;
+      --accent-soft: rgba(218, 177, 102, 0.14);
+      --accent-glow: rgba(218, 177, 102, 0.24);
+      --accent-contrast: #070A0E;
+      --spotlight-color: rgba(218, 177, 102, 0.16);
+      --glass-blur-rest: 18px;
+      --glass-blur-hover: 28px;
+      --glass-sat-rest: 165%;
+      --glass-sat-hover: 205%;
+      --header-blur: 18px;
+      --header-sat: 165%;
+      --specular-core: rgba(255, 250, 232, 0.24);
+      --specular-rim: rgba(237, 208, 147, 0.62);
       --card-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.52);
     }
 
@@ -74,7 +77,15 @@
       --accent-soft: rgba(168, 108, 28, 0.12);
       --accent-glow: rgba(168, 108, 28, 0.22);
       --accent-contrast: #FFFDF9;
-      --spotlight-color: rgba(168, 108, 28, 0.10);
+      --spotlight-color: rgba(168, 108, 28, 0.12);
+      --glass-blur-rest: 18px;
+      --glass-blur-hover: 28px;
+      --glass-sat-rest: 160%;
+      --glass-sat-hover: 195%;
+      --header-blur: 18px;
+      --header-sat: 160%;
+      --specular-core: rgba(255, 255, 255, 0.56);
+      --specular-rim: rgba(255, 255, 255, 0.85);
       --card-shadow: 0 24px 60px -18px rgba(70, 50, 22, 0.14);
     }
 
@@ -134,17 +145,22 @@
       transition: background 0.6s ease, transform 0.3s ease-out;
     }
 
-    /* بطاقات Bento مع إضاءة تتبع مؤشر الفأرة (Spotlight Glow) */
+    /* بطاقات Bento مع التمويه الديناميكي للخلفية ولمعان Specular متتبع للمؤشر */
     .bento-card {
       position: relative;
       background: var(--bg-surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(var(--glass-blur-rest)) saturate(var(--glass-sat-rest));
+      -webkit-backdrop-filter: blur(var(--glass-blur-rest)) saturate(var(--glass-sat-rest));
       border: 1px solid var(--border-subtle);
-      box-shadow: var(--card-shadow);
+      box-shadow:
+        var(--card-shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       overflow: hidden;
       transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
                   border-color 0.35s ease,
+                  backdrop-filter 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  -webkit-backdrop-filter 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
                   background-color 0.5s ease;
     }
 
@@ -152,23 +168,69 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(
-        480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        var(--spotlight-color),
-        transparent 65%
-      );
+      background:
+        radial-gradient(
+          380px circle at var(--mouse-x, 50%) var(--mouse-y, 20%),
+          var(--specular-core),
+          var(--spotlight-color) 36%,
+          transparent 68%
+        ),
+        linear-gradient(
+          115deg,
+          transparent 24%,
+          rgba(255, 252, 238, 0.14) 48%,
+          transparent 72%
+        );
+      background-repeat: no-repeat;
+      background-size: 100% 100%, 220% 100%;
+      background-position: 0 0, 140% 0;
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.32s ease, background-position 0.78s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       z-index: 1;
     }
 
-    .bento-card:hover::before {
+    .bento-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: inherit;
+      background: radial-gradient(
+        300px circle at var(--mouse-x, 50%) var(--mouse-y, 0%),
+        var(--specular-rim),
+        var(--accent-secondary) 28%,
+        transparent 68%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.32s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .bento-card:hover::before,
+    .bento-card:focus-within::before {
+      opacity: 1;
+      background-position: 0 0, -120% 0;
+    }
+
+    .bento-card:hover::after,
+    .bento-card:focus-within::after {
       opacity: 1;
     }
 
     .bento-card:hover {
       border-color: var(--border-strong);
+      backdrop-filter: blur(var(--glass-blur-hover)) saturate(var(--glass-sat-hover));
+      -webkit-backdrop-filter: blur(var(--glass-blur-hover)) saturate(var(--glass-sat-hover));
+      box-shadow:
+        var(--card-shadow),
+        0 18px 46px -14px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
       transform: translateY(-3px);
     }
 
@@ -178,9 +240,27 @@
     }
 
     .theme-elevated {
+      position: relative;
       background: var(--bg-elevated);
+      backdrop-filter: blur(12px) saturate(145%);
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
       border: 1px solid var(--border-subtle);
-      transition: background-color 0.45s ease, border-color 0.35s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: background-color 0.45s ease, border-color 0.35s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .theme-elevated:hover {
+      border-color: var(--border-strong);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .bento-card,
+      .floating-pill,
+      .theme-elevated {
+        background: var(--bg-solid);
+      }
     }
 
     .text-main { color: var(--text-primary); }
@@ -234,12 +314,32 @@
       overflow: hidden;
       transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
                   box-shadow 0.32s ease,
-                  background-color 0.3s ease;
+                  background-color 0.3s ease,
+                  backdrop-filter 0.3s ease;
+    }
+
+    .btn-tactile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        transparent 22%,
+        rgba(255, 255, 255, 0.38) 49%,
+        transparent 76%
+      );
+      transform: translateX(130%);
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
     }
 
     .btn-tactile:hover {
       transform: translateY(-2px) scale(1.02);
       box-shadow: 0 12px 30px -6px var(--accent-glow);
+    }
+
+    .btn-tactile:hover::after {
+      transform: translateX(-130%);
     }
 
     .btn-tactile:active {
@@ -324,14 +424,50 @@
       animation: contentMorph 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* شريط علوي عائم */
+    /* شريط علوي عائم بتأثير الزجاج السائل الديناميكي */
     .floating-pill {
+      position: relative;
+      overflow: hidden;
       background: var(--bg-surface);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(var(--header-blur)) saturate(var(--header-sat));
+      -webkit-backdrop-filter: blur(var(--header-blur)) saturate(var(--header-sat));
       border: 1px solid var(--border-subtle);
-      box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.45);
-      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow:
+        0 14px 40px -12px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: background-color 0.35s ease,
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease,
+                  backdrop-filter 0.3s ease,
+                  -webkit-backdrop-filter 0.3s ease;
+    }
+
+    .floating-pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--specular-core),
+        transparent 70%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .floating-pill:hover::before {
+      opacity: 1;
+    }
+
+    .floating-pill:hover,
+    .floating-pill.is-scrolled {
+      border-color: var(--border-strong);
+      box-shadow:
+        0 18px 46px -12px rgba(0, 0, 0, 0.55),
+        0 0 24px -10px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
 
     /* أنيميشن النافذة المنبثقة */
@@ -477,9 +613,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/home-signature.css?v=20261215-celestial" />
 </head>
-<body id="top" class="antialiased selection:bg-amber-500/25 noor-celestial-home">
+<body id="top" class="antialiased selection:bg-amber-500/25">
 
   <!-- مؤشر التقدم العلوي -->
   <div id="scroll-progress"></div>
@@ -493,35 +628,20 @@
 
   <!-- الشريط العلوي العائم (Floating Pill Header) -->
   <header class="sticky top-4 z-40 px-4 sm:px-6 pointer-events-none">
-    <nav class="floating-pill pointer-events-auto max-w-4xl mx-auto rounded-full px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 noor-home-nav">
+    <nav class="floating-pill pointer-events-auto max-w-4xl mx-auto rounded-full px-3.5 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
       <!-- الشعار -->
       <a href="#top" class="flex items-center gap-2.5 group">
         <div class="w-9 h-9 rounded-full bg-accent-soft border border-accent-custom flex items-center justify-center transition-transform duration-500 group-hover:rotate-45">
           <svg class="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 1.8 14.7 8.9 22.2 12 14.7 15.1 12 22.2 9.3 15.1 1.8 12 9.3 8.9Z" stroke-linejoin="round"/>
-            <path d="M12 5.6 18.4 12 12 18.4 5.6 12Z" stroke-linejoin="round"/>
-            <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+            <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="3.5"/>
           </svg>
         </div>
-        <span class="font-extrabold text-base sm:text-lg tracking-tight text-main">نُور الأَبَد</span>
+        <span class="font-extrabold text-base sm:text-lg tracking-tight text-main">أَنْسَقُور</span>
       </a>
 
-      <div class="home-nav-links" aria-label="روابط الموقع السريعة">
-        <a href="#bento-tools" data-home-i18n="nav.tools">الأدوات الحية</a>
-        <a href="#tv-showcase" data-home-i18n="nav.tv">نسخة التلفاز</a>
-        <a href="#community-section" data-home-i18n="nav.reviews">آراء القرّاء</a>
-      </div>
-
-      <!-- اللغة والمظهر والتنزيل -->
-      <div class="flex items-center gap-2 sm:gap-3 home-header-actions">
-        <div class="home-language-switcher" data-lang-switcher>
-          <button class="lang-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="اختيار اللغة">
-            <span data-current-lang-flag aria-hidden="true">🇸🇦</span>
-            <span data-current-lang-name>العربية</span>
-            <span aria-hidden="true">⌄</span>
-          </button>
-          <div class="lang-menu" role="listbox" aria-label="اختر لغة الموقع" hidden></div>
-        </div>
+      <!-- كبسولة تبديل الثيم المتحركة + زر APK -->
+      <div class="flex items-center gap-2 sm:gap-3">
         <div class="relative theme-elevated rounded-full p-1 flex items-center text-xs font-bold" role="group" aria-label="تبديل المظهر">
           <!-- مؤشر خلفية منزلق -->
           <div id="theme-slider-pill" class="absolute top-1 bottom-1 right-1 w-[calc(50%-4px)] rounded-full bg-accent transition-transform duration-300 ease-out"></div>
@@ -530,7 +650,7 @@
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
             </svg>
-            <span class="hidden xs:inline" data-home-i18n="nav.dark">الليل القدسي</span>
+            <span class="hidden xs:inline">الليل القدسي</span>
           </button>
 
           <button id="btn-theme-warm" onclick="setTheme('warm')" class="relative z-10 px-3 sm:px-3.5 py-1.5 rounded-full transition-colors duration-300 flex items-center gap-1.5 text-sub">
@@ -538,59 +658,43 @@
               <circle cx="12" cy="12" r="4.5"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
             </svg>
-            <span class="hidden xs:inline" data-home-i18n="nav.warm">أصيل دافئ</span>
+            <span class="hidden xs:inline">أصيل دافئ</span>
           </button>
         </div>
 
-        <a href="/plus/#account-heading" class="theme-elevated px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold text-accent border border-accent-custom hover:opacity-90 transition-opacity" data-home-i18n="nav.account">حسابي</a>
+        <button id="motion-toggle" type="button" onclick="toggleMotion()" aria-pressed="false" class="theme-elevated px-3 py-2 rounded-full text-[11px] sm:text-xs font-bold text-sub" title="إيقاف الحركة">إيقاف الحركة</button>
+        <a href="/plus/" class="theme-elevated px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold text-accent border border-accent-custom hover:opacity-90 transition-opacity">PLUS</a>
         <button onclick="openDownloadModal('mobile', event)" class="btn-tactile bg-accent px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-md">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span data-home-i18n="nav.download">تنزيل APK</span>
+          <span>تنزيل APK</span>
         </button>
       </div>
     </nav>
   </header>
 
-  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-24 space-y-24 sm:space-y-32 site-main">
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-24 space-y-24 sm:space-y-32">
 
     <!-- ======================================================================
          1. الواجهة الافتتاحية (Hero + 3D Tilt Interactive Stage)
          ====================================================================== -->
     <section id="noor-hero" class="noor-hero-section grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-      <div class="hero-constellation" aria-hidden="true">
-        <svg viewBox="0 0 900 720" preserveAspectRatio="xMidYMid meet" fill="none">
-          <circle cx="610" cy="355" r="228" stroke="currentColor" stroke-opacity=".18" />
-          <circle cx="610" cy="355" r="192" stroke="var(--accent)" stroke-opacity=".24" stroke-dasharray="2 9" />
-          <circle cx="610" cy="355" r="146" stroke="currentColor" stroke-opacity=".12" />
-          <ellipse cx="610" cy="355" rx="268" ry="104" transform="rotate(-31 610 355)" stroke="var(--site-foil)" stroke-opacity=".25" />
-          <ellipse cx="610" cy="355" rx="268" ry="104" transform="rotate(48 610 355)" stroke="var(--accent)" stroke-opacity=".16" stroke-dasharray="3 8" />
-          <path d="M610 86V624M340 355H880M420 165 800 545M420 545 800 165" stroke="currentColor" stroke-opacity=".09" />
-          <path d="m610 118 14 63 63 14-63 14-14 63-14-63-63-14 63-14 14-63Z" stroke="var(--accent)" stroke-opacity=".35" />
-          <circle cx="610" cy="355" r="5" fill="var(--accent)" />
-          <circle cx="790" cy="251" r="3" fill="var(--site-foil)" />
-          <circle cx="462" cy="488" r="3" fill="var(--accent)" />
-          <circle cx="760" cy="472" r="2" fill="currentColor" fill-opacity=".55" />
-          <path d="M740 157h40m-20-20v40M396 520h32m-16-16v32" stroke="var(--site-foil)" stroke-opacity=".32" />
-          <text x="610" y="684" fill="currentColor" fill-opacity=".35" text-anchor="middle" font-size="9" letter-spacing="5">THE QUIET ORBIT · NOOR</text>
-        </svg>
-      </div>
       <!-- العمود النصي -->
-      <div class="hero-copy lg:col-span-7 space-y-6 text-center lg:text-right">
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-right">
         <div class="hero-animate-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-soft border border-accent-custom text-xs font-bold">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-current"></span>
           </span>
-          <span data-home-i18n="hero.eyebrow">مجاني بالكامل · بلا إعلانات · Android & TV</span>
+          <span>مجاني بالكامل · بلا إعلانات · Android & TV</span>
         </div>
 
         <h1 class="hero-animate-2 text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] text-main">
-          نُور الأَبَد
+          أَنْسَقُور
         </h1>
 
-        <p class="hero-animate-3 text-base sm:text-xl text-sub leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium" data-home-i18n="hero.description">
+        <p class="hero-animate-3 text-base sm:text-xl text-sub leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
           سكينة المصحف العثماني، الأذكار اليومية، ومواقيت الصلاة في تجربة بصرية هادئة صُممت للهواتف والشاشات الكبيرة دون أي ضجيج.
         </p>
 
@@ -600,20 +704,20 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span data-home-i18n="hero.download">تحميل مباشر (APK)</span>
+            <span>تحميل مباشر (APK)</span>
           </button>
 
           <a href="#bento-tools" class="btn-tactile w-full sm:w-auto bento-card px-7 py-4 rounded-2xl font-bold text-sm sm:text-base text-main flex items-center justify-center gap-2">
-            <span data-home-i18n="hero.explore">اكتشف الأدوات الحية</span>
+            <span>استكشف الأدوات الحية</span>
             <span class="text-accent animate-bounce">↓</span>
           </a>
         </div>
 
         <!-- شارات الثقة السريعة -->
         <div class="hero-animate-4 pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-muted-custom">
-          <span class="flex items-center gap-1.5" data-home-i18n="hero.offline">✦ يعمل دون إنترنت</span>
-          <span class="flex items-center gap-1.5" data-home-i18n="hero.tv">✦ تجربة مخصصة للتلفاز</span>
-          <span class="flex items-center gap-1.5" data-home-i18n="hero.uthmani">✦ المصحف بالرسم العثماني</span>
+          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> يعمل دون إنترنت</span>
+          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> واجهة مخصصة للتلفاز TV</span>
+          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> رسم عثماني وتفسير ميسر</span>
         </div>
       </div>
 
@@ -622,20 +726,20 @@
         <div id="tilt-phone-card" class="tilt-phone bento-card w-full max-w-[350px] rounded-[2.4rem] p-4 sm:p-5 relative">
           <!-- شارة عائمة ثلاثية الأبعاد -->
           <div class="phone-floating-badge absolute -top-3 left-5 px-3 py-1 rounded-full bg-accent text-[11px] font-extrabold shadow-lg z-20">
-            <span data-home-i18n="hero.preview">معاينة تفاعلية</span>
+            معاينة تفاعلية
           </div>
 
           <!-- شريط حالة الهاتف -->
           <div class="bento-inner flex items-center justify-between px-2 pb-3 border-b border-subtle text-[11px] text-muted-custom">
-            <span class="font-bold text-main">نُور الأَبَد</span>
+            <span class="font-bold text-main">أَنْسَقُور</span>
             <span id="stage-theme-badge" class="text-accent font-bold">الليل القدسي</span>
           </div>
 
           <!-- أزرار التنقل داخل الهاتف -->
           <div class="bento-inner grid grid-cols-3 gap-1.5 theme-elevated p-1.5 rounded-2xl my-3.5 text-xs font-bold">
-            <button onclick="switchPhoneScreen('mushaf')" id="scr-btn-mushaf" class="py-2 rounded-xl bg-accent transition-all duration-300" data-home-i18n="hero.mushaf">المصحف</button>
-            <button onclick="switchPhoneScreen('khatma')" id="scr-btn-khatma" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300" data-home-i18n="hero.khatma">الختمة</button>
-            <button onclick="switchPhoneScreen('adhkar')" id="scr-btn-adhkar" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300" data-home-i18n="hero.adhkar">الأذكار</button>
+            <button onclick="switchPhoneScreen('mushaf')" id="scr-btn-mushaf" class="py-2 rounded-xl bg-accent transition-all duration-300">المصحف</button>
+            <button onclick="switchPhoneScreen('khatma')" id="scr-btn-khatma" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300">الختمة</button>
+            <button onclick="switchPhoneScreen('adhkar')" id="scr-btn-adhkar" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300">الأذكار</button>
           </div>
 
           <!-- شاشة العرض المتغيرة بحركة Morph -->
@@ -652,10 +756,10 @@
     <section id="bento-tools" class="space-y-8 scroll-mt-24">
       <div class="reveal-up flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-xs font-extrabold text-accent tracking-wider" data-home-i18n="sections.toolsEyebrow">مرصد العبادات · أدوات تعمل مباشرة</span>
-          <h2 class="text-3xl sm:text-4xl font-black text-main mt-1" data-home-i18n="sections.toolsTitle">كل ما تحتاجه، في موضعٍ هادئ.</h2>
+          <span class="text-xs font-extrabold text-accent tracking-wider">أدوات حية في متصفحك</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-main mt-1">تفاعل مباشر، بلا انتظار</h2>
         </div>
-        <p class="text-xs sm:text-sm text-sub max-w-md" data-home-i18n="sections.toolsIntro">
+        <p class="text-xs sm:text-sm text-sub max-w-md">
           جرّب المسبحة التفاعلية، وتابع قوس الشمس ومواقيت الصلاة لمدينتك، أو انسخ آية اليوم بلمسة واحدة.
         </p>
       </div>
@@ -668,12 +772,12 @@
           <div class="bento-inner space-y-5">
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-[11px] font-bold text-accent" data-home-i18n="sections.tasbihEyebrow">وِردك بين يديك</span>
-                <h3 class="text-xl font-extrabold text-main" data-home-i18n="sections.tasbihTitle">مسبحة النور</h3>
+                <span class="text-[11px] font-bold text-accent">تسبيح تفاعلي</span>
+                <h3 class="text-xl font-extrabold text-main">المسبحة الضوئية</h3>
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="toggleTasbihGoal()" class="px-3 py-1.5 rounded-xl theme-elevated text-xs font-bold text-sub hover:text-main transition-colors">
-                  <span data-home-i18n="sections.goalLabel">الهدف:</span> <span id="tasbih-goal-label" class="text-accent">33</span>
+                  الهدف: <span id="tasbih-goal-label" class="text-accent">33</span>
                 </button>
                 <button onclick="resetTasbihCounter()" aria-label="تصفير العداد" class="w-8 h-8 rounded-xl theme-elevated flex items-center justify-center text-xs text-sub hover:text-accent transition-colors" title="تصفير">
                   ↺
@@ -699,15 +803,15 @@
                 <button id="tasbih-tap-button" onclick="handleTasbihTap()" class="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full theme-elevated border border-accent-custom flex flex-col items-center justify-center gap-1 shadow-xl active:scale-90 transition-transform duration-150 cursor-pointer select-none group">
                   <span id="tasbih-phrase-display" class="font-quran text-xl sm:text-2xl font-bold text-accent px-3 text-center leading-snug">سُبْحَانَ اللَّهِ</span>
                   <span id="tasbih-number-display" class="text-3xl sm:text-4xl font-black text-main tabular-nums">0</span>
-                  <span class="text-[10px] text-muted-custom group-hover:text-sub" data-home-i18n="sections.tap">انقر للتسبيح</span>
+                  <span class="text-[10px] text-muted-custom group-hover:text-sub">انقر للتسبيح</span>
                 </button>
               </div>
             </div>
           </div>
 
           <div class="bento-inner pt-3 border-t border-subtle flex items-center justify-between text-xs text-muted-custom">
-            <span><span data-home-i18n="sections.session">إجمالي الجلسة:</span> <strong id="tasbih-total-session" class="text-main">0</strong></span>
-            <span class="text-accent font-semibold" data-home-i18n="sections.saved">يحفظ تلقائياً</span>
+            <span>إجمالي الجلسة: <strong id="tasbih-total-session" class="text-main">0</strong></span>
+            <span class="text-accent font-semibold">يحفظ تلقائياً</span>
           </div>
         </div>
 
@@ -718,25 +822,25 @@
           <div class="reveal-up bento-card rounded-[2rem] p-6 sm:p-7 space-y-5">
             <div class="bento-inner flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span class="text-[11px] font-bold text-accent" data-home-i18n="sections.prayerEyebrow">مرصد الوقت</span>
-                <h3 class="text-xl font-extrabold text-main" data-home-i18n="sections.prayerTitle">قوس الشمس ومواقيت الصلاة</h3>
+                <span class="text-[11px] font-bold text-accent">تتبع فلكي مباشر</span>
+                <h3 class="text-xl font-extrabold text-main">قوس الشمس ومواقيت الصلاة</h3>
               </div>
 
-              <select id="prayer-city-select" onchange="changePrayerCity(this.value)" aria-label="اختر المدينة" data-home-i18n-attr="aria-label:sections.citySelect" class="theme-elevated text-main text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-subtle focus:outline-none focus:border-accent-custom cursor-pointer">
-                <option value="damascus" data-home-i18n="cities.damascus">دمشق، سوريا</option>
-                <option value="aleppo" data-home-i18n="cities.aleppo">حلب، سوريا</option>
-                <option value="makkah" data-home-i18n="cities.makkah">مكة المكرمة</option>
-                <option value="madinah" data-home-i18n="cities.madinah">المدينة المنورة</option>
-                <option value="cairo" data-home-i18n="cities.cairo">القاهرة، مصر</option>
-                <option value="amman" data-home-i18n="cities.amman">عمّان، الأردن</option>
-                <option value="istanbul" data-home-i18n="cities.istanbul">إسطنبول، تركيا</option>
+              <select id="prayer-city-select" onchange="changePrayerCity(this.value)" aria-label="اختر المدينة" class="theme-elevated text-main text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-subtle focus:outline-none focus:border-accent-custom cursor-pointer">
+                <option value="damascus">دمشق، سوريا</option>
+                <option value="aleppo">حلب، سوريا</option>
+                <option value="makkah">مكة المكرمة</option>
+                <option value="madinah">المدينة المنورة</option>
+                <option value="cairo">القاهرة، مصر</option>
+                <option value="amman">عمّان، الأردن</option>
+                <option value="istanbul">إسطنبول، تركيا</option>
               </select>
             </div>
 
             <!-- قوس الشمس المتحرك SVG -->
             <div class="bento-inner theme-elevated rounded-2xl p-4 relative overflow-hidden">
               <div class="flex items-center justify-between text-xs mb-1">
-                <span class="text-muted-custom" data-home-i18n="sections.dayArc">مسار النهار</span>
+                <span class="text-muted-custom">مسار النهار</span>
                 <span id="next-prayer-pill" class="px-2.5 py-0.5 rounded-full bg-accent-soft font-bold text-[11px]">
                   الصلاة القادمة: العصر
                 </span>
@@ -773,14 +877,14 @@
           <!-- بطاقة 3: آية اليوم بالرسم العثماني مع حركة ظهور ومشاركة -->
           <div class="reveal-up bento-card rounded-[2rem] p-6 sm:p-7 flex flex-col justify-between gap-4">
             <div class="bento-inner flex items-center justify-between">
-              <span class="px-3 py-1 rounded-full bg-accent-soft text-xs font-bold" id="daily-ayah-surah" data-home-i18n="ayahs.surah1">
+              <span class="px-3 py-1 rounded-full bg-accent-soft text-xs font-bold" id="daily-ayah-surah">
                 سورة الشرح · الآية ٥ - ٦
               </span>
               <div class="flex items-center gap-2">
-                <button onclick="cycleDailyAyah()" class="btn-tactile px-3.5 py-1.5 rounded-xl theme-elevated text-xs font-bold text-main hover:border-accent-custom" data-home-i18n="sections.nextAyah">
+                <button onclick="cycleDailyAyah()" class="btn-tactile px-3.5 py-1.5 rounded-xl theme-elevated text-xs font-bold text-main hover:border-accent-custom">
                   آية أخرى ↻
                 </button>
-                <button onclick="copyDailyAyah(event)" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-accent text-xs font-extrabold" data-home-i18n="sections.copy">
+                <button onclick="copyDailyAyah(event)" class="btn-tactile px-3.5 py-1.5 rounded-xl bg-accent text-xs font-extrabold">
                   نسخ
                 </button>
               </div>
@@ -790,7 +894,7 @@
               <p class="font-quran text-2xl sm:text-3xl leading-[2] text-main text-center">
                 ﴿ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴾
               </p>
-              <p class="text-xs text-sub text-center leading-relaxed" data-home-i18n="sections.tafsirText">
+              <p class="text-xs text-sub text-center leading-relaxed">
                 التفسير الميسر: فإن مع الضيق والشدة سعةً وفرجاً، إن مع الضيق والشدة سعةً وفرجاً.
               </p>
             </div>
@@ -803,20 +907,20 @@
     <!-- ======================================================================
          3. محاكي تجربة التلفاز التفاعلي (Android TV + D-Pad Remote)
          ====================================================================== -->
-    <section id="tv-showcase" class="reveal-up bento-card rounded-[2.2rem] p-6 sm:p-10 home-tv-section">
+    <section class="reveal-up bento-card rounded-[2.2rem] p-6 sm:p-10">
       <div class="bento-inner space-y-8">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <span class="inline-flex items-center gap-2 text-xs font-extrabold text-accent">
-              <span data-home-i18n="sections.tvEyebrow">نسخة الشاشات الكبيرة · Android TV</span>
+              <span>نسخة الشاشات الكبيرة · Android TV</span>
             </span>
-            <h2 class="text-2xl sm:text-4xl font-black text-main" data-home-i18n="sections.tvTitle">نورٌ يمتدّ إلى مجلسك.</h2>
-            <p class="text-sm text-sub max-w-xl" data-home-i18n="sections.tvDescription">
+            <h2 class="text-2xl sm:text-4xl font-black text-main">أَنْسَقُور على شاشة منزلك</h2>
+            <p class="text-sm text-sub max-w-xl">
               تصميم أفقي رحب مصمم للتحكم الكامل عبر جهاز التحكم عن بُعد (D-Pad)، بقراءة واضحة ومريحة للعين من بعيد.
             </p>
           </div>
 
-          <button onclick="openDownloadModal('tv', event)" class="btn-tactile bg-accent px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold self-start md:self-auto shrink-0" data-home-i18n="sections.tvDownload">
+          <button onclick="openDownloadModal('tv', event)" class="btn-tactile bg-accent px-6 py-3.5 rounded-2xl text-xs sm:text-sm font-extrabold self-start md:self-auto shrink-0">
             تنزيل نسخة التلفاز (TV APK)
           </button>
         </div>
@@ -828,9 +932,9 @@
             <div class="flex items-center justify-between text-xs text-muted-custom pb-3 mb-4 border-b border-subtle">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-accent"></span>
-                <span class="font-extrabold text-main">نُور الأَبَد TV</span>
+                <span class="font-extrabold text-main">أَنْسَقُور TV</span>
               </div>
-              <span class="text-[11px]" data-home-i18n="sections.tvUse">استخدم أزرار الريموت أو الأسهم للتنقّل</span>
+              <span class="text-[11px]">استخدم أزرار الريموت أو الأسهم للتنقل</span>
             </div>
 
             <!-- بطاقات التلفاز الأربع -->
@@ -846,7 +950,7 @@
 
           <!-- وحدة التحكم عن بعد التفاعلية (Remote D-Pad) -->
           <div class="lg:col-span-3 theme-elevated rounded-3xl p-5 flex flex-col items-center justify-center gap-4 border border-subtle">
-            <span class="text-xs font-extrabold text-sub" data-home-i18n="sections.tvRemote">ريموت التحكم</span>
+            <span class="text-xs font-extrabold text-sub">ريموت التحكم</span>
 
             <div class="relative w-36 h-36 rounded-full bento-card flex items-center justify-center shadow-inner">
               <!-- سهم أعلى -->
@@ -863,7 +967,7 @@
               <button onclick="moveTvFocus(2)" aria-label="أسفل" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-9 h-9 rounded-full hover:bg-accent-soft text-sub hover:text-accent font-bold transition-colors">▼</button>
             </div>
 
-            <span class="text-[11px] text-muted-custom text-center" data-home-i18n="sections.tvHint">جرّب الأسهم أو زر OK</span>
+            <span class="text-[11px] text-muted-custom text-center">جرّب الأسهم أو زر OK</span>
           </div>
         </div>
       </div>
@@ -872,32 +976,32 @@
     <!-- ======================================================================
          4. قسم التقييمات المضغوط والتفاعل الفوري
          ====================================================================== -->
-    <section id="community-section" class="reveal-up bento-card rounded-[2rem] p-6 sm:p-8">
+    <section class="reveal-up bento-card rounded-[2rem] p-6 sm:p-8">
       <div class="bento-inner grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div class="md:col-span-5 space-y-2.5">
-          <span class="text-xs font-extrabold text-accent" data-home-i18n="sections.reviewsEyebrow">من أهل التجربة</span>
-          <h3 class="text-2xl font-black text-main" data-home-i18n="sections.reviewsTitle">كلمتك تترك أثراً.</h3>
-          <p class="text-xs sm:text-sm text-sub leading-relaxed" data-home-i18n="sections.reviewsDescription">
-            «نُور الأَبَد» مشروع مستقل ومجاني بلا إعلانات. ملاحظتك تساعد في تحسين الإصدارات القادمة للهاتف والتلفاز.
+          <span class="text-xs font-extrabold text-accent">انطباعات المستخدمين</span>
+          <h3 class="text-2xl font-black text-main">شاركنا رأيك في التجربة</h3>
+          <p class="text-xs sm:text-sm text-sub leading-relaxed">
+            «أَنْسَقُور» مشروع مستقل ومجاني بلا إعلانات. ملاحظتك تساعد في تحسين الإصدارات القادمة للهاتف والتلفاز.
           </p>
         </div>
 
         <div class="md:col-span-7 space-y-4">
           <form id="community-review-form" onsubmit="handleFeedbackSubmit(event)" class="theme-elevated rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-sub" data-home-i18n="sections.yourRating">تقييمك للتطبيق:</span>
+              <span class="text-xs font-bold text-sub">تقييمك للتطبيق:</span>
               <div class="flex items-center gap-1" id="rating-stars-bar">
-                <button type="button" onclick="selectRating(1)" aria-label="نجمة واحدة" class="rating-star text-xl text-accent transition-transform hover:scale-125" data-home-i18n-attr="aria-label:sections.ratingOne">★</button>
-                <button type="button" onclick="selectRating(2)" aria-label="نجمتان" class="rating-star text-xl text-accent transition-transform hover:scale-125" data-home-i18n-attr="aria-label:sections.ratingTwo">★</button>
-                <button type="button" onclick="selectRating(3)" aria-label="ثلاث نجوم" class="rating-star text-xl text-accent transition-transform hover:scale-125" data-home-i18n-attr="aria-label:sections.ratingThree">★</button>
-                <button type="button" onclick="selectRating(4)" aria-label="أربع نجوم" class="rating-star text-xl text-accent transition-transform hover:scale-125" data-home-i18n-attr="aria-label:sections.ratingFour">★</button>
-                <button type="button" onclick="selectRating(5)" aria-label="خمس نجوم" class="rating-star text-xl text-accent transition-transform hover:scale-125" data-home-i18n-attr="aria-label:sections.ratingFive">★</button>
+                <button type="button" onclick="selectRating(1)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(2)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(3)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(4)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
+                <button type="button" onclick="selectRating(5)" class="rating-star text-xl text-accent transition-transform hover:scale-125">★</button>
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2.5">
-              <input id="feedback-text-input" type="text" maxlength="140" placeholder="اكتب انطباعك أو اقتراحك باختصار..." data-home-i18n-attr="placeholder:sections.reviewPlaceholder" class="flex-1 bento-card rounded-xl px-4 py-2.5 text-xs sm:text-sm text-main placeholder:text-muted-custom focus:outline-none focus:border-accent-custom" required />
-              <button type="submit" class="btn-tactile bg-accent px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shrink-0" data-home-i18n="sections.publish">
+              <input id="feedback-text-input" type="text" maxlength="140" placeholder="اكتب انطباعك أو اقتراحك باختصار..." class="flex-1 bento-card rounded-xl px-4 py-2.5 text-xs sm:text-sm text-main placeholder:text-muted-custom focus:outline-none focus:border-accent-custom" required />
+              <button type="submit" class="btn-tactile bg-accent px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shrink-0">
                 نشر الرأي
               </button>
             </div>
@@ -906,23 +1010,23 @@
           <div class="grid grid-cols-3 gap-2.5">
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="rating-average" class="block text-xl sm:text-2xl font-black text-accent tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub" data-home-i18n="sections.average">متوسط التقييم / 5</span>
+              <span class="block mt-1 text-[10px] text-sub">متوسط التقييم / 5</span>
             </div>
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="rating-count" class="block text-xl sm:text-2xl font-black text-main tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub" data-home-i18n="sections.approved">تقييم معتمد</span>
+              <span class="block mt-1 text-[10px] text-sub">تقييم معتمد</span>
             </div>
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="download-count" class="block text-xl sm:text-2xl font-black text-main tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub" data-home-i18n="sections.downloads">تنزيل APK من الموقع</span>
+              <span class="block mt-1 text-[10px] text-sub">تنزيل APK من الموقع</span>
             </div>
           </div>
           <div class="flex items-center justify-between gap-3 pt-1">
-            <h4 class="text-sm font-extrabold text-main" data-home-i18n="sections.approvedReviews">آراء القرّاء المعتمدة</h4>
-            <span id="community-stats-status" class="text-[10px] text-muted-custom" role="status" aria-live="polite" data-home-i18n="sections.loading">جارٍ تحميل الآراء…</span>
+            <h4 class="text-sm font-extrabold text-main">آراء القرّاء المعتمدة</h4>
+            <span id="community-stats-status" class="text-[10px] text-muted-custom" role="status" aria-live="polite">جارٍ تحميل الآراء…</span>
           </div>
           <div id="feedback-items-container" class="space-y-2" aria-live="polite">
-            <p class="text-xs text-sub text-center py-3" data-home-i18n="sections.loading">جارٍ تحميل الآراء…</p>
+            <p class="text-xs text-sub text-center py-3">جارٍ تحميل الآراء…</p>
           </div>
         </div>
       </div>
@@ -936,9 +1040,9 @@
   <footer class="relative z-10 border-t border-subtle py-10 text-xs text-muted-custom">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4">
-        <span class="font-extrabold text-main text-sm">نُور الأَبَد</span>
+        <span class="font-extrabold text-main text-sm">أَنْسَقُور</span>
         <span>·</span>
-        <span><span data-home-i18n="footer.sources">المصادر المعتمدة:</span>
+        <span>المصادر المعتمدة:
           <a href="https://tanzil.net" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">Tanzil</a> ·
           <a href="https://quranenc.com" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">QuranEnc</a> ·
           <a href="https://everyayah.com" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">EveryAyah</a>
@@ -946,13 +1050,13 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-4">
-        <a href="/plus/" class="hover:text-accent transition-colors font-bold text-accent" data-home-i18n="footer.plus">نور الأبد بلس</a>
+        <a href="/plus/" class="hover:text-accent transition-colors font-bold text-accent">ANASQOR PLUS</a>
         <span>·</span>
-        <a href="/privacy" class="hover:text-accent transition-colors font-semibold" data-home-i18n="footer.privacy">سياسة الخصوصية</a>
+        <a href="/privacy" class="hover:text-accent transition-colors font-semibold">سياسة الخصوصية</a>
         <span>·</span>
-        <button onclick="copyShareLink()" class="hover:text-accent transition-colors font-semibold" data-home-i18n="footer.share">مشاركة الموقع</button>
+        <button onclick="copyShareLink()" class="hover:text-accent transition-colors font-semibold">مشاركة الموقع</button>
         <span>·</span>
-        <span><span data-home-i18n="footer.developer">تطوير</span> <strong class="text-main">anasgdxj</strong></span>
+        <span>تطوير <strong class="text-main">anasgdxj</strong></span>
       </div>
     </div>
   </footer>
@@ -964,20 +1068,20 @@
     <div class="modal-panel bento-card max-w-md w-full rounded-[2rem] p-6 sm:p-7 space-y-5">
       <div class="bento-inner flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-bold text-accent" data-home-i18n="modal.downloadEyebrow">حزم تثبيت مباشرة · بلا إعلانات</span>
-          <h3 class="text-xl font-black text-main" data-home-i18n="modal.downloadTitle">تنزيل تطبيق نور الأبد</h3>
+          <span class="text-[11px] font-bold text-accent">حزم تثبيت مباشرة · بلا إعلانات</span>
+          <h3 class="text-xl font-black text-main">تنزيل تطبيق أَنْسَقُور</h3>
         </div>
-        <button onclick="closeDownloadModal()" aria-label="إغلاق" data-home-i18n-attr="aria-label:modal.close" class="w-9 h-9 rounded-full theme-elevated flex items-center justify-center text-sub hover:text-main transition-colors">✕</button>
+        <button onclick="closeDownloadModal()" aria-label="إغلاق" class="w-9 h-9 rounded-full theme-elevated flex items-center justify-center text-sub hover:text-main transition-colors">✕</button>
       </div>
 
       <div class="bento-inner space-y-3">
         <!-- بطاقة الهاتف -->
         <div id="modal-opt-mobile" class="theme-elevated rounded-2xl p-4 border-2 border-accent-custom flex items-center justify-between gap-3 transition-all">
           <div>
-            <div class="font-extrabold text-sm text-main" data-home-i18n="modal.phone">نسخة الهواتف والأجهزة اللوحية</div>
-            <div class="text-[11px] text-muted-custom mt-0.5" data-home-i18n="modal.phoneInfo">Android 7.0+ · حزمة APK مباشرة</div>
+            <div class="font-extrabold text-sm text-main">نسخة الهواتف والأجهزة اللوحية</div>
+            <div class="text-[11px] text-muted-custom mt-0.5">Android 7.0+ · حزمة APK مباشرة</div>
           </div>
-          <button onclick="startApkDownload('نُور الأَبَد للهواتف (Android APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0" data-home-i18n="modal.downloadApk">
+          <button onclick="startApkDownload('أَنْسَقُور للهواتف (Android APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
             تنزيل APK
           </button>
         </div>
@@ -985,19 +1089,19 @@
         <!-- بطاقة التلفاز -->
         <div id="modal-opt-tv" class="theme-elevated rounded-2xl p-4 border-2 border-transparent flex items-center justify-between gap-3 transition-all">
           <div>
-            <div class="font-extrabold text-sm text-main" data-home-i18n="modal.tv">نسخة الشاشات والتلفاز (TV)</div>
-            <div class="text-[11px] text-muted-custom mt-0.5" data-home-i18n="modal.tvInfo">Android TV / Google TV · تحكم D-Pad</div>
+            <div class="font-extrabold text-sm text-main">نسخة الشاشات والتلفاز (TV)</div>
+            <div class="text-[11px] text-muted-custom mt-0.5">Android TV / Google TV · تحكم D-Pad</div>
           </div>
-          <button onclick="startApkDownload('نُور الأَبَد للتلفاز (Android TV APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0" data-home-i18n="modal.downloadTv">
+          <button onclick="startApkDownload('أَنْسَقُور للتلفاز (Android TV APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
             تنزيل TV
           </button>
         </div>
       </div>
 
       <div class="bento-inner theme-elevated rounded-2xl p-3.5 text-[11px] text-sub leading-relaxed space-y-1">
-        <div class="font-bold text-accent" data-home-i18n="modal.steps">خطوات التثبيت السريعة:</div>
-        <p data-home-i18n="modal.step1">١. افتح ملف APK بعد اكتمال التنزيل.</p>
-        <p data-home-i18n="modal.step2">٢. فعّل خيار «السماح بتثبيت التطبيقات من هذا المصدر» عند الطلب.</p>
+        <div class="font-bold text-accent">خطوات التثبيت السريعة:</div>
+        <p>١. افتح ملف APK بعد اكتمال التنزيل.</p>
+        <p>٢. فعّل خيار «السماح بتثبيت التطبيقات من هذا المصدر» عند الطلب.</p>
       </div>
     </div>
   </div>
@@ -1006,11 +1110,11 @@
   <div id="privacy-modal" onclick="if(event.target===this) closePrivacyModal()" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
     <div class="modal-panel bento-card max-w-md w-full rounded-[2rem] p-6 space-y-4">
       <div class="bento-inner flex items-center justify-between">
-        <h3 class="text-lg font-black text-main" data-home-i18n="modal.privacy">سياسة الخصوصية</h3>
+        <h3 class="text-lg font-black text-main">سياسة الخصوصية</h3>
         <button onclick="closePrivacyModal()" class="w-8 h-8 rounded-full theme-elevated flex items-center justify-center text-sub">✕</button>
       </div>
-      <p class="bento-inner text-xs sm:text-sm text-sub leading-relaxed" data-home-i18n="modal.privacyText">
-        تطبيق <strong>نُور الأَبَد</strong> يحترم خصوصيتك بالكامل: لا يحتوي التطبيق على أي إعلانات، ولا يجمع بيانات شخصية أو مواقع جغرافية لإرسالها لخوادم خارجية. جميع تفضيلات القراءة والختمة والتسبيح تُحفظ محلياً على جهازك فقط.
+      <p class="bento-inner text-xs sm:text-sm text-sub leading-relaxed">
+        تطبيق <strong>أَنْسَقُور</strong> يحترم خصوصيتك بالكامل: لا يحتوي التطبيق على أي إعلانات، ولا يجمع بيانات شخصية أو مواقع جغرافية لإرسالها لخوادم خارجية. جميع تفضيلات القراءة والختمة والتسبيح تُحفظ محلياً على جهازك فقط.
       </p>
     </div>
   </div>
@@ -1020,13 +1124,6 @@
   </div>
 
   <script>
-    const homeText = (key, fallback = "") => window.NoorHomeLocale?.get(key, fallback) ?? fallback;
-    const homeNumber = value => {
-      const locale = window.NoorI18n?.getMeta?.()?.intl || "ar";
-      try { return new Intl.NumberFormat(locale).format(Number(value) || 0); }
-      catch (_) { return String(Number(value) || 0); }
-    };
-
     /* ==========================================================================
        1. خلفية Canvas الحية (نجوم وجزيئات ضوئية تتفاعل مع المؤشر والثيم)
        ========================================================================== */
@@ -1146,6 +1243,22 @@
       else canvasFrame = 0;
     }
 
+    function toggleMotion() {
+      motionPaused = !motionPaused;
+      if (motionPaused) clearHeroSpotlight();
+      document.documentElement.classList.toggle('motion-paused', motionPaused);
+      const button = document.getElementById('motion-toggle');
+      button.textContent = motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة';
+      button.setAttribute('aria-pressed', String(motionPaused));
+      if (motionPaused) {
+        cancelAnimationFrame(canvasFrame);
+        if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (tiltCard) tiltCard.style.transform = 'none';
+      } else {
+        animateCanvas();
+      }
+    }
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (canvasFrame) cancelAnimationFrame(canvasFrame);
@@ -1156,17 +1269,26 @@
     });
 
     window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('mousemove', (e) => {
+    let glassPointerFrame = 0;
+    let latestGlassPointerEvent = null;
+    window.addEventListener('pointermove', (e) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
-
-      // تحديث إضاءة Spotlight على بطاقات Bento
-      document.querySelectorAll('.bento-card').forEach(card => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+      if (motionPaused) return;
+      latestGlassPointerEvent = e;
+      if (glassPointerFrame) return;
+      glassPointerFrame = requestAnimationFrame(() => {
+        glassPointerFrame = 0;
+        const ev = latestGlassPointerEvent;
+        if (!ev) return;
+        document.querySelectorAll('.bento-card, .floating-pill').forEach(surface => {
+          const rect = surface.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          surface.style.setProperty('--mouse-x', `${(ev.clientX - rect.left).toFixed(1)}px`);
+          surface.style.setProperty('--mouse-y', `${(ev.clientY - rect.top).toFixed(1)}px`);
+        });
       });
-    });
+    }, { passive: true });
 
     /* ==========================================================================
        2. مسرح الهاتف ثلاثي الأبعاد (3D Tilt Effect)
@@ -1205,13 +1327,13 @@
         slider.style.transform = 'translateX(0%)';
         darkBtn.style.color = 'var(--accent-contrast)';
         warmBtn.style.color = 'var(--text-secondary)';
-        stageBadge.textContent = homeText('nav.dark', 'الليل القدسي');
+        stageBadge.textContent = 'الليل القدسي';
       } else {
         // في RTL التحرك لليسار يكون بقيمة سالبة
         slider.style.transform = 'translateX(-100%)';
         warmBtn.style.color = 'var(--accent-contrast)';
         darkBtn.style.color = 'var(--text-secondary)';
-        stageBadge.textContent = homeText('nav.warm', 'أصيل دافئ');
+        stageBadge.textContent = 'أصيل دافئ';
       }
     }
 
@@ -1222,8 +1344,8 @@
       mushaf: `
         <div class="morph-in space-y-3 my-auto">
           <div class="flex items-center justify-between text-[11px] text-muted-custom">
-            <span data-home-i18n="phone.surah">سُورَةُ الفَاتِحَةِ</span>
-            <span data-home-i18n="phone.partPage">الجزء ١ · صفحة ١</span>
+            <span>سُورَةُ الفَاتِحَةِ</span>
+            <span>الجزء ١ · صفحة ١</span>
           </div>
           <div class="bento-card rounded-2xl p-3.5 text-center">
             <p class="font-quran text-xl leading-[2.1] text-main">
@@ -1231,22 +1353,22 @@
             </p>
           </div>
           <div class="flex items-center justify-between text-[11px] pt-1">
-            <span class="text-accent font-bold" data-home-i18n="phone.uthmani">رسم عثماني · Tanzil</span>
-            <span class="text-muted-custom" data-home-i18n="phone.tafsir">تفسير ميسّر ↗</span>
+            <span class="text-accent font-bold">رسم عثماني · Tanzil</span>
+            <span class="text-muted-custom">تفسير ميسر ↗</span>
           </div>
         </div>
       `,
       khatma: `
         <div class="morph-in space-y-4 my-auto">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-main" data-home-i18n="phone.khatmaPlan">خطة الختمة (٣٠ يوماً)</span>
+            <span class="text-xs font-extrabold text-main">خطة الختمة (٣٠ يوماً)</span>
             <span class="text-xs font-black text-accent">٤٥٪</span>
           </div>
           <div class="w-full h-2.5 rounded-full bento-card overflow-hidden">
             <div class="h-full bg-accent rounded-full transition-all duration-700" style="width: 45%"></div>
           </div>
           <div class="bento-card rounded-2xl p-3.5 space-y-1">
-            <div class="text-[11px] text-muted-custom" data-home-i18n="phone.currentWird">وِرد اليوم الرابع عشر</div>
+            <div class="text-[11px] text-muted-custom">ورد اليوم الرابع عشر</div>
             <div class="text-xs font-extrabold text-main">سورة الحجر (١) — سورة النحل (١٢٨)</div>
           </div>
         </div>
@@ -1254,7 +1376,7 @@
       adhkar: `
         <div class="morph-in space-y-3 my-auto">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-extrabold text-accent" data-home-i18n="phone.adhkarTitle">أذكار الصباح والمساء</span>
+            <span class="font-extrabold text-accent">أذكار الصباح والمساء</span>
             <span class="px-2 py-0.5 rounded-full bg-accent-soft text-[11px] font-bold">٣ / ٣</span>
           </div>
           <div class="bento-card rounded-2xl p-3.5">
@@ -1345,7 +1467,7 @@
       setTimeout(() => wave.remove(), 760);
 
       if (tasbihState.count === tasbihState.goal) {
-        showToast(homeText('status.tasbihComplete', 'أتممت {count} تسبيحة — تقبّل الله طاعتك.').replace('{count}', homeNumber(tasbihState.goal)));
+        showToast(`أتممت ${tasbihState.goal} تسبيحة — تقبّل الله طاعتك`);
       }
     }
 
@@ -1363,9 +1485,9 @@
       persistTasbihState();
 
       document.getElementById('tasbih-phrase-display').textContent = tasbihList[tasbihState.phraseIdx];
-      document.getElementById('tasbih-number-display').textContent = homeNumber(tasbihState.count);
-      document.getElementById('tasbih-goal-label').textContent = homeNumber(tasbihState.goal);
-      document.getElementById('tasbih-total-session').textContent = homeNumber(tasbihState.total);
+      document.getElementById('tasbih-number-display').textContent = tasbihState.count;
+      document.getElementById('tasbih-goal-label').textContent = tasbihState.goal;
+      document.getElementById('tasbih-total-session').textContent = tasbihState.total;
 
       const progress = Math.min(1, (tasbihState.count % tasbihState.goal || (tasbihState.count > 0 && tasbihState.count % tasbihState.goal === 0 ? tasbihState.goal : 0)) / tasbihState.goal);
       const offset = RING_CIRCUMFERENCE * (1 - progress);
@@ -1393,12 +1515,6 @@
       return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date());
     }
 
-    const prayerLabelKeys = {
-      'الفجر': 'prayers.fajr', 'الشروق': 'prayers.sunrise', 'الظهر': 'prayers.dhuhr',
-      'العصر': 'prayers.asr', 'المغرب': 'prayers.maghrib', 'العشاء': 'prayers.isha'
-    };
-    const localizedPrayerName = name => homeText(prayerLabelKeys[name], name);
-
     function renderPrayerTimes(times, sourceLabel) {
       activePrayerTimes = times;
       const now = cityClock(prayerTimezone);
@@ -1424,7 +1540,7 @@
       const minutes = Math.floor((remaining % 3600) / 60);
       const seconds = remaining % 60;
       const countdown = [hours, minutes, seconds].map(v => String(v).padStart(2,'0')).join(':');
-      document.getElementById('next-prayer-pill').textContent = `${homeText('sections.nextPrayer', 'القادمة')}: ${localizedPrayerName(next[0])} · ${countdown}`;
+      document.getElementById('next-prayer-pill').textContent = `القادمة: ${next[0]} · ${countdown}`;
 
       const sunrise = times.find(([name]) => name === 'الشروق');
       const sunset = times.find(([name]) => name === 'المغرب');
@@ -1444,7 +1560,7 @@
       const highlightName = next[0];
       document.getElementById('prayer-times-grid').innerHTML = times.map(([name,time]) => `
         <div class="rounded-2xl p-3 text-center transition-all ${name === highlightName ? 'bg-accent-soft border border-accent-custom scale-[1.03]' : 'theme-elevated'}">
-          <div class="text-[11px] ${name === highlightName ? 'text-accent font-extrabold' : 'text-muted-custom'}">${localizedPrayerName(name)}</div>
+          <div class="text-[11px] ${name === highlightName ? 'text-accent font-extrabold' : 'text-muted-custom'}">${name}</div>
           <div class="text-base sm:text-lg font-black text-main mt-0.5 tabular-nums">${time}</div>
         </div>`).join('');
       let status = document.getElementById('prayer-source-status');
@@ -1460,7 +1576,7 @@
       activePrayerCity = citiesData[cityKey] ? cityKey : 'damascus';
       const city = citiesData[activePrayerCity];
       document.getElementById('prayer-city-select').value = activePrayerCity;
-      document.getElementById('prayer-times-grid').innerHTML = `<div class="col-span-full text-center text-xs text-sub py-3">${homeText('status.loadingPrayer', 'جارٍ جلب مواقيت الصلاة…')}</div>`;
+      document.getElementById('prayer-times-grid').innerHTML = '<div class="col-span-full text-center text-xs text-sub py-3">جارٍ جلب مواقيت الصلاة…</div>';
       try {
         const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city.city)}&country=${encodeURIComponent(city.country)}&method=3`;
         const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
@@ -1472,12 +1588,10 @@
         const mapped = [['الفجر',clean(t.Fajr)],['الشروق',clean(t.Sunrise)],['الظهر',clean(t.Dhuhr)],['العصر',clean(t.Asr)],['المغرب',clean(t.Maghrib)],['العشاء',clean(t.Isha)]];
         if (mapped.some(([,v]) => !v)) throw new Error('Incomplete prayer times');
         prayerTimezone = payload.data.meta?.timezone || 'UTC';
-        const cityLabel = homeText('cities.' + activePrayerCity, city.label);
-        renderPrayerTimes(mapped, `${homeText('status.source', 'المصدر: AlAdhan')} · ${cityLabel} · ${homeText('status.cityUpdated', 'تُحدّث حسب التاريخ والمدينة')}`);
+        renderPrayerTimes(mapped, `المصدر: AlAdhan · ${city.label} · تُحدّث حسب التاريخ والمدينة`);
       } catch (error) {
         prayerTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-        const cityLabel = homeText('cities.' + activePrayerCity, city.label);
-        renderPrayerTimes(city.fallback, `${homeText('status.prayerFallback', 'تعذّر الاتصال بمصدر المواقيت؛ الأوقات المعروضة تقديرية.')} · ${cityLabel}`);
+        renderPrayerTimes(city.fallback, `تعذّر الاتصال بمصدر المواقيت؛ المعروض تقديري وغير مُحدّث · ${city.label}`);
       }
       clearInterval(prayerTimer);
       prayerTimer = setInterval(() => renderPrayerTimes(activePrayerTimes, document.getElementById('prayer-source-status')?.textContent || ''), 1000);
@@ -1488,17 +1602,17 @@
        ========================================================================== */
     const ayahsCollection = [
       {
-        surah: 'سورة الشرح · الآية ٥ - ٦', surahKey: 'ayahs.surah1', tafsirKey: 'ayahs.tafsir1',
+        surah: 'سورة الشرح · الآية ٥ - ٦',
         text: '﴿ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴾',
         tafsir: 'التفسير الميسر: فإن مع الضيق والشدة سعةً وفرجاً، إن مع الضيق والشدة سعةً وفرجاً.'
       },
       {
-        surah: 'سورة الرعد · الآية ٢٨', surahKey: 'ayahs.surah2', tafsirKey: 'ayahs.tafsir2',
+        surah: 'سورة الرعد · الآية ٢٨',
         text: '﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾',
         tafsir: 'التفسير الميسر: ألا بذكر الله وطاعته تسكن القلوب وتستأنس وتزول عنها وحشتها.'
       },
       {
-        surah: 'سورة الطلاق · الآية ٣', surahKey: 'ayahs.surah3', tafsirKey: 'ayahs.tafsir3',
+        surah: 'سورة الطلاق · الآية ٣',
         text: '﴿ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ﴾',
         tafsir: 'التفسير الميسر: ومن يثق بالله في كفايته أمره فهو كافيه، إن الله منفذ أمره لا يفوته شيء.'
       }
@@ -1508,12 +1622,12 @@
     function cycleDailyAyah() {
       ayahIdx = (ayahIdx + 1) % ayahsCollection.length;
       const item = ayahsCollection[ayahIdx];
-      document.getElementById('daily-ayah-surah').textContent = homeText(item.surahKey, item.surah);
+      document.getElementById('daily-ayah-surah').textContent = item.surah;
       const body = document.getElementById('daily-ayah-body');
       body.innerHTML = `
         <div class="morph-in space-y-2">
           <p class="font-quran text-2xl sm:text-3xl leading-[2] text-main text-center">${item.text}</p>
-          <p class="text-xs text-sub text-center leading-relaxed">${homeText(item.tafsirKey, item.tafsir)}</p>
+          <p class="text-xs text-sub text-center leading-relaxed">${item.tafsir}</p>
         </div>
       `;
     }
@@ -1521,7 +1635,7 @@
     function copyDailyAyah(e) {
       if (e) createRipple(e);
       const item = ayahsCollection[ayahIdx];
-      copyStringToClipboard(`${item.text}\n(${homeText(item.surahKey, item.surah)}) — تطبيق نُور الأَبَد`, homeText('status.copiedAyah', 'تم نسخ الآية الكريمة مع مرجعها.'));
+      copyStringToClipboard(`${item.text}\n(${item.surah}) — تطبيق أَنْسَقُور`, 'تم نسخ الآية الكريمة');
     }
 
     /* ==========================================================================
@@ -1537,16 +1651,7 @@
 
     function renderTvStage() {
       const container = document.getElementById('tv-cards-container');
-      const localizedSections = tvSections.map((sec, idx) => {
-        const key = ['quran', 'juz', 'recitations', 'adhkar'][idx];
-        return {
-          ...sec,
-          title: homeText('tvCards.' + key, sec.title),
-          desc: homeText('tvCards.' + key + 'Desc', sec.desc),
-          badge: homeText('tvCards.' + key + 'Badge', sec.badge)
-        };
-      });
-      container.innerHTML = localizedSections.map((sec, idx) => {
+      container.innerHTML = tvSections.map((sec, idx) => {
         const isFocused = idx === tvActiveIndex;
         return `
           <div onclick="tvActiveIndex=${idx}; renderTvStage();" class="cursor-pointer rounded-2xl p-4 transition-all duration-300 border-2 ${isFocused ? 'bento-card border-accent-custom scale-[1.04] shadow-xl' : 'border-transparent opacity-65 hover:opacity-90'}">
@@ -1560,7 +1665,7 @@
         `;
       }).join('');
 
-      const active = localizedSections[tvActiveIndex];
+      const active = tvSections[tvActiveIndex];
       document.getElementById('tv-live-preview-banner').innerHTML = `
         <div class="bento-inner morph-in space-y-0.5">
           <div class="text-xs font-extrabold text-accent">${active.title}</div>
@@ -1579,9 +1684,7 @@
 
     function confirmTvFocus(e) {
       if (e) createRipple(e);
-      const active = tvSections[tvActiveIndex];
-      const key = ['quran', 'juz', 'recitations', 'adhkar'][tvActiveIndex];
-      showToast(`${homeText('status.tvOpened', 'تم فتح القسم')}: ${homeText('tvCards.' + key, active.title)}`);
+      showToast(`TV: تم فتح «${tvSections[tvActiveIndex].title}»`);
     }
 
     /* ==========================================================================
@@ -1607,7 +1710,7 @@
       if (!userReviews.length) {
         const empty = document.createElement('p');
         empty.className = 'text-xs text-sub text-center py-3';
-        empty.textContent = homeText('status.noReviews', 'لا توجد تقييمات معتمدة للعرض حالياً.');
+        empty.textContent = 'لا توجد تقييمات معتمدة للعرض حالياً.';
         box.append(empty);
         return;
       }
@@ -1620,7 +1723,7 @@
         header.className = 'flex items-center justify-between gap-3';
         const author = document.createElement('strong');
         author.className = 'text-xs font-bold text-main';
-        author.textContent = String(rev.name || homeText('status.visitor', 'زائر نور الأبد'));
+        author.textContent = String(rev.name || 'زائر أَنْسَقُور');
         const stars = document.createElement('span');
         stars.className = 'text-xs text-accent shrink-0';
         const rating = Math.max(0, Math.min(5, Math.floor(Number(rev.rating) || 0)));
@@ -1651,21 +1754,21 @@
           : '—';
 
         document.getElementById('rating-average').textContent = average;
-        document.getElementById('rating-count').textContent = homeNumber(count);
+        document.getElementById('rating-count').textContent = count.toLocaleString('ar');
         document.getElementById('download-count').textContent =
-          homeNumber(Math.max(0, Number(data.downloads) || 0));
+          Math.max(0, Number(data.downloads) || 0).toLocaleString('ar');
 
         userReviews = Array.isArray(data.reviews) ? data.reviews : [];
         renderReviews();
-        if (status) status.textContent = homeText('status.live', 'بيانات مباشرة من الموقع');
+        if (status) status.textContent = 'بيانات مباشرة من الموقع';
       } catch (_) {
-        if (status) status.textContent = homeText('status.unavailable', 'تعذّر تحديث البيانات حالياً');
+        if (status) status.textContent = 'تعذر تحديث البيانات حالياً';
         const box = document.getElementById('feedback-items-container');
         if (box) {
           box.replaceChildren();
           const message = document.createElement('p');
           message.className = 'text-xs text-sub text-center py-3';
-          message.textContent = homeText('status.reviewLoadError', 'تعذّر تحميل الآراء والإحصاءات. حاول تحديث الصفحة.');
+          message.textContent = 'تعذر تحميل الآراء والإحصاءات. حاول تحديث الصفحة.';
           box.append(message);
         }
       }
@@ -1678,13 +1781,13 @@
       const txt = input.value.trim();
       const button = form.querySelector('button[type="submit"]');
       if (txt.length < 12) {
-        showToast(homeText('status.reviewTooShort', 'اكتب رأياً لا يقل عن 12 حرفاً'));
+        showToast('اكتب رأياً لا يقل عن 12 حرفاً');
         return;
       }
 
       if (button) {
         button.disabled = true;
-        button.textContent = homeText('status.submitting', 'جارٍ إرسال التقييم…');
+        button.textContent = 'جارٍ إرسال التقييم…';
       }
 
       try {
@@ -1692,7 +1795,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            name: 'زائر نُور الأَبَد',
+            name: 'زائر أَنْسَقُور',
             rating: currentRating,
             comment: txt,
             company: ''
@@ -1701,14 +1804,14 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'تعذر إرسال التقييم.');
         input.value = '';
-        showToast(homeText('status.reviewReceived', 'وصل تقييمك، وسيظهر بعد مراجعته واعتماده.'));
+        showToast('وصل تقييمك، وسيظهر للجميع بعد مراجعته واعتماده.');
         await loadSiteCommunityStats();
       } catch (error) {
-        showToast(error.message || homeText('status.reviewFailed', 'تعذّر إرسال التقييم حالياً.'));
+        showToast(error.message || 'تعذر إرسال التقييم حالياً.');
       } finally {
         if (button) {
           button.disabled = false;
-          button.textContent = homeText('sections.publish', 'نشر الرأي');
+          button.textContent = 'نشر الرأي';
         }
       }
     }
@@ -1755,7 +1858,7 @@
       link.remove();
 
       closeDownloadModal();
-      showToast(homeText('status.downloadStarted', 'بدأ التنزيل؛ تحقق من إشعارات التنزيل.'));
+      showToast('بدأ تنزيل ' + (label || 'أَنْسَقُور') + '؛ تحقق من إشعارات التنزيل.');
     }
 
     function openPrivacyModal() {
@@ -1809,14 +1912,14 @@
         if (!copied) throw new Error('clipboard_unavailable');
         showToast(msg);
       } catch (_) {
-        showToast(homeText('status.copyFailed', 'تعذّر النسخ'));
+        showToast('تعذّر النسخ');
       } finally {
         ta?.remove();
       }
     }
 
     function copyShareLink() {
-      copyStringToClipboard('https://noor-alabad.pages.dev/', homeText('status.copied', 'تم نسخ رابط موقع نور الأبد'));
+      copyStringToClipboard('https://noor-alabad.pages.dev/', 'تم نسخ رابط موقع أَنْسَقُور');
     }
 
     let toastTimeout;
@@ -1840,6 +1943,14 @@
         const docHeight = document.documentElement.scrollHeight - window.innerHeight;
         const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
         document.getElementById('scroll-progress').style.width = `${pct}%`;
+
+        const blurDepth = Math.min(1, scrollTop / 240);
+        const headerBlur = (18 + blurDepth * 12).toFixed(1);
+        const headerSat = Math.round(165 + blurDepth * 40);
+        document.documentElement.style.setProperty('--header-blur', `${headerBlur}px`);
+        document.documentElement.style.setProperty('--header-sat', `${headerSat}%`);
+        const navPill = document.querySelector('.floating-pill');
+        if (navPill) navPill.classList.toggle('is-scrolled', scrollTop > 24);
 
         const orb1 = document.getElementById('orb-1');
         const orb2 = document.getElementById('orb-2');
@@ -1877,24 +1988,14 @@
       if (event.key === 'Enter' && document.activeElement?.closest('#tv-cards-container')) confirmTvFocus();
     });
 
-    let homeReady = false;
-    window.addEventListener('noor:langchange', () => {
-      if (!homeReady) return;
-      const city = document.getElementById('prayer-city-select')?.value || activePrayerCity || 'damascus';
-      switchPhoneScreen('mushaf');
-      renderTasbihPhrases();
-      changePrayerCity(city);
-      renderTvStage();
-      renderReviews();
-      window.NoorHomeLocale?.apply?.();
-    });
-
     // التهيئة بعد اكتمال بناء DOM، دون انتظار الصور أو بقية موارد الصفحة.
     function initializeHomepage() {
-      homeReady = true;
       resizeCanvas();
       if (!motionPaused) animateCanvas();
       if (motionPaused) document.documentElement.classList.add('motion-paused');
+      const motionButton = document.getElementById('motion-toggle');
+      motionButton.textContent = motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة';
+      motionButton.setAttribute('aria-pressed', String(motionPaused));
       switchPhoneScreen('mushaf');
       renderTasbihPhrases();
       saveAndSyncTasbih();
@@ -1902,7 +2003,6 @@
       renderTvStage();
       renderReviews();
       loadSiteCommunityStats();
-      window.NoorHomeLocale?.apply?.();
       initScrollReveals();
     }
 

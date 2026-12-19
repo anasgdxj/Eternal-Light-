@@ -114,6 +114,8 @@ fun anasqorTranslucentChromeBackground(
     baseSurface: Color = MaterialTheme.colorScheme.surface
 ): Color = baseSurface.copy(alpha = if (isDark) 0.90f else 0.93f)
 
+
+
 /**
  * Apple HIG Collapsing Large Title Block placed as item 0 inside a scrollable list.
  * Smoothly shrinks & fades as the user scrolls down while [AnasqorStickyTopBar] reveals.
@@ -155,11 +157,7 @@ fun AnasqorLargeTitleHeader(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontSize = 31.sp,
-                    lineHeight = 38.sp,
-                    letterSpacing = (-0.4).sp
-                ),
+                style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold,
                 color = noorColors.textPrimary,
                 maxLines = 1,
@@ -210,50 +208,78 @@ fun AnasqorStickyCollapsedBar(
         exit = fadeOut(tween(150)),
         modifier = modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(chromeBg, chromeBg.copy(alpha = 0.88f))
-                    )
-                )
-                .statusBarsPadding()
-        ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            // Optical frosted underlayer (API 31+ RenderEffect blur behind text/icons)
             Box(
                 modifier = Modifier
+                    .matchParentSize()
+                    .anasqorBackdropBlur(radius = 18.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                chromeBg.copy(alpha = 0.92f),
+                                chromeBg.copy(alpha = 0.78f)
+                            )
+                        )
+                    )
+            )
+            Column(
+                modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .statusBarsPadding()
             ) {
-                if (leadingContent != null) {
-                    Box(modifier = Modifier.align(Alignment.CenterStart)) {
-                        leadingContent()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                ) {
+                    if (leadingContent != null) {
+                        Box(modifier = Modifier.align(Alignment.CenterStart)) {
+                            leadingContent()
+                        }
+                    }
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = noorColors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = 48.dp)
+                    )
+                    if (trailingContent != null) {
+                        Row(
+                            modifier = Modifier.align(Alignment.CenterEnd),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            content = trailingContent
+                        )
                     }
                 }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = noorColors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Box(
                     modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = 48.dp)
-                )
-                if (trailingContent != null) {
-                    Row(
-                        modifier = Modifier.align(Alignment.CenterEnd),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        content = trailingContent
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                ) {
+                    HorizontalDivider(
+                        thickness = 0.6.dp,
+                        color = Color.Transparent,
+                        modifier = Modifier.background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    noorColors.goldPrimary.copy(alpha = 0.36f),
+                                    Color.White.copy(alpha = if (noorColors.isSacredNight) 0.24f else 0.65f),
+                                    noorColors.goldPrimary.copy(alpha = 0.36f),
+                                    Color.Transparent
+                                )
+                            )
+                        )
                     )
                 }
             }
-            HorizontalDivider(
-                thickness = 0.5.dp,
-                color = noorColors.subtleDivider
-            )
         }
     }
 }

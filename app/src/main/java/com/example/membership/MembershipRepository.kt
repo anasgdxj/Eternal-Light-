@@ -35,7 +35,7 @@ class MembershipRepository(
                 isPlusActive = cachedValidPlus,
                 planId = if (cachedValidPlus) cached.planId else "free",
                 planNameAr = if (cachedValidPlus) cached.planNameAr else "العضوية المجانية",
-                planNameEn = if (cachedValidPlus) cached.planNameEn else "Noor Al-Abad Free",
+                planNameEn = if (cachedValidPlus) cached.planNameEn else "ANASQOR Free",
                 effectiveStatus = if (cachedValidPlus) MembershipEffectiveStatus.ACTIVE else MembershipEffectiveStatus.FREE,
                 expiresAt = cached.expiresAt,
                 source = if (cachedValidPlus) "verified_cache" else "local",
@@ -174,9 +174,9 @@ class MembershipRepository(
         }
     }
 
-    suspend fun signInWithGoogleIdToken(idToken: String, isArabic: Boolean) {
+    suspend fun signIn(email: String, password: String, isArabic: Boolean) {
         _uiState.update { it.copy(isLoading = true, feedbackMessage = null) }
-        val result = authClient.signInWithGoogleIdToken(idToken)
+        val result = authClient.signIn(email, password)
         if (result.isFailure) {
             _uiState.update {
                 it.copy(
@@ -192,11 +192,60 @@ class MembershipRepository(
                 isSignedIn = true,
                 uid = authClient.currentUid(),
                 email = authClient.currentEmail(),
-                feedbackMessage = if (isArabic) "تم تسجيل الدخول باستخدام Google بنجاح." else "Signed in with Google successfully.",
+                feedbackMessage = if (isArabic) "تم تسجيل الدخول بنجاح." else "Signed in successfully.",
                 feedbackIsError = false
             )
         }
         refreshMembershipFromServer(isArabic)
+    }
+
+    suspend fun signUp(email: String, password: String, displayName: String, isArabic: Boolean) {
+        _uiState.update { it.copy(isLoading = true, feedbackMessage = null) }
+        val result = authClient.signUp(email, password, displayName)
+        if (result.isFailure) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    feedbackMessage = friendlyAuthError(result.exceptionOrNull(), isArabic),
+                    feedbackIsError = true
+                )
+            }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                isSignedIn = true,
+                uid = authClient.currentUid(),
+                email = authClient.currentEmail(),
+                feedbackMessage = if (isArabic) "تم إنشاء الحساب وربطه بنجاح." else "Account created and linked.",
+                feedbackIsError = false
+            )
+        }
+        refreshMembershipFromServer(isArabic)
+    }
+
+    suspend fun sendPasswordReset(email: String, isArabic: Boolean) {
+        _uiState.update { it.copy(isLoading = true, feedbackMessage = null) }
+        val result = authClient.sendPasswordReset(email)
+        _uiState.update {
+            if (result.isSuccess) {
+                it.copy(
+                    isLoading = false,
+                    feedbackMessage = if (isArabic) {
+                        "تم إرسال رابط استعادة كلمة المرور إلى بريدك."
+                    } else {
+                        "Password reset email sent."
+                    },
+                    feedbackIsError = false
+                )
+            } else {
+                it.copy(
+                    isLoading = false,
+                    feedbackMessage = friendlyAuthError(result.exceptionOrNull(), isArabic),
+                    feedbackIsError = true
+                )
+            }
+        }
     }
 
     suspend fun signOut() {
@@ -364,30 +413,16 @@ class MembershipRepository(
     }
 
     private fun friendlyAuthError(err: Throwable?, isArabic: Boolean): String {
-        val code = (err as? com.google.firebase.auth.FirebaseAuthException)?.errorCode.orEmpty()
-        val message = when (code) {
-            "ERROR_INVALID_EMAIL" ->
-                if (isArabic) "أدخل بريداً إلكترونياً صحيحاً." else "Enter a valid email address."
-            "ERROR_INVALID_CREDENTIAL", "ERROR_WRONG_PASSWORD", "ERROR_USER_NOT_FOUND" ->
+        val msg = err?.message.orEmpty()
+        return when {
+            msg.contains("PASSWORD", ignoreCase = true) || msg.contains("INVALID_LOGIN_CREDENTIALS", ignoreCase = true) ->
                 if (isArabic) "البريد الإلكتروني أو كلمة المرور غير صحيحة." else "Invalid email or password."
-            "ERROR_EMAIL_ALREADY_IN_USE" ->
-                if (isArabic) "هذا البريد مسجّل بالفعل. استخدم تسجيل الدخول." else "This email is already registered. Sign in instead."
-            "ERROR_WEAK_PASSWORD" ->
-                if (isArabic) "يجب ألا تقل كلمة المرور عن 6 أحرف." else "Password must be at least 6 characters."
-            "ERROR_USER_DISABLED" ->
-                if (isArabic) "تم إيقاف هذا الحساب. تواصل مع الدعم." else "This account has been disabled. Contact support."
-            "ERROR_TOO_MANY_REQUESTS" ->
-                if (isArabic) "محاولات كثيرة. حاول مرة أخرى لاحقاً." else "Too many attempts. Try again later."
-            "ERROR_NETWORK_REQUEST_FAILED" ->
-                if (isArabic) "تعذر الاتصال. تحقق من الإنترنت وحاول مجدداً." else "Connection failed. Check your internet and retry."
-            "ERROR_OPERATION_NOT_ALLOWED" ->
-                if (isArabic) "طريقة تسجيل الدخول هذه غير مفعّلة حالياً." else "This sign-in method is not enabled."
-            else -> if (isArabic) {
-                "تعذر إتمام تسجيل الدخول. تحقق من البيانات وحاول مجدداً."
-            } else {
-                "Could not complete sign-in. Check your details and try again."
-            }
+            msg.contains("EMAIL_EXISTS", ignoreCase = true) ->
+                if (isArabic) "هذا البريد مسجّل مسبقاً، سجّل الدخول." else "This email is already registered."
+            msg.contains("WEAK_PASSWORD", ignoreCase = true) ->
+                if (isArabic) "كلمة المرور يجب أن لا تقل عن 6 أحرف." else "Password must be at least 6 characters."
+            msg.isNotBlank() -> msg
+            else -> if (isArabic) "تعذّر إتمام المصادقة." else "Authentication failed."
         }
-        return message
     }
 }

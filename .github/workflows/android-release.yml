@@ -154,23 +154,22 @@ jobs:
           PY
 
       - name: Publish permanent GitHub Release
+        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_version.outputs.name }}-${{ steps.app_version.outputs.code }}
-          name: نُور الأَبَد ${{ steps.app_version.outputs.name }} (${{ steps.app_version.outputs.code }})
+          name: ANASQOR — أَنْسَقُور ${{ steps.app_version.outputs.name }} (${{ steps.app_version.outputs.code }})
           generate_release_notes: false
           body: |
-            🌙 نُور الأَبَد | تحديث رسمي جديد
+            🌙 ANASQOR — أَنْسَقُور | تحديث رسمي جديد
             الإصدار: ${{ steps.app_version.outputs.name }} (${{ steps.app_version.outputs.code }})
 
             ✨ أبرز التحسينات:
             • إضافة وضع القراءة البني الدافئ (Sepia) للمصحف مع حفظ تفضيل القارئ.
-            • إضافة مشغل تلاوة عام ومشغل مصغر، مع استمرار تشغيل التلاوة في الخلفية.
             • إضافة ثلاثة أنماط لأيقونة التطبيق، واختصارات مباشرة للمصحف والمسبحة وأذكار الصباح والمساء.
             • إضافة تصدير واستعادة التقدم والآيات المحفوظة والمفضلات والختمة والخواطر.
             • إضافة البحث السريع من البوابة وتذكير صيام السنن والأيام البيض.
             • إضافة بطاقة دعاء يومية اختيارية للمطوّر وتحسينات للتنقل والواجهة.
-            • استعادة ربط Firebase وتطبيق تفضيلات التشخيص والخصوصية على الهاتف وAndroid TV.
 
             المطوّر: anasgdxj
           make_latest: true

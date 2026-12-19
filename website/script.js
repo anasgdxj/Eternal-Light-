@@ -174,6 +174,9 @@
       }, { passive: true });
     }
 
+    const glassSelector = ".spotlight-surface, .tool-card, .review-form, .tv-glass-panel, .tv-remote-controller, .keynote-mood-switch";
+    $$(glassSelector).forEach(el => el.classList.add("spotlight-surface"));
+
     let activeSpotSurface = null;
     let spotFrame = 0;
     let lastSpotEvent = null;
@@ -210,24 +213,29 @@
     }, { passive: true });
   }
 
-  // Top Reading Scroll Progress Bar
+  // Top Reading Scroll Progress Bar & Dynamic Header Backdrop Blur
   const progressBar = $("#scroll-progress-bar");
-  if (progressBar) {
-    let scrollFrame = 0;
-    const updateScrollProgress = () => {
-      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = Math.max(0, Math.min(1, window.scrollY / docHeight));
+  const updateDynamicScrollChrome = () => {
+    const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.max(0, Math.min(1, window.scrollY / docHeight));
+    if (progressBar) {
       progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+    const headerDepth = Math.min(1, window.scrollY / 220);
+    root.style.setProperty("--header-blur", `${(16 + headerDepth * 12).toFixed(1)}px`);
+    root.style.setProperty("--header-saturate", `${Math.round(150 + headerDepth * 45)}%`);
+  };
+  let scrollFrame = 0;
+  const scheduleScrollChrome = () => {
+    if (scrollFrame) return;
+    scrollFrame = window.requestAnimationFrame(() => {
+      updateDynamicScrollChrome();
       scrollFrame = 0;
-    };
-    window.addEventListener("scroll", () => {
-      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollProgress);
-    }, { passive: true });
-    window.addEventListener("resize", () => {
-      if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollProgress);
-    }, { passive: true });
-    updateScrollProgress();
-  }
+    });
+  };
+  window.addEventListener("scroll", scheduleScrollChrome, { passive: true });
+  window.addEventListener("resize", scheduleScrollChrome, { passive: true });
+  updateDynamicScrollChrome();
 
   // Staggered Scroll Reveal ([data-reveal])
   const revealNodes = $$("[data-reveal]");

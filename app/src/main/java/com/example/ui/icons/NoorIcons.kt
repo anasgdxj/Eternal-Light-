@@ -512,6 +512,38 @@ object NoorIcons {
             }
         }
     }
+
+    val BlurShield: ImageVector by lazy {
+        noorVector("NoorBlurShield") {
+            path(
+                fill = SolidColor(Color.White),
+                fillAlpha = 0.20f,
+                stroke = SolidColor(Color.White),
+                strokeLineWidth = 1.75f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(12f, 2.8f)
+                lineTo(19.2f, 5.8f)
+                verticalLineTo(11.4f)
+                curveTo(19.2f, 16.1f, 16.1f, 19.7f, 12f, 21.2f)
+                curveTo(7.9f, 19.7f, 4.8f, 16.1f, 4.8f, 11.4f)
+                verticalLineTo(5.8f)
+                close()
+            }
+            path(
+                fill = SolidColor(Color.White),
+                fillAlpha = 0.85f
+            ) {
+                moveTo(12f, 8.8f)
+                curveTo(9.4f, 8.8f, 7.6f, 10.7f, 7.2f, 11.8f)
+                curveTo(7.6f, 12.9f, 9.4f, 14.8f, 12f, 14.8f)
+                curveTo(14.6f, 14.8f, 16.4f, 12.9f, 16.8f, 11.8f)
+                curveTo(16.4f, 10.7f, 14.6f, 8.8f, 12f, 8.8f)
+                close()
+            }
+        }
+    }
 }
 
 private inline fun noorVector(

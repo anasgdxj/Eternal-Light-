@@ -76,6 +76,7 @@ import com.example.domain.engine.PrayerTimeCalculator
 import com.example.domain.model.ReflectionMood
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.ArabicSectionHeader
+import com.example.ui.components.AtharMosaicCard
 import com.example.ui.components.EditorialEmptyState
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.NoorCircularProgressRing
@@ -174,7 +175,7 @@ fun JournalWirdScreen(
                     JournalAndWirdContent(
                         completedWirdIds = completedWirdIds,
                         activeDaysCount = activeDaysCount,
-                        completedKhatmahCount = completedKhatmahJuz.size,
+                        completedKhatmahJuz = completedKhatmahJuz,
                         journalEntries = journalEntries,
                         onToggleWirdHabit = onToggleWirdHabit,
                         onAddJournalReflection = onAddJournalReflection,
@@ -204,7 +205,7 @@ fun JournalWirdScreen(
 private fun JournalAndWirdContent(
     completedWirdIds: Set<String>,
     activeDaysCount: Int,
-    completedKhatmahCount: Int,
+    completedKhatmahJuz: Set<Int>,
     journalEntries: List<JournalEntryEntity>,
     onToggleWirdHabit: (String) -> Unit,
     onAddJournalReflection: (title: String, body: String, mood: ReflectionMood) -> Unit,
@@ -217,6 +218,7 @@ private fun JournalAndWirdContent(
 
     val templates = CuratedIslamicRepository.dailyWirdTemplates
     val completedCount = templates.count { completedWirdIds.contains(it.id) }
+    val completedKhatmahCount = completedKhatmahJuz.size
     val wirdProgress = if (templates.isNotEmpty()) completedCount.toFloat() / templates.size.toFloat() else 0f
     val streakProgress = (activeDaysCount.toFloat() / 30f).coerceIn(0.08f, 1f)
     val khatmahProgress = (completedKhatmahCount.toFloat() / 30f).coerceIn(0f, 1f)
@@ -366,6 +368,16 @@ private fun JournalAndWirdContent(
                         }
                     }
                 }
+            }
+
+            // Custom 30-Star Luminous Athar Mosaic
+            item {
+                AtharMosaicCard(
+                    completedJuz = completedKhatmahJuz,
+                    activeDaysCount = activeDaysCount,
+                    reflectionsCount = journalEntries.size,
+                    onOpenKhatmah = onOpenKhatmahTab
+                )
             }
 
             // Journal Section Header + Add Button

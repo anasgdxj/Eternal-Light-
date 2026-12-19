@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -82,6 +83,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CuratedIslamicRepository
 import com.example.domain.engine.AmbientSoundState
+import com.example.domain.engine.SmartHapticEngine
 import com.example.domain.model.DhikrCategory
 import com.example.domain.model.DhikrPreset
 import com.example.domain.model.OverlayCustomizationSettings
@@ -251,6 +253,7 @@ private fun TasbihSphereContent(
 ) {
     val noorColors = LocalNoorColors.current
     val strings = LocalAppStrings.current
+    val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     var selectedCategory by remember { mutableStateOf<DhikrCategory?>(null) }
@@ -370,12 +373,18 @@ private fun TasbihSphereContent(
                                 role = Role.Button
                             ) {
                                 scope.launch {
+                                    val nextCount = currentCount + 1
                                     val completedCycle = onTapDhikr()
                                     if (smartHapticsEnabled) {
-                                        haptic.performHapticFeedback(
-                                            if (completedCycle) HapticFeedbackType.LongPress
-                                            else HapticFeedbackType.TextHandleMove
-                                        )
+                                        val pulseKind = when {
+                                            completedCycle -> SmartHapticEngine.TasbihPulseKind.TARGET_COMPLETED
+                                            nextCount % 33 == 0 -> SmartHapticEngine.TasbihPulseKind.MILESTONE_33
+                                            else -> SmartHapticEngine.TasbihPulseKind.SINGLE_TICK
+                                        }
+                                        SmartHapticEngine.triggerTasbihPulse(context, pulseKind)
+                                        if (completedCycle) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        }
                                     }
                                 }
                                 scope.launch {
@@ -430,6 +439,22 @@ private fun TasbihSphereContent(
                                 size = Size(outerRadius * 2f, outerRadius * 2f),
                                 style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
                             )
+
+                            // Eyes-free tactile cadence notches at 1/3, 2/3, 3/3 checkpoints
+                            if (targetCount >= 33) {
+                                listOf(1f / 3f, 2f / 3f, 1f).forEach { fraction ->
+                                    val angleRad = Math.toRadians((fraction * 360.0) - 90.0)
+                                    val notchR = outerRadius + 10.dp.toPx()
+                                    val nx = center.x + (notchR * kotlin.math.cos(angleRad)).toFloat()
+                                    val ny = center.y + (notchR * kotlin.math.sin(angleRad)).toFloat()
+                                    val reached = animatedProgress >= fraction - 0.01f
+                                    drawCircle(
+                                        color = if (reached) gold else trackColor,
+                                        radius = if (reached) 3.5.dp.toPx() else 2.2.dp.toPx(),
+                                        center = Offset(nx, ny)
+                                    )
+                                }
+                            }
 
                             val innerR = outerRadius * 0.82f
                             drawCircle(

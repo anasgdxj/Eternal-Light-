@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -111,7 +112,7 @@ object NoorNotificationHelper {
                 enableLights(true)
                 lightColor = BRAND_GOLD
                 setSound(
-                    Uri.parse("android.resource://${context.packageName}/${R.raw.noor_notification_chime}"),
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                     audioAttributes
                 )
                 lockscreenVisibility = Notification.VISIBILITY_PRIVATE
@@ -131,7 +132,7 @@ object NoorNotificationHelper {
                 enableLights(true)
                 lightColor = BRAND_GOLD
                 setSound(
-                    Uri.parse("android.resource://${context.packageName}/${R.raw.noor_prayer_chime}"),
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
                     audioAttributes
                 )
                 lockscreenVisibility = Notification.VISIBILITY_PRIVATE
@@ -176,8 +177,7 @@ object NoorNotificationHelper {
         )
 
         val channelId = if (isPrayerAlert) CHANNEL_PRAYER_ID else CHANNEL_ID
-        val soundResource = if (isPrayerAlert) R.raw.noor_prayer_chime else R.raw.noor_notification_chime
-        val soundUri = Uri.parse("android.resource://${context.packageName}/$soundResource")
+        val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val categoryLabel = if (isPrayerAlert) "مواقيت الصلاة" else "الأذكار والتذكير"
 
         val builder = NotificationCompat.Builder(context, channelId)
@@ -192,9 +192,9 @@ object NoorNotificationHelper {
                 NotificationCompat.BigTextStyle()
                     .setBigContentTitle(titleArabic)
                     .bigText(bodyArabic)
-                    .setSummaryText("نُور الأَبَد • $categoryLabel")
+                    .setSummaryText("أَنْسَقُور • $categoryLabel")
             )
-            .setTicker("نُور الأَبَد • $titleArabic")
+            .setTicker("أَنْسَقُور • $titleArabic")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(
                 if (isPrayerAlert) NotificationCompat.CATEGORY_ALARM

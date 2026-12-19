@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0A0F0D">
+  <meta name="theme-color" content="#070A0E">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="لوحة الإدارة الخاصة بتطبيق نُور الأَبَد">
-  <title>نُور الأَبَد | مركز الإدارة</title>
+  <meta name="description" content="لوحة الإدارة الخاصة بمنظومة أَنْسَقُور (ANASQOR)">
+  <title>ANASQOR — أَنْسَقُور | مركز الإدارة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -17,9 +17,9 @@
   <main class="login-screen" id="login-panel">
     <section class="login-card">
       <div class="brand-symbol">أ</div>
-      <div class="login-kicker">نُور الأَبَد <span>·</span> PRIVATE WORKSPACE</div>
+      <div class="login-kicker">ANASQOR <span>·</span> PRIVATE WORKSPACE</div>
       <h1>مساحة الإدارة</h1>
-      <p class="login-copy">إدارة آمنة ومستقلة لمنظومة نُور الأَبَد (نُور الأَبَد).</p>
+      <p class="login-copy">إدارة آمنة ومستقلة لمنظومة أَنْسَقُور (ANASQOR).</p>
       <div id="config-warning" class="notice warning" hidden>إعدادات Firebase غير مكتملة. راجع ملف firebase-config.js.</div>
       <form id="login-form" class="login-form">
         <label for="email">البريد الإلكتروني</label>
@@ -36,16 +36,16 @@
 
   <div id="dashboard" class="app-shell" hidden>
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="نُور الأَبَد">
+      <a class="brand" href="#" aria-label="أَنْسَقُور">
         <span class="brand-symbol brand-symbol-small">أ</span>
-        <span class="brand-copy"><strong>نُور الأَبَد</strong><small>ADMIN WORKSPACE</small></span>
+        <span class="brand-copy"><strong>أَنْسَقُور</strong><small>ADMIN WORKSPACE</small></span>
       </a>
       <div class="workspace-label">مساحة العمل</div>
       <nav class="main-nav" aria-label="التنقل الرئيسي">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span><span>نظرة عامة</span><kbd>01</kbd></button>
         <button class="nav-item" data-view="installations"><span class="nav-icon">▤</span><span>الأجهزة والتثبيتات</span><kbd>02</kbd></button>
         <button class="nav-item" data-view="reviews"><span class="nav-icon">✧</span><span>مراجعة الآراء</span><kbd>03</kbd><i id="reviews-nav-count" class="nav-count" hidden>0</i></button>
-        <button class="nav-item" data-view="memberships"><span class="nav-icon">◈</span><span>نُور الأَبَد بلس</span><kbd>04</kbd><i id="plus-nav-count" class="nav-count" hidden>0</i></button>
+        <button class="nav-item" data-view="memberships"><span class="nav-icon">◈</span><span>ANASQOR PLUS</span><kbd>04</kbd><i id="plus-nav-count" class="nav-count" hidden>0</i></button>
         <button class="nav-item" data-view="plans"><span class="nav-icon">❖</span><span>الخطط والدفع</span><kbd>05</kbd></button>
       </nav>
       <div class="sidebar-divider"></div>
@@ -135,7 +135,7 @@
 
         <section class="view-panel" data-panel="memberships" hidden>
           <div class="section-topline">
-            <div><span class="section-index">04 / MEMBERSHIPS</span><h2>إدارة عضويات نُور الأَبَد بلس</h2><p class="section-description">المشتركون النشطون والمجانيون ومنتهيو الصلاحية وسجل التعديلات الإدارية الموثق.</p></div>
+            <div><span class="section-index">04 / MEMBERSHIPS</span><h2>إدارة عضويات ANASQOR PLUS</h2><p class="section-description">المشتركون النشطون والمجانيون ومنتهيو الصلاحية وسجل التعديلات الإدارية الموثق.</p></div>
             <button id="refresh-memberships-btn" type="button" class="button button-secondary">↻ تحديث العضويات</button>
           </div>
 
@@ -191,7 +191,7 @@
 
         <section class="view-panel" data-panel="plans" hidden>
           <div class="section-topline">
-            <div><span class="section-index">05 / PLANS &amp; PAYMENTS</span><h2>الخطط وجاهزية الدفع</h2><p class="section-description">تحكم ديناميكي بأسعار ومدد باقات نُور الأَبَد بلس ومراقبة جاهزية بوابات الدفع.</p></div>
+            <div><span class="section-index">05 / PLANS &amp; PAYMENTS</span><h2>الخطط وجاهزية الدفع</h2><p class="section-description">تحكم ديناميكي بأسعار ومدد باقات ANASQOR PLUS ومراقبة جاهزية بوابات الدفع.</p></div>
             <span id="gateway-mode-chip" class="count-chip">بوابة الدفع: معطّلة</span>
           </div>
 
@@ -217,7 +217,7 @@
           </article>
         </section>
 
-        <footer class="app-footer"><span>نُور الأَبَد — نُور الأَبَد <b>·</b> مساحة إدارية خاصة</span><span>مبنيّة لخدمة النور والمعرفة</span></footer>
+        <footer class="app-footer"><span>ANASQOR — أَنْسَقُور <b>·</b> مساحة إدارية خاصة</span><span>مبنيّة لخدمة النور والمعرفة</span></footer>
       </div>
     </section>
   </div>
@@ -244,9 +244,9 @@
         <div id="modal-plan-group">
           <label for="modal-plan-id">الباقة</label>
           <select id="modal-plan-id" class="admin-select">
-            <option value="monthly">نُور الأَبَد بلس الشهري</option>
-            <option value="yearly">نُور الأَبَد بلس السنوي</option>
-            <option value="lifetime">نُور الأَبَد بلس الدائم</option>
+            <option value="monthly">ANASQOR PLUS الشهري</option>
+            <option value="yearly">ANASQOR PLUS السنوي</option>
+            <option value="lifetime">ANASQOR PLUS الدائم</option>
             <option value="free">العضوية المجانية</option>
           </select>
         </div>

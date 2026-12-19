@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -12,7 +13,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,12 +35,25 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Brightness3
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -47,52 +63,45 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.engine.AmbientSoundState
 import com.example.domain.engine.QuranSearchHelper
-import com.example.domain.model.DhikrPreset
 import com.example.domain.model.PrayerSchedule
 import com.example.domain.model.Surah
 import com.example.ui.components.AmbientSoundControlPill
 import com.example.ui.components.LuminousPillBadge
 import com.example.ui.components.NoorBentoTile
 import com.example.ui.components.NoorCircularProgressRing
-import com.example.ui.components.PortalQuickSearchSection
 import com.example.ui.components.RemindersBadgeButton
 import com.example.ui.components.SanctuaryCard
 import com.example.ui.components.ThemeModeToggleChip
-import com.example.ui.icons.NoorIcons
-import com.example.ui.localization.AppLanguage
-import com.example.ui.localization.AppStrings
-import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AmiriFontFamily
-import com.example.ui.theme.AnasqorLargeTitleHeader
-import com.example.ui.theme.AnasqorStickyCollapsedBar
 import com.example.ui.theme.LocalNoorColors
 import com.example.ui.theme.NoorLightingMode
-import com.example.ui.theme.rememberIsHeaderCollapsed
-import com.example.ui.theme.tabularNumerals
 import kotlinx.coroutines.delay
 import java.util.Calendar
 
@@ -102,47 +111,21 @@ enum class SanctuaryIntentRoute(
     val subtitleArabic: String,
     val icon: ImageVector
 ) {
-    QURAN("quran", "قراءة وتدبر", "المصحف والتفسير والتلاوة", NoorIcons.MushafOpen),
-    DHIKR("dhikr", "مسبحة النور", "تسبيح هادئ وموجات نورانية", NoorIcons.TasbihRosary),
-    ADHKAR("adhkar", "أذكار الصباح والمساء", "الأوراد المأثورة اليومية", NoorIcons.AdhkarSunrise),
-    FLOATING_ATHKAR("floating_athkar", "الجزيرة العائمة", "٣٠ نمطاً فوق التطبيقات", NoorIcons.FloatingIsle),
-    PRAYER("prayer", "مواقيت وقبلة", "أفق الصلاة واتجاه القبلة", NoorIcons.QiblaCompass),
-    LUNAR("lunar", "منازل القمر", "الهلال والأيام البيض", NoorIcons.LunarCrescent),
-    ASMA("asma", "أسماء الله الحسنى", "٩٩ اسماً ومناجاة", NoorIcons.AsmaStar),
-    KHATMAH("khatmah", "مدار الختمة", "خريطة الأجزاء الثلاثين", NoorIcons.KhatmahOrbit),
-    MIHRAB("mihrab", "محراب الخشوع", "خلوة وتنفس ومؤقت غسق", NoorIcons.MihrabSanctuary),
-    KNOWLEDGE("knowledge", "منارة العلم", "الأحاديث الموثقة والآداب", NoorIcons.KnowledgeLantern),
-    JOURNAL("journal", "دفتر الأثر", "الورد اليومي والخواطر", NoorIcons.JournalQuill);
+    QURAN("quran", "قراءة وتدبر", "المصحف والتفسير والتلاوة", Icons.AutoMirrored.Rounded.MenuBook),
+    DHIKR("dhikr", "مسبحة النور", "تسبيح هادئ وموجات نورانية", Icons.Rounded.RadioButtonChecked),
+    ADHKAR("adhkar", "أذكار الصباح والمساء", "الأوراد المأثورة اليومية", Icons.Rounded.WbTwilight),
+    FLOATING_ATHKAR("floating_athkar", "الجزيرة العائمة", "٣٠ نمطاً فوق التطبيقات", Icons.Rounded.Layers),
+    BLUR_SHIELD("blur_shield", "درع التغبيش", "حماية البصر فوق التطبيقات", Icons.Rounded.Shield),
+    PRAYER("prayer", "مواقيت وقبلة", "أفق الصلاة واتجاه القبلة", Icons.Rounded.Explore),
+    LUNAR("lunar", "منازل القمر", "الهلال والأيام البيض", Icons.Rounded.NightsStay),
+    ASMA("asma", "أسماء الله الحسنى", "٩٩ اسماً ومناجاة", Icons.Rounded.Star),
+    KHATMAH("khatmah", "مدار الختمة", "خريطة الأجزاء الثلاثين", Icons.Rounded.Brightness3),
+    MIHRAB("mihrab", "محراب الخشوع", "خلوة وتنفس ومؤقت غسق", Icons.Rounded.SelfImprovement),
+    KNOWLEDGE("knowledge", "منارة العلم", "الأحاديث الموثقة والآداب", Icons.Rounded.AutoAwesome),
+    JOURNAL("journal", "دفتر الأثر", "الورد اليومي والخواطر", Icons.Rounded.EditNote);
 
-    fun localizedTitle(strings: AppStrings): String =
-        if (strings.language == AppLanguage.AR) titleArabic else when (this) {
-            QURAN -> "Quran & Tafsir"
-            DHIKR -> "Tasbih"
-            ADHKAR -> "Daily Adhkar"
-            FLOATING_ATHKAR -> "Floating Dhikr"
-            PRAYER -> "Prayer & Qibla"
-            LUNAR -> "Hijri Moon"
-            ASMA -> "99 Names"
-            KHATMAH -> "Khatmah Orbit"
-            MIHRAB -> "Mihrab Focus"
-            KNOWLEDGE -> "Knowledge Hub"
-            JOURNAL -> "Wird & Journal"
-        }
-
-    fun localizedSubtitle(strings: AppStrings): String =
-        if (strings.language == AppLanguage.AR) subtitleArabic else when (this) {
-            QURAN -> "114 Surahs & recitation"
-            DHIKR -> "Calm counter & targets"
-            ADHKAR -> "Morning, evening & sleep"
-            FLOATING_ATHKAR -> "30 floating themes"
-            PRAYER -> "Prayer times & compass"
-            LUNAR -> "Hijri phases & fasting"
-            ASMA -> "99 Names of Allah"
-            KHATMAH -> "30-Juz completion map"
-            MIHRAB -> "Guided breathing & dim"
-            KNOWLEDGE -> "Verified Hadith library"
-            JOURNAL -> "Daily habits & notes"
-        }
+    fun localizedTitle(strings: com.example.ui.localization.AppStrings): String = titleArabic
+    fun localizedSubtitle(strings: com.example.ui.localization.AppStrings): String = subtitleArabic
 }
 
 @Composable
@@ -167,19 +150,14 @@ fun SplashAndPortalScreen(
     onOpenSettings: () -> Unit,
     dhikrCurrentCount: Int = 0,
     dhikrTargetCount: Int = 33,
-    dhikrLifetimeCount: Int = 0,
-    activeWirdDays: Int = 0,
     khatmahCompletedCount: Int = 0,
-    hasAvailableUpdate: Boolean = false,
-    onOpenQuickSearchSurah: (Int, Int) -> Unit = { surahId, _ -> onContinueLastRead(surahId) },
-    onOpenQuickSearchDhikr: (DhikrPreset) -> Unit = { onSelectIntent(SanctuaryIntentRoute.DHIKR) },
-    onOpenQuickSearchKnowledge: (String) -> Unit = { onSelectIntent(SanctuaryIntentRoute.KNOWLEDGE) }
+    hasAvailableUpdate: Boolean = false
 ) {
     var showingSplash by remember(showSplashInitially) { mutableStateOf(showSplashInitially) }
 
     LaunchedEffect(showingSplash) {
         if (showingSplash) {
-            delay(1750L)
+            delay(1900L)
             showingSplash = false
             onSplashDismissed()
         }
@@ -187,7 +165,7 @@ fun SplashAndPortalScreen(
 
     AnimatedContent(
         targetState = showingSplash,
-        transitionSpec = { fadeIn(tween(450)) togetherWith fadeOut(tween(360)) },
+        transitionSpec = { fadeIn(tween(600)) togetherWith fadeOut(tween(480)) },
         label = "splash_to_portal"
     ) { isSplash ->
         if (isSplash) {
@@ -212,18 +190,13 @@ fun SplashAndPortalScreen(
                 totalWirdCount = totalWirdCount,
                 dhikrCurrentCount = dhikrCurrentCount,
                 dhikrTargetCount = dhikrTargetCount,
-                dhikrLifetimeCount = dhikrLifetimeCount,
-                activeWirdDays = activeWirdDays,
                 khatmahCompletedCount = khatmahCompletedCount,
                 activeRemindersCount = activeRemindersCount,
                 onOpenReminders = onOpenReminders,
                 onSelectIntent = onSelectIntent,
                 onContinueLastRead = onContinueLastRead,
                 onOpenSettings = onOpenSettings,
-                hasAvailableUpdate = hasAvailableUpdate,
-                onOpenQuickSearchSurah = onOpenQuickSearchSurah,
-                onOpenQuickSearchDhikr = onOpenQuickSearchDhikr,
-                onOpenQuickSearchKnowledge = onOpenQuickSearchKnowledge
+                hasAvailableUpdate = hasAvailableUpdate
             )
         }
     }
@@ -232,16 +205,24 @@ fun SplashAndPortalScreen(
 @Composable
 private fun BreathingLuminousSplash(onEnterNow: () -> Unit) {
     val noorColors = LocalNoorColors.current
-    val strings = LocalAppStrings.current
     val infinite = rememberInfiniteTransition(label = "splash_breath")
-    val ringScale by infinite.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.06f,
+    val pulse by infinite.animateFloat(
+        initialValue = 0.88f,
+        targetValue = 1.14f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = FastOutSlowInEasing),
+            animation = tween(2500, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "ring_pulse"
+        label = "pulse"
+    )
+    val rotation by infinite.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(32000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "star_rotation"
     )
 
     Box(
@@ -250,18 +231,67 @@ private fun BreathingLuminousSplash(onEnterNow: () -> Unit) {
             .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(220.dp)) {
-            val radius = size.minDimension * 0.42f * ringScale
+        Image(
+            painter = painterResource(
+                id = if (noorColors.isSacredNight) R.drawable.img_portal_sanctuary_1796505657307
+                else R.drawable.img_dawn_light_1796505657360
+            ),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(if (noorColors.isSacredNight) 0.42f else 0.34f)
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            noorColors.skyTop.copy(alpha = 0.72f),
+                            MaterialTheme.colorScheme.background.copy(alpha = 0.50f),
+                            noorColors.skyHorizon.copy(alpha = 0.90f)
+                        )
+                    )
+                )
+        )
+
+        Canvas(modifier = Modifier.size(310.dp)) {
+            val c = center
+            val baseR = size.minDimension * 0.36f * pulse
             drawCircle(
-                color = noorColors.goldPrimary.copy(alpha = 0.14f),
-                radius = radius,
-                style = Stroke(width = 1.dp.toPx())
+                brush = Brush.radialGradient(
+                    colors = listOf(noorColors.goldPrimary.copy(alpha = 0.36f), Color.Transparent),
+                    center = c,
+                    radius = baseR * 1.45f
+                ),
+                radius = baseR * 1.45f,
+                center = c
             )
             drawCircle(
-                color = noorColors.goldPrimary.copy(alpha = 0.28f),
-                radius = radius * 0.78f,
-                style = Stroke(width = 1.2.dp.toPx())
+                color = noorColors.goldPrimary.copy(alpha = 0.25f),
+                radius = baseR * 1.08f,
+                center = c,
+                style = Stroke(width = 1.4.dp.toPx())
             )
+            val squareSize = baseR * 1.32f
+            rotate(rotation, pivot = c) {
+                drawRect(
+                    color = noorColors.goldPrimary.copy(alpha = 0.45f),
+                    topLeft = Offset(c.x - squareSize / 2f, c.y - squareSize / 2f),
+                    size = Size(squareSize, squareSize),
+                    style = Stroke(width = 1.5.dp.toPx())
+                )
+            }
+            rotate(rotation + 45f, pivot = c) {
+                drawRect(
+                    color = noorColors.emeraldAccent.copy(alpha = 0.36f),
+                    topLeft = Offset(c.x - squareSize / 2f, c.y - squareSize / 2f),
+                    size = Size(squareSize, squareSize),
+                    style = Stroke(width = 1.5.dp.toPx())
+                )
+            }
         }
 
         Column(
@@ -270,36 +300,34 @@ private fun BreathingLuminousSplash(onEnterNow: () -> Unit) {
                 .statusBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Text(
-                    text = "نُور الأَبَد",
-                    style = MaterialTheme.typography.displayLarge.copy(fontFamily = AmiriFontFamily),
-                    color = noorColors.goldPrimary,
-                    textAlign = TextAlign.Center
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = strings.appTagline,
-                style = MaterialTheme.typography.bodyLarge,
-                color = noorColors.textSecondary,
+                text = "نُور الأَبَد",
+                style = MaterialTheme.typography.displayLarge.copy(fontFamily = AmiriFontFamily),
+                color = noorColors.goldSoft,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(38.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "واحةُ السَّكِينةِ وَالذِّكْرِ وَالتَّدَبُّر",
+                style = MaterialTheme.typography.titleMedium,
+                color = noorColors.textPrimary.copy(alpha = 0.88f),
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(42.dp))
             Button(
                 onClick = onEnterNow,
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .testTag("enter_sanctuary_button"),
-                shape = RoundedCornerShape(14.dp),
+                shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = noorColors.goldPrimary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp)
+                contentPadding = PaddingValues(horizontal = 30.dp, vertical = 14.dp)
             ) {
                 Text(
-                    text = strings.enterSanctuary,
+                    text = "الدخول إلى السكينة",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -323,31 +351,22 @@ private fun PortalGatewayContent(
     totalWirdCount: Int,
     dhikrCurrentCount: Int,
     dhikrTargetCount: Int,
-    dhikrLifetimeCount: Int,
-    activeWirdDays: Int,
     khatmahCompletedCount: Int,
     activeRemindersCount: Int,
     onOpenReminders: () -> Unit,
     onSelectIntent: (SanctuaryIntentRoute) -> Unit,
     onContinueLastRead: (Int) -> Unit,
     onOpenSettings: () -> Unit,
-    hasAvailableUpdate: Boolean = false,
-    onOpenQuickSearchSurah: (Int, Int) -> Unit,
-    onOpenQuickSearchDhikr: (DhikrPreset) -> Unit,
-    onOpenQuickSearchKnowledge: (String) -> Unit
+    hasAvailableUpdate: Boolean = false
 ) {
     val noorColors = LocalNoorColors.current
-    val strings = LocalAppStrings.current
-    var portalSearchQuery by rememberSaveable { mutableStateOf("") }
-    val greeting = remember(strings.language, prayerSchedule.nextPrayer?.key) {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        strings.timeOfDayGreeting(hour)
-    }
+    val greeting = remember(prayerSchedule.nextPrayer?.key) { timeOfDayGreetingArabic() }
     val lastSurah = remember(lastReadSurahId, surahs) {
         surahs.firstOrNull { it.id == lastReadSurahId } ?: surahs.firstOrNull()
     }
     val sanctuaryCapsules = remember {
         listOf(
+            SanctuaryIntentRoute.BLUR_SHIELD,
             SanctuaryIntentRoute.ADHKAR,
             SanctuaryIntentRoute.FLOATING_ATHKAR,
             SanctuaryIntentRoute.ASMA,
@@ -357,30 +376,42 @@ private fun PortalGatewayContent(
         )
     }
 
-    val listState = rememberLazyListState()
-    val isHeaderCollapsed = rememberIsHeaderCollapsed(listState, thresholdPx = 68)
-
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(
-            state = listState,
             modifier = Modifier
                 .widthIn(max = 720.dp)
                 .fillMaxSize()
                 .statusBarsPadding(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 112.dp),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Editorial iOS Collapsing Large Title Header
-            item(key = "portal_large_header", contentType = "large_title") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AnasqorLargeTitleHeader(
-                        title = strings.appName,
-                        subtitle = "${prayerSchedule.hijriDateArabic} • ${strings.skyMoodLabel(noorColors.skyMood)}",
-                        isCollapsed = isHeaderCollapsed,
-                        trailingActions = {
+            // Compact Top Sanctuary Header
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "نُور الأَبَد",
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = noorColors.goldPrimary
+                            )
+                            Text(
+                                text = "${prayerSchedule.hijriDateArabic} • ${noorColors.skyMood.arabicLabel}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = noorColors.textSecondary
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             IconButton(
                                 onClick = onOpenSettings,
                                 modifier = Modifier
@@ -389,21 +420,21 @@ private fun PortalGatewayContent(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = NoorIcons.IslamicRosetteSettings,
+                                        imageVector = Icons.Rounded.Settings,
                                         contentDescription = if (hasAvailableUpdate) {
-                                            strings.settingsUpdateAvailableDesc
+                                            "الإعدادات — يتوفر تحديث جديد"
                                         } else {
-                                            strings.settingsLabel
+                                            "الإعدادات وعن التطبيق"
                                         },
-                                        tint = noorColors.textPrimary
+                                        tint = noorColors.goldPrimary
                                     )
                                     if (hasAvailableUpdate) {
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.TopEnd)
-                                                .size(8.dp)
+                                                .size(9.dp)
                                                 .clip(CircleShape)
-                                                .background(noorColors.goldPrimary)
+                                                .background(noorColors.emeraldAccent)
                                         )
                                     }
                                 }
@@ -413,7 +444,7 @@ private fun PortalGatewayContent(
                                 onCycleMode = onCycleLightingMode
                             )
                         }
-                    )
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -433,123 +464,131 @@ private fun PortalGatewayContent(
                 }
             }
 
-            // Unified Quick Search
-            item {
-                PortalQuickSearchSection(
-                    query = portalSearchQuery,
-                    onQueryChange = { portalSearchQuery = it },
-                    surahs = surahs,
-                    onOpenSurahAyah = onOpenQuickSearchSurah,
-                    onOpenDhikrPreset = onOpenQuickSearchDhikr,
-                    onOpenKnowledgeSearch = onOpenQuickSearchKnowledge,
-                    onOpenAsmaAllah = { onSelectIntent(SanctuaryIntentRoute.ASMA) }
-                )
-            }
-
-            // Next Prayer Hero Card (Clean Matte Editorial Surface)
+            // 1. Living Celestial Horizon Hero (Prayer & Serenity)
             item {
                 Surface(
                     onClick = { onSelectIntent(SanctuaryIntentRoute.PRAYER) },
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(0.75.dp, noorColors.glassBorder),
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 0.dp,
+                    shape = RoundedCornerShape(30.dp),
+                    border = BorderStroke(0.9.dp, noorColors.glassBorder),
+                    color = noorColors.glassSurface,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("portal_next_prayer_card")
                 ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            LuminousPillBadge(
-                                text = greeting,
-                                icon = Icons.Rounded.Spa
-                            )
-                            LuminousPillBadge(
-                                text = strings.cityName(prayerSchedule.city),
-                                icon = NoorIcons.QiblaCompass,
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = noorColors.textSecondary
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                            Text(
-                                text = "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾",
-                                style = MaterialTheme.typography.headlineMedium.copy(fontFamily = AmiriFontFamily),
-                                color = noorColors.textPrimary,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.Bottom
-                        ) {
-                            Column {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Schedule,
-                                        contentDescription = null,
-                                        tint = noorColors.goldPrimary,
-                                        modifier = Modifier.size(15.dp)
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        Image(
+                            painter = painterResource(
+                                id = if (noorColors.isSacredNight) R.drawable.img_portal_sanctuary_1796505657307
+                                else R.drawable.img_dawn_light_1796505657360
+                            ),
+                            contentDescription = "أفق السكينة",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .matchParentSize()
+                                .alpha(if (noorColors.isSacredNight) 0.30f else 0.25f)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
+                                            MaterialTheme.colorScheme.surface.copy(alpha = 0.90f)
+                                        )
                                     )
-                                    val nextPrayerName = prayerSchedule.nextPrayer?.key?.let { strings.prayerName(it) }.orEmpty()
-                                    Text(
-                                        text = "${strings.nextPrayerLabel}: $nextPrayerName",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = noorColors.textSecondary
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = prayerSchedule.countdownText,
-                                    style = MaterialTheme.typography.displaySmall.tabularNumerals(),
-                                    color = noorColors.goldPrimary,
-                                    fontWeight = FontWeight.Bold
+                                )
+                        )
+
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                LuminousPillBadge(
+                                    text = greeting,
+                                    icon = Icons.Rounded.Spa
+                                )
+                                LuminousPillBadge(
+                                    text = prayerSchedule.city.nameArabic,
+                                    icon = Icons.Rounded.Explore,
+                                    containerColor = noorColors.emeraldAccent.copy(alpha = 0.14f),
+                                    contentColor = noorColors.emeraldAccent
                                 )
                             }
 
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                                border = BorderStroke(0.75.dp, noorColors.glassBorder)
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Text(
+                                text = "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾",
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = noorColors.textPrimary
+                            )
+
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Bottom
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
+                                Column {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Schedule,
+                                            contentDescription = null,
+                                            tint = noorColors.goldPrimary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Text(
+                                            text = "الصلاة القادمة: ${prayerSchedule.nextPrayer?.key?.nameArabic ?: ""}",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = noorColors.textSecondary
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = strings.adhanTimeLabel,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = noorColors.textSecondary
-                                    )
-                                    Text(
-                                        text = prayerSchedule.nextPrayer?.formattedTime ?: "--:--",
-                                        style = MaterialTheme.typography.titleMedium.tabularNumerals(),
-                                        color = noorColors.textPrimary,
+                                        text = prayerSchedule.countdownText,
+                                        style = MaterialTheme.typography.displaySmall.copy(fontFamily = AmiriFontFamily),
+                                        color = noorColors.goldPrimary,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
-                            }
-                        }
 
-                        Spacer(modifier = Modifier.height(12.dp))
-                        PortalMiniHorizonArc(progress = prayerSchedule.intervalProgress)
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = MaterialTheme.colorScheme.background.copy(alpha = 0.55f),
+                                    border = BorderStroke(0.75.dp, noorColors.glassBorder)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = "موعد الأذان",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = noorColors.textSecondary
+                                        )
+                                        Text(
+                                            text = prayerSchedule.nextPrayer?.formattedTime ?: "--:--",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = noorColors.textPrimary,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+                            PortalMiniHorizonArc(progress = prayerSchedule.intervalProgress)
+                        }
                     }
                 }
             }
 
-            // Asymmetric Bento Row: Resume Quran + Tasbih Progress
+            // 2. Asymmetric Bento Row: Resume Quran + Dhikr/Wird Progress
             item {
                 val surahAyahTotal = (lastSurah?.ayahCount ?: 7).coerceAtLeast(1)
                 val quranProgress = (lastReadAyahNumber.toFloat() / surahAyahTotal.toFloat()).coerceIn(0f, 1f)
@@ -562,18 +601,12 @@ private fun PortalGatewayContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     NoorBentoTile(
-                        title = lastSurah?.nameArabic ?: strings.mushafCardTitle,
+                        title = lastSurah?.nameArabic ?: "المصحف الشريف",
                         subtitle = lastSurah?.let {
-                            val ayahNumText = if (strings.language == AppLanguage.AR) {
-                                QuranSearchHelper.toArabicIndicDigits(lastReadAyahNumber)
-                            } else {
-                                lastReadAyahNumber.toString()
-                            }
-                            val juzNum = QuranSearchHelper.lookupJuzForAyah(it.id, lastReadAyahNumber)
-                            "${strings.ayahWord} $ayahNumText • ${strings.juzWord} $juzNum"
-                        } ?: strings.startReadingLabel,
-                        icon = NoorIcons.MushafOpen,
-                        accentColor = noorColors.goldPrimary,
+                            "آية ${QuranSearchHelper.toArabicIndicDigits(lastReadAyahNumber)} • الجزء ${QuranSearchHelper.lookupJuzForAyah(it.id, lastReadAyahNumber)}"
+                        } ?: "ابدأ التلاوة",
+                        icon = Icons.AutoMirrored.Rounded.MenuBook,
+                        accentColor = noorColors.emeraldAccent,
                         highlighted = true,
                         onClick = { lastSurah?.let { onContinueLastRead(it.id) } ?: onSelectIntent(SanctuaryIntentRoute.QURAN) },
                         modifier = Modifier
@@ -587,31 +620,30 @@ private fun PortalGatewayContent(
                         ) {
                             NoorCircularProgressRing(
                                 progress = quranProgress,
-                                size = 44.dp,
-                                strokeWidth = 4.dp,
-                                accentColor = noorColors.goldPrimary,
-                                secondaryColor = noorColors.goldSoft
+                                size = 46.dp,
+                                strokeWidth = 4.5.dp,
+                                accentColor = noorColors.emeraldAccent,
+                                secondaryColor = noorColors.goldPrimary
                             ) {
-                                val pctSuffix = if (strings.language == AppLanguage.AR) "٪" else "%"
                                 Text(
-                                    text = "${(quranProgress * 100).toInt()}$pctSuffix",
-                                    style = MaterialTheme.typography.labelSmall.tabularNumerals(),
+                                    text = "${(quranProgress * 100).toInt()}٪",
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = noorColors.textPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Text(
-                                text = strings.continueReadingLabel,
+                                text = "متابعة التلاوة",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = noorColors.goldPrimary
+                                color = noorColors.emeraldAccent
                             )
                         }
                     }
 
                     NoorBentoTile(
-                        title = strings.dhikrTabTasbih,
-                        subtitle = "$dhikrCurrentCount / $dhikrTargetCount • $completedWirdCount/$totalWirdCount",
-                        icon = NoorIcons.TasbihRosary,
+                        title = "مسبحة النور",
+                        subtitle = "التسبيح: $dhikrCurrentCount / $dhikrTargetCount • الورد: $completedWirdCount/$totalWirdCount",
+                        icon = Icons.Rounded.RadioButtonChecked,
                         accentColor = noorColors.goldPrimary,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.DHIKR) },
                         modifier = Modifier
@@ -625,20 +657,20 @@ private fun PortalGatewayContent(
                         ) {
                             NoorCircularProgressRing(
                                 progress = dhikrProgress,
-                                size = 44.dp,
-                                strokeWidth = 4.dp,
+                                size = 46.dp,
+                                strokeWidth = 4.5.dp,
                                 accentColor = noorColors.goldPrimary,
-                                secondaryColor = noorColors.goldSoft
+                                secondaryColor = noorColors.emeraldAccent
                             ) {
                                 Text(
                                     text = "$dhikrCurrentCount",
-                                    style = MaterialTheme.typography.labelSmall.tabularNumerals(),
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = noorColors.goldPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Text(
-                                text = strings.tasbihNowLabel,
+                                text = "سبّح الآن",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = noorColors.goldPrimary
                             )
@@ -647,10 +679,10 @@ private fun PortalGatewayContent(
                 }
             }
 
-            // Horizontal Sanctuary Capsules
+            // 3. Horizontal Sanctuary Capsules Dock (All Connected Realms in 1 Swipe)
             item {
                 Text(
-                    text = strings.realmsSectionTitle,
+                    text = "رحاب السكينة والعبادة",
                     style = MaterialTheme.typography.titleMedium,
                     color = noorColors.textPrimary,
                     fontWeight = FontWeight.Bold
@@ -661,16 +693,15 @@ private fun PortalGatewayContent(
                 ) {
                     items(sanctuaryCapsules, key = { it.route }) { intent ->
                         val badgeHint = if (intent == SanctuaryIntentRoute.KHATMAH) {
-                            "$khatmahCompletedCount/30"
+                            "$khatmahCompletedCount/٣٠"
                         } else null
                         Surface(
                             onClick = { onSelectIntent(intent) },
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(0.75.dp, noorColors.glassBorder),
-                            shadowElevation = 0.dp,
+                            shape = RoundedCornerShape(22.dp),
+                            color = noorColors.glassSurface,
+                            border = BorderStroke(0.8.dp, noorColors.glassBorder),
                             modifier = Modifier
-                                .width(120.dp)
+                                .width(118.dp)
                                 .testTag("intent_card_${intent.route}")
                         ) {
                             Column(
@@ -679,21 +710,21 @@ private fun PortalGatewayContent(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = noorColors.goldPrimary.copy(alpha = 0.12f),
-                                    modifier = Modifier.size(40.dp)
+                                    shape = CircleShape,
+                                    color = noorColors.goldPrimary.copy(alpha = 0.14f),
+                                    modifier = Modifier.size(44.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = intent.icon,
-                                            contentDescription = intent.localizedTitle(strings),
+                                            contentDescription = intent.titleArabic,
                                             tint = noorColors.goldPrimary,
-                                            modifier = Modifier.size(20.dp)
+                                            modifier = Modifier.size(22.dp)
                                         )
                                     }
                                 }
                                 Text(
-                                    text = intent.localizedTitle(strings),
+                                    text = intent.titleArabic,
                                     style = MaterialTheme.typography.labelLarge,
                                     color = noorColors.textPrimary,
                                     fontWeight = FontWeight.Bold,
@@ -702,8 +733,8 @@ private fun PortalGatewayContent(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = badgeHint ?: intent.localizedSubtitle(strings),
-                                    style = MaterialTheme.typography.labelSmall.tabularNumerals(),
+                                    text = badgeHint ?: intent.subtitleArabic,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = noorColors.textSecondary,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
@@ -715,7 +746,7 @@ private fun PortalGatewayContent(
                 }
             }
 
-            // Mushaf & Knowledge Quick Bento Pair
+            // 4. Knowledge & Journal Quick Bento Pair
             item {
                 Row(
                     modifier = Modifier
@@ -724,9 +755,9 @@ private fun PortalGatewayContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     NoorBentoTile(
-                        title = strings.mushafCardTitle,
-                        subtitle = strings.mushafCardSubtitle,
-                        icon = NoorIcons.MushafOpen,
+                        title = "المصحف الشريف",
+                        subtitle = "${surahs.size} سورة مع التفسير والتلاوة",
+                        icon = Icons.Rounded.MenuBook,
                         accentColor = noorColors.goldPrimary,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.QURAN) },
                         modifier = Modifier
@@ -735,10 +766,10 @@ private fun PortalGatewayContent(
                             .testTag("intent_card_quran")
                     )
                     NoorBentoTile(
-                        title = strings.knowledgeCardTitle,
-                        subtitle = strings.knowledgeCardSubtitle,
-                        icon = NoorIcons.KnowledgeLantern,
-                        accentColor = noorColors.textSecondary,
+                        title = "منارة العلم",
+                        subtitle = "الأحاديث الموثقة والأسماء الحسنى",
+                        icon = Icons.Rounded.AutoAwesome,
+                        accentColor = noorColors.emeraldAccent,
                         onClick = { onSelectIntent(SanctuaryIntentRoute.KNOWLEDGE) },
                         modifier = Modifier
                             .weight(1f)
@@ -748,7 +779,6 @@ private fun PortalGatewayContent(
                 }
             }
 
-            // Journal & Daily Wird Summary Card
             item {
                 SanctuaryCard(
                     onClick = { onSelectIntent(SanctuaryIntentRoute.JOURNAL) },
@@ -767,43 +797,36 @@ private fun PortalGatewayContent(
                             modifier = Modifier.weight(1f)
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = noorColors.goldPrimary.copy(alpha = 0.12f),
-                                modifier = Modifier.size(40.dp)
+                                shape = CircleShape,
+                                color = noorColors.emeraldAccent.copy(alpha = 0.14f),
+                                modifier = Modifier.size(44.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = NoorIcons.JournalQuill,
+                                        imageVector = Icons.Rounded.EditNote,
                                         contentDescription = null,
-                                        tint = noorColors.goldPrimary,
-                                        modifier = Modifier.size(20.dp)
+                                        tint = noorColors.emeraldAccent
                                     )
                                 }
                             }
                             Column {
                                 Text(
-                                    text = strings.journalCardTitle,
+                                    text = "دفتر الأثر والورد اليومي",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = noorColors.textPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
-                                val streakSummary = buildString {
-                                    append("${strings.streakLabel}: $activeWirdDays ${strings.dayUnit}")
-                                    if (dhikrLifetimeCount > 0) {
-                                        append(" • ${strings.totalTasbihLabel}: $dhikrLifetimeCount")
-                                    }
-                                }
                                 Text(
-                                    text = streakSummary,
-                                    style = MaterialTheme.typography.bodySmall.tabularNumerals(),
+                                    text = "توثيق الخواطر التدبرية وإنجاز أوراد اليوم",
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = noorColors.textSecondary
                                 )
                             }
                         }
                         LuminousPillBadge(
                             text = "$completedWirdCount / $totalWirdCount",
-                            containerColor = noorColors.goldPrimary.copy(alpha = 0.12f),
-                            contentColor = noorColors.goldPrimary
+                            containerColor = noorColors.emeraldAccent.copy(alpha = 0.14f),
+                            contentColor = noorColors.emeraldAccent
                         )
                     }
                 }
@@ -813,28 +836,6 @@ private fun PortalGatewayContent(
                 Spacer(modifier = Modifier.height(104.dp))
             }
         }
-
-        AnasqorStickyCollapsedBar(
-            title = strings.appName,
-            visible = isHeaderCollapsed,
-            modifier = Modifier.align(Alignment.TopCenter),
-            trailingContent = {
-                IconButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier.minimumInteractiveComponentSize()
-                ) {
-                    Icon(
-                        imageVector = NoorIcons.IslamicRosetteSettings,
-                        contentDescription = strings.settingsLabel,
-                        tint = noorColors.textPrimary
-                    )
-                }
-                ThemeModeToggleChip(
-                    lightingMode = lightingMode,
-                    onCycleMode = onCycleLightingMode
-                )
-            }
-        )
     }
 }
 
@@ -843,11 +844,12 @@ private fun PortalMiniHorizonArc(progress: Float) {
     val noorColors = LocalNoorColors.current
     val gold = noorColors.goldPrimary
     val track = noorColors.subtleDivider
+    val emerald = noorColors.emeraldAccent
 
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(30.dp)
+            .height(34.dp)
     ) {
         val left = 8.dp.toPx()
         val right = size.width - 8.dp.toPx()
@@ -866,7 +868,7 @@ private fun PortalMiniHorizonArc(progress: Float) {
                 color = if (t <= clamped) gold else track,
                 start = prev,
                 end = curr,
-                strokeWidth = 2.dp.toPx(),
+                strokeWidth = 2.2.dp.toPx(),
                 cap = StrokeCap.Round
             )
             prev = curr
@@ -875,14 +877,25 @@ private fun PortalMiniHorizonArc(progress: Float) {
         val orbX = left + span * clamped
         val orbY = baseY - (4f * clamped * (1f - clamped)) * (size.height - 12.dp.toPx())
         drawCircle(
-            color = gold.copy(alpha = 0.25f),
-            radius = 8.dp.toPx(),
+            color = emerald.copy(alpha = 0.35f),
+            radius = 9.dp.toPx(),
             center = Offset(orbX, orbY)
         )
         drawCircle(
             color = gold,
-            radius = 4.dp.toPx(),
+            radius = 4.2.dp.toPx(),
             center = Offset(orbX, orbY)
         )
+    }
+}
+
+private fun timeOfDayGreetingArabic(): String {
+    val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    return when (hour) {
+        in 4..6 -> "سَكِينَةُ الفَجْرِ وَالإِشْرَاق"
+        in 7..11 -> "ضُحَى النُّورِ وَالبَرَكَة"
+        in 12..15 -> "طُمَأْنِينَةُ الظَّهِيرَة"
+        in 16..18 -> "نَسَائِمُ العَصْرِ وَالغُرُوب"
+        else -> "خَلْوَةُ اللَّيْلِ القُدْسِيّ"
     }
 }

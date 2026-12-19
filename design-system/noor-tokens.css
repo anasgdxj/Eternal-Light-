@@ -1,0 +1,107 @@
+/* ============================================================================
+ * Noor Al-Abad / ANASQOR — Unified Design Tokens (CSS)
+ * Synchronized with design-system/tokens.json and Android Color.kt / Type.kt
+ * ============================================================================ */
+
+:root,
+[data-theme="dark"],
+[data-theme="sacred-night"] {
+  --noor-bg: #070A0E;
+  --noor-sky-horizon: #101822;
+  --noor-surface: #11161D;
+  --noor-surface-variant: #19212B;
+  --noor-surface-container: #141A23;
+  --noor-text-primary: #F6F5F0;
+  --noor-text-secondary: #9AA4B2;
+  --noor-gold: #DAB166;
+  --noor-gold-soft: #EDD093;
+  --noor-emerald: #5FC2A2;
+  --noor-emerald-container: #122620;
+  --noor-glass-surface: rgba(19, 25, 34, 0.84);
+  --noor-glass-border: rgba(255, 255, 255, 0.13);
+  --noor-divider: rgba(255, 255, 255, 0.08);
+  --noor-error: #E57373;
+  --noor-font-ui: "Cairo", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --noor-font-quran: "Amiri", "Noto Naskh Arabic", Georgia, serif;
+  --noor-radius-sm: 12px;
+  --noor-radius-md: 16px;
+  --noor-radius-lg: 20px;
+  --noor-radius-xl: 24px;
+  --noor-radius-pill: 999px;
+  --noor-glass-blur-rest: 18px;
+  --noor-glass-blur-hover: 28px;
+  --noor-glass-sat-rest: 165%;
+  --noor-glass-sat-hover: 205%;
+  --noor-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="light"],
+body[data-theme="light"],
+[data-theme="morning-light"] {
+  --noor-bg: #F6F3EB;
+  --noor-sky-horizon: #EBE4D3;
+  --noor-surface: #FCFBF7;
+  --noor-surface-variant: #EEE8D9;
+  --noor-surface-container: #FDFBF7;
+  --noor-text-primary: #121C18;
+  --noor-text-secondary: #54635C;
+  --noor-gold: #8F6518;
+  --noor-gold-soft: #B38632;
+  --noor-emerald: #155D49;
+  --noor-emerald-container: #E4F0EB;
+  --noor-glass-surface: rgba(253, 251, 247, 0.88);
+  --noor-glass-border: rgba(18, 28, 24, 0.13);
+  --noor-divider: rgba(18, 28, 24, 0.08);
+  --noor-error: #B3261E;
+}
+
+[data-theme="fajr-dawn"] {
+  --noor-bg: #071014;
+  --noor-sky-horizon: #10252C;
+  --noor-surface: #0F1B21;
+  --noor-surface-variant: #16272F;
+  --noor-surface-container: #111F26;
+  --noor-text-primary: #F1F6F7;
+  --noor-text-secondary: #93ADB3;
+  --noor-gold: #E2BE78;
+  --noor-gold-soft: #F1D7A1;
+  --noor-emerald: #62C4AA;
+  --noor-emerald-container: #132A27;
+  --noor-glass-surface: rgba(16, 29, 36, 0.84);
+  --noor-glass-border: rgba(159, 229, 214, 0.13);
+  --noor-divider: rgba(255, 255, 255, 0.09);
+}
+
+[data-theme="asr-amber"] {
+  --noor-bg: #F5EFE4;
+  --noor-sky-horizon: #E8DAC2;
+  --noor-surface: #FFFCF7;
+  --noor-surface-variant: #EBE0CC;
+  --noor-surface-container: #FFFCF7;
+  --noor-text-primary: #1E1914;
+  --noor-text-secondary: #635749;
+  --noor-gold: #995912;
+  --noor-gold-soft: #C27E30;
+  --noor-emerald: #475C2E;
+  --noor-emerald-container: #EDE7D5;
+  --noor-glass-surface: rgba(255, 252, 247, 0.9);
+  --noor-glass-border: rgba(30, 25, 20, 0.13);
+  --noor-divider: rgba(30, 25, 20, 0.09);
+}
+
+[data-theme="maghrib-dusk"] {
+  --noor-bg: #0D0A11;
+  --noor-sky-horizon: #26171C;
+  --noor-surface: #16121C;
+  --noor-surface-variant: #221B28;
+  --noor-surface-container: #191420;
+  --noor-text-primary: #F8F3F1;
+  --noor-text-secondary: #AD9AA4;
+  --noor-gold: #E6A060;
+  --noor-gold-soft: #F3C089;
+  --noor-emerald: #CA806B;
+  --noor-emerald-container: #27191D;
+  --noor-glass-surface: rgba(24, 19, 30, 0.86);
+  --noor-glass-border: rgba(242, 188, 130, 0.13);
+  --noor-divider: rgba(255, 255, 255, 0.09);
+}

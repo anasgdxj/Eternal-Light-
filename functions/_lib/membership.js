@@ -24,7 +24,7 @@ export function resolveEntitlements(isPlus) {
     coreAsmaAllah: true,
     coreHadithLibrary: true,
 
-    // Noor Al-Abad Plus value-add features (server-governed).
+    // ANASQOR PLUS value-add features (server-governed).
     cloudBackupSync: plus,
     premiumTypographyAndIcons: plus,
     allFloatingOverlayStyles: plus,

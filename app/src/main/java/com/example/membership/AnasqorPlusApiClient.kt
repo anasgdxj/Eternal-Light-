@@ -188,17 +188,17 @@ class AnasqorPlusApiClient(
         }
 
         private fun defaultPlanNameAr(planCode: String): String = when (planCode.lowercase()) {
-            "monthly" -> "نُور الأَبَد بلس شهري"
-            "yearly" -> "نُور الأَبَد بلس سنوي"
-            "lifetime" -> "نُور الأَبَد بلس دائم"
+            "monthly" -> "ANASQOR PLUS شهري"
+            "yearly" -> "ANASQOR PLUS سنوي"
+            "lifetime" -> "ANASQOR PLUS دائم"
             else -> "العضوية المجانية"
         }
 
         private fun defaultPlanNameEn(planCode: String): String = when (planCode.lowercase()) {
-            "monthly" -> "Noor Al-Abad Plus Monthly"
-            "yearly" -> "Noor Al-Abad Plus Yearly"
-            "lifetime" -> "Noor Al-Abad Plus Lifetime"
-            else -> "Noor Al-Abad Free"
+            "monthly" -> "ANASQOR PLUS Monthly"
+            "yearly" -> "ANASQOR PLUS Yearly"
+            "lifetime" -> "ANASQOR PLUS Lifetime"
+            else -> "ANASQOR Free"
         }
 
         fun parseMembershipMeResponse(raw: String): MembershipMeResponse {

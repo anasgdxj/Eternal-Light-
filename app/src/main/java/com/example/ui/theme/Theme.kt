@@ -45,6 +45,10 @@ data class NoorExtendedColors(
     val emeraldSoftContainer: Color,
     val glassSurface: Color,
     val glassBorder: Color,
+    val quietSurface: Color,
+    val quietBorder: Color,
+    val activePillContainer: Color,
+    val activePillContent: Color,
     val haloGlow: Color,
     val subtleDivider: Color,
     val textPrimary: Color,
@@ -63,6 +67,10 @@ val LocalNoorColors = staticCompositionLocalOf {
         emeraldSoftContainer = NightEmeraldContainer,
         glassSurface = NightGlassSurface,
         glassBorder = NightGlassBorder,
+        quietSurface = NightQuietSurface,
+        quietBorder = NightQuietBorder,
+        activePillContainer = NightActivePillContainer,
+        activePillContent = NightActivePillContent,
         haloGlow = NightHaloGlow,
         subtleDivider = NightDivider,
         textPrimary = NightTextPrimary,
@@ -72,7 +80,7 @@ val LocalNoorColors = staticCompositionLocalOf {
 
 private val SacredNightColorScheme = darkColorScheme(
     primary = NightGoldPrimary,
-    onPrimary = Color(0xFF14110B),
+    onPrimary = Color(0xFF12100B),
     primaryContainer = Color(0xFF282117),
     onPrimaryContainer = NightGoldSoft,
     secondary = NightEmerald,
@@ -102,7 +110,7 @@ private val MorningLightColorScheme = lightColorScheme(
     secondary = DawnEmerald,
     onSecondary = Color.White,
     secondaryContainer = DawnEmeraldContainer,
-    onSecondaryContainer = Color(0xFF3E2D08),
+    onSecondaryContainer = Color(0xFF103E31),
     tertiary = DawnGoldSoft,
     onTertiary = Color.White,
     background = DawnBackground,
@@ -118,11 +126,84 @@ private val MorningLightColorScheme = lightColorScheme(
     onError = Color.White
 )
 
+private val FajrColorScheme = darkColorScheme(
+    primary = FajrGoldPrimary,
+    onPrimary = Color(0xFF10191C),
+    primaryContainer = Color(0xFF1A2C33),
+    onPrimaryContainer = FajrGoldSoft,
+    secondary = FajrEmerald,
+    onSecondary = FajrBackground,
+    secondaryContainer = FajrEmeraldContainer,
+    onSecondaryContainer = FajrGoldSoft,
+    tertiary = FajrGoldSoft,
+    onTertiary = FajrBackground,
+    background = FajrBackground,
+    onBackground = FajrTextPrimary,
+    surface = FajrSurface,
+    onSurface = FajrTextPrimary,
+    surfaceVariant = FajrSurfaceVariant,
+    onSurfaceVariant = FajrTextSecondary,
+    surfaceContainer = FajrSurfaceContainer,
+    outline = FajrGlassBorder,
+    outlineVariant = FajrDivider,
+    error = NightError,
+    onError = FajrBackground
+)
+
+private val AsrColorScheme = lightColorScheme(
+    primary = AsrGoldPrimary,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFF1E3CD),
+    onPrimaryContainer = Color(0xFF3E2406),
+    secondary = AsrEmerald,
+    onSecondary = Color.White,
+    secondaryContainer = AsrEmeraldContainer,
+    onSecondaryContainer = Color(0xFF3A3516),
+    tertiary = AsrGoldSoft,
+    onTertiary = Color.White,
+    background = AsrBackground,
+    onBackground = AsrTextPrimary,
+    surface = AsrSurface,
+    onSurface = AsrTextPrimary,
+    surfaceVariant = AsrSurfaceVariant,
+    onSurfaceVariant = AsrTextSecondary,
+    surfaceContainer = AsrSurfaceContainer,
+    outline = AsrGlassBorder,
+    outlineVariant = AsrDivider,
+    error = DawnError,
+    onError = Color.White
+)
+
+private val MaghribColorScheme = darkColorScheme(
+    primary = MaghribGoldPrimary,
+    onPrimary = Color(0xFF18110B),
+    primaryContainer = Color(0xFF2F201D),
+    onPrimaryContainer = MaghribGoldSoft,
+    secondary = MaghribEmerald,
+    onSecondary = MaghribBackground,
+    secondaryContainer = MaghribEmeraldContainer,
+    onSecondaryContainer = MaghribGoldSoft,
+    tertiary = MaghribGoldSoft,
+    onTertiary = MaghribBackground,
+    background = MaghribBackground,
+    onBackground = MaghribTextPrimary,
+    surface = MaghribSurface,
+    onSurface = MaghribTextPrimary,
+    surfaceVariant = MaghribSurfaceVariant,
+    onSurfaceVariant = MaghribTextSecondary,
+    surfaceContainer = MaghribSurfaceContainer,
+    outline = MaghribGlassBorder,
+    outlineVariant = MaghribDivider,
+    error = NightError,
+    onError = MaghribBackground
+)
+
 private val NoorShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(22.dp)
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
 fun resolveSkyMood(
@@ -155,28 +236,36 @@ fun NoorAlAbadTheme(
     content: @Composable () -> Unit
 ) {
     val skyMood = resolveSkyMood(lightingMode)
-    val isDark = skyMood.isDark
-    val colorScheme: ColorScheme = if (isDark) SacredNightColorScheme else MorningLightColorScheme
+    val colorScheme: ColorScheme = when (skyMood) {
+        NoorSkyMood.FAJR_DAWN -> FajrColorScheme
+        NoorSkyMood.MORNING_LIGHT -> MorningLightColorScheme
+        NoorSkyMood.ASR_AMBER -> AsrColorScheme
+        NoorSkyMood.MAGHRIB_DUSK -> MaghribColorScheme
+        NoorSkyMood.SACRED_NIGHT -> SacredNightColorScheme
+    }
 
-    val extendedColors = if (isDark) {
-        NoorExtendedColors(
+    val extendedColors = when (skyMood) {
+        NoorSkyMood.FAJR_DAWN -> NoorExtendedColors(
             isSacredNight = true,
             skyMood = skyMood,
-            skyTop = NightBackground,
-            skyHorizon = NightSkyHorizon,
-            goldPrimary = NightGoldPrimary,
-            goldSoft = NightGoldSoft,
-            emeraldAccent = NightEmerald,
-            emeraldSoftContainer = NightEmeraldContainer,
-            glassSurface = NightGlassSurface,
-            glassBorder = NightGlassBorder,
-            haloGlow = NightHaloGlow,
-            subtleDivider = NightDivider,
-            textPrimary = NightTextPrimary,
-            textSecondary = NightTextSecondary
+            skyTop = FajrBackground,
+            skyHorizon = FajrSkyHorizon,
+            goldPrimary = FajrGoldPrimary,
+            goldSoft = FajrGoldSoft,
+            emeraldAccent = FajrEmerald,
+            emeraldSoftContainer = FajrEmeraldContainer,
+            glassSurface = FajrGlassSurface,
+            glassBorder = FajrGlassBorder,
+            quietSurface = FajrQuietSurface,
+            quietBorder = FajrQuietBorder,
+            activePillContainer = FajrActivePillContainer,
+            activePillContent = FajrActivePillContent,
+            haloGlow = FajrHaloGlow,
+            subtleDivider = FajrDivider,
+            textPrimary = FajrTextPrimary,
+            textSecondary = FajrTextSecondary
         )
-    } else {
-        NoorExtendedColors(
+        NoorSkyMood.MORNING_LIGHT -> NoorExtendedColors(
             isSacredNight = false,
             skyMood = skyMood,
             skyTop = DawnBackground,
@@ -187,10 +276,74 @@ fun NoorAlAbadTheme(
             emeraldSoftContainer = DawnEmeraldContainer,
             glassSurface = DawnGlassSurface,
             glassBorder = DawnGlassBorder,
+            quietSurface = DawnQuietSurface,
+            quietBorder = DawnQuietBorder,
+            activePillContainer = DawnActivePillContainer,
+            activePillContent = DawnActivePillContent,
             haloGlow = DawnHaloGlow,
             subtleDivider = DawnDivider,
             textPrimary = DawnTextPrimary,
             textSecondary = DawnTextSecondary
+        )
+        NoorSkyMood.ASR_AMBER -> NoorExtendedColors(
+            isSacredNight = false,
+            skyMood = skyMood,
+            skyTop = AsrBackground,
+            skyHorizon = AsrSkyHorizon,
+            goldPrimary = AsrGoldPrimary,
+            goldSoft = AsrGoldSoft,
+            emeraldAccent = AsrEmerald,
+            emeraldSoftContainer = AsrEmeraldContainer,
+            glassSurface = AsrGlassSurface,
+            glassBorder = AsrGlassBorder,
+            quietSurface = AsrQuietSurface,
+            quietBorder = AsrQuietBorder,
+            activePillContainer = AsrActivePillContainer,
+            activePillContent = AsrActivePillContent,
+            haloGlow = AsrHaloGlow,
+            subtleDivider = AsrDivider,
+            textPrimary = AsrTextPrimary,
+            textSecondary = AsrTextSecondary
+        )
+        NoorSkyMood.MAGHRIB_DUSK -> NoorExtendedColors(
+            isSacredNight = true,
+            skyMood = skyMood,
+            skyTop = MaghribBackground,
+            skyHorizon = MaghribSkyHorizon,
+            goldPrimary = MaghribGoldPrimary,
+            goldSoft = MaghribGoldSoft,
+            emeraldAccent = MaghribEmerald,
+            emeraldSoftContainer = MaghribEmeraldContainer,
+            glassSurface = MaghribGlassSurface,
+            glassBorder = MaghribGlassBorder,
+            quietSurface = MaghribQuietSurface,
+            quietBorder = MaghribQuietBorder,
+            activePillContainer = MaghribActivePillContainer,
+            activePillContent = MaghribActivePillContent,
+            haloGlow = MaghribHaloGlow,
+            subtleDivider = MaghribDivider,
+            textPrimary = MaghribTextPrimary,
+            textSecondary = MaghribTextSecondary
+        )
+        NoorSkyMood.SACRED_NIGHT -> NoorExtendedColors(
+            isSacredNight = true,
+            skyMood = skyMood,
+            skyTop = NightBackground,
+            skyHorizon = NightSkyHorizon,
+            goldPrimary = NightGoldPrimary,
+            goldSoft = NightGoldSoft,
+            emeraldAccent = NightEmerald,
+            emeraldSoftContainer = NightEmeraldContainer,
+            glassSurface = NightGlassSurface,
+            glassBorder = NightGlassBorder,
+            quietSurface = NightQuietSurface,
+            quietBorder = NightQuietBorder,
+            activePillContainer = NightActivePillContainer,
+            activePillContent = NightActivePillContent,
+            haloGlow = NightHaloGlow,
+            subtleDivider = NightDivider,
+            textPrimary = NightTextPrimary,
+            textSecondary = NightTextSecondary
         )
     }
 

@@ -480,7 +480,7 @@ class PreferencesManager(private val context: Context) {
             email = prefs[Keys.MEMBERSHIP_CACHED_EMAIL].orEmpty(),
             planId = prefs[Keys.MEMBERSHIP_CACHED_PLAN_ID] ?: "free",
             planNameAr = prefs[Keys.MEMBERSHIP_CACHED_PLAN_AR] ?: "العضوية المجانية",
-            planNameEn = prefs[Keys.MEMBERSHIP_CACHED_PLAN_EN] ?: "Noor Al-Abad Free",
+            planNameEn = prefs[Keys.MEMBERSHIP_CACHED_PLAN_EN] ?: "ANASQOR Free",
             status = prefs[Keys.MEMBERSHIP_CACHED_STATUS] ?: "free",
             expiresAt = prefs[Keys.MEMBERSHIP_CACHED_EXPIRES_AT]?.takeIf { it.isNotBlank() },
             lastVerifiedMs = prefs[Keys.MEMBERSHIP_LAST_VERIFIED_MS] ?: 0L

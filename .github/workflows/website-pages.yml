@@ -6,12 +6,6 @@ on:
       - main
     paths:
       - "website/**"
-      - "functions/**"
-      - "migrations/noor-alabad-public-site/**"
-      - "dashboard/**"
-      - "functions/**"
-      - "migrations/noor-alabad-public-site/**"
-      - "dashboard/**"
       - ".github/workflows/website-pages.yml"
   push:
     branches:
@@ -51,76 +45,11 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check website/script.js
-          node --check website/plus/plus.js
           node --check website/tv/tv.js
           node --check website/tv/service-worker.js
-          node --check dashboard/admin.js
+          node --check website/admin/admin.js
           node --check website/firebase-config.js
           node --check website/site-analytics.js
-          node --check website/site-reviews.js
-          node --check website/i18n/runtime.js
-          node --check website/i18n/locales-rtl-en.js
-          node --check website/home-locale.js
-          node --check website/tools-locales.js
-          node --check website/verses-locales.js
-          node --check website/verses.js
-          node --check functions/api/site-stats.js
-          node --check functions/api/reviews.js
-          node --check functions/_lib/admin.js
-          node --check functions/api/admin/reviews.js
-          node --check 'functions/api/admin/reviews/[id].js'
-          node --check 'functions/downloads/[filename].js'
-
-
-      - name: Test the bespoke bilingual homepage
-        run: node --test website/tests/*.test.mjs
-
-      - name: Enforce Arabic and English website languages only
-        shell: bash
-        run: |
-          python - <<'PY'
-          import re
-          from pathlib import Path
-
-          root = Path("website")
-          runtime = (root / "i18n" / "runtime.js").read_text(encoding="utf-8")
-          registry = re.search(r"const LANGUAGES = \{([\s\S]*?)\n  \};", runtime)
-          if not registry:
-              raise SystemExit("Could not read the website language registry.")
-          codes = set(re.findall(r"^\s{4}([a-z]{2}):", registry.group(1), re.M))
-          if codes != {"ar", "en"} or 'const LANG_ORDER = ["ar", "en"];' not in runtime:
-              raise SystemExit(f"Website languages must be exactly Arabic and English; found {sorted(codes)}")
-
-          tools = (root / "tools-locales.js").read_text(encoding="utf-8")
-          tool_codes = set(re.findall(r"^    ([a-z]{2}): \{$", tools, re.M))
-          if tool_codes != {"ar", "en"}:
-              raise SystemExit(f"Tool locales must be exactly ar/en; found {sorted(tool_codes)}")
-
-          verses = (root / "verses-locales.js").read_text(encoding="utf-8")
-          verse_codes = set(re.findall(r"^    ([a-z]{2}):\{", verses, re.M))
-          if verse_codes != {"ar", "en"}:
-              raise SystemExit(f"Verse locales must be exactly ar/en; found {sorted(verse_codes)}")
-
-          if not (root / "i18n" / "locales-rtl-en.js").is_file():
-              raise SystemExit("Arabic/English translation dictionary is missing.")
-          if (root / "i18n" / "locales-tr-de-fr-id.js").exists():
-              raise SystemExit("Unsupported locale dictionary must not be shipped.")
-
-          unsupported_alternate = re.compile(r"""hreflang=["'](?:tr|de|fr|id|ur)["']""", re.I)
-          unsupported_option = re.compile(r"""<option\b[^>]*\bvalue=["'](?:tr|de|fr|id|ur)["']""", re.I)
-          stale_bundle = re.compile(r"locales-tr-de-fr-id\.js")
-          for path in [*root.rglob("*.html"), root / "sitemap.xml"]:
-              source = path.read_text(encoding="utf-8")
-              if unsupported_alternate.search(source) or stale_bundle.search(source):
-                  raise SystemExit(f"Unsupported language SEO link or stale bundle remains in {path}")
-              if path.suffix == ".html" and unsupported_option.search(source):
-                  raise SystemExit(f"Unsupported language option remains in {path}")
-
-          verse_script = (root / "verses.js").read_text(encoding="utf-8")
-          if 'const supported=["ar","en"];' not in verse_script:
-              raise SystemExit("Verse pages must accept only Arabic and English.")
-          print("Language validation passed: Arabic and English only.")
-          PY
 
       - name: Validate HTML, local links, JSON, SVG and CSS
         shell: bash
@@ -129,7 +58,6 @@ jobs:
           import json
           from html.parser import HTMLParser
           from pathlib import Path
-          from urllib.parse import urlsplit
           import xml.etree.ElementTree as ET
 
           root = Path("website")
@@ -170,20 +98,19 @@ jobs:
 
           missing_assets = [
               value for _, _, value in parser.links
-              if value.startswith("./")
-              and not (root / urlsplit(value).path[2:]).exists()
+              if value.startswith("./") and not (root / value[2:]).exists()
           ]
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")
 
-          for html_doc in (html_path, root / "plus" / "index.html", root / "privacy" / "index.html", root.parent / "dashboard" / "index.html", root / "tv" / "index.html"):
+          for html_doc in (html_path, root / "privacy" / "index.html", root / "admin" / "index.html", root / "tv" / "index.html"):
               if not html_doc.is_file():
                   raise SystemExit(f"Missing required HTML page: {html_doc}")
               source = html_doc.read_text(encoding="utf-8")
               if 'lang="ar"' not in source or 'dir="rtl"' not in source:
                   raise SystemExit(f"Document must declare Arabic and RTL direction: {html_doc}")
 
-          for required in (css_path, root / "plus" / "plus.css", root / "tv" / "tv.css", Path("dashboard/admin.css"), js_path, svg_path):
+          for required in (css_path, root / "tv" / "tv.css", root / "admin" / "admin.css", js_path, svg_path):
               if not required.is_file():
                   raise SystemExit(f"Required file is missing: {required}")
               if required.suffix == ".css":

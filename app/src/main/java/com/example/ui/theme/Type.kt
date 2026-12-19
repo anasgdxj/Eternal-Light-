@@ -87,29 +87,30 @@ fun NoorTypography(
 
     return Typography(
         displayLarge = TextStyle(
-            fontFamily = uiFontFamily,
+            fontFamily = AmiriFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = (38f * s).sp,
-            lineHeight = (50f * s).sp
+            lineHeight = (52f * s).sp
         ),
         displayMedium = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = (30f * s).sp,
-            lineHeight = (40f * s).sp
+            fontSize = (31f * s).sp,
+            lineHeight = (40f * s).sp,
+            letterSpacing = (-0.3).sp
         ),
         displaySmall = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = (26f * s).sp,
-            lineHeight = (34f * s).sp,
+            fontSize = (27f * s).sp,
+            lineHeight = (35f * s).sp,
             fontFeatureSettings = "tnum"
         ),
         headlineLarge = TextStyle(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = (24f * s).sp,
-            lineHeight = (34f * s).sp
+            lineHeight = (33f * s).sp
         ),
         headlineMedium = TextStyle(
             fontFamily = uiFontFamily,
@@ -151,7 +152,7 @@ fun NoorTypography(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Normal,
             fontSize = (14f * s).sp,
-            lineHeight = (20f * s).sp
+            lineHeight = (21f * s).sp
         ),
         bodySmall = TextStyle(
             fontFamily = uiFontFamily,
@@ -175,7 +176,7 @@ fun NoorTypography(
             fontFamily = uiFontFamily,
             fontWeight = FontWeight.Medium,
             fontSize = (11f * s).sp,
-            lineHeight = (14f * s).sp
+            lineHeight = (15f * s).sp
         )
     )
 }

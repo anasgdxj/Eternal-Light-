@@ -13,16 +13,22 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,23 +61,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.domain.engine.SmartHapticEngine
 import com.example.ui.localization.AppLanguage
 import com.example.ui.localization.LocalAppStrings
 import com.example.ui.theme.AnasqorPhysics
+import com.example.ui.theme.LiquidGlassBackdropBox
 import com.example.ui.theme.LocalNoorColors
-import com.example.ui.theme.anasqorTranslucentChromeBackground
+import com.example.ui.theme.liquidGlassSurface
 
 data class LuminousRealmDestination(
     val route: String,
     val labelArabic: String,
-    val icon: ImageVector
+    val icon: ImageVector,
+    val realmGroup: String? = null
 )
 
 /**
- * Apple HIG Floating Translucent Capsule Tab Bar (4 primary tabs: Today, Quran, Dhikr, More)
- * with spring selection highlights, Taptic ticks, swipe-switching, and a compact all-realms sheet.
+ * Floating Liquid Glass Capsule Tab Bar (4 primary destinations + expandable grouped realms sheet)
+ * with high-contrast active pill tokens, spring feedback, swipe switching, and full RTL support.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -93,10 +100,6 @@ fun FloatingLuminousOrbDock(
     }
     val moreLabel = if (strings.language == AppLanguage.AR) "المزيد" else "More"
     val isMoreSelected = primaryRoutes.none { it.route == currentRoute }
-    val chromeBackground = anasqorTranslucentChromeBackground(
-        isDark = noorColors.isSacredNight,
-        baseSurface = MaterialTheme.colorScheme.surface
-    )
 
     Box(
         modifier = modifier
@@ -109,18 +112,22 @@ fun FloatingLuminousOrbDock(
             targetState = expanded,
             transitionSpec = {
                 (fadeIn(tween(180)) + scaleIn(
-                    initialScale = 0.92f,
+                    initialScale = 0.94f,
                     animationSpec = AnasqorPhysics.SnappySpring
-                )) togetherWith (fadeOut(tween(130)) + scaleOut(targetScale = 0.94f))
+                )) togetherWith (fadeOut(tween(130)) + scaleOut(targetScale = 0.96f))
             },
             label = "ios_capsule_dock"
         ) { isExpanded ->
             if (!isExpanded) {
-                Surface(
+                LiquidGlassBackdropBox(
+                    isDark = noorColors.isSacredNight,
+                    baseSurface = MaterialTheme.colorScheme.surface,
+                    accentColor = noorColors.goldPrimary,
                     shape = CircleShape,
-                    color = chromeBackground,
-                    border = BorderStroke(0.6.dp, noorColors.glassBorder),
-                    shadowElevation = 8.dp,
+                    borderWidth = 0.85.dp,
+                    elevation = 10.dp,
+                    restBlurRadius = 18.dp,
+                    hoverBlurRadius = 26.dp,
                     modifier = Modifier
                         .widthIn(max = 500.dp)
                         .fillMaxWidth()
@@ -154,7 +161,7 @@ fun FloatingLuminousOrbDock(
                             .fillMaxWidth()
                             .padding(horizontal = 6.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         primaryRoutes.forEach { dest ->
                             val selected = dest.route == currentRoute
@@ -187,11 +194,15 @@ fun FloatingLuminousOrbDock(
                     }
                 }
             } else {
-                Surface(
+                LiquidGlassBackdropBox(
+                    isDark = noorColors.isSacredNight,
+                    baseSurface = MaterialTheme.colorScheme.surface,
+                    accentColor = noorColors.goldPrimary,
                     shape = RoundedCornerShape(24.dp),
-                    color = chromeBackground,
-                    border = BorderStroke(0.75.dp, noorColors.glassBorder),
-                    shadowElevation = 10.dp,
+                    borderWidth = 0.85.dp,
+                    elevation = 12.dp,
+                    restBlurRadius = 20.dp,
+                    hoverBlurRadius = 28.dp,
                     modifier = Modifier
                         .widthIn(max = 520.dp)
                         .fillMaxWidth()
@@ -208,9 +219,9 @@ fun FloatingLuminousOrbDock(
                         ) {
                             Text(
                                 text = strings.realmsDrawerTitle,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = noorColors.textSecondary,
-                                fontWeight = FontWeight.SemiBold
+                                style = MaterialTheme.typography.titleSmall,
+                                color = noorColors.textPrimary,
+                                fontWeight = FontWeight.Bold
                             )
                             IconButton(
                                 onClick = {
@@ -230,58 +241,164 @@ fun FloatingLuminousOrbDock(
                             }
                         }
 
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            destinations.forEach { dest ->
-                                val selected = dest.route == currentRoute
-                                Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = if (selected) {
-                                        noorColors.goldPrimary
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
-                                    },
-                                    border = BorderStroke(
-                                        0.5.dp,
-                                        if (selected) noorColors.goldPrimary else noorColors.subtleDivider
-                                    ),
-                                    modifier = Modifier
-                                        .minimumInteractiveComponentSize()
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .clickable {
+                        val grouped = destinations.groupBy { it.realmGroup.orEmpty() }
+                        if (grouped.size > 1 && grouped.keys.any { it.isNotBlank() }) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                grouped.forEach { (groupTitle, itemsInGroup) ->
+                                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        if (groupTitle.isNotBlank()) {
+                                            Text(
+                                                text = groupTitle,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = noorColors.goldPrimary,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        FlowRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            itemsInGroup.forEach { dest ->
+                                                val selected = dest.route == currentRoute
+                                                ExpandedRealmChip(
+                                                    dest = dest,
+                                                    selected = selected,
+                                                    onClick = {
+                                                        SmartHapticEngine.triggerSelectionClick(context)
+                                                        expanded = false
+                                                        onNavigateRoute(dest.route)
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                destinations.forEach { dest ->
+                                    ExpandedRealmChip(
+                                        dest = dest,
+                                        selected = dest.route == currentRoute,
+                                        onClick = {
                                             SmartHapticEngine.triggerSelectionClick(context)
                                             expanded = false
                                             onNavigateRoute(dest.route)
                                         }
-                                        .testTag("orb_dest_${dest.route}")
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = dest.icon,
-                                            contentDescription = dest.labelArabic,
-                                            tint = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.textPrimary,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = dest.labelArabic,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = if (selected) MaterialTheme.colorScheme.onPrimary else noorColors.textPrimary,
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                        )
-                                    }
+                                    )
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Adaptive vertical NavigationRail for Expanded screens (tablets, desktop windows, landscape foldables).
+ */
+@Composable
+fun NoorAdaptiveNavigationRail(
+    destinations: List<LuminousRealmDestination>,
+    currentRoute: String,
+    onNavigateRoute: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val noorColors = LocalNoorColors.current
+    val context = LocalContext.current
+
+    Surface(
+        modifier = modifier
+            .fillMaxHeight()
+            .width(108.dp)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(vertical = 14.dp, horizontal = 8.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = noorColors.quietSurface,
+        border = BorderStroke(0.75.dp, noorColors.quietBorder)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(vertical = 12.dp, horizontal = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            destinations.forEach { dest ->
+                val selected = dest.route == currentRoute
+                CapsuleDockTabItem(
+                    label = dest.labelArabic,
+                    icon = dest.icon,
+                    selected = selected,
+                    onClick = {
+                        SmartHapticEngine.triggerUiTick(context)
+                        onNavigateRoute(dest.route)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("rail_tab_${dest.route}")
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun ExpandedRealmChip(
+    dest: LuminousRealmDestination,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val noorColors = LocalNoorColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val chipShape = RoundedCornerShape(14.dp)
+    Box(
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .liquidGlassSurface(
+                isDark = noorColors.isSacredNight,
+                baseSurface = if (selected) noorColors.activePillContainer else MaterialTheme.colorScheme.surfaceVariant,
+                shape = chipShape,
+                borderWidth = 0.75.dp,
+                elevation = if (selected) 5.dp else 1.dp,
+                interactionSource = interactionSource,
+                accentColor = noorColors.goldPrimary,
+                highlighted = selected,
+                enableHoverLift = true
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(color = noorColors.goldPrimary),
+                onClick = onClick
+            )
+            .testTag("orb_dest_${dest.route}")
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = dest.icon,
+                contentDescription = dest.labelArabic,
+                tint = if (selected) noorColors.activePillContent else noorColors.textPrimary,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = dest.labelArabic,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) noorColors.activePillContent else noorColors.textPrimary,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+            )
         }
     }
 }
@@ -295,18 +412,33 @@ private fun CapsuleDockTabItem(
     modifier: Modifier = Modifier
 ) {
     val noorColors = LocalNoorColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+
     val pillColor by animateColorAsState(
-        targetValue = if (selected) noorColors.goldPrimary.copy(alpha = 0.16f) else Color.Transparent,
+        targetValue = when {
+            selected -> noorColors.activePillContainer
+            isHovered -> noorColors.goldPrimary.copy(alpha = 0.12f)
+            else -> Color.Transparent
+        },
         animationSpec = tween(180),
         label = "dock_pill_bg"
     )
     val contentTint by animateColorAsState(
-        targetValue = if (selected) noorColors.goldPrimary else noorColors.textSecondary,
+        targetValue = when {
+            selected -> noorColors.activePillContent
+            isHovered -> noorColors.textPrimary
+            else -> noorColors.textSecondary
+        },
         animationSpec = tween(180),
         label = "dock_pill_fg"
     )
     val itemScale by animateFloatAsState(
-        targetValue = if (selected) 1f else 0.96f,
+        targetValue = when {
+            selected -> 1f
+            isHovered -> 1.03f
+            else -> 0.97f
+        },
         animationSpec = AnasqorPhysics.SnappySpring,
         label = "dock_item_scale"
     )
@@ -320,8 +452,12 @@ private fun CapsuleDockTabItem(
             }
             .clip(CircleShape)
             .background(pillColor)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(color = noorColors.goldPrimary),
+                onClick = onClick
+            )
+            .padding(horizontal = 6.dp, vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -333,7 +469,7 @@ private fun CapsuleDockTabItem(
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+            style = MaterialTheme.typography.labelSmall,
             color = contentTint,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             maxLines = 1,

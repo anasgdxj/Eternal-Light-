@@ -752,8 +752,8 @@ private fun PlusPerkRow(
 private fun defaultFallbackPlans(): List<MembershipPlanInfo> = listOf(
     MembershipPlanInfo(
         id = "monthly",
-        nameAr = "نُور الأَبَد بلس الشهري",
-        nameEn = "Noor Al-Abad Plus Monthly",
+        nameAr = "ANASQOR PLUS الشهري",
+        nameEn = "ANASQOR PLUS Monthly",
         priceCents = 299,
         currency = "USD",
         durationDays = 30,
@@ -762,8 +762,8 @@ private fun defaultFallbackPlans(): List<MembershipPlanInfo> = listOf(
     ),
     MembershipPlanInfo(
         id = "yearly",
-        nameAr = "نُور الأَبَد بلس السنوي",
-        nameEn = "Noor Al-Abad Plus Yearly",
+        nameAr = "ANASQOR PLUS السنوي",
+        nameEn = "ANASQOR PLUS Yearly",
         priceCents = 1999,
         currency = "USD",
         durationDays = 365,
@@ -772,8 +772,8 @@ private fun defaultFallbackPlans(): List<MembershipPlanInfo> = listOf(
     ),
     MembershipPlanInfo(
         id = "lifetime",
-        nameAr = "نُور الأَبَد بلس الدائم",
-        nameEn = "Noor Al-Abad Plus Lifetime",
+        nameAr = "ANASQOR PLUS الدائم",
+        nameEn = "ANASQOR PLUS Lifetime",
         priceCents = 4999,
         currency = "USD",
         durationDays = null,

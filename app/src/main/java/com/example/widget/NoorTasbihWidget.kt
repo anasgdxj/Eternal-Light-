@@ -243,7 +243,13 @@ class IncrementTasbihAction : ActionCallback {
         parameters: ActionParameters
     ) {
         val prefsManager = PreferencesManager(context)
-        prefsManager.incrementDhikrAtomically()
+        val currentState = prefsManager.preferencesFlow.first()
+        val target = currentState.dhikrTargetCount.coerceAtLeast(1)
+        val next = currentState.dhikrCurrentCount + 1
+        prefsManager.updateDhikrState(
+            currentCount = if (next > target) 1 else next,
+            incrementLifetimeBy = 1
+        )
         NoorTasbihWidget().updateAll(context)
     }
 }

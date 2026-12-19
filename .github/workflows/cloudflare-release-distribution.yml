@@ -9,7 +9,6 @@ on:
       - "functions/**"
       - "migrations/noor-alabad-public-site/**"
       - "wrangler.toml"
-      - ".github/workflows/cloudflare-release-distribution.yml"
   workflow_run:
     workflows:
       - Android Release

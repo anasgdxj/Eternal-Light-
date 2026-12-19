@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -47,6 +48,50 @@ class AnasqorAccountAuthClient(private val context: Context) {
         return suspendCancellableCoroutine { cont ->
             user.getIdToken(forceRefresh)
                 .addOnSuccessListener { result -> cont.resume(result.token) }
+                .addOnFailureListener { err -> cont.resumeWithException(err) }
+        }
+    }
+
+    suspend fun signIn(email: String, password: String): Result<Unit> = runCatching {
+        require(email.isNotBlank()) { "Email address is required." }
+        require(password.isNotBlank()) { "Password is required." }
+        val auth = accountAuth ?: error("Firebase is not configured.")
+        suspendCancellableCoroutine<Unit> { cont ->
+            auth.signInWithEmailAndPassword(email.trim(), password)
+                .addOnSuccessListener { cont.resume(Unit) }
+                .addOnFailureListener { err -> cont.resumeWithException(err) }
+        }
+    }
+
+    suspend fun signUp(email: String, password: String, displayName: String): Result<Unit> = runCatching {
+        require(email.isNotBlank()) { "Email address is required." }
+        require(password.length >= 6) { "Password must contain at least 6 characters." }
+        val auth = accountAuth ?: error("Firebase is not configured.")
+        suspendCancellableCoroutine<Unit> { cont ->
+            auth.createUserWithEmailAndPassword(email.trim(), password)
+                .addOnSuccessListener { result ->
+                    val user = result.user
+                    if (user == null || displayName.isBlank()) {
+                        cont.resume(Unit)
+                    } else {
+                        val profile = UserProfileChangeRequest.Builder()
+                            .setDisplayName(displayName.trim())
+                            .build()
+                        user.updateProfile(profile)
+                            .addOnSuccessListener { cont.resume(Unit) }
+                            .addOnFailureListener { err -> cont.resumeWithException(err) }
+                    }
+                }
+                .addOnFailureListener { err -> cont.resumeWithException(err) }
+        }
+    }
+
+    suspend fun sendPasswordReset(email: String): Result<Unit> = runCatching {
+        require(email.isNotBlank()) { "Email address is required." }
+        val auth = accountAuth ?: error("Firebase is not configured.")
+        suspendCancellableCoroutine<Unit> { cont ->
+            auth.sendPasswordResetEmail(email.trim())
+                .addOnSuccessListener { cont.resume(Unit) }
                 .addOnFailureListener { err -> cont.resumeWithException(err) }
         }
     }

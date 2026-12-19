@@ -197,6 +197,9 @@ private fun NoorAppShell(
     val journalEntries by viewModel.journalEntries.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
+    LaunchedEffect(prefs.telemetryEnabled) {
+        NoorTelemetry.setConsent(context.applicationContext, prefs.telemetryEnabled)
+    }
     val activity = context as? android.app.Activity
 
     LaunchedEffect(currentRoute) {

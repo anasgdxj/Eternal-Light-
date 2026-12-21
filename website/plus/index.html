@@ -450,6 +450,21 @@
       margin-inline-end: 8px;
     }
 
+    .google-auth-intro {
+      display:flex;align-items:center;gap:14px;margin:12px 0 20px;
+      padding:16px;border:1px solid var(--border-subtle);border-radius:16px;
+      background:var(--bg-elevated)
+    }
+    .google-auth-intro p { margin:0;color:var(--text-secondary);font-size:.88rem;line-height:1.9 }
+    .google-auth-mark,.google-signin-g {
+      width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;
+      border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-surface);
+      color:#4285F4;font:800 21px Arial,sans-serif
+    }
+    .google-signin-btn { width:100%;display:flex;align-items:center;justify-content:center;gap:12px }
+    .google-signin-g { width:25px;height:25px;border:0;border-radius:50%;background:#fff;font-size:16px }
+    .google-auth-note { margin:12px 2px 0;color:var(--text-muted);font-size:.74rem;line-height:1.8 }
+    .google-signin-btn:disabled { opacity:.62;cursor:wait }
     .auth-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -682,31 +697,19 @@
         </div>
 
         <div id="auth-config-warning" class="notice-banner notice-error" hidden>
-          إعدادات حسابات المستخدمين غير مكتملة.
+          تسجيل Google غير مهيأ. تحقق من Firebase Authentication والنطاقات المصرح بها.
         </div>
 
         <div id="auth-guest-panel">
-          <div class="auth-tabs" role="tablist">
-            <button type="button" class="auth-tab active" data-auth-tab="signin" id="tab-signin">تسجيل الدخول</button>
-            <button type="button" class="auth-tab" data-auth-tab="signup" id="tab-signup">إنشاء حساب</button>
-            <button type="button" class="auth-tab" data-auth-tab="reset" id="tab-reset">استعادة كلمة المرور</button>
+          <div class="google-auth-intro">
+            <span class="google-auth-mark" aria-hidden="true">G</span>
+            <p>استخدم حساب Google نفسه المرتبط بتطبيق ANASQOR حتى تظهر عضويتك وحالة المزامنة الموحدة.</p>
           </div>
-
-          <form id="plus-auth-form">
-            <div class="field" id="display-name-field" hidden>
-              <label for="auth-display-name" id="label-display-name">الاسم الظاهر (اختياري)</label>
-              <input id="auth-display-name" type="text" maxlength="60" placeholder="مثال: أحمد" />
-            </div>
-            <div class="field">
-              <label for="auth-email" id="label-email">البريد الإلكتروني</label>
-              <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" required />
-            </div>
-            <div class="field" id="password-field">
-              <label for="auth-password" id="label-password">كلمة المرور</label>
-              <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="••••••••" required />
-            </div>
-            <button id="auth-submit-btn" type="submit" class="btn btn-accent" style="width: 100%;">دخول إلى الحساب</button>
-          </form>
+          <button id="google-signin-btn" type="button" class="btn btn-accent google-signin-btn">
+            <span class="google-signin-g" aria-hidden="true">G</span>
+            <span data-google-label>المتابعة باستخدام Google</span>
+          </button>
+          <p class="google-auth-note">لا يتم إنشاء كلمة مرور منفصلة للموقع. تتم المصادقة عبر Google وFirebase.</p>
         </div>
 
         <div id="auth-member-panel" hidden>

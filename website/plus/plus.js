@@ -213,10 +213,11 @@ function renderPlans(payload) {
     const card = document.createElement("article");
     card.className = "plan-card" + (plan.id === "yearly" ? " highlighted" : "");
 
-    if (plan.badgeText) {
+    const badgeText = currentLang === "en" ? (plan.badgeEn || plan.badgeAr) : (plan.badgeAr || plan.badgeEn);
+    if (badgeText) {
       const badge = document.createElement("span");
       badge.className = "plan-badge";
-      badge.textContent = plan.badgeText;
+      badge.textContent = String(badgeText);
       card.append(badge);
     }
 
@@ -277,6 +278,7 @@ async function loadPlans() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Failed to load plans");
     renderPlans(data);
+    if (currentUser) await refreshMembershipStatus();
   } catch (err) {
     renderPaymentBanner({ enabled: false, notice: t().paymentDisabled });
     $("plans-grid").innerHTML = `<div class="plan-card"><p>${err.message || "تعذر تحميل الباقات حالياً."}</p></div>`;
@@ -346,7 +348,13 @@ function renderMemberSnapshot(payload) {
   const m = payload.membership || {};
   const ent = payload.entitlements || {};
   const labels = t().statusLabels;
-  $("membership-plan-label").textContent = currentLang === "en" ? (m.planNameEn || "Free") : (m.planNameAr || "المجانية");
+  const matchedPlan = cachedPlansPayload?.plans?.find(plan => plan.code === m.planCode);
+  const planLabel = currentLang === "en"
+    ? (matchedPlan?.nameEn || m.planCode || "Free")
+    : (matchedPlan?.nameAr || m.planCode || "المجانية");
+  $("membership-plan-label").textContent = String(planLabel)
+    .replaceAll("نُور الأَبَد بلس", "أَنْسَقُور بلس")
+    .replaceAll("Noor Al-Abad Plus", "ANASQOR PLUS");
   const pill = $("membership-status-pill");
   const status = m.effectiveStatus || "free";
   pill.className = "status-pill" + (m.isPlus ? " ok" : (status === "revoked" || status === "expired" || status === "disabled" ? " danger" : ""));
@@ -354,10 +362,10 @@ function renderMemberSnapshot(payload) {
 
   $("membership-expiry-display").textContent = m.expiresAt
     ? new Intl.DateTimeFormat(currentLang === "en" ? "en" : "ar", { dateStyle: "medium" }).format(new Date(m.expiresAt))
-    : (m.planId === "lifetime" ? t().noExpiry : t().freeTierNote);
+    : (m.planCode === "lifetime" ? t().noExpiry : t().freeTierNote);
 
-  $("membership-source-display").textContent = m.isPlus && m.daysRemaining != null
-    ? `${m.daysRemaining} ${t().daysUnit} · ${m.source || "server"}`
+  $("membership-source-display").textContent = m.isPlus && m.remainingDays != null
+    ? `${m.remainingDays} ${t().daysUnit} · ${m.source || "server"}`
     : (m.source || "server");
 
   const chips = $("entitlements-chips");
@@ -393,7 +401,7 @@ async function loadCloudSyncSnapshot(token) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      $("sync-status-note").textContent = data.message || t().syncFreeNote;
+      $("sync-status-note").textContent = data.error || data.message || t().syncFreeNote;
       return;
     }
     if (!data.snapshot) {

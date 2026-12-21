@@ -1665,7 +1665,7 @@
       setTimeout(() => wave.remove(), 760);
 
       if (tasbihState.count === tasbihState.goal) {
-        showToast(`أتممت ${tasbihState.goal} تسبيحة — تقبّل الله طاعتك`);
+        showToast(anasqorT('goalComplete', `أتممت ${tasbihState.goal} تسبيحة — تقبّل الله طاعتك`, { goal: tasbihState.goal }));
       }
     }
 
@@ -1738,7 +1738,7 @@
       const minutes = Math.floor((remaining % 3600) / 60);
       const seconds = remaining % 60;
       const countdown = [hours, minutes, seconds].map(v => String(v).padStart(2,'0')).join(':');
-      document.getElementById('next-prayer-pill').textContent = `القادمة: ${next[0]} · ${countdown}`;
+      document.getElementById('next-prayer-pill').textContent = `${anasqorT('nextPrayer', 'الصلاة القادمة:')} ${localizedPrayerName(next[0])} · ${countdown}`;
 
       const sunrise = times.find(([name]) => name === 'الشروق');
       const sunset = times.find(([name]) => name === 'المغرب');
@@ -1758,7 +1758,7 @@
       const highlightName = next[0];
       document.getElementById('prayer-times-grid').innerHTML = times.map(([name,time]) => `
         <div class="rounded-2xl p-3 text-center transition-all ${name === highlightName ? 'bg-accent-soft border border-accent-custom scale-[1.03]' : 'theme-elevated'}">
-          <div class="text-[11px] ${name === highlightName ? 'text-accent font-extrabold' : 'text-muted-custom'}">${name}</div>
+          <div class="text-[11px] ${name === highlightName ? 'text-accent font-extrabold' : 'text-muted-custom'}">${localizedPrayerName(name)}</div>
           <div class="text-base sm:text-lg font-black text-main mt-0.5 tabular-nums">${time}</div>
         </div>`).join('');
       let status = document.getElementById('prayer-source-status');
@@ -1774,7 +1774,7 @@
       activePrayerCity = citiesData[cityKey] ? cityKey : 'damascus';
       const city = citiesData[activePrayerCity];
       document.getElementById('prayer-city-select').value = activePrayerCity;
-      document.getElementById('prayer-times-grid').innerHTML = '<div class="col-span-full text-center text-xs text-sub py-3">جارٍ جلب مواقيت الصلاة…</div>';
+      document.getElementById('prayer-times-grid').innerHTML = `<div class="col-span-full text-center text-xs text-sub py-3">${anasqorT('loadingPrayerTimes', 'جارٍ جلب مواقيت الصلاة…')}</div>`;
       try {
         const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city.city)}&country=${encodeURIComponent(city.country)}&method=3`;
         const response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
@@ -1786,10 +1786,10 @@
         const mapped = [['الفجر',clean(t.Fajr)],['الشروق',clean(t.Sunrise)],['الظهر',clean(t.Dhuhr)],['العصر',clean(t.Asr)],['المغرب',clean(t.Maghrib)],['العشاء',clean(t.Isha)]];
         if (mapped.some(([,v]) => !v)) throw new Error('Incomplete prayer times');
         prayerTimezone = payload.data.meta?.timezone || 'UTC';
-        renderPrayerTimes(mapped, `المصدر: AlAdhan · ${city.label} · تُحدّث حسب التاريخ والمدينة`);
+        renderPrayerTimes(mapped, anasqorT('sourceLive', `المصدر: AlAdhan · ${city.label} · تُحدّث حسب التاريخ والمدينة`, { city: localizedCityName(activePrayerCity, city.label) }));
       } catch (error) {
         prayerTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-        renderPrayerTimes(city.fallback, `تعذّر الاتصال بمصدر المواقيت؛ المعروض تقديري وغير مُحدّث · ${city.label}`);
+        renderPrayerTimes(city.fallback, anasqorT('sourceFallback', `تعذّر الاتصال بمصدر المواقيت؛ المعروض تقديري وغير مُحدّث · ${city.label}`, { city: localizedCityName(activePrayerCity, city.label) }));
       }
       clearInterval(prayerTimer);
       prayerTimer = setInterval(() => renderPrayerTimes(activePrayerTimes, document.getElementById('prayer-source-status')?.textContent || ''), 1000);
@@ -1908,7 +1908,7 @@
       if (!userReviews.length) {
         const empty = document.createElement('p');
         empty.className = 'text-xs text-sub text-center py-3';
-        empty.textContent = 'لا توجد تقييمات معتمدة للعرض حالياً.';
+        empty.textContent = anasqorT('ratingEmpty', 'لا توجد تقييمات معتمدة للعرض حالياً.');
         box.append(empty);
         return;
       }
@@ -1921,7 +1921,7 @@
         header.className = 'flex items-center justify-between gap-3';
         const author = document.createElement('strong');
         author.className = 'text-xs font-bold text-main';
-        author.textContent = String(rev.name || 'زائر أَنْسَقُور');
+        author.textContent = String(rev.name || anasqorT('ratingNoName', 'زائر أَنْسَقُور'));
         const stars = document.createElement('span');
         stars.className = 'text-xs text-accent shrink-0';
         const rating = Math.max(0, Math.min(5, Math.floor(Number(rev.rating) || 0)));

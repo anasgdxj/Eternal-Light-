@@ -1446,7 +1446,7 @@
       if (motionPaused) clearHeroSpotlight();
       document.documentElement.classList.toggle('motion-paused', motionPaused);
       const button = document.getElementById('motion-toggle');
-      button.textContent = motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة';
+      button.textContent = anasqorT(motionPaused ? 'motionPlay' : 'motionPause', motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة');
       button.setAttribute('aria-pressed', String(motionPaused));
       if (motionPaused) {
         cancelAnimationFrame(canvasFrame);
@@ -2191,13 +2191,28 @@
       if (event.key === 'Enter' && document.activeElement?.closest('#tv-cards-container')) confirmTvFocus();
     });
 
+    window.addEventListener('noor:langchange', () => {
+      if (typeof buildTvSections === 'function') {
+        tvSections = buildTvSections();
+        if (document.getElementById('tv-cards-container')) renderTvStage();
+      }
+      if (typeof switchPhoneScreen === 'function') switchPhoneScreen(activePhoneScreen || 'mushaf');
+      if (typeof activePrayerTimes !== 'undefined' && Array.isArray(activePrayerTimes) && activePrayerTimes.length) {
+        const source = document.getElementById('prayer-source-status')?.textContent || '';
+        renderPrayerTimes(activePrayerTimes, source);
+      }
+      if (typeof renderReviews === 'function') renderReviews();
+      const motionButton = document.getElementById('motion-toggle');
+      if (motionButton) motionButton.textContent = anasqorT(motionPaused ? 'motionPlay' : 'motionPause', motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة');
+    });
+
     // التهيئة بعد اكتمال بناء DOM، دون انتظار الصور أو بقية موارد الصفحة.
     function initializeHomepage() {
       resizeCanvas();
       if (!motionPaused) animateCanvas();
       if (motionPaused) document.documentElement.classList.add('motion-paused');
       const motionButton = document.getElementById('motion-toggle');
-      motionButton.textContent = motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة';
+      motionButton.textContent = anasqorT(motionPaused ? 'motionPlay' : 'motionPause', motionPaused ? 'تشغيل الحركة' : 'إيقاف الحركة');
       motionButton.setAttribute('aria-pressed', String(motionPaused));
       switchPhoneScreen('mushaf');
       renderTasbihPhrases();

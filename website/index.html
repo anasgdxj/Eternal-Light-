@@ -1305,6 +1305,26 @@
     /* ==========================================================================
        1. خلفية Canvas الحية (نجوم وجزيئات ضوئية تتفاعل مع المؤشر والثيم)
        ========================================================================== */
+    const anasqorT = (key, fallback, params) => {
+      const value = window.NoorI18n?.t?.(`home.anasqor.${key}`, params);
+      return typeof value === 'string' ? value : fallback;
+    };
+    const prayerNameKeys = {
+      'الفجر': 'fajr', 'الشروق': 'sunrise', 'الظهر': 'dhuhr',
+      'العصر': 'asr', 'المغرب': 'maghrib', 'العشاء': 'isha'
+    };
+    function localizedPrayerName(name) {
+      const key = prayerNameKeys[name];
+      return key ? anasqorT(`prayerNames.${key}`, name) : name;
+    }
+    function localizedCityName(cityKey, fallback) {
+      const keys = {
+        damascus:'cityDamascus', aleppo:'cityAleppo', makkah:'cityMakkah',
+        madinah:'cityMadinah', cairo:'cityCairo', amman:'cityAmman', istanbul:'cityIstanbul'
+      };
+      return keys[cityKey] ? anasqorT(keys[cityKey], fallback) : fallback;
+    }
+
     const canvas = document.getElementById('ambient-canvas');
     const ctx = canvas?.getContext?.('2d') || null;
     let particles = [];

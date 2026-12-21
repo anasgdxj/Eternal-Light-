@@ -1254,7 +1254,7 @@
             <div data-i18n="home.anasqor.mobileVersionTitle" class="font-extrabold text-sm text-main">نسخة الهواتف والأجهزة اللوحية</div>
             <div data-i18n="home.anasqor.mobileVersionDetail" class="text-[11px] text-muted-custom mt-0.5">Android 7.0+ · حزمة APK مباشرة</div>
           </div>
-          <button onclick="startApkDownload('أَنْسَقُور للهواتف (Android APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
+          <button onclick="startApkDownload('mobile', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
             تنزيل APK
           </button>
         </div>
@@ -1265,7 +1265,7 @@
             <div data-i18n="home.anasqor.tvVersionTitle" class="font-extrabold text-sm text-main">نسخة الشاشات والتلفاز (TV)</div>
             <div data-i18n="home.anasqor.tvVersionDetail" class="text-[11px] text-muted-custom mt-0.5">Android TV / Google TV · تحكم D-Pad</div>
           </div>
-          <button onclick="startApkDownload('أَنْسَقُور للتلفاز (Android TV APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
+          <button onclick="startApkDownload('tv', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
             تنزيل TV
           </button>
         </div>
@@ -2053,7 +2053,7 @@
       const downloadUrl = new URL('/downloads/app-release.apk', window.location.origin);
       const link = document.createElement('a');
       link.href = downloadUrl.toString();
-      link.download = 'noor-alabad.apk';
+      link.download = 'ANASQOR.apk';
       link.rel = 'noopener';
       link.hidden = true;
       document.body.appendChild(link);
@@ -2061,7 +2061,8 @@
       link.remove();
 
       closeDownloadModal();
-      showToast('بدأ تنزيل ' + (label || 'أَنْسَقُور') + '؛ تحقق من إشعارات التنزيل.');
+      const downloadName = label === 'tv' ? anasqorT('downloadTv', 'تنزيل TV') : anasqorT('downloadApk', 'تنزيل APK');
+      showToast(anasqorT('downloadStarted', 'بدأ تنزيل {label}؛ تحقق من إشعارات التنزيل.', { label: downloadName }));
     }
 
     function openPrivacyModal() {

@@ -612,6 +612,57 @@
       .noor-hero-section::before { display: none !important; }
     }
 
+    /* ANASQOR editorial sections — charcoal, ivory and burnt copper */
+    .trace-section { position:relative; padding-block:clamp(1.5rem,4vw,3.5rem); }
+    .trace-section-head { max-width:720px; margin-bottom:clamp(1.5rem,3vw,2.4rem); }
+    .trace-kicker { display:inline-flex; align-items:center; gap:10px; color:var(--accent); font-size:.72rem; font-weight:800; letter-spacing:.08em; }
+    .trace-kicker::before { content:""; width:28px; height:1px; background:var(--accent); }
+    .trace-section-title { margin:.75rem 0 .6rem; color:var(--text-primary); font-size:clamp(1.65rem,3.7vw,2.65rem); line-height:1.35; font-weight:900; letter-spacing:-.035em; }
+    .trace-section-copy { margin:0; max-width:620px; color:var(--text-secondary); font-size:clamp(.88rem,1.3vw,1rem); line-height:2; }
+    .trace-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-block:1px solid var(--border-subtle); }
+    .trace-step { min-height:210px; padding:24px 22px 22px; border-inline-start:1px solid var(--border-subtle); position:relative; }
+    .trace-step:first-child { border-inline-start:0; }
+    .trace-step-number { display:block; margin-bottom:28px; color:var(--accent); font:700 12px/1.2 Arial,sans-serif; letter-spacing:.12em; }
+    .trace-step h3 { margin:0 0 9px; color:var(--text-primary); font-size:1.06rem; font-weight:800; }
+    .trace-step p { margin:0; color:var(--text-muted); font-size:.82rem; line-height:1.95; }
+    .trace-proof { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(26px,6vw,76px); align-items:start; padding-block:clamp(24px,4vw,44px); border-block:1px solid var(--border-subtle); }
+    .trace-proof-list { display:grid; }
+    .trace-proof-row { display:grid; grid-template-columns:42px minmax(0,1fr); gap:15px; padding:19px 0; border-bottom:1px solid var(--border-subtle); }
+    .trace-proof-row:last-child { border-bottom:0; }
+    .trace-proof-index { color:var(--accent); font:700 11px/1.8 Arial,sans-serif; letter-spacing:.08em; }
+    .trace-proof-row h3 { margin:0 0 5px; color:var(--text-primary); font-size:.94rem; font-weight:800; }
+    .trace-proof-row p { margin:0; color:var(--text-muted); font-size:.8rem; line-height:1.9; }
+    .trace-proof-row a { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+    .trace-faq { border-top:1px solid var(--border-subtle); }
+    .trace-faq details { border-bottom:1px solid var(--border-subtle); }
+    .trace-faq summary { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 2px; color:var(--text-primary); font-size:.92rem; font-weight:800; cursor:pointer; list-style:none; }
+    .trace-faq summary::-webkit-details-marker { display:none; }
+    .trace-faq summary::after { content:"+"; display:grid; place-items:center; width:27px; height:27px; flex:0 0 auto; border:1px solid var(--border-strong); border-radius:50%; color:var(--accent); font:400 18px/1 Arial,sans-serif; transition:transform .2s ease; }
+    .trace-faq details[open] summary::after { transform:rotate(45deg); }
+    .trace-faq details p { margin:0; padding:0 2px 20px; max-width:850px; color:var(--text-secondary); font-size:.84rem; line-height:2; }
+    .trace-cta { display:flex; align-items:center; justify-content:space-between; gap:25px; padding:clamp(25px,5vw,48px); border:1px solid var(--border-strong); border-radius:28px; background:linear-gradient(110deg,var(--bg-elevated),var(--bg-surface)); box-shadow:var(--card-shadow); }
+    .trace-cta h2 { margin:8px 0; color:var(--text-primary); font-size:clamp(1.55rem,3.5vw,2.4rem); font-weight:900; line-height:1.4; }
+    .trace-cta p { max-width:570px; margin:0; color:var(--text-secondary); font-size:.88rem; line-height:2; }
+    .trace-cta-actions { display:flex; flex:0 0 auto; flex-wrap:wrap; gap:10px; }
+    @media(max-width:850px) {
+      .trace-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .trace-step:nth-child(3) { border-inline-start:0; border-top:1px solid var(--border-subtle); }
+      .trace-step:nth-child(4) { border-top:1px solid var(--border-subtle); }
+      .trace-proof { grid-template-columns:1fr; gap:20px; }
+    }
+    @media(max-width:600px) {
+      .trace-steps { grid-template-columns:1fr; }
+      .trace-step,.trace-step:nth-child(3),.trace-step:nth-child(4) { min-height:0; padding:18px 4px; border-inline-start:0; border-top:1px solid var(--border-subtle); }
+      .trace-step:first-child { border-top:0; }
+      .trace-step-number { margin-bottom:10px; }
+      .trace-cta { align-items:flex-start; flex-direction:column; border-radius:22px; }
+      .trace-cta-actions { width:100%; }
+      .trace-cta-actions a,.trace-cta-actions button { width:100%; justify-content:center; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .trace-faq summary::after { transition:none; }
+    }
+
   </style>
 </head>
 <body id="top" class="antialiased selection:bg-amber-500/25">
@@ -1028,6 +1079,120 @@
           <div id="feedback-items-container" class="space-y-2" aria-live="polite">
             <p class="text-xs text-sub text-center py-3">جارٍ تحميل الآراء…</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="trace-section reveal-up" aria-labelledby="trace-steps-title">
+      <div class="trace-section-head">
+        <span class="trace-kicker">بداية هادئة · أربع خطوات</span>
+        <h2 id="trace-steps-title" class="trace-section-title">اجعل يومك أقرب إلى القرآن والذكر</h2>
+        <p class="trace-section-copy">مسار بسيط يجمع القراءة والورد والأذكار والمواقيت في تجربة واحدة، من دون تعقيد أو تشتيت.</p>
+      </div>
+      <div class="trace-steps">
+        <article class="trace-step">
+          <span class="trace-step-number">01 / المدينة</span>
+          <h3>اضبط مواقيت مدينتك</h3>
+          <p>اختر المدينة لتتابع أوقات الصلاة وقوس حركة الشمس بوضوح.</p>
+        </article>
+        <article class="trace-step">
+          <span class="trace-step-number">02 / المصحف</span>
+          <h3>ابدأ من موضع قراءتك</h3>
+          <p>افتح المصحف بالرسم العثماني، وتابع السورة والصفحة والتفسير الميسر.</p>
+        </article>
+        <article class="trace-step">
+          <span class="trace-step-number">03 / الورد</span>
+          <h3>تابع تقدم ختمتك</h3>
+          <p>نظّم وردك اليومي وسجّل تقدمك بخطوات واضحة قابلة للمتابعة.</p>
+        </article>
+        <article class="trace-step">
+          <span class="trace-step-number">04 / الذكر</span>
+          <h3>اجعل الذكر حاضرًا</h3>
+          <p>استخدم المسبحة والأذكار اليومية، أو افتح تجربة التلفاز للقراءة من بعيد.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="trust-and-sources" class="trace-section reveal-up" aria-labelledby="trace-proof-title">
+      <div class="trace-proof">
+        <div>
+          <span class="trace-kicker">الأساس قبل الإضافات</span>
+          <h2 id="trace-proof-title" class="trace-section-title">تجربة واضحة في محتواها وحقوقك</h2>
+          <p class="trace-section-copy">صُممت أَنْسَقُور لتبقى أدوات العبادة الأساسية متاحة للجميع، مع توضيح المصادر والخيارات الإضافية من دون إرباك.</p>
+        </div>
+        <div class="trace-proof-list">
+          <article class="trace-proof-row">
+            <span class="trace-proof-index">01</span>
+            <div>
+              <h3>القرآن والأذكار الأساسية مجانية</h3>
+              <p>المصحف والتفسير والأذكار والمواقيت والقبلة والمسبحة لا تُحجب خلف عضوية مدفوعة.</p>
+            </div>
+          </article>
+          <article class="trace-proof-row">
+            <span class="trace-proof-index">02</span>
+            <div>
+              <h3>مصادر معلومة للمحتوى</h3>
+              <p>يعتمد المشروع على مصادر موثقة للمصحف والتفسير والتلاوات، منها Tanzil وQuranEnc وEveryAyah.</p>
+            </div>
+          </article>
+          <article class="trace-proof-row">
+            <span class="trace-proof-index">03</span>
+            <div>
+              <h3>الحساب والعضوية يتحقق منهما الخادم</h3>
+              <p>تُفحص هوية الحساب وحالة العضوية عبر Firebase والخادم، ولا يُعد تغيير شكل الواجهة إثباتًا لعضوية PLUS.</p>
+            </div>
+          </article>
+          <article class="trace-proof-row">
+            <span class="trace-proof-index">04</span>
+            <div>
+              <h3>الخصوصية قبل أي مزامنة</h3>
+              <p>راجع <a href="/privacy/">سياسة الخصوصية</a> لمعرفة البيانات وطريقة التعامل معها قبل استخدام ميزات الحساب.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="trace-section reveal-up" aria-labelledby="trace-faq-title">
+      <div class="trace-section-head">
+        <span class="trace-kicker">إجابات مباشرة</span>
+        <h2 id="trace-faq-title" class="trace-section-title">أسئلة تتكرر قبل البدء</h2>
+        <p class="trace-section-copy">معلومات مختصرة تساعدك على معرفة ما يقدمه الموقع والتطبيق وما يحتاج إلى اتصال بالإنترنت.</p>
+      </div>
+      <div class="trace-faq">
+        <details>
+          <summary>هل القرآن والأذكار والمواقيت تحتاج إلى PLUS؟</summary>
+          <p>لا. أدوات العبادة الأساسية تبقى مجانية، وPLUS مخصصة لميزات إضافية مثل المزامنة السحابية وبعض خيارات التخصيص والتذكيرات المتقدمة.</p>
+        </details>
+        <details>
+          <summary>هل يعمل التطبيق من دون اتصال بالإنترنت؟</summary>
+          <p>يدعم التطبيق الوصول إلى المحتوى الذي تم تنزيله أو حفظه مسبقًا. أما الخدمات التي تجلب بيانات حديثة، مثل بعض تحديثات المواقيت أو المزامنة السحابية، فتحتاج إلى اتصال.</p>
+        </details>
+        <details>
+          <summary>هل توجد نسخة للشاشات الكبيرة؟</summary>
+          <p>نعم، تتوفر تجربة Android TV مع تنقل مناسب لجهاز التحكم عن بُعد وقراءة أوضح على الشاشة.</p>
+        </details>
+        <details>
+          <summary>هل يمكن تفعيل PLUS من الصفحة الآن؟</summary>
+          <p>كتالوج الخطط ظاهر للتعريف بالمزايا والأسعار، لكن الدفع الإلكتروني متوقف حاليًا. لن يتم تحصيل أي مبلغ قبل تفعيل بوابة دفع موثقة رسميًا.</p>
+        </details>
+        <details>
+          <summary>كيف أراجع طريقة استخدام بياناتي؟</summary>
+          <p>اقرأ سياسة الخصوصية المنشورة في الموقع. ولا تُدخل معلومات حساسة في النماذج أو القنوات غير المخصصة لذلك.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="trace-section reveal-up" aria-labelledby="trace-cta-title">
+      <div class="trace-cta">
+        <div>
+          <span class="trace-kicker">خطوتك التالية</span>
+          <h2 id="trace-cta-title">ابدأ من موضعك، واحتفظ بأثر يومك</h2>
+          <p>نزّل نسخة أَنْسَقُور المناسبة لجهازك، أو تعرّف إلى مزايا PLUS الاختيارية مع بقاء الأساس مجانيًا.</p>
+        </div>
+        <div class="trace-cta-actions">
+          <button onclick="openDownloadModal('mobile', event)" class="btn-tactile bg-accent px-6 py-3 rounded-xl text-sm font-extrabold">تنزيل التطبيق</button>
+          <a href="/plus/" class="theme-elevated px-6 py-3 rounded-xl text-sm font-extrabold text-accent border border-accent-custom">استكشف PLUS</a>
         </div>
       </div>
     </section>

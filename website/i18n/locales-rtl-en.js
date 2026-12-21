@@ -80,15 +80,15 @@
     },
     meta: {
       home: {
-        title: "نُور الأَبَد — المعرض الرسمي للتطبيق",
-        description: "نُور الأَبَد: المصحف العثماني، التلاوات الصوتية، مدار الختمة، الأذكار، ومواقيت الصلاة والقبلة — مجاناً ودون إعلانات لـ Android وAndroid TV.",
-        keywords: "نُور الأَبَد, نور الأبد, المصحف العثماني, القرآن الكريم, مدار الختمة, أذكار الصباح والمساء, مواقيت الصلاة, القبلة, أسماء الله الحسنى, Android, Android TV",
-        ogTitle: "نُور الأَبَد — طُمأنينةُ الوحي، في كفِّ يدك",
-        ogDescription: "تجربة إسلامية صافية بلا إعلانات: المصحف العثماني، مدار الختمة، المواقيت والقبلة، ومنارة الأسماء الحسنى.",
-        ogImageAlt: "واجهة تطبيق نُور الأَبَد",
-        twitterTitle: "نُور الأَبَد — المصحف والأذكار ومواقيت الصلاة",
-        twitterDescription: "المصحف العثماني والختمة والمواقيت والأذكار دون إعلانات.",
-        schemaDescription: "تطبيق عربي يضم المصحف العثماني والتلاوة الصوتية ومدار الختمة وأذكار الصباح والمساء ومواقيت الصلاة والقبلة وأسماء الله الحسنى مجاناً ودون إعلانات."
+        title: "ANASQOR — المعرض الرسمي للتطبيق",
+        description: "أَنْسَقُور: المصحف العثماني، التلاوات الصوتية، الختمة، الأذكار، ومواقيت الصلاة والقبلة — مجاناً ودون إعلانات لأجهزة Android وAndroid TV.",
+        keywords: "ANASQOR, أَنْسَقُور, المصحف العثماني, القرآن الكريم, الختمة, أذكار الصباح والمساء, مواقيت الصلاة, القبلة, Android, Android TV",
+        ogTitle: "أَنْسَقُور — القرآن والذِّكر في مساحة هادئة",
+        ogDescription: "تجربة قرآنية هادئة بلا إعلانات: المصحف العثماني، الأذكار، الختمة، ومواقيت الصلاة والقبلة.",
+        ogImageAlt: "واجهة تطبيق أَنْسَقُور",
+        twitterTitle: "أَنْسَقُور — المصحف والأذكار ومواقيت الصلاة",
+        twitterDescription: "المصحف العثماني والختمة والمواقيت والأذكار دون إعلانات مع أَنْسَقُور.",
+        schemaDescription: "تطبيق عربي يضم المصحف العثماني والتلاوة الصوتية والختمة وأذكار الصباح والمساء ومواقيت الصلاة والقبلة مجاناً ودون إعلانات."
       },
       privacy: {
         title: "سياسة الخصوصية — نُور الأَبَد",
@@ -753,15 +753,15 @@
     },
     meta: {
       home: {
-        title: "نُور الأَبَد — Official App Showcase",
-        description: "نُور الأَبَد: The Uthmani Mushaf, audio recitations, Khatmah Orbit, daily Adhkar, prayer times, and Qibla compass — completely free and ad-free for Android & Android TV.",
-        keywords: "نُور الأَبَد, Noor Al-Abad, Uthmani Mushaf, Quran app, Khatmah Orbit, Adhkar, Prayer Times, Qibla, Names of Allah, Android, Android TV",
-        ogTitle: "نُور الأَبَد — Serenity of Revelation, in the Palm of Your Hand",
-        ogDescription: "A pure, ad-free Islamic experience: Uthmani Mushaf, Khatmah Orbit, prayer times & Qibla, and the 99 Names of Allah.",
-        ogImageAlt: "نُور الأَبَد app interface",
-        twitterTitle: "نُور الأَبَد — Quran, Adhkar & Prayer Times",
-        twitterDescription: "Uthmani Mushaf, Khatmah tracker, prayer times, and daily dhikr with zero ads.",
-        schemaDescription: "An Islamic companion featuring the Uthmani Mushaf, audio recitations, Khatmah Orbit, morning & evening Adhkar, prayer times, Qibla, and the 99 Names of Allah — free and ad-free."
+        title: "ANASQOR — Official App Showcase",
+        description: "ANASQOR: the Uthmani Mushaf, audio recitations, Khatmah, daily Adhkar, prayer times and Qibla — free and ad-free for Android and Android TV.",
+        keywords: "ANASQOR, Uthmani Mushaf, Quran app, Khatmah, Adhkar, Prayer Times, Qibla, Android, Android TV",
+        ogTitle: "ANASQOR — Quran and Remembrance in a Calm Space",
+        ogDescription: "A calm, ad-free Quran experience with the Uthmani Mushaf, Adhkar, Khatmah, prayer times and Qibla.",
+        ogImageAlt: "ANASQOR app interface",
+        twitterTitle: "ANASQOR — Quran, Adhkar & Prayer Times",
+        twitterDescription: "Uthmani Mushaf, Khatmah tracking, prayer times, and daily remembrance without ads.",
+        schemaDescription: "An Islamic companion with the Uthmani Mushaf, recitations, Khatmah, morning and evening Adhkar, prayer times and Qibla — free and ad-free."
       },
       privacy: {
         title: "Privacy Policy — نُور الأَبَد",

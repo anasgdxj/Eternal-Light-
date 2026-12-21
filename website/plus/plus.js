@@ -251,7 +251,11 @@ function renderPlans(payload) {
     list.className = "plan-features";
     const features = Array.isArray(plan.features) ? plan.features : [];
     features.forEach(item => {
-      const label = localizedFeatureLabel(item);
+      const label = localizedFeatureLabel(item)
+        .replaceAll("نُور الأَبَد بلس", "أَنْسَقُور بلس")
+        .replaceAll("Noor Al-Abad Plus", "ANASQOR PLUS")
+        .replaceAll("نُور الأَبَد", "أَنْسَقُور")
+        .replaceAll("Noor Al-Abad", "ANASQOR");
       if (!label) return;
       const li = document.createElement("li");
       li.textContent = label;

@@ -703,13 +703,13 @@
         <div id="auth-guest-panel">
           <div class="google-auth-intro">
             <span class="google-auth-mark" aria-hidden="true">G</span>
-            <p>استخدم حساب Google نفسه المرتبط بتطبيق ANASQOR حتى تظهر عضويتك وحالة المزامنة الموحدة.</p>
+            <p id="google-auth-intro">استخدم حساب Google نفسه المرتبط بتطبيق ANASQOR حتى تظهر عضويتك وحالة المزامنة الموحدة.</p>
           </div>
           <button id="google-signin-btn" type="button" class="btn btn-accent google-signin-btn">
             <span class="google-signin-g" aria-hidden="true">G</span>
             <span data-google-label>المتابعة باستخدام Google</span>
           </button>
-          <p class="google-auth-note">لا يتم إنشاء كلمة مرور منفصلة للموقع. تتم المصادقة عبر Google وFirebase.</p>
+          <p id="google-auth-note" class="google-auth-note">لا يتم إنشاء كلمة مرور منفصلة للموقع. تتم المصادقة عبر Google وFirebase.</p>
         </div>
 
         <div id="auth-member-panel" hidden>
@@ -820,9 +820,9 @@
     <div class="container footer-inner">
       <span>ANASQOR — أَنْسَقُور · جميع الحقوق محفوظة</span>
       <div style="display:flex;gap:16px;flex-wrap:wrap;">
-        <a href="/">الرئيسية</a>
-        <a href="/privacy/">سياسة الخصوصية</a>
-        <a href="/tv/">نسخة التلفاز</a>
+        <a id="footer-home" href="/">الرئيسية</a>
+        <a id="footer-privacy" href="/privacy/">سياسة الخصوصية</a>
+        <a id="footer-tv" href="/tv/">نسخة التلفاز</a>
       </div>
     </div>
   </footer>

@@ -1525,25 +1525,26 @@
         slider.style.transform = 'translateX(0%)';
         darkBtn.style.color = 'var(--accent-contrast)';
         warmBtn.style.color = 'var(--text-secondary)';
-        stageBadge.textContent = 'الليل القدسي';
+        stageBadge.textContent = anasqorT('themeNight', 'الليل القدسي');
       } else {
         // في RTL التحرك لليسار يكون بقيمة سالبة
         slider.style.transform = 'translateX(-100%)';
         warmBtn.style.color = 'var(--accent-contrast)';
         darkBtn.style.color = 'var(--text-secondary)';
-        stageBadge.textContent = 'أصيل دافئ';
+        stageBadge.textContent = anasqorT('themeWarm', 'أصيل دافئ');
       }
     }
 
     /* ==========================================================================
        4. شاشات مسرح الهاتف التفاعلي
        ========================================================================== */
+    let activePhoneScreen = 'mushaf';
     const phoneScreensData = {
       mushaf: `
         <div class="morph-in space-y-3 my-auto">
           <div class="flex items-center justify-between text-[11px] text-muted-custom">
-            <span>سُورَةُ الفَاتِحَةِ</span>
-            <span>الجزء ١ · صفحة ١</span>
+            <span>${anasqorT('phoneSurah', 'سُورَةُ الفَاتِحَةِ')}</span>
+            <span>${anasqorT('phoneJuzPage', 'الجزء ١ · صفحة ١')}</span>
           </div>
           <div class="bento-card rounded-2xl p-3.5 text-center">
             <p class="font-quran text-xl leading-[2.1] text-main">
@@ -1551,22 +1552,22 @@
             </p>
           </div>
           <div class="flex items-center justify-between text-[11px] pt-1">
-            <span class="text-accent font-bold">رسم عثماني · Tanzil</span>
-            <span class="text-muted-custom">تفسير ميسر ↗</span>
+            <span class="text-accent font-bold">${anasqorT('phoneUthmani', 'رسم عثماني · Tanzil')}</span>
+            <span class="text-muted-custom">${anasqorT('phoneTafsir', 'تفسير ميسر ↗')}</span>
           </div>
         </div>
       `,
       khatma: `
         <div class="morph-in space-y-4 my-auto">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-main">خطة الختمة (٣٠ يوماً)</span>
+            <span class="text-xs font-extrabold text-main">${anasqorT('phoneKhatmahPlan', 'خطة الختمة (٣٠ يوماً)')}</span>
             <span class="text-xs font-black text-accent">٤٥٪</span>
           </div>
           <div class="w-full h-2.5 rounded-full bento-card overflow-hidden">
             <div class="h-full bg-accent rounded-full transition-all duration-700" style="width: 45%"></div>
           </div>
           <div class="bento-card rounded-2xl p-3.5 space-y-1">
-            <div class="text-[11px] text-muted-custom">ورد اليوم الرابع عشر</div>
+            <div class="text-[11px] text-muted-custom">${anasqorT('phoneProgress', 'ورد اليوم الرابع عشر')}</div>
             <div class="text-xs font-extrabold text-main">سورة الحجر (١) — سورة النحل (١٢٨)</div>
           </div>
         </div>
@@ -1574,7 +1575,7 @@
       adhkar: `
         <div class="morph-in space-y-3 my-auto">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-extrabold text-accent">أذكار الصباح والمساء</span>
+            <span class="font-extrabold text-accent">${anasqorT('phoneAdhkarHeading', 'أذكار الصباح والمساء')}</span>
             <span class="px-2 py-0.5 rounded-full bg-accent-soft text-[11px] font-bold">٣ / ٣</span>
           </div>
           <div class="bento-card rounded-2xl p-3.5">
@@ -1593,7 +1594,8 @@
           ? 'py-2 rounded-xl bg-accent transition-all duration-300 shadow-sm'
           : 'py-2 rounded-xl text-sub hover:text-main transition-all duration-300';
       });
-      document.getElementById('phone-screen-body').innerHTML = phoneScreensData[key];
+      activePhoneScreen = phoneScreensData[key] ? key : 'mushaf';
+      document.getElementById('phone-screen-body').innerHTML = phoneScreensData[activePhoneScreen];
     }
 
     /* ==========================================================================

@@ -12,7 +12,7 @@ import { firebaseConfig, firebaseConfigured } from "../firebase-config.js";
 
 const $ = id => document.getElementById(id);
 
-const SUPPORTED_LANGS = { ar: "rtl", en: "ltr", tr: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+const SUPPORTED_LANGS = { ar: "rtl", en: "ltr" };
 const COPY = {
   ar: {
     brand: "أَنْسَقُور",
@@ -48,7 +48,22 @@ const COPY = {
     syncFreeNote: "المزامنة السحابية متاحة لأعضاء ANASQOR PLUS لحفظ التقدم والختمة عبر الأجهزة.",
     syncEmptyNote: "عضويتك PLUS مفعّلة. استخدم تطبيق الأندرويد لمزامنة تقدمك السحابي وسيظهر آخر ملخص هنا.",
     googleSignIn: "المتابعة باستخدام Google",
-    authConfigWarning: "تسجيل Google غير مهيأ. تحقق من Firebase Authentication والنطاقات المصرح بها."
+    authConfigWarning: "تسجيل Google غير مهيأ. تحقق من Firebase Authentication والنطاقات المصرح بها.",
+    reloadPlans: "تحديث الخطط ↻", loadingPlans: "جارٍ تحميل الباقات…", googleIntro: "استخدم حساب Google نفسه المرتبط بتطبيق ANASQOR حتى تظهر عضويتك وحالة المزامنة الموحدة.",
+    googleNote: "لا يتم إنشاء كلمة مرور منفصلة للموقع. تتم المصادقة عبر Google وFirebase.",
+    refreshStatus: "مزامنة الحالة ↻", signOut: "خروج", expiryLabel: "تاريخ الانتهاء", remainingSource: "المتبقي / المصدر",
+    syncTitle: "اللقطة السحابية لآخر قراءة وختمة", refreshSync: "تحديث ↻",
+    featureHeader: "الميزة", freeHeader: "المجاني (Free)", plusHeader: "ANASQOR PLUS",
+    compareRows: [
+      ["القرآن العثماني، التفسير الميسر، والتلاوات الصوتية", "مجاني 100%", "مجاني 100%"],
+      ["الأذكار، مواقيت الصلاة، القبلة، المسبحة، القمر الهجري", "مجاني 100%", "مجاني 100%"],
+      ["المزامنة والنسخ السحابي الآمن بين أجهزتك", "—", "مفعّلة"],
+      ["الخطوط الإضافية (الخط الأميري/الكوفي) وأيقونات التطبيق", "الأساسي", "كاملة"],
+      ["أنماط النافذة العائمة للأذكار", "8 أنماط", "30 نمطاً كاملاً"],
+      ["التذكيرات الدورية المخصصة", "حتى 2", "غير محدودة (حتى 100)"],
+      ["تحليلات الختمة الممتدة وشارة الداعم", "—", "مفعّلة"]
+    ],
+    footerHome: "الرئيسية", footerPrivacy: "سياسة الخصوصية", footerTv: "نسخة التلفاز"
   },
   en: {
     brand: "ANASQOR",
@@ -84,7 +99,22 @@ const COPY = {
     syncFreeNote: "Cloud backup sync is reserved for ANASQOR PLUS members across devices.",
     syncEmptyNote: "Your ANASQOR PLUS membership is active. Sync from the Android app to see your snapshot here.",
     googleSignIn: "Continue with Google",
-    authConfigWarning: "Google sign-in is not configured. Check Firebase Authentication and authorized domains."
+    authConfigWarning: "Google sign-in is not configured. Check Firebase Authentication and authorized domains.",
+    reloadPlans: "Reload plans ↻", loadingPlans: "Loading plans…", googleIntro: "Use the same Google account linked to the ANASQOR Android app to view your membership and unified sync status.",
+    googleNote: "No separate website password is created. Authentication is handled by Google and Firebase.",
+    refreshStatus: "Refresh status ↻", signOut: "Sign out", expiryLabel: "Expiration date", remainingSource: "Remaining / source",
+    syncTitle: "Cloud snapshot of your latest reading and Khatmah", refreshSync: "Refresh ↻",
+    featureHeader: "Feature", freeHeader: "Free", plusHeader: "ANASQOR PLUS",
+    compareRows: [
+      ["Uthmani Quran, accessible tafsir and audio recitations", "100% free", "100% free"],
+      ["Adhkar, prayer times, Qibla, Tasbih and Hijri calendar", "100% free", "100% free"],
+      ["Secure cloud sync and backup across your devices", "—", "Included"],
+      ["Additional fonts (Amiri/Kufi) and app icons", "Basic", "Full"],
+      ["Floating Adhkar overlay styles", "8 styles", "All 30 styles"],
+      ["Custom recurring reminders", "Up to 2", "Unlimited (up to 100)"],
+      ["Extended Khatmah analytics and supporter badge", "—", "Included"]
+    ],
+    footerHome: "Home", footerPrivacy: "Privacy policy", footerTv: "TV edition"
   }
 };
 
@@ -136,6 +166,35 @@ function applyLanguage(lang) {
   if (configWarning) configWarning.textContent = c.authConfigWarning;
   $("compare-heading").textContent = c.compareHeading;
   $("compare-subheading").textContent = c.compareSub;
+  const setText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+  setText("reload-plans-btn", c.reloadPlans);
+  setText("google-auth-intro", c.googleIntro);
+  setText("google-auth-note", c.googleNote);
+  setText("refresh-me-btn", c.refreshStatus);
+  setText("signout-btn", c.signOut);
+  setText("meta-expiry-label", c.expiryLabel);
+  setText("meta-days-label", c.remainingSource);
+  setText("sync-title", c.syncTitle);
+  setText("refresh-sync-btn", c.refreshSync);
+  setText("th-feature", c.featureHeader);
+  setText("th-free", c.freeHeader);
+  setText("th-plus", c.plusHeader);
+  setText("footer-home", c.footerHome);
+  setText("footer-privacy", c.footerPrivacy);
+  setText("footer-tv", c.footerTv);
+  const comparisonBody = $("compare-tbody");
+  if (comparisonBody) {
+    comparisonBody.replaceChildren();
+    c.compareRows.forEach(row => {
+      const tr = document.createElement("tr");
+      row.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.append(td);
+      });
+      comparisonBody.append(tr);
+    });
+  }
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
   if (cachedPlansPayload) renderPlans(cachedPlansPayload);
 }

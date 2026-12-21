@@ -1040,7 +1040,7 @@
         <div class="md:col-span-5 space-y-2.5">
           <span data-i18n="home.anasqor.reviewKicker" class="text-xs font-extrabold text-accent">انطباعات المستخدمين</span>
           <h3 data-i18n="home.anasqor.reviewTitle" class="text-2xl font-black text-main">شاركنا رأيك في التجربة</h3>
-          <p class="text-xs sm:text-sm text-sub leading-relaxed">
+          <p data-i18n="home.anasqor.reviewDescription" class="text-xs sm:text-sm text-sub leading-relaxed">
             «أَنْسَقُور» مشروع مستقل ومجاني بلا إعلانات. ملاحظتك تساعد في تحسين الإصدارات القادمة للهاتف والتلفاز.
           </p>
         </div>
@@ -1213,9 +1213,9 @@
   <footer class="relative z-10 border-t border-subtle py-10 text-xs text-muted-custom">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4">
-        <span class="font-extrabold text-main text-sm">أَنْسَقُور</span>
+        <span data-i18n="home.anasqor.brandName" class="font-extrabold text-main text-sm">أَنْسَقُور</span>
         <span>·</span>
-        <span>المصادر المعتمدة:
+        <span><span data-i18n="home.anasqor.footerSources">المصادر المعتمدة:</span>
           <a href="https://tanzil.net" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">Tanzil</a> ·
           <a href="https://quranenc.com" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">QuranEnc</a> ·
           <a href="https://everyayah.com" target="_blank" rel="noopener" class="hover:text-accent underline transition-colors">EveryAyah</a>
@@ -1225,11 +1225,11 @@
       <div class="flex flex-wrap items-center justify-center gap-4">
         <a href="/plus/" class="hover:text-accent transition-colors font-bold text-accent">ANASQOR PLUS</a>
         <span>·</span>
-        <a href="/privacy" class="hover:text-accent transition-colors font-semibold">سياسة الخصوصية</a>
+        <a data-i18n="home.anasqor.privacyLink" href="/privacy" class="hover:text-accent transition-colors font-semibold">سياسة الخصوصية</a>
         <span>·</span>
-        <button onclick="copyShareLink()" class="hover:text-accent transition-colors font-semibold">مشاركة الموقع</button>
+        <button data-i18n="home.anasqor.shareSite" onclick="copyShareLink()" class="hover:text-accent transition-colors font-semibold">مشاركة الموقع</button>
         <span>·</span>
-        <span>تطوير <strong class="text-main">anasgdxj</strong></span>
+        <span><span data-i18n="home.anasqor.developerCredit">تطوير</span> <strong class="text-main">anasgdxj</strong></span>
       </div>
     </div>
   </footer>
@@ -1241,18 +1241,18 @@
     <div class="modal-panel bento-card max-w-md w-full rounded-[2rem] p-6 sm:p-7 space-y-5">
       <div class="bento-inner flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-bold text-accent">حزم تثبيت مباشرة · بلا إعلانات</span>
-          <h3 class="text-xl font-black text-main">تنزيل تطبيق أَنْسَقُور</h3>
+          <span data-i18n="home.anasqor.downloadModalKicker" class="text-[11px] font-bold text-accent">حزم تثبيت مباشرة · بلا إعلانات</span>
+          <h3 data-i18n="home.anasqor.downloadModalTitle" class="text-xl font-black text-main">تنزيل تطبيق أَنْسَقُور</h3>
         </div>
-        <button onclick="closeDownloadModal()" aria-label="إغلاق" class="w-9 h-9 rounded-full theme-elevated flex items-center justify-center text-sub hover:text-main transition-colors">✕</button>
+        <button onclick="closeDownloadModal()" aria-label="إغلاق" data-i18n-attr="aria-label:home.anasqor.closeModal" class="w-9 h-9 rounded-full theme-elevated flex items-center justify-center text-sub hover:text-main transition-colors">✕</button>
       </div>
 
       <div class="bento-inner space-y-3">
         <!-- بطاقة الهاتف -->
         <div id="modal-opt-mobile" class="theme-elevated rounded-2xl p-4 border-2 border-accent-custom flex items-center justify-between gap-3 transition-all">
           <div>
-            <div class="font-extrabold text-sm text-main">نسخة الهواتف والأجهزة اللوحية</div>
-            <div class="text-[11px] text-muted-custom mt-0.5">Android 7.0+ · حزمة APK مباشرة</div>
+            <div data-i18n="home.anasqor.mobileVersionTitle" class="font-extrabold text-sm text-main">نسخة الهواتف والأجهزة اللوحية</div>
+            <div data-i18n="home.anasqor.mobileVersionDetail" class="text-[11px] text-muted-custom mt-0.5">Android 7.0+ · حزمة APK مباشرة</div>
           </div>
           <button onclick="startApkDownload('أَنْسَقُور للهواتف (Android APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
             تنزيل APK
@@ -1262,8 +1262,8 @@
         <!-- بطاقة التلفاز -->
         <div id="modal-opt-tv" class="theme-elevated rounded-2xl p-4 border-2 border-transparent flex items-center justify-between gap-3 transition-all">
           <div>
-            <div class="font-extrabold text-sm text-main">نسخة الشاشات والتلفاز (TV)</div>
-            <div class="text-[11px] text-muted-custom mt-0.5">Android TV / Google TV · تحكم D-Pad</div>
+            <div data-i18n="home.anasqor.tvVersionTitle" class="font-extrabold text-sm text-main">نسخة الشاشات والتلفاز (TV)</div>
+            <div data-i18n="home.anasqor.tvVersionDetail" class="text-[11px] text-muted-custom mt-0.5">Android TV / Google TV · تحكم D-Pad</div>
           </div>
           <button onclick="startApkDownload('أَنْسَقُور للتلفاز (Android TV APK)', event)" class="btn-tactile bg-accent px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0">
             تنزيل TV
@@ -1272,9 +1272,9 @@
       </div>
 
       <div class="bento-inner theme-elevated rounded-2xl p-3.5 text-[11px] text-sub leading-relaxed space-y-1">
-        <div class="font-bold text-accent">خطوات التثبيت السريعة:</div>
-        <p>١. افتح ملف APK بعد اكتمال التنزيل.</p>
-        <p>٢. فعّل خيار «السماح بتثبيت التطبيقات من هذا المصدر» عند الطلب.</p>
+        <div data-i18n="home.anasqor.installStepsTitle" class="font-bold text-accent">خطوات التثبيت السريعة:</div>
+        <p data-i18n="home.anasqor.installStep1">١. افتح ملف APK بعد اكتمال التنزيل.</p>
+        <p data-i18n="home.anasqor.installStep2">٢. فعّل خيار «السماح بتثبيت التطبيقات من هذا المصدر» عند الطلب.</p>
       </div>
     </div>
   </div>
@@ -1283,11 +1283,11 @@
   <div id="privacy-modal" onclick="if(event.target===this) closePrivacyModal()" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
     <div class="modal-panel bento-card max-w-md w-full rounded-[2rem] p-6 space-y-4">
       <div class="bento-inner flex items-center justify-between">
-        <h3 class="text-lg font-black text-main">سياسة الخصوصية</h3>
+        <h3 data-i18n="home.anasqor.privacyModalTitle" class="text-lg font-black text-main">سياسة الخصوصية</h3>
         <button onclick="closePrivacyModal()" class="w-8 h-8 rounded-full theme-elevated flex items-center justify-center text-sub">✕</button>
       </div>
-      <p class="bento-inner text-xs sm:text-sm text-sub leading-relaxed">
-        تطبيق <strong>أَنْسَقُور</strong> يحترم خصوصيتك بالكامل: لا يحتوي التطبيق على أي إعلانات، ولا يجمع بيانات شخصية أو مواقع جغرافية لإرسالها لخوادم خارجية. جميع تفضيلات القراءة والختمة والتسبيح تُحفظ محلياً على جهازك فقط.
+      <p data-i18n="home.anasqor.privacyModalText" class="bento-inner text-xs sm:text-sm text-sub leading-relaxed">
+        للتفاصيل الكاملة حول البيانات والحساب والمزامنة، راجع سياسة الخصوصية المنشورة في الموقع.
       </p>
     </div>
   </div>

@@ -663,6 +663,7 @@
       .trace-faq summary::after { transition:none; }
     }
 
+    .lang-switcher{position:relative;flex:0 0 auto;z-index:60}.lang-toggle{min-height:36px;display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--border-subtle);border-radius:999px;background:var(--bg-surface);color:var(--text-primary);font-size:11px;font-weight:800;white-space:nowrap}.lang-menu{position:absolute;inset-inline-end:0;top:calc(100% + 9px);width:170px;padding:6px;border:1px solid var(--border-strong);border-radius:15px;background:var(--bg-solid);box-shadow:0 16px 40px rgba(0,0,0,.24)}.lang-menu[hidden]{display:none!important}.lang-option{width:100%;display:flex;align-items:center;gap:9px;padding:10px;border-radius:10px;text-align:start;color:var(--text-primary);font-size:12px}.lang-option:hover,.lang-option.is-active{background:var(--accent-soft)}.lang-option-check{margin-inline-start:auto;color:var(--accent);opacity:0}.lang-option.is-active .lang-option-check{opacity:1}
   </style>
 </head>
 <body id="top" class="antialiased selection:bg-amber-500/25">
@@ -713,6 +714,13 @@
           </button>
         </div>
 
+        <div class="lang-switcher" data-lang-switcher>
+          <button type="button" class="lang-toggle" aria-expanded="false">
+            <span data-current-lang-flag aria-hidden="true">🇸🇦</span>
+            <span data-current-lang-name>العربية</span><span aria-hidden="true">⌄</span>
+          </button>
+          <div class="lang-menu" hidden></div>
+        </div>
         <button id="motion-toggle" type="button" onclick="toggleMotion()" aria-pressed="false" class="theme-elevated px-3 py-2 rounded-full text-[11px] sm:text-xs font-bold text-sub" title="إيقاف الحركة">إيقاف الحركة</button>
         <a href="/plus/" class="theme-elevated px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold text-accent border border-accent-custom hover:opacity-90 transition-opacity">PLUS</a>
         <button onclick="openDownloadModal('mobile', event)" class="btn-tactile bg-accent px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-md">
@@ -1288,6 +1296,11 @@
   <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 px-5 py-2.5 rounded-full bg-accent text-xs sm:text-sm font-extrabold shadow-2xl">
   </div>
 
+  <script src="/i18n/runtime.js"></script>
+  <script src="/i18n/locales-rtl-en.js"></script>
+  <script>
+    if (window.NoorI18n) window.NoorI18n.boot();
+  </script>
   <script>
     /* ==========================================================================
        1. خلفية Canvas الحية (نجوم وجزيئات ضوئية تتفاعل مع المؤشر والثيم)

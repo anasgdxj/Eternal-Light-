@@ -237,7 +237,10 @@ function renderPlans(payload) {
     const title = document.createElement("h3");
     title.style.margin = "0";
     title.style.fontSize = "1.15rem";
-    title.textContent = currentLang === "en" ? (plan.nameEn || plan.nameAr) : (plan.nameAr || plan.nameEn);
+    const rawPlanName = currentLang === "en" ? (plan.nameEn || plan.nameAr) : (plan.nameAr || plan.nameEn);
+    title.textContent = String(rawPlanName || "")
+      .replaceAll("نُور الأَبَد بلس", "أَنْسَقُور بلس")
+      .replaceAll("Noor Al-Abad Plus", "ANASQOR PLUS");
     card.append(title);
 
     const price = document.createElement("div");

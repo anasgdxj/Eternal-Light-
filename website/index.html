@@ -1957,21 +1957,21 @@
           : '—';
 
         document.getElementById('rating-average').textContent = average;
-        document.getElementById('rating-count').textContent = count.toLocaleString('ar');
+        document.getElementById('rating-count').textContent = count.toLocaleString(document.documentElement.lang === 'en' ? 'en' : 'ar');
         document.getElementById('download-count').textContent =
-          Math.max(0, Number(data.downloads) || 0).toLocaleString('ar');
+          Math.max(0, Number(data.downloads) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en' : 'ar');
 
         userReviews = Array.isArray(data.reviews) ? data.reviews : [];
         renderReviews();
-        if (status) status.textContent = 'بيانات مباشرة من الموقع';
+        if (status) status.textContent = anasqorT('statsLive', 'بيانات مباشرة من الموقع');
       } catch (_) {
-        if (status) status.textContent = 'تعذر تحديث البيانات حالياً';
+        if (status) status.textContent = anasqorT('statsError', 'تعذر تحديث البيانات حالياً');
         const box = document.getElementById('feedback-items-container');
         if (box) {
           box.replaceChildren();
           const message = document.createElement('p');
           message.className = 'text-xs text-sub text-center py-3';
-          message.textContent = 'تعذر تحميل الآراء والإحصاءات. حاول تحديث الصفحة.';
+          message.textContent = anasqorT('reviewsLoadError', 'تعذر تحميل الآراء والإحصاءات. حاول تحديث الصفحة.');
           box.append(message);
         }
       }
@@ -1984,13 +1984,13 @@
       const txt = input.value.trim();
       const button = form.querySelector('button[type="submit"]');
       if (txt.length < 12) {
-        showToast('اكتب رأياً لا يقل عن 12 حرفاً');
+        showToast(anasqorT('reviewMinLength', 'اكتب رأياً لا يقل عن 12 حرفاً'));
         return;
       }
 
       if (button) {
         button.disabled = true;
-        button.textContent = 'جارٍ إرسال التقييم…';
+        button.textContent = anasqorT('reviewSending', 'جارٍ إرسال التقييم…');
       }
 
       try {
@@ -1998,7 +1998,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            name: 'زائر أَنْسَقُور',
+            name: anasqorT('reviewNameDefault', 'زائر أَنْسَقُور'),
             rating: currentRating,
             comment: txt,
             company: ''
@@ -2007,14 +2007,14 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'تعذر إرسال التقييم.');
         input.value = '';
-        showToast('وصل تقييمك، وسيظهر للجميع بعد مراجعته واعتماده.');
+        showToast(anasqorT('reviewSent', 'وصل تقييمك، وسيظهر للجميع بعد مراجعته واعتماده.'));
         await loadSiteCommunityStats();
       } catch (error) {
-        showToast(error.message || 'تعذر إرسال التقييم حالياً.');
+        showToast(error.message || anasqorT('reviewSendError', 'تعذر إرسال التقييم حالياً.'));
       } finally {
         if (button) {
           button.disabled = false;
-          button.textContent = 'نشر الرأي';
+          button.textContent = anasqorT('publishReview', 'نشر الرأي');
         }
       }
     }

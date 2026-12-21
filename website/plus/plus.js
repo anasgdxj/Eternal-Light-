@@ -211,7 +211,7 @@ function renderPlans(payload) {
   grid.replaceChildren();
   plans.forEach(plan => {
     const card = document.createElement("article");
-    card.className = "plan-card" + (plan.id === "yearly" ? " highlighted" : "");
+    card.className = "plan-card" + (plan.code === "yearly" ? " highlighted" : "");
 
     const badgeText = currentLang === "en" ? (plan.badgeEn || plan.badgeAr) : (plan.badgeAr || plan.badgeEn);
     if (badgeText) {
@@ -240,7 +240,7 @@ function renderPlans(payload) {
 
     const dur = document.createElement("div");
     dur.className = "plan-duration";
-    dur.textContent = plan.id === "free"
+    dur.textContent = plan.code === "free"
       ? t().freeAlwaysNote
       : plan.durationDays == null
         ? t().lifetime
@@ -259,12 +259,12 @@ function renderPlans(payload) {
     });
     card.append(list);
 
-    if (plan.id !== "free") {
+    if (plan.code !== "free") {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn " + (gatewayEnabled ? "btn-accent" : "");
       btn.textContent = gatewayEnabled ? t().checkoutBtn : t().gatewayPendingBtn;
-      btn.addEventListener("click", () => handlePlanAction(plan.id));
+      btn.addEventListener("click", () => handlePlanAction(plan.code));
       card.append(btn);
     }
 

@@ -702,7 +702,7 @@
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
             </svg>
-            <span class="hidden xs:inline">الليل القدسي</span>
+            <span data-i18n="home.anasqor.themeNight" class="hidden xs:inline">الليل القدسي</span>
           </button>
 
           <button id="btn-theme-warm" onclick="setTheme('warm')" class="relative z-10 px-3 sm:px-3.5 py-1.5 rounded-full transition-colors duration-300 flex items-center gap-1.5 text-sub">
@@ -710,7 +710,7 @@
               <circle cx="12" cy="12" r="4.5"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
             </svg>
-            <span class="hidden xs:inline">أصيل دافئ</span>
+            <span data-i18n="home.anasqor.themeWarm" class="hidden xs:inline">أصيل دافئ</span>
           </button>
         </div>
 
@@ -721,13 +721,13 @@
           </button>
           <div class="lang-menu" hidden></div>
         </div>
-        <button id="motion-toggle" type="button" onclick="toggleMotion()" aria-pressed="false" class="theme-elevated px-3 py-2 rounded-full text-[11px] sm:text-xs font-bold text-sub" title="إيقاف الحركة">إيقاف الحركة</button>
+        <button id="motion-toggle" type="button" onclick="toggleMotion()" aria-pressed="false" class="theme-elevated px-3 py-2 rounded-full text-[11px] sm:text-xs font-bold text-sub" title="إيقاف الحركة" data-i18n="common.theme.motionPause">إيقاف الحركة</button>
         <a href="/plus/" class="theme-elevated px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-extrabold text-accent border border-accent-custom hover:opacity-90 transition-opacity">PLUS</a>
         <button onclick="openDownloadModal('mobile', event)" class="btn-tactile bg-accent px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-md">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>تنزيل APK</span>
+          <span data-i18n="home.anasqor.downloadButton">تنزيل APK</span>
         </button>
       </div>
     </nav>
@@ -746,14 +746,14 @@
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-current"></span>
           </span>
-          <span>مجاني بالكامل · بلا إعلانات · Android & TV</span>
+          <span data-i18n="home.anasqor.heroBadge">مجاني بالكامل · بلا إعلانات · Android & TV</span>
         </div>
 
         <h1 class="hero-animate-2 text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] text-main">
           أَنْسَقُور
         </h1>
 
-        <p class="hero-animate-3 text-base sm:text-xl text-sub leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
+        <p data-i18n="home.anasqor.heroDescription" class="hero-animate-3 text-base sm:text-xl text-sub leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
           سكينة المصحف العثماني، الأذكار اليومية، ومواقيت الصلاة في تجربة بصرية هادئة صُممت للهواتف والشاشات الكبيرة دون أي ضجيج.
         </p>
 
@@ -763,20 +763,20 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>تحميل مباشر (APK)</span>
+            <span data-i18n="home.anasqor.downloadButton">تحميل مباشر (APK)</span>
           </button>
 
           <a href="#bento-tools" class="btn-tactile w-full sm:w-auto bento-card px-7 py-4 rounded-2xl font-bold text-sm sm:text-base text-main flex items-center justify-center gap-2">
-            <span>استكشف الأدوات الحية</span>
+            <span data-i18n="home.anasqor.exploreTools">استكشف الأدوات الحية</span>
             <span class="text-accent animate-bounce">↓</span>
           </a>
         </div>
 
         <!-- شارات الثقة السريعة -->
         <div class="hero-animate-4 pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-muted-custom">
-          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> يعمل دون إنترنت</span>
-          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> واجهة مخصصة للتلفاز TV</span>
-          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> رسم عثماني وتفسير ميسر</span>
+          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> <span data-i18n="home.anasqor.trustOffline">يعمل دون إنترنت</span></span>
+          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> <span data-i18n="home.anasqor.trustTv">واجهة مخصصة للتلفاز TV</span></span>
+          <span class="flex items-center gap-1.5"><span class="text-accent">✦</span> <span data-i18n="home.anasqor.trustMushaf">رسم عثماني وتفسير ميسر</span></span>
         </div>
       </div>
 
@@ -784,21 +784,21 @@
       <div class="lg:col-span-5 flex justify-center stage-perspective hero-animate-3" id="phone-stage-wrapper">
         <div id="tilt-phone-card" class="tilt-phone bento-card w-full max-w-[350px] rounded-[2.4rem] p-4 sm:p-5 relative">
           <!-- شارة عائمة ثلاثية الأبعاد -->
-          <div class="phone-floating-badge absolute -top-3 left-5 px-3 py-1 rounded-full bg-accent text-[11px] font-extrabold shadow-lg z-20">
+          <div data-i18n="home.anasqor.previewBadge" class="phone-floating-badge absolute -top-3 left-5 px-3 py-1 rounded-full bg-accent text-[11px] font-extrabold shadow-lg z-20">
             معاينة تفاعلية
           </div>
 
           <!-- شريط حالة الهاتف -->
           <div class="bento-inner flex items-center justify-between px-2 pb-3 border-b border-subtle text-[11px] text-muted-custom">
             <span class="font-bold text-main">أَنْسَقُور</span>
-            <span id="stage-theme-badge" class="text-accent font-bold">الليل القدسي</span>
+            <span id="stage-theme-badge" data-i18n="home.anasqor.themeNight" class="text-accent font-bold">الليل القدسي</span>
           </div>
 
           <!-- أزرار التنقل داخل الهاتف -->
           <div class="bento-inner grid grid-cols-3 gap-1.5 theme-elevated p-1.5 rounded-2xl my-3.5 text-xs font-bold">
-            <button onclick="switchPhoneScreen('mushaf')" id="scr-btn-mushaf" class="py-2 rounded-xl bg-accent transition-all duration-300">المصحف</button>
-            <button onclick="switchPhoneScreen('khatma')" id="scr-btn-khatma" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300">الختمة</button>
-            <button onclick="switchPhoneScreen('adhkar')" id="scr-btn-adhkar" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300">الأذكار</button>
+            <button onclick="switchPhoneScreen('mushaf')" id="scr-btn-mushaf" data-i18n="home.anasqor.mushaf" class="py-2 rounded-xl bg-accent transition-all duration-300">المصحف</button>
+            <button onclick="switchPhoneScreen('khatma')" id="scr-btn-khatma" data-i18n="home.anasqor.khatmah" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300">الختمة</button>
+            <button onclick="switchPhoneScreen('adhkar')" id="scr-btn-adhkar" data-i18n="home.anasqor.adhkar" class="py-2 rounded-xl text-sub hover:text-main transition-all duration-300">الأذكار</button>
           </div>
 
           <!-- شاشة العرض المتغيرة بحركة Morph -->
@@ -815,10 +815,10 @@
     <section id="bento-tools" class="space-y-8 scroll-mt-24">
       <div class="reveal-up flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span class="text-xs font-extrabold text-accent tracking-wider">أدوات حية في متصفحك</span>
-          <h2 class="text-3xl sm:text-4xl font-black text-main mt-1">تفاعل مباشر، بلا انتظار</h2>
+          <span data-i18n="home.anasqor.toolsKicker" class="text-xs font-extrabold text-accent tracking-wider">أدوات حية في متصفحك</span>
+          <h2 data-i18n="home.anasqor.toolsTitle" class="text-3xl sm:text-4xl font-black text-main mt-1">تفاعل مباشر، بلا انتظار</h2>
         </div>
-        <p class="text-xs sm:text-sm text-sub max-w-md">
+        <p data-i18n="home.anasqor.toolsDescription" class="text-xs sm:text-sm text-sub max-w-md">
           جرّب المسبحة التفاعلية، وتابع قوس الشمس ومواقيت الصلاة لمدينتك، أو انسخ آية اليوم بلمسة واحدة.
         </p>
       </div>
@@ -831,8 +831,8 @@
           <div class="bento-inner space-y-5">
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-[11px] font-bold text-accent">تسبيح تفاعلي</span>
-                <h3 class="text-xl font-extrabold text-main">المسبحة الضوئية</h3>
+                <span data-i18n="home.anasqor.tasbihKicker" class="text-[11px] font-bold text-accent">تسبيح تفاعلي</span>
+                <h3 data-i18n="home.anasqor.tasbihTitle" class="text-xl font-extrabold text-main">المسبحة الضوئية</h3>
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="toggleTasbihGoal()" class="px-3 py-1.5 rounded-xl theme-elevated text-xs font-bold text-sub hover:text-main transition-colors">
@@ -862,15 +862,15 @@
                 <button id="tasbih-tap-button" onclick="handleTasbihTap()" class="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full theme-elevated border border-accent-custom flex flex-col items-center justify-center gap-1 shadow-xl active:scale-90 transition-transform duration-150 cursor-pointer select-none group">
                   <span id="tasbih-phrase-display" class="font-quran text-xl sm:text-2xl font-bold text-accent px-3 text-center leading-snug">سُبْحَانَ اللَّهِ</span>
                   <span id="tasbih-number-display" class="text-3xl sm:text-4xl font-black text-main tabular-nums">0</span>
-                  <span class="text-[10px] text-muted-custom group-hover:text-sub">انقر للتسبيح</span>
+                  <span data-i18n="home.anasqor.tasbihTap" class="text-[10px] text-muted-custom group-hover:text-sub">انقر للتسبيح</span>
                 </button>
               </div>
             </div>
           </div>
 
           <div class="bento-inner pt-3 border-t border-subtle flex items-center justify-between text-xs text-muted-custom">
-            <span>إجمالي الجلسة: <strong id="tasbih-total-session" class="text-main">0</strong></span>
-            <span class="text-accent font-semibold">يحفظ تلقائياً</span>
+            <span><span data-i18n="home.anasqor.tasbihTotal">إجمالي الجلسة:</span> <strong id="tasbih-total-session" class="text-main">0</strong></span>
+            <span data-i18n="home.anasqor.savedAutomatically" class="text-accent font-semibold">يحفظ تلقائياً</span>
           </div>
         </div>
 
@@ -881,8 +881,8 @@
           <div class="reveal-up bento-card rounded-[2rem] p-6 sm:p-7 space-y-5">
             <div class="bento-inner flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span class="text-[11px] font-bold text-accent">تتبع فلكي مباشر</span>
-                <h3 class="text-xl font-extrabold text-main">قوس الشمس ومواقيت الصلاة</h3>
+                <span data-i18n="home.anasqor.solarKicker" class="text-[11px] font-bold text-accent">تتبع فلكي مباشر</span>
+                <h3 data-i18n="home.anasqor.solarTitle" class="text-xl font-extrabold text-main">قوس الشمس ومواقيت الصلاة</h3>
               </div>
 
               <select id="prayer-city-select" onchange="changePrayerCity(this.value)" aria-label="اختر المدينة" class="theme-elevated text-main text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-subtle focus:outline-none focus:border-accent-custom cursor-pointer">
@@ -899,7 +899,7 @@
             <!-- قوس الشمس المتحرك SVG -->
             <div class="bento-inner theme-elevated rounded-2xl p-4 relative overflow-hidden">
               <div class="flex items-center justify-between text-xs mb-1">
-                <span class="text-muted-custom">مسار النهار</span>
+                <span data-i18n="home.anasqor.solarPath" class="text-muted-custom">مسار النهار</span>
                 <span id="next-prayer-pill" class="px-2.5 py-0.5 rounded-full bg-accent-soft font-bold text-[11px]">
                   الصلاة القادمة: العصر
                 </span>
@@ -1038,8 +1038,8 @@
     <section class="reveal-up bento-card rounded-[2rem] p-6 sm:p-8">
       <div class="bento-inner grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div class="md:col-span-5 space-y-2.5">
-          <span class="text-xs font-extrabold text-accent">انطباعات المستخدمين</span>
-          <h3 class="text-2xl font-black text-main">شاركنا رأيك في التجربة</h3>
+          <span data-i18n="home.anasqor.reviewKicker" class="text-xs font-extrabold text-accent">انطباعات المستخدمين</span>
+          <h3 data-i18n="home.anasqor.reviewTitle" class="text-2xl font-black text-main">شاركنا رأيك في التجربة</h3>
           <p class="text-xs sm:text-sm text-sub leading-relaxed">
             «أَنْسَقُور» مشروع مستقل ومجاني بلا إعلانات. ملاحظتك تساعد في تحسين الإصدارات القادمة للهاتف والتلفاز.
           </p>
@@ -1069,19 +1069,19 @@
           <div class="grid grid-cols-3 gap-2.5">
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="rating-average" class="block text-xl sm:text-2xl font-black text-accent tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub">متوسط التقييم / 5</span>
+              <span data-i18n="home.anasqor.ratingAverage" class="block mt-1 text-[10px] text-sub">متوسط التقييم / 5</span>
             </div>
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="rating-count" class="block text-xl sm:text-2xl font-black text-main tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub">تقييم معتمد</span>
+              <span data-i18n="home.anasqor.ratingCount" class="block mt-1 text-[10px] text-sub">تقييم معتمد</span>
             </div>
             <div class="theme-elevated rounded-xl p-3 text-center">
               <strong id="download-count" class="block text-xl sm:text-2xl font-black text-main tabular-nums">—</strong>
-              <span class="block mt-1 text-[10px] text-sub">تنزيل APK من الموقع</span>
+              <span data-i18n="home.anasqor.downloadCount" class="block mt-1 text-[10px] text-sub">تنزيل APK من الموقع</span>
             </div>
           </div>
           <div class="flex items-center justify-between gap-3 pt-1">
-            <h4 class="text-sm font-extrabold text-main">آراء القرّاء المعتمدة</h4>
+            <h4 data-i18n="home.anasqor.approvedReviews" class="text-sm font-extrabold text-main">آراء القرّاء المعتمدة</h4>
             <span id="community-stats-status" class="text-[10px] text-muted-custom" role="status" aria-live="polite">جارٍ تحميل الآراء…</span>
           </div>
           <div id="feedback-items-container" class="space-y-2" aria-live="polite">

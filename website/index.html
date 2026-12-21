@@ -991,9 +991,9 @@
             <div class="flex items-center justify-between text-xs text-muted-custom pb-3 mb-4 border-b border-subtle">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-accent"></span>
-                <span class="font-extrabold text-main">أَنْسَقُور TV</span>
+                <span data-i18n="home.anasqor.tvDisplayName" class="font-extrabold text-main">أَنْسَقُور TV</span>
               </div>
-              <span class="text-[11px]">استخدم أزرار الريموت أو الأسهم للتنقل</span>
+              <span data-i18n="home.anasqor.tvDisplayRemoteHint" class="text-[11px]">استخدم أزرار الريموت أو الأسهم للتنقل</span>
             </div>
 
             <!-- بطاقات التلفاز الأربع -->
@@ -1009,7 +1009,7 @@
 
           <!-- وحدة التحكم عن بعد التفاعلية (Remote D-Pad) -->
           <div class="lg:col-span-3 theme-elevated rounded-3xl p-5 flex flex-col items-center justify-center gap-4 border border-subtle">
-            <span class="text-xs font-extrabold text-sub">ريموت التحكم</span>
+            <span data-i18n="home.anasqor.remoteUnit" class="text-xs font-extrabold text-sub">ريموت التحكم</span>
 
             <div class="relative w-36 h-36 rounded-full bento-card flex items-center justify-center shadow-inner">
               <!-- سهم أعلى -->
@@ -1026,7 +1026,7 @@
               <button onclick="moveTvFocus(2)" aria-label="أسفل" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-9 h-9 rounded-full hover:bg-accent-soft text-sub hover:text-accent font-bold transition-colors">▼</button>
             </div>
 
-            <span class="text-[11px] text-muted-custom text-center">جرّب الأسهم أو زر OK</span>
+            <span data-i18n="home.anasqor.tvRemoteHint" class="text-[11px] text-muted-custom text-center">جرّب الأسهم أو زر OK</span>
           </div>
         </div>
       </div>
@@ -1060,7 +1060,7 @@
 
             <div class="flex flex-col sm:flex-row gap-2.5">
               <input id="feedback-text-input" data-i18n-attr="placeholder:home.anasqor.reviewPlaceholder" type="text" maxlength="140" placeholder="اكتب انطباعك أو اقتراحك باختصار..." class="flex-1 bento-card rounded-xl px-4 py-2.5 text-xs sm:text-sm text-main placeholder:text-muted-custom focus:outline-none focus:border-accent-custom" required />
-              <button type="submit" class="btn-tactile bg-accent px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shrink-0">
+              <button type="submit" data-i18n="home.anasqor.publishReview" class="btn-tactile bg-accent px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shrink-0">
                 نشر الرأي
               </button>
             </div>
@@ -1099,22 +1099,22 @@
       </div>
       <div class="trace-steps">
         <article class="trace-step">
-          <span class="trace-step-number">01 / المدينة</span>
+          <span data-i18n="home.anasqor.step1Marker" class="trace-step-number">01 / المدينة</span>
           <h3 data-i18n="home.anasqor.step1Title">اضبط مواقيت مدينتك</h3>
           <p data-i18n="home.anasqor.step1Text">اختر المدينة لتتابع أوقات الصلاة وقوس حركة الشمس بوضوح.</p>
         </article>
         <article class="trace-step">
-          <span class="trace-step-number">02 / المصحف</span>
+          <span data-i18n="home.anasqor.step2Marker" class="trace-step-number">02 / المصحف</span>
           <h3 data-i18n="home.anasqor.step2Title">ابدأ من موضع قراءتك</h3>
           <p data-i18n="home.anasqor.step2Text">افتح المصحف بالرسم العثماني، وتابع السورة والصفحة والتفسير الميسر.</p>
         </article>
         <article class="trace-step">
-          <span class="trace-step-number">03 / الورد</span>
+          <span data-i18n="home.anasqor.step3Marker" class="trace-step-number">03 / الورد</span>
           <h3 data-i18n="home.anasqor.step3Title">تابع تقدم ختمتك</h3>
           <p data-i18n="home.anasqor.step3Text">نظّم وردك اليومي وسجّل تقدمك بخطوات واضحة قابلة للمتابعة.</p>
         </article>
         <article class="trace-step">
-          <span class="trace-step-number">04 / الذكر</span>
+          <span data-i18n="home.anasqor.step4Marker" class="trace-step-number">04 / الذكر</span>
           <h3 data-i18n="home.anasqor.step4Title">اجعل الذكر حاضرًا</h3>
           <p data-i18n="home.anasqor.step4Text">استخدم المسبحة والأذكار اليومية، أو افتح تجربة التلفاز للقراءة من بعيد.</p>
         </article>

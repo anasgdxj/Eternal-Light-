@@ -16,6 +16,7 @@ const SUPPORTED_LANGS = { ar: "rtl", en: "ltr" };
 const COPY = {
   ar: {
     brand: "أَنْسَقُور",
+    pageTitle: "ANASQOR PLUS — أَنْسَقُور بلس",
     backHome: "العودة للموقع",
     langBtn: "EN / العربية",
     themeDark: "المظهر الدافئ",
@@ -67,6 +68,7 @@ const COPY = {
   },
   en: {
     brand: "ANASQOR",
+    pageTitle: "ANASQOR PLUS — Membership & Cloud Sync",
     backHome: "Back to Home",
     langBtn: "العربية / EN",
     themeDark: "Warm Mode",
@@ -125,11 +127,15 @@ let currentUser = null;
 
 function detectInitialLang() {
   try {
+    const requested = new URLSearchParams(window.location.search).get("lang");
+    if (requested && SUPPORTED_LANGS[requested]) return requested;
+  } catch (_) {}
+  try {
     const saved = localStorage.getItem("noor-site-lang");
     if (saved && SUPPORTED_LANGS[saved]) return saved;
   } catch (_) {}
   const nav = (navigator.language || "ar").slice(0, 2).toLowerCase();
-  return nav === "ar" || nav === "ur" ? "ar" : (nav === "en" ? "en" : "ar");
+  return nav === "en" ? "en" : "ar";
 }
 
 function t() {
@@ -150,6 +156,7 @@ function applyLanguage(lang) {
   document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
   try { localStorage.setItem("noor-site-lang", currentLang); } catch (_) {}
   const c = t();
+  document.title = c.pageTitle;
   $("nav-brand-name").textContent = c.brand;
   $("nav-back-home").textContent = c.backHome;
   $("plus-lang-toggle").textContent = c.langBtn;
@@ -196,6 +203,7 @@ function applyLanguage(lang) {
     });
   }
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+  if (cachedPaymentGateway) renderPaymentBanner(cachedPaymentGateway);
   if (cachedPlansPayload) renderPlans(cachedPlansPayload);
 }
 
@@ -212,12 +220,14 @@ function showFeedback(message, tone = "info") {
   box.textContent = message;
 }
 
+let cachedPaymentGateway = null;
 function renderPaymentBanner(gateway) {
+  cachedPaymentGateway = gateway || null;
   const banner = $("payment-readiness-text");
   if (!banner) return;
   const enabled = Boolean(gateway?.enabled);
   const label = currentLang === "en" ? "Payment Status:" : "حالة بوابة الدفع:";
-  const msg = enabled ? t().paymentEnabled : (gateway?.notice || t().paymentDisabled);
+  const msg = enabled ? t().paymentEnabled : t().paymentDisabled;
   banner.replaceChildren();
   const strong = document.createElement("strong");
   strong.textContent = label + " ";

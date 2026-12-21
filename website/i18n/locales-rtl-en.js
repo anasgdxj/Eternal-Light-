@@ -115,6 +115,7 @@
     },
     home: {
     anasqor: {
+      brandName:"أَنْسَقُور",
       heroBadge:"مجاني بالكامل · بلا إعلانات · Android & TV",
       heroDescription:"سكينة المصحف العثماني، والأذكار اليومية، ومواقيت الصلاة في تجربة بصرية هادئة للهواتف والشاشات الكبيرة.",
       downloadButton:"تحميل مباشر (APK)", exploreTools:"استكشف الأدوات الحية",
@@ -205,7 +206,7 @@
       ctaDownload:"تنزيل التطبيق", ctaPlus:"استكشف PLUS"
     },
       hero: {
-        brandAriaLabel: "نُور الأَبَد — الرئيسية",
+        brandAriaLabel: "أَنْسَقُور — الرئيسية",
         tagline: "المصحفُ العثماني، والأذكار، ومواقيتُ الصلاة.",
         exploreBtn: "استكشف التطبيق",
         trustDownloadsSuffix: "تنزيل من الموقع",
@@ -820,6 +821,7 @@
     },
     home: {
     anasqor: {
+      brandName:"ANASQOR",
       heroBadge:"100% free · No ads · Android & TV",
       heroDescription:"A calm visual space for the Uthmani Mushaf, daily remembrance and prayer times, designed for phones and larger screens.",
       downloadButton:"Download APK", exploreTools:"Explore live tools",
@@ -910,7 +912,7 @@
       ctaDownload:"Download the app", ctaPlus:"Explore PLUS"
     },
       hero: {
-        brandAriaLabel: "نُور الأَبَد — Home",
+        brandAriaLabel: "ANASQOR — Home",
         tagline: "The Uthmani Mushaf, daily Adhkar, and prayer times.",
         exploreBtn: "Explore the App",
         trustDownloadsSuffix: "website downloads",

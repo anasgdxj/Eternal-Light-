@@ -1841,12 +1841,15 @@
     /* ==========================================================================
        8. محاكي شاشة التلفاز (Android TV + D-Pad Focus Ring)
        ========================================================================== */
-    const tvSections = [
-      { code: '01', title: 'المصحف المتصل', desc: 'عرض صفحتين متقابلتين بالرسم العثماني بخط عريض واضح للقراءة الجماعية.', badge: 'جاهز للقراءة' },
-      { code: '02', title: 'الأجزاء الثلاثون', desc: 'فهرس بصري سريع يتيح الانتقال لأي جزء أو سورة بضغطات ريموت معدودة.', badge: 'تنقل سريع' },
-      { code: '03', title: 'استوديو التلاوات', desc: 'تشغيل التلاوات الخاشعة عبر EveryAyah مع عرض الآية المتلوة على الشاشة.', badge: 'صوت نقي' },
-      { code: '04', title: 'أذكار الصباح', desc: 'شرائح أذكار متتابعة بتصميم ليلي مريح للعين في أرجاء المنزل.', badge: 'حصن المسلم' }
-    ];
+    function buildTvSections() {
+      return [
+        { code: '01', title: anasqorT('tvCard1Title', 'المصحف المتصل'), desc: anasqorT('tvCard1Desc', 'عرض صفحتين متقابلتين بالرسم العثماني بخط عريض واضح للقراءة الجماعية.'), badge: anasqorT('tvCard1Badge', 'جاهز للقراءة') },
+        { code: '02', title: anasqorT('tvCard2Title', 'الأجزاء الثلاثون'), desc: anasqorT('tvCard2Desc', 'فهرس بصري سريع يتيح الانتقال لأي جزء أو سورة بضغطات ريموت معدودة.'), badge: anasqorT('tvCard2Badge', 'تنقل سريع') },
+        { code: '03', title: anasqorT('tvCard3Title', 'استوديو التلاوات'), desc: anasqorT('tvCard3Desc', 'تشغيل التلاوات عبر EveryAyah مع عرض الآية المتلوة على الشاشة.'), badge: anasqorT('tvCard3Badge', 'صوت نقي') },
+        { code: '04', title: anasqorT('tvCard4Title', 'أذكار الصباح'), desc: anasqorT('tvCard4Desc', 'شرائح أذكار متتابعة بتصميم ليلي مريح للعين في أرجاء المنزل.'), badge: anasqorT('tvCard4Badge', 'حصن المسلم') }
+      ];
+    }
+    let tvSections = buildTvSections();
     let tvActiveIndex = 0;
 
     function renderTvStage() {
@@ -1884,7 +1887,7 @@
 
     function confirmTvFocus(e) {
       if (e) createRipple(e);
-      showToast(`TV: تم فتح «${tvSections[tvActiveIndex].title}»`);
+      showToast(`${anasqorT('tvOpenedPrefix', 'تم فتح «')}${tvSections[tvActiveIndex].title}${anasqorT('tvOpenedSuffix', '»')}`);
     }
 
     /* ==========================================================================

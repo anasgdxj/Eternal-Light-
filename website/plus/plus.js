@@ -179,6 +179,36 @@ function renderPaymentBanner(gateway) {
   banner.append(strong, document.createTextNode(msg));
 }
 
+function localizedFeatureLabel(item) {
+  if (typeof item === "string" || typeof item === "number") return String(item).trim();
+  if (Array.isArray(item)) return item.map(localizedFeatureLabel).filter(Boolean).join(" · ");
+  if (!item || typeof item !== "object") return "";
+
+  const keys = currentLang === "en"
+    ? ["titleEn", "labelEn", "nameEn", "descriptionEn", "textEn", "featureEn", "en", "english",
+       "title", "label", "name", "description", "text", "value", "displayName"]
+    : ["titleAr", "labelAr", "nameAr", "descriptionAr", "textAr", "featureAr", "ar", "arabic",
+       "title", "label", "name", "description", "text", "value", "displayName"];
+
+  for (const key of keys) {
+    const value = item[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (value && typeof value === "object") {
+      const nested = value[currentLang] || value.ar || value.en || value.title || value.label;
+      if (typeof nested === "string" && nested.trim()) return nested.trim();
+    }
+  }
+
+  for (const value of Object.values(item)) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (value && typeof value === "object") {
+      const nested = value[currentLang] || value.ar || value.en || value.title || value.label;
+      if (typeof nested === "string" && nested.trim()) return nested.trim();
+    }
+  }
+  return "";
+}
+
 function renderPlans(payload) {
   cachedPlansPayload = payload;
   renderPaymentBanner(payload?.paymentGateway);
@@ -231,8 +261,10 @@ function renderPlans(payload) {
     list.className = "plan-features";
     const features = Array.isArray(plan.features) ? plan.features : [];
     features.forEach(item => {
+      const label = localizedFeatureLabel(item);
+      if (!label) return;
       const li = document.createElement("li");
-      li.textContent = String(item);
+      li.textContent = label;
       list.append(li);
     });
     card.append(list);

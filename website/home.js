@@ -138,7 +138,7 @@
   // Background tone follows the visible section without changing section content.
   if("IntersectionObserver" in window){
     const toneMap=new Map([["tools","paper"],["faq","surface"],["reviews","surface"]]);
-    const toneTargets=[...toneMap.keys()].map(id=>document.getElementById(id)).filter(Boolean);
+    const toneTargets=[...document.querySelectorAll("main > section[id]")];
     const toneObserver=new IntersectionObserver(entries=>{
       const current=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
       if(current)body.dataset.scrollTone=toneMap.get(current.target.id)||"base";
@@ -152,6 +152,7 @@
     if(!summary)return;
     const panel=document.createElement("div");
     panel.className="accordion-panel";
+    let finishClose=null;
     const inner=document.createElement("div");
     inner.className="accordion-panel-inner";
     let node=summary.nextSibling;
@@ -168,18 +169,24 @@
         summary.setAttribute("aria-expanded",String(details.open));
         return;
       }
-      if(details.open){
+      const currentlyExpanded=details.open&&!details.classList.contains("is-closing");
+      if(currentlyExpanded){
         details.classList.remove("is-expanded");
         details.classList.add("is-closing");
         summary.setAttribute("aria-expanded","false");
-        const finish=event=>{
+        finishClose=event=>{
           if(event.propertyName!=="grid-template-rows")return;
-          panel.removeEventListener("transitionend",finish);
+          panel.removeEventListener("transitionend",finishClose);
+          finishClose=null;
           details.open=false;
           details.classList.remove("is-closing");
         };
-        panel.addEventListener("transitionend",finish);
+        panel.addEventListener("transitionend",finishClose);
       }else{
+        if(finishClose){
+          panel.removeEventListener("transitionend",finishClose);
+          finishClose=null;
+        }
         details.open=true;
         details.classList.remove("is-closing");
         requestAnimationFrame(()=>requestAnimationFrame(()=>{

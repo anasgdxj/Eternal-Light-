@@ -12,7 +12,7 @@ import { firebaseConfig, firebaseConfigured } from "../firebase-config.js";
 
 const $ = id => document.getElementById(id);
 
-const SUPPORTED_LANGS = { ar: "rtl", en: "ltr", tr: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+const SUPPORTED_LANGS = { ar: "rtl", en: "ltr" };
 const COPY = {
   ar: {
     brand: "أَنْسَقُور",

@@ -219,7 +219,6 @@ html.motion-ready [data-reveal]{
   transition:
     opacity var(--motion-duration) var(--motion-ease) var(--reveal-delay,0ms),
     transform var(--motion-duration) var(--motion-ease) var(--reveal-delay,0ms);
-  will-change:opacity,transform;
 }
 html.motion-ready [data-reveal][data-revealed="true"]{
   opacity:1;transform:translate3d(0,0,0);will-change:auto;

@@ -16,7 +16,9 @@ const COPY = {
     plansHeading: "باقات العضوية المباشرة",
     plansSub: "تُجلب الأسعار والمزايا مباشرة من قاعدة بيانات المنظومة.",
     accountHeading: "حسابك الموحد (الموقع والتطبيق)",
-    accountSub: "استخدم نفس البريد الإلكتروني في تطبيق الأندرويد لعرض حالة عضويتك.",
+    accountSub: "سجّل بحساب Google نفسه المستخدم في تطبيق Android لعرض حالة عضويتك ومزامنة بياناتك.",
+    googleSignIn: "المتابعة باستخدام Google",
+    googleSignInLoading: "جارٍ فتح حساب Google...",
     compareHeading: "مقارنة المجاني مع ANASQOR PLUS",
     compareSub: "التزام واضح بأن العبادات الأساسية متاحة مجاناً دائماً.",
     paymentDisabled: "بوابة الدفع الإلكتروني قيد التجهيز والمراجعة حالياً، ولا توجد أي عملية تحصيل بطاقات أو اشتراك تلقائي عبر الموقع في هذه المرحلة.",
@@ -50,7 +52,9 @@ const COPY = {
     plansHeading: "Live Membership Plans",
     plansSub: "Pricing, durations, and entitlements are loaded live from the server.",
     accountHeading: "Unified Account (Web & Android)",
-    accountSub: "Sign in with the same email inside the Android app to sync your verified membership.",
+    accountSub: "Sign in with the same Google account used in the Android app to view membership and sync your data.",
+    googleSignIn: "Continue with Google",
+    googleSignInLoading: "Opening Google sign-in...",
     compareHeading: "Free vs. ANASQOR PLUS",
     compareSub: "Core Islamic worship features always remain free for everyone.",
     paymentDisabled: "Online payment checkout is currently paused while gateway verification is finalized. No card details are collected here.",
@@ -75,7 +79,6 @@ const COPY = {
 };
 
 let currentLang = detectInitialLang();
-let currentAuthMode = "signin";
 let cachedPlansPayload = null;
 let auth = null;
 let firebaseSdk = null;
@@ -119,6 +122,8 @@ function applyLanguage(lang) {
   $("plans-subheading").textContent = c.plansSub;
   $("account-heading").textContent = c.accountHeading;
   $("account-subheading").textContent = c.accountSub;
+  const googleLabel = $("google-signin-label");
+  if (googleLabel) googleLabel.textContent = c.googleSignIn;
   $("compare-heading").textContent = c.compareHeading;
   $("compare-subheading").textContent = c.compareSub;
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
@@ -136,27 +141,6 @@ function showFeedback(message, tone = "info") {
   box.hidden = false;
   box.className = "notice-banner" + (tone === "error" ? " notice-error" : tone === "ok" ? " notice-ok" : "");
   box.textContent = message;
-}
-
-function setAuthTab(mode) {
-  currentAuthMode = mode;
-  document.querySelectorAll("[data-auth-tab]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.authTab === mode);
-  });
-  $("display-name-field").hidden = mode !== "signup";
-  $("password-field").hidden = mode === "reset";
-  const passwordInput = $("auth-password");
-  if (passwordInput) passwordInput.required = mode !== "reset";
-  const submit = $("auth-submit-btn");
-  if (submit) {
-    submit.textContent =
-      mode === "signup"
-        ? (currentLang === "en" ? "Create Account" : "إنشاء حساب جديد")
-        : mode === "reset"
-          ? (currentLang === "en" ? "Send Reset Email" : "إرسال رابط استعادة كلمة المرور")
-          : (currentLang === "en" ? "Sign In" : "دخول إلى الحساب");
-  }
-  showFeedback("");
 }
 
 function renderPaymentBanner(gateway) {
@@ -275,7 +259,7 @@ async function loadPlans() {
 async function handlePlanAction(planId) {
   if (!currentUser) {
     showFeedback(currentLang === "en" ? "Please sign in first." : "سجّل الدخول أولاً للمتابعة.", "info");
-    $("auth-email")?.focus();
+    $("google-signin-btn")?.focus();
     return;
   }
   try {
@@ -400,18 +384,25 @@ async function loadCloudSyncSnapshot(token) {
   }
 }
 
-function friendlyAuthError(err) {
+function friendlyGoogleAuthError(err) {
   const code = String(err?.code || "");
-  if (code.includes("auth/invalid-credential") || code.includes("auth/wrong-password") || code.includes("auth/user-not-found")) {
-    return currentLang === "en" ? "Invalid email or password." : "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  if (code.includes("auth/unauthorized-domain")) {
+    return currentLang === "en"
+      ? "This website domain is not authorized in Firebase Authentication."
+      : "نطاق الموقع غير مضاف إلى النطاقات المصرّح بها في Firebase Authentication.";
   }
-  if (code.includes("auth/email-already-in-use")) {
-    return currentLang === "en" ? "Email is already registered." : "هذا البريد مسجّل بالفعل، يمكنك تسجيل الدخول.";
+  if (code.includes("auth/operation-not-allowed")) {
+    return currentLang === "en"
+      ? "Google sign-in is not enabled for this Firebase project."
+      : "تسجيل الدخول عبر Google غير مفعّل في مشروع Firebase.";
   }
-  if (code.includes("auth/weak-password")) {
-    return currentLang === "en" ? "Password should be at least 6 characters." : "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+  if (code.includes("auth/popup-closed-by-user")) {
+    return currentLang === "en" ? "Google sign-in was cancelled." : "تم إلغاء تسجيل الدخول عبر Google.";
   }
-  return err?.message || (currentLang === "en" ? "Authentication failed." : "تعذر إتمام العملية.");
+  if (code.includes("auth/network-request-failed")) {
+    return currentLang === "en" ? "Network error. Check your connection and try again." : "تعذّر الاتصال بالشبكة. تحقق من الاتصال وحاول مجدداً.";
+  }
+  return err?.message || (currentLang === "en" ? "Google sign-in failed." : "تعذّر تسجيل الدخول عبر Google.");
 }
 
 async function initFirebase() {
@@ -444,6 +435,11 @@ async function initFirebase() {
         await refreshMembershipStatus();
       }
     });
+    try {
+      await authModule.getRedirectResult(auth);
+    } catch (error) {
+      showFeedback(friendlyGoogleAuthError(error), "error");
+    }
     return auth;
   })().catch(error => {
     firebaseInitPromise = null;
@@ -474,37 +470,33 @@ function scheduleFirebaseInit() {
   observer.observe(target);
 }
 
-document.querySelectorAll("[data-auth-tab]").forEach(btn => {
-  btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
-});
-
-$("plus-auth-form")?.addEventListener("submit", async event => {
-  event.preventDefault();
+$("google-signin-btn")?.addEventListener("click", async () => {
+  const button = $("google-signin-btn");
+  const label = $("google-signin-label");
   await initFirebase();
   if (!auth || !firebaseSdk) return;
-  const email = $("auth-email").value.trim();
-  const password = $("auth-password").value;
-  const displayName = $("auth-display-name").value.trim();
-  const submit = $("auth-submit-btn");
-  submit.disabled = true;
+
+  button.disabled = true;
+  if (label) label.textContent = t().googleSignInLoading;
   showFeedback("");
   try {
-    if (currentAuthMode === "signup") {
-      const cred = await firebaseSdk.createUserWithEmailAndPassword(auth, email, password);
-      if (displayName) {
-        await firebaseSdk.updateProfile(cred.user, { displayName });
+    const provider = new firebaseSdk.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      await firebaseSdk.signInWithPopup(auth, provider);
+    } catch (error) {
+      const code = String(error?.code || "");
+      if (code.includes("auth/popup-blocked") || code.includes("auth/operation-not-supported-in-this-environment")) {
+        await firebaseSdk.signInWithRedirect(auth, provider);
+        return;
       }
-      showFeedback(currentLang === "en" ? "Account created and verified." : "تم إنشاء حسابك وربطه بمنظومة أَنْسَقُور.", "ok");
-    } else if (currentAuthMode === "reset") {
-      await firebaseSdk.sendPasswordResetEmail(auth, email);
-      showFeedback(currentLang === "en" ? "Password reset email sent." : "تم إرسال رسالة استعادة كلمة المرور إلى بريدك.", "ok");
-    } else {
-      await firebaseSdk.signInWithEmailAndPassword(auth, email, password);
+      throw error;
     }
-  } catch (err) {
-    showFeedback(friendlyAuthError(err), "error");
+  } catch (error) {
+    showFeedback(friendlyGoogleAuthError(error), "error");
   } finally {
-    submit.disabled = false;
+    button.disabled = false;
+    if (label) label.textContent = t().googleSignIn;
   }
 });
 

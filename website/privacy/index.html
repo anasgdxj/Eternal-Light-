@@ -20,11 +20,11 @@
   <meta property="og:site_name" content="ANASQOR — أَنْسَقُور">
   <script>
     (() => {
-      const supported = { ar: "rtl", tr: "ltr", en: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+      const supported = { ar: "rtl", en: "ltr" };
       const norm = v => {
         if (!v) return "";
         const b = String(v).trim().toLowerCase().split(/[-_]/)[0];
-        return b === "in" ? "id" : (supported[b] ? b : "");
+        return supported[b] ? b : "";
       };
       let lang = "";
       try { lang = norm(new URLSearchParams(location.search).get("lang")); } catch (_) {}

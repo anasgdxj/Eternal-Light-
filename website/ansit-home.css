@@ -17,6 +17,7 @@
 }
 * { box-sizing: border-box; }
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
   background: var(--paper);
@@ -195,8 +196,10 @@ a:focus-visible {
   background: var(--paper);
   color: var(--ink);
 }
-.text-link {
+ .text-link {
   display: inline-flex;
+  min-height: 44px;
+  padding-block: 8px;
   align-items: center;
   gap: 10px;
   color: var(--ink);
@@ -607,8 +610,8 @@ html[dir="ltr"] .mihrab-line { transform: translateX(-50%); }
   .wordmark-ar { font-size: 24px; }
   .wordmark-en { font-size: 8px; }
   .header-actions { gap: 8px; }
-  .header-actions .button-small { min-height: 42px; padding-inline: 12px; font-size: 11px; }
-  .language-toggle, .menu-toggle { min-width: 42px; min-height: 42px; width: 42px; height: 42px; }
+   .header-actions .button-small { min-height: 44px; padding-inline: 12px; font-size: 11px; }
+  .language-toggle, .menu-toggle { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
   .menu-toggle { grid-column: 3; }
   .header-actions { grid-column: 2; justify-self: end; }
   .primary-nav { padding-inline: 18px; }

@@ -285,7 +285,7 @@ function renderStats(data) {
   state.lastStatsData = data;
   state.lastStatsFailed = false;
 
-  const downloadsText = formatNumber(data.downloads);
+  const downloadsText = data.downloads == null ? "—" : formatNumber(data.downloads);
   const count = Number(data.ratingCount || 0);
   const hasRatings = count > 0 && data.ratingAverage != null;
   const avgText = hasRatings ? Number(data.ratingAverage).toFixed(1) : "—";

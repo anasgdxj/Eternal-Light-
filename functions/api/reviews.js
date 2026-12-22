@@ -65,7 +65,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const id = crypto.randomUUID();
-  const displayName = name || "زائر أَنْسَقُور";
+  const displayName = name || "زائر أَنْصِتْ";
   const createdAt = new Date().toISOString();
   try {
     await env.SITE_DB.prepare(

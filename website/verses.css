@@ -1,12 +1,12 @@
 *{box-sizing:border-box}
-:root{--verse-paper:#F3EEE5;--verse-surface:#FAF8F3;--verse-panel:#EAE2D6;--verse-ink:#211D19;--verse-muted:#756B61;--verse-line:rgba(42,34,27,.16);--verse-copper:#9E5D43}
-body{margin:0;min-height:100vh;background:var(--verse-paper);color:var(--verse-ink);font-family:"Cairo",system-ui,sans-serif;line-height:1.8}
+:root{--verse-paper:#F3EDE2;--verse-surface:#FAF8F3;--verse-panel:#EAE2D6;--verse-ink:#25211D;--verse-muted:#756B61;--verse-line:rgba(42,34,27,.16);--verse-copper:#8B563B}
+body{margin:0;min-height:100vh;background:var(--verse-paper);color:var(--verse-ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.8}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--verse-copper);outline-offset:3px}
 .verse-shell{width:min(920px,calc(100% - 36px));margin-inline:auto}
 .verse-top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--verse-line)}
 .verse-brand{font-size:15px;font-weight:800;letter-spacing:.05em}
-.verse-lang select{min-height:34px;padding:5px 10px;border:1px solid var(--verse-line);border-radius:8px;background:var(--verse-surface);font:inherit;font-size:10px}
+.verse-lang select{min-height:34px;padding:5px 10px;border:1px solid var(--verse-line);border-radius:16px;background:var(--verse-surface);font:inherit;font-size:10px}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .verse-hero{padding-block:65px 25px}
 .verse-eyebrow{color:var(--verse-copper);font-size:11px;font-weight:800}
@@ -35,3 +35,4 @@ a{color:inherit;text-decoration:none}
 .verse-footer a{color:var(--verse-copper);font-weight:800}
 @media(max-width:620px){.verse-grid{grid-template-columns:1fr}.verse-card{min-height:150px}.verse-actions>*{flex:1 1 100%}.verse-share-actions>*{flex:1 1 45%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.verse-hero h1,.verse-card h2,.verse-share h2{font-family:"Amiri",Georgia,serif;font-weight:400;}

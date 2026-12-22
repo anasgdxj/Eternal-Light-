@@ -1,27 +1,27 @@
 :root{
-  --bg:#F3EEE5;--bg-ivory:#F3EEE5;--surface:#FAF8F3;--surface-muted:#EAE2D6;
-  --ink:#211D19;--muted:#756B61;--green:#9E5D43;--emerald-soft:rgba(158,93,67,.12);
-  --gold:#9E5D43;--gold-bright:#C17A5B;--gold-soft:rgba(158,93,67,.12);
+  --bg:#F3EDE2;--bg-ivory:#F3EDE2;--surface:#FAF8F3;--surface-muted:#EAE2D6;--panel:#FAF8F3;--panel-soft:#EAE2D6;--text:#25211D;
+  --ink:#25211D;--muted:#756B61;--green:#8B563B;--emerald:#8B563B;--focus:#8B563B;--emerald-soft:rgba(139,86,59,.12);
+  --gold:#8B563B;--gold-bright:#C17A5B;--gold-soft:rgba(139,86,59,.12);
   --line:rgba(42,34,27,.16);--line-strong:rgba(42,34,27,.30);
-  --hero-grad:linear-gradient(130deg,#29211C,#4B3025);
+  --hero-grad:#25211D;
   --shadow:0 22px 60px rgba(41,31,24,.10);--shadow-soft:0 12px 30px rgba(41,31,24,.06);
   --header-bg:rgba(243,238,229,.96);--header-border:rgba(42,34,27,.14);
   --header-blur:0px;--glass-blur-rest:0px;--glass-blur-hover:0px;
   --glass-sat-rest:100%;--glass-sat-hover:100%;
-  --font-ui:"Cairo",system-ui,sans-serif;--font-display:"Cairo",system-ui,sans-serif;
+  --font-ui:"IBM Plex Sans Arabic",system-ui,sans-serif;--font-display:"Amiri",Georgia,serif;--radius:16px;--radius-xl:16px;--radius-lg:16px;
 }
 html[data-theme="light"]{
-  --bg:#F3EEE5;--surface:#FAF8F3;--surface-muted:#EAE2D6;--ink:#211D19;
-  --muted:#756B61;--green:#9E5D43;--gold:#9E5D43;--gold-bright:#C17A5B;
+  --bg:#F3EDE2;--surface:#FAF8F3;--surface-muted:#EAE2D6;--panel:#FAF8F3;--panel-soft:#EAE2D6;--text:#25211D;--ink:#25211D;
+  --muted:#756B61;--green:#8B563B;--gold:#8B563B;--gold-bright:#C17A5B;
   --line:rgba(42,34,27,.16);--line-strong:rgba(42,34,27,.30);
-  --hero-grad:linear-gradient(130deg,#29211C,#4B3025);
+  --hero-grad:#25211D;
   --header-bg:rgba(243,238,229,.96);--header-border:rgba(42,34,27,.14);
 }
 html[data-theme="dark"]{
-  color-scheme:dark;--bg:#151311;--surface:#1D1A17;--surface-muted:#24201C;
-  --ink:#F1EAE0;--muted:#A89B8D;--green:#C17A5B;--gold:#C17A5B;
+  color-scheme:dark;--bg:#171411;--surface:#25211D;--surface-muted:#302923;--panel:#25211D;--panel-soft:#302923;--text:#F3EDE2;
+  --ink:#F3EDE2;--muted:#A89B8D;--green:#C17A5B;--emerald:#C17A5B;--gold:#C17A5B;--focus:#C17A5B;
   --gold-bright:#D9A18A;--line:rgba(241,234,224,.15);--line-strong:rgba(241,234,224,.30);
-  --hero-grad:linear-gradient(130deg,#1D1815,#32231D);
+  --hero-grad:#171411;
   --header-bg:rgba(21,19,17,.96);--header-border:rgba(241,234,224,.14);
 }
 body{background:var(--bg)!important;color:var(--ink)}
@@ -33,10 +33,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 
 /* Editorial treatment for legacy legal and TV documents. */
-body{font-family:"Cairo",system-ui,sans-serif!important}
+body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif!important}
 .privacy-banner,.privacy-article,.tv-home-copy,.home-tile,.resume-spotlight,
 .surah-panel,.mushaf-panel,.rec-panel,.share-panel,.topbar,.panel{
-  border-radius:0!important;
+  border-radius:16px!important;
   box-shadow:none!important;
 }
 .privacy-banner{
@@ -53,6 +53,81 @@ body{font-family:"Cairo",system-ui,sans-serif!important}
 }
 .privacy-pill,.lang-toggle,.lang-menu,.lang-option,.soft-button,.filter-button,
 .primary-button,.tv-search-input,kbd,.remote-focus-badge{
-  border-radius:4px!important;
+  border-radius:16px!important;
 }
 .privacy-hero{padding-top:60px!important}
+
+h1,h2,h3,.brand,.wordmark{font-family:"Amiri",Georgia,serif!important;font-weight:400!important;}
+
+
+/* ANSIT TV: charcoal, ivory and aged copper; preserve all remote interactions. */
+body.ansit-tv {
+  --bg: #171411;
+  --surface: #25211D;
+  --surface-muted: #302923;
+  --ink: #F3EDE2;
+  --muted: #A89B8D;
+  --green: #8B563B;
+  --emerald: #8B563B;
+  --gold: #8B563B;
+  --gold-bright: #C17A5B;
+  --focus: #D9A18A;
+  --line: rgba(139, 86, 59, .30);
+  --line-strong: rgba(139, 86, 59, .46);
+  --hero-grad: #171411;
+  background: #171411 !important;
+  background-image: none !important;
+  color: #F3EDE2 !important;
+}
+body.ansit-tv .resume-spotlight,
+body.ansit-tv .home-tile,
+body.ansit-tv .surah-panel,
+body.ansit-tv .mushaf-panel,
+body.ansit-tv .rec-panel,
+body.ansit-tv .share-panel,
+body.ansit-tv .lang-menu,
+body.ansit-tv .tv-search-input {
+  background: #25211D !important;
+  background-image: none !important;
+  border-color: rgba(139, 86, 59, .30) !important;
+  box-shadow: none !important;
+}
+body.ansit-tv .home-copy h1 em,
+body.ansit-tv .brand strong,
+body.ansit-tv .eyebrow,
+body.ansit-tv .view-title span,
+body.ansit-tv .surah-panel-head h2,
+body.ansit-tv .rec-panel h3,
+body.ansit-tv .tile-symbol,
+body.ansit-tv .tile-arrow,
+body.ansit-tv .home-footnote a { color: #C17A5B !important; }
+body.ansit-tv .online-dot { background: #8B563B !important; box-shadow: none !important; }
+body.ansit-tv .primary-button {
+  background: #8B563B !important;
+  border-color: #8B563B !important;
+  color: #F3EDE2 !important;
+}
+body.ansit-tv .soft-button,
+body.ansit-tv .filter-button,
+body.ansit-tv .lang-toggle,
+body.ansit-tv .remote-focus-badge,
+body.ansit-tv kbd {
+  background: #302923 !important;
+  border-color: rgba(139, 86, 59, .34) !important;
+  color: #F3EDE2 !important;
+}
+body.ansit-tv .lang-option:hover,
+body.ansit-tv .lang-option:focus-visible,
+body.ansit-tv .lang-option.is-active {
+  background: rgba(139, 86, 59, .16) !important;
+  color: #D9A18A !important;
+}
+body.ansit-tv .tv-focused,
+body.ansit-tv button:focus-visible,
+body.ansit-tv a:focus-visible,
+body.ansit-tv input:focus-visible,
+body.ansit-tv [tabindex="0"]:focus-visible {
+  outline-color: #D9A18A !important;
+  border-color: #D9A18A !important;
+  box-shadow: 0 0 0 5px rgba(139, 86, 59, .24) !important;
+}

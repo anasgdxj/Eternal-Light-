@@ -282,9 +282,10 @@ a:focus-visible {
   border: 1px solid color-mix(in srgb, var(--copper) 62%, transparent);
   border-bottom: 0;
   border-radius: 220px 220px 0 0;
-  transform: translateX(-50%);
+  transform: translateX(50%);
   pointer-events: none;
 }
+html[dir="ltr"] .mihrab-line { transform: translateX(-50%); }
 .device-frame {
   width: min(100%, 338px);
   padding: 8px;
@@ -572,6 +573,7 @@ a:focus-visible {
   opacity: 1;
   transform: translateY(0);
   transition: opacity var(--motion) var(--ease), transform var(--motion) var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 @media (max-width: 980px) {
   .header-inner { grid-template-columns: auto 1fr auto; }

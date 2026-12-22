@@ -86,6 +86,8 @@
     root.lang = language;
     root.dir = language === "ar" ? "rtl" : "ltr";
     root.dataset.lang = language;
+    const menuIsOpen = menuToggle?.getAttribute("aria-expanded") === "true";
+    menuToggle?.setAttribute("aria-label", strings[menuIsOpen ? "menuClose" : "menuOpen"]);
 
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.getAttribute("data-i18n");
@@ -157,12 +159,12 @@
   progress.append(fill);
   document.body.append(progress);
 
-  const sections = [...document.querySelectorAll("main > section[id]")];
   const navLinks = [...(nav?.querySelectorAll('a[href^="#"]') || [])];
   const navTargets = navLinks.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
 
   if (!reducedMotion && "IntersectionObserver" in window) {
     const revealItems = [...document.querySelectorAll(".reveal")];
+    revealItems.forEach((item, index) => item.style.setProperty("--reveal-delay", `${(index % 4) * 80}ms`));
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;

@@ -14,6 +14,10 @@ SET
     WHEN 'lifetime' THEN 'ANSIT Plus Lifetime'
     ELSE name_en
   END,
+  description_en = CASE code
+    WHEN 'lifetime' THEN 'One-time lifetime access to all ANSIT Plus features without renewal.'
+    ELSE description_en
+  END,
   features_json = REPLACE(
     REPLACE(features_json, 'نُور الأَبَد بلس', 'أنصتْ بلس'),
     'Noor Al-Abad Plus',

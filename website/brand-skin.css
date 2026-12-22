@@ -58,3 +58,76 @@ body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif!important}
 .privacy-hero{padding-top:60px!important}
 
 h1,h2,h3,.brand,.wordmark{font-family:"Amiri",Georgia,serif!important;font-weight:400!important;}
+
+
+/* ANSIT TV: charcoal, ivory and aged copper; preserve all remote interactions. */
+body.ansit-tv {
+  --bg: #171411;
+  --surface: #25211D;
+  --surface-muted: #302923;
+  --ink: #F3EDE2;
+  --muted: #A89B8D;
+  --green: #8B563B;
+  --emerald: #8B563B;
+  --gold: #8B563B;
+  --gold-bright: #C17A5B;
+  --focus: #D9A18A;
+  --line: rgba(139, 86, 59, .30);
+  --line-strong: rgba(139, 86, 59, .46);
+  --hero-grad: #171411;
+  background: #171411 !important;
+  background-image: none !important;
+  color: #F3EDE2 !important;
+}
+body.ansit-tv .resume-spotlight,
+body.ansit-tv .home-tile,
+body.ansit-tv .surah-panel,
+body.ansit-tv .mushaf-panel,
+body.ansit-tv .rec-panel,
+body.ansit-tv .share-panel,
+body.ansit-tv .lang-menu,
+body.ansit-tv .tv-search-input {
+  background: #25211D !important;
+  background-image: none !important;
+  border-color: rgba(139, 86, 59, .30) !important;
+  box-shadow: none !important;
+}
+body.ansit-tv .home-copy h1 em,
+body.ansit-tv .brand strong,
+body.ansit-tv .eyebrow,
+body.ansit-tv .view-title span,
+body.ansit-tv .surah-panel-head h2,
+body.ansit-tv .rec-panel h3,
+body.ansit-tv .tile-symbol,
+body.ansit-tv .tile-arrow,
+body.ansit-tv .home-footnote a { color: #C17A5B !important; }
+body.ansit-tv .online-dot { background: #8B563B !important; box-shadow: none !important; }
+body.ansit-tv .primary-button {
+  background: #8B563B !important;
+  border-color: #8B563B !important;
+  color: #F3EDE2 !important;
+}
+body.ansit-tv .soft-button,
+body.ansit-tv .filter-button,
+body.ansit-tv .lang-toggle,
+body.ansit-tv .remote-focus-badge,
+body.ansit-tv kbd {
+  background: #302923 !important;
+  border-color: rgba(139, 86, 59, .34) !important;
+  color: #F3EDE2 !important;
+}
+body.ansit-tv .lang-option:hover,
+body.ansit-tv .lang-option:focus-visible,
+body.ansit-tv .lang-option.is-active {
+  background: rgba(139, 86, 59, .16) !important;
+  color: #D9A18A !important;
+}
+body.ansit-tv .tv-focused,
+body.ansit-tv button:focus-visible,
+body.ansit-tv a:focus-visible,
+body.ansit-tv input:focus-visible,
+body.ansit-tv [tabindex="0"]:focus-visible {
+  outline-color: #D9A18A !important;
+  border-color: #D9A18A !important;
+  box-shadow: 0 0 0 5px rgba(139, 86, 59, .24) !important;
+}

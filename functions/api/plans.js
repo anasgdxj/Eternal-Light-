@@ -1,6 +1,7 @@
 import { publicJsonResponse, publicOptionsResponse } from "../_lib/admin.js";
 import { formatPlanRow, resolveEntitlements } from "../_lib/membership.js";
 import { resolvePaymentGatewayState } from "../_lib/payments.js";
+import { buildPaymentMethods } from "../_lib/paymentMethods.js";
 
 export function onRequestOptions({ request }) {
   return publicOptionsResponse(request, "GET, OPTIONS");
@@ -26,6 +27,7 @@ export async function onRequestGet({ request, env }) {
         freeEntitlements: resolveEntitlements(false),
         plusEntitlements: resolveEntitlements(true),
         paymentGateway,
+        paymentMethods: buildPaymentMethods(env),
         serverTime: new Date().toISOString()
       },
       200,

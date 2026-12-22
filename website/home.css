@@ -172,3 +172,94 @@ html[data-theme=light]{--accent-strong:#8a492d;--text-muted-strong:#51483e;--lin
 }
 @media(max-width:380px){.wrap{width:calc(100% - 28px)}.proof{grid-template-columns:repeat(3,minmax(0,1fr))}.proof span{font-size:14px}.rating-options{gap:4px}.rating-options label{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.rating-options label{transition:none}}
+
+
+/* ANASQOR scroll motion system — transform/opacity first, no animation library. */
+:root{
+  --motion-duration:700ms;
+  --motion-ease:cubic-bezier(.22,.61,.36,1);
+  --motion-distance:32px;
+  --motion-stagger:80ms;
+}
+html{scroll-behavior:smooth}
+body{
+  background-color:var(--bg);
+  transition:background-color 700ms var(--motion-ease);
+}
+body[data-scroll-tone="paper"]{background-color:var(--paper)}
+body[data-scroll-tone="surface"]{background-color:var(--surface)}
+body[data-scroll-tone="base"]{background-color:var(--bg)}
+.header{
+  transition:transform 420ms var(--motion-ease),background-color 260ms ease,box-shadow 260ms ease,border-color 260ms ease;
+  will-change:transform;
+}
+.header.is-scrolled{
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  border-bottom-color:var(--line-strong);
+  box-shadow:0 8px 24px rgba(0,0,0,.09);
+}
+.header.is-hidden:not(.menu-open){transform:translate3d(0,-110%,0)}
+.header nav a[aria-current="location"]{color:var(--accent-strong);position:relative}
+.header nav a[aria-current="location"]:not(.nav-cta)::after{
+  content:"";position:absolute;inset-inline:0;bottom:-5px;height:2px;background:var(--accent-strong);
+}
+.scroll-progress{
+  position:fixed;z-index:1001;inset:0 0 auto;height:3px;
+  pointer-events:none;background:transparent;direction:rtl;
+}
+.scroll-progress span{
+  display:block;width:100%;height:100%;background:var(--accent-strong);
+  transform:scaleX(0);transform-origin:right center;
+}
+html.motion-ready [data-reveal]{
+  opacity:0;
+  transform:translate3d(0,var(--motion-distance),0);
+  transition:
+    opacity var(--motion-duration) var(--motion-ease) var(--reveal-delay,0ms),
+    transform var(--motion-duration) var(--motion-ease) var(--reveal-delay,0ms);
+}
+html.motion-ready [data-reveal][data-revealed="true"]{
+  opacity:1;transform:translate3d(0,0,0);will-change:auto;
+}
+.hero-visual::before{
+  transform:translate3d(0,var(--hero-parallax-y,0px),0);
+  will-change:transform;
+}
+.feature,.steps article,.principles article,.tool-list>a,.btn,.nav-cta{
+  transition:transform 260ms var(--motion-ease),box-shadow 260ms var(--motion-ease),border-color 260ms ease,background-color 260ms ease;
+}
+@media(hover:hover) and (pointer:fine){
+  .feature:hover,.steps article:hover,.principles article:hover,.tool-list>a:hover{
+    transform:translate3d(0,-4px,0);
+    box-shadow:0 16px 34px rgba(0,0,0,.18);
+  }
+  .btn:hover,.nav-cta:hover{transform:translate3d(0,-2px,0);box-shadow:0 10px 22px rgba(0,0,0,.14)}
+}
+.accordion-panel{
+  display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows 620ms var(--motion-ease);
+}
+.accordion-panel-inner{min-height:0;overflow:hidden}
+.questions details.is-expanded .accordion-panel{grid-template-rows:1fr}
+.questions details.is-closing .accordion-panel{grid-template-rows:0fr}
+.questions summary{transition:color 220ms ease}
+.questions summary:focus-visible{outline:2px solid var(--accent-strong);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body,.header,.feature,.steps article,.principles article,.tool-list>a,.btn,.nav-cta,
+  .accordion-panel,.questions summary{transition:none!important}
+  .header{will-change:auto}
+  .hero-visual::before{transform:none!important;will-change:auto}
+  .scroll-progress span{transition:none}
+}
+@media(max-width:680px){
+  .header nav a[aria-current="location"]:not(.nav-cta)::after{display:none}
+  .header.is-hidden:not(.menu-open){transform:translate3d(0,-110%,0)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .feature:hover,.steps article:hover,.principles article:hover,.tool-list>a:hover,
+  .btn:hover,.nav-cta:hover{transform:none;box-shadow:none}
+}

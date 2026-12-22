@@ -304,3 +304,188 @@ html[data-identity="trace"] :focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Shared editorial system for ANASQOR PLUS and legal pages. */
+html[data-identity="trace"][data-theme="dark"],
+html[data-identity="trace"]:not([data-theme]) {
+  --green: #B06B50;
+  --emerald-soft: rgba(176, 107, 80, 0.12);
+  --ok: #D09A7D;
+  --ok-soft: rgba(176, 107, 80, 0.12);
+  --danger: #C77E69;
+  --danger-soft: rgba(176, 107, 80, 0.10);
+}
+html[data-identity="trace"][data-theme="warm"],
+html[data-identity="trace"][data-theme="light"] {
+  --green: #95533A;
+  --emerald-soft: rgba(149, 83, 58, 0.10);
+  --ok: #95533A;
+  --ok-soft: rgba(149, 83, 58, 0.10);
+  --danger: #9D5742;
+  --danger-soft: rgba(149, 83, 58, 0.08);
+}
+
+html[data-identity="trace"] .topbar-wrap {
+  top: 0;
+  padding-top: 0;
+}
+html[data-identity="trace"] .topbar-pill {
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: var(--bg-primary);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-identity="trace"] .topbar-pill:hover {
+  border-color: var(--border-subtle);
+  box-shadow: none;
+}
+html[data-identity="trace"] .hero {
+  min-height: 34vh;
+  justify-items: start;
+  align-content: center;
+  text-align: start;
+  padding: clamp(2rem, 6vw, 5rem) clamp(0rem, 4vw, 3rem);
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+}
+html[data-identity="trace"] .hero h1 {
+  font-family: "Amiri", "Noto Naskh Arabic", Georgia, serif;
+  font-size: clamp(2.8rem, 7vw, 5.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+html[data-identity="trace"] .card,
+html[data-identity="trace"] .plan-card {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-identity="trace"] .card::before,
+html[data-identity="trace"] .card::after,
+html[data-identity="trace"] .plan-card::before,
+html[data-identity="trace"] .plan-card::after {
+  display: none;
+}
+html[data-identity="trace"] .card:hover,
+html[data-identity="trace"] .plan-card:hover {
+  transform: none;
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+html[data-identity="trace"] .plans-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-block: 1px solid var(--border-subtle);
+}
+html[data-identity="trace"] .plan-card {
+  min-width: 0;
+  padding: clamp(1.1rem, 2.5vw, 2rem);
+  border-top: 0;
+  border-inline-start: 1px solid var(--border-subtle);
+}
+html[data-identity="trace"] .plan-card.highlighted {
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+html[data-identity="trace"] .plan-badge,
+html[data-identity="trace"] .plus-pill {
+  border-radius: 2px;
+}
+html[data-identity="trace"] .notice-banner {
+  border: 0;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 1.2rem;
+}
+html[data-identity="trace"] .notice-ok {
+  border-inline-start-color: var(--ok);
+}
+html[data-identity="trace"] .notice-error {
+  border-inline-start-color: var(--danger);
+}
+html[data-identity="trace"] .btn,
+html[data-identity="trace"] .field input,
+html[data-identity="trace"] .field select,
+html[data-identity="trace"] .field textarea {
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-identity="trace"] .btn::after {
+  display: none;
+}
+html[data-identity="trace"] .meta-box,
+html[data-identity="trace"] .status-pill,
+html[data-identity="trace"] .auth-tab,
+html[data-identity="trace"] .chip {
+  border-radius: 2px;
+}
+html[data-identity="trace"] .compare-table {
+  border-collapse: collapse;
+  border-radius: 0;
+}
+html[data-identity="trace"] .compare-table th,
+html[data-identity="trace"] .compare-table td {
+  border-bottom: 1px solid var(--border-subtle);
+}
+html[data-identity="trace"] .privacy-hero {
+  padding-inline-start: clamp(1rem, 4vw, 3rem);
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+}
+html[data-identity="trace"] .privacy-banner,
+html[data-identity="trace"] .privacy-article {
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+html[data-identity="trace"] .privacy-article {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  padding-block: clamp(1.4rem, 3vw, 2.4rem);
+}
+html[data-identity="trace"] .site-header {
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-identity="trace"] .site-header::after {
+  display: none;
+}
+html[data-identity="trace"] .button,
+html[data-identity="trace"] .icon-button,
+html[data-identity="trace"] .mobile-nav a {
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-identity="trace"] .button::after {
+  display: none;
+}
+html[data-identity="trace"] body {
+  background-image: none !important;
+}
+@media (max-width: 900px) {
+  html[data-identity="trace"] .plans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  html[data-identity="trace"] .plans-grid {
+    grid-template-columns: 1fr;
+  }
+  html[data-identity="trace"] .plan-card {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+}

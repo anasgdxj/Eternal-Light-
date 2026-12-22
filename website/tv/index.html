@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-i18n-page="tv">
+<html lang="ar" dir="rtl" data-i18n-page="tv" data-theme="dark" data-identity="trace">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10251b">
+  <meta name="theme-color" content="#121110">
   <meta name="description" content="نسخة أَنْسَقُور للشاشات الذكية: المصحف العثماني المتصل، الأجزاء، استوديو التلاوات، والأذكار بواجهة أفقية تدعم جهاز التحكم.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://noor-alabad.pages.dev/tv/">
@@ -16,19 +16,19 @@
   <meta property="og:description" content="واجهة أفقية للتلفاز الذكي تضم المصحف العثماني واستوديو التلاوات والأذكار مع تحكم كامل بالريموت.">
   <meta property="og:url" content="https://noor-alabad.pages.dev/tv/">
   <meta property="og:locale" content="ar_AR">
-  <meta property="og:locale:alternate" content="tr_TR">
+
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:locale:alternate" content="de_DE">
-  <meta property="og:locale:alternate" content="fr_FR">
-  <meta property="og:locale:alternate" content="id_ID">
-  <meta property="og:locale:alternate" content="ur_PK">
+
+
+
+
   <script>
     (() => {
-      const supported = { ar: "rtl", tr: "ltr", en: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+      const supported = { ar: "rtl", en: "ltr" };
       const norm = v => {
         if (!v) return "";
         const b = String(v).trim().toLowerCase().split(/[-_]/)[0];
-        return b === "in" ? "id" : (supported[b] ? b : "");
+        return supported[b] ? b : "";
       };
       let lang = "";
       try { lang = norm(new URLSearchParams(location.search).get("lang")); } catch (_) {}
@@ -76,6 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./tv.css?v=20261215-ar-en-v1">
+  <link rel="stylesheet" href="./trace.css?v=20261222">
   <script defer src="../i18n/runtime.js?v=20261215-ar-en-v1"></script>
   <script defer src="../i18n/locales-rtl-en.js?v=20261215-ar-en-v1"></script>
   <script defer src="./tv.js?v=20261215-ar-en-v1"></script>
@@ -84,9 +85,9 @@
   <div class="ambient" aria-hidden="true"></div>
 
   <header class="tv-header">
-    <a class="brand" href="../" data-tv-group="header" data-i18n-attr="aria-label:tv.brandAriaLabel" data-i18n-keep-lang aria-label="العودة إلى موقع نور الأبد">
+    <a class="brand" href="../" data-tv-group="header" data-i18n-attr="aria-label:tv.brandAriaLabel" data-i18n-keep-lang aria-label="العودة إلى موقع أَنْسَقُور">
       <img src="../assets/mark.svg" alt="">
-      <span><strong>نُور الأَبَد</strong><small data-i18n="common.brandSubtitleTv">نسخة الشاشة الكبيرة</small></span>
+      <span><strong>أَنْسَقُور</strong><small data-i18n="common.brandSubtitleTv">نسخة الشاشة الكبيرة</small></span>
     </a>
     <div class="header-actions" data-tv-group="header">
       <div class="header-meta">
@@ -383,7 +384,7 @@
   </main>
 
   <footer class="tv-footer" data-tv-group="footer">
-    <span data-i18n-html="tv.footer.textHtml">نُور الأَبَد · المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · التلاوات من EveryAyah.</span>
+    <span data-i18n-html="tv.footer.textHtml">أَنْسَقُور · المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · التلاوات من EveryAyah.</span>
     <div class="tv-footer-links">
       <a class="footer-link" href="../privacy/" data-i18n="tv.footer.privacyLink" data-i18n-keep-lang>سياسة الخصوصية</a>
       <button type="button" id="return-site" class="footer-link" data-i18n="tv.footer.returnSite">موقع التطبيق ↗</button>

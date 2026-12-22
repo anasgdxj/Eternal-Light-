@@ -285,7 +285,7 @@ function renderStats(data) {
   state.lastStatsData = data;
   state.lastStatsFailed = false;
 
-  const downloadsText = formatNumber(data.downloads);
+  const downloadsText = data.downloads == null ? "—" : formatNumber(data.downloads);
   const count = Number(data.ratingCount || 0);
   const hasRatings = count > 0 && data.ratingAverage != null;
   const avgText = hasRatings ? Number(data.ratingAverage).toFixed(1) : "—";
@@ -443,7 +443,7 @@ if (form) {
 
   const updateCharCounter = () => {
     if (!commentEl || !charCountEl) return;
-    const len = commentEl.value.trim().length;
+    const len = Array.from(commentEl.value.trim()).length;
     charCountEl.textContent = len + " / 400";
     if (charHintEl) {
       if (len === 0) {
@@ -466,10 +466,16 @@ if (form) {
     updateCharCounter();
   };
 
+  const clearStatus = () => {
+    const status = $("#review-status");
+    status?.classList.remove("is-error", "is-success");
+    if (status) status.textContent = "";
+  };
   if (commentEl) {
-    commentEl.addEventListener("input", updateCharCounter);
+    commentEl.addEventListener("input", () => { updateCharCounter(); clearStatus(); });
     updateCharCounter();
   }
+  ratingInputs.forEach(input => input.addEventListener("change", clearStatus));
 
   document.addEventListener("click", event => {
     const starter = event.target.closest("[data-topic-prompt]");
@@ -477,7 +483,7 @@ if (form) {
     const snippet = starter.dataset.topicPrompt || "";
     const current = commentEl.value.trim();
     commentEl.value = current ? current + " " + snippet : snippet;
-    commentEl.value = commentEl.value.slice(0, 400);
+    commentEl.value = Array.from(commentEl.value).slice(0, 400).join("");
     updateCharCounter();
     commentEl.focus();
     form.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -487,13 +493,17 @@ if (form) {
     event.preventDefault();
     const button = $("#review-submit");
     const status = $("#review-status");
+    const showStatus = (message, type) => {
+      if (!status) return;
+      status.textContent = message;
+      status.classList.toggle("is-error", type === "error");
+      status.classList.toggle("is-success", type === "success");
+    };
     const selected = form.querySelector('input[name="rating"]:checked');
 
     if (!selected) {
-      if (status) {
-        status.textContent = tr("home.form.errorNoRating", "اختر عدد النجوم أولاً.");
-        status.classList.add("is-error");
-      }
+      showStatus(tr("home.form.errorNoRating", "اختر عدد النجوم أولاً."), "error");
+      form.querySelector(".rating-field")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
     }
 
@@ -501,10 +511,8 @@ if (form) {
     const commentVal = commentEl ? commentEl.value.trim() : "";
     const companyVal = $("#review-company") ? $("#review-company").value.trim() : "";
     if (commentVal.length < 12) {
-      if (status) {
-        status.textContent = "اكتب تعليقاً لا يقل عن 12 حرفاً.";
-        status.classList.add("is-error");
-      }
+      showStatus("اكتب تعليقاً لا يقل عن 12 حرفاً.", "error");
+      commentEl?.focus();
       return;
     }
 
@@ -521,10 +529,7 @@ if (form) {
       button.disabled = true;
       button.textContent = tr("home.form.submittingBtn", "جارٍ الإرسال…");
     }
-    if (status) {
-      status.classList.remove("is-error");
-      status.textContent = "";
-    }
+    showStatus("", "");
 
     try {
       const response = await fetch("/api/reviews", {
@@ -552,14 +557,9 @@ if (form) {
       updateCharCounter();
       renderLocalPendingReview(state.reviews);
 
-      if (status) {
-        status.textContent = tr("home.form.submitSuccess", "شكراً لمشاركتك! وصل تقييمك، وسيظهر للجميع فور مراجعته واعتماده.");
-      }
+      showStatus(tr("home.form.submitSuccess", "شكراً لمشاركتك! وصل تقييمك، وسيظهر للجميع فور مراجعته واعتماده."), "success");
     } catch (error) {
-      if (status) {
-        status.textContent = (error && error.message) || tr("home.form.errorNetwork", "تعذر إرسال التقييم. تحقق من اتصالك وحاول مجدداً.");
-        status.classList.add("is-error");
-      }
+      showStatus((error && error.message) || tr("home.form.errorNetwork", "تعذر إرسال التقييم. تحقق من اتصالك وحاول مجدداً."), "error");
     } finally {
       if (button) {
         button.disabled = false;

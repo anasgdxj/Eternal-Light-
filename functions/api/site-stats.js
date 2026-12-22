@@ -42,7 +42,7 @@ export async function onRequestGet({ env }) {
 
     return new Response(
       JSON.stringify({
-        downloads: Number(downloads?.value || 0),
+        downloads: downloads?.value == null ? null : Number(downloads.value),
         ratingCount: Number(aggregate?.count || 0),
         ratingAverage:
           aggregate?.average == null

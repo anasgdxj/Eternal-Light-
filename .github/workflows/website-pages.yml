@@ -153,6 +153,38 @@ jobs:
           if missing_assets:
               raise SystemExit(f"Missing local assets: {missing_assets}")
 
+          brand_pages = (
+              root / "index.html",
+              root / "tools" / "index.html",
+              root / "tools" / "prayer-times" / "index.html",
+              root / "tools" / "qibla" / "index.html",
+              root / "tools" / "tasbih" / "index.html",
+              root / "privacy" / "index.html",
+              root / "tv" / "index.html",
+              root / "verses" / "index.html",
+              root / "verses" / "kursi" / "index.html",
+              root / "verses" / "ikhlas" / "index.html",
+              root / "verses" / "falaq" / "index.html",
+              root / "verses" / "nas" / "index.html",
+          )
+          stale_brand = [
+              str(page) for page in brand_pages
+              if not page.is_file() or "أَنْسَقُور" in page.read_text(encoding="utf-8")
+              or "ANASQOR" in page.read_text(encoding="utf-8")
+          ]
+          if stale_brand:
+              raise SystemExit(f"Old ANASQOR branding remains on public pages: {stale_brand}")
+
+          for locale_path in (root / "tools-locales.js", root / "i18n" / "locales-rtl-en.js", root / "verses-locales.js", root / "verses.js"):
+              locale_text = locale_path.read_text(encoding="utf-8")
+              if "أَنْسَقُور" in locale_text or "ANASQOR" in locale_text:
+                  raise SystemExit(f"Old brand remains in public translations or page scripts: {locale_path}")
+
+          for page in (root / "privacy" / "index.html", root / "tv" / "index.html"):
+              page_text = page.read_text(encoding="utf-8")
+              if 'const supported = { ar: "rtl", en: "ltr" };' not in page_text:
+                  raise SystemExit(f"Public language options must be exactly Arabic and English: {page}")
+
           for html_doc in (html_path, root / "privacy" / "index.html", root / "admin" / "index.html", root / "tv" / "index.html"):
               if not html_doc.is_file():
                   raise SystemExit(f"Missing required HTML page: {html_doc}")

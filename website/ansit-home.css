@@ -10,7 +10,7 @@
   --serif: "Amiri", Georgia, serif;
   --sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --max: 1200px;
-  --radius: 24px;
+  --radius: 16px;
   --shadow: 0 18px 50px rgb(37 33 29 / 9%);
   --ease: cubic-bezier(.22, .61, .36, 1);
   --motion: 680ms;

@@ -1,0 +1,306 @@
+/* ANASQOR — Identity of the Trace
+   Editorial redesign layer. Existing HTML, controls, IDs and JavaScript contracts stay intact.
+   Palette: ink, charcoal, ivory paper and burnt copper only. */
+
+html[data-identity="trace"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #121110;
+  --bg-surface: #1A1815;
+  --bg-elevated: #211E1A;
+  --bg-solid: #171512;
+  --border-subtle: rgba(242, 236, 224, 0.14);
+  --border-strong: rgba(174, 98, 72, 0.58);
+  --text-primary: #F2ECE0;
+  --text-secondary: #D4C9B8;
+  --text-muted: #A79B8D;
+  --accent: #B06B50;
+  --accent-secondary: #D09A7D;
+  --accent-soft: rgba(176, 107, 80, 0.14);
+  --accent-glow: rgba(176, 107, 80, 0.18);
+  --accent-contrast: #171310;
+  --spotlight-color: rgba(176, 107, 80, 0.12);
+  --glass-blur-rest: 0px;
+  --glass-blur-hover: 0px;
+  --glass-sat-rest: 100%;
+  --glass-sat-hover: 100%;
+  --header-blur: 0px;
+  --header-sat: 100%;
+  --specular-core: rgba(242, 236, 224, 0.08);
+  --specular-rim: rgba(176, 107, 80, 0.35);
+  --card-shadow: none;
+}
+
+html[data-identity="trace"][data-theme="warm"] {
+  color-scheme: light;
+  --bg-primary: #F2ECE0;
+  --bg-surface: #EAE1D4;
+  --bg-elevated: #E1D6C7;
+  --bg-solid: #F2ECE0;
+  --border-subtle: rgba(33, 29, 25, 0.18);
+  --border-strong: rgba(143, 78, 55, 0.52);
+  --text-primary: #211D19;
+  --text-secondary: #554B42;
+  --text-muted: #75695E;
+  --accent: #95533A;
+  --accent-secondary: #AD6D50;
+  --accent-soft: rgba(149, 83, 58, 0.11);
+  --accent-glow: rgba(149, 83, 58, 0.14);
+  --accent-contrast: #F7F0E6;
+  --spotlight-color: rgba(149, 83, 58, 0.10);
+  --glass-blur-rest: 0px;
+  --glass-blur-hover: 0px;
+  --glass-sat-rest: 100%;
+  --glass-sat-hover: 100%;
+  --header-blur: 0px;
+  --header-sat: 100%;
+  --specular-core: rgba(33, 29, 25, 0.05);
+  --specular-rim: rgba(149, 83, 58, 0.30);
+  --card-shadow: none;
+}
+
+html[data-identity="trace"] {
+  scroll-padding-top: 88px;
+  background: var(--bg-primary);
+}
+
+html[data-identity="trace"] body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  background-image: none !important;
+  font-family: "Cairo", "Tajawal", sans-serif;
+}
+
+html[data-identity="trace"] main {
+  width: min(100% - 48px, 1320px);
+  max-width: 1320px;
+  padding-top: clamp(2rem, 5vw, 5rem);
+  padding-bottom: clamp(5rem, 9vw, 9rem);
+  gap: clamp(5rem, 10vw, 10rem);
+}
+
+html[data-identity="trace"] .floating-pill {
+  width: min(100%, 1320px);
+  max-width: 1320px;
+  min-height: 68px;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0 !important;
+  background: var(--bg-primary);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-identity="trace"] .floating-pill:hover,
+html[data-identity="trace"] .floating-pill.is-scrolled {
+  box-shadow: none;
+}
+
+html[data-identity="trace"] #theme-slider-pill {
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+
+html[data-identity="trace"] .noor-hero-section {
+  min-height: min(76vh, 860px);
+  padding-block: clamp(2.5rem, 7vw, 7rem);
+  padding-inline: clamp(1rem, 4vw, 4.5rem);
+  border: 0;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-identity="trace"] #noor-hero h1 {
+  margin-block: 0.15em 0.25em;
+  font-family: "Amiri", "Noto Naskh Arabic", Georgia, serif;
+  font-size: clamp(4.3rem, 9.5vw, 8.2rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+html[data-identity="trace"] #noor-hero p {
+  max-width: 38rem;
+  font-size: clamp(1rem, 1.55vw, 1.25rem);
+  line-height: 2;
+}
+
+html[data-identity="trace"] .tilt-phone {
+  transform-style: preserve-3d;
+}
+
+html[data-identity="trace"] #tilt-phone-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px !important;
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+
+html[data-identity="trace"] .phone-floating-badge {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+html[data-identity="trace"] .bento-card {
+  border-radius: 0 !important;
+  border-inline: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-identity="trace"] .bento-card:hover,
+html[data-identity="trace"] .bento-card:focus-within {
+  box-shadow: none;
+  border-color: var(--border-strong);
+}
+
+html[data-identity="trace"] .bento-inner {
+  border-radius: 0 !important;
+}
+
+html[data-identity="trace"] #bento-tools > .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+html[data-identity="trace"] #bento-tools > .grid > .bento-card {
+  grid-column: 1 / -1 !important;
+  min-width: 0;
+  padding: clamp(2rem, 5vw, 4.5rem) clamp(0rem, 3vw, 2.5rem);
+}
+
+html[data-identity="trace"] #bento-tools > .grid > .bento-card:first-child {
+  border-top: 1px solid var(--border-strong);
+}
+
+html[data-identity="trace"] .theme-elevated:not(#tasbih-tap-button) {
+  border-radius: 2px !important;
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+
+html[data-identity="trace"] #tasbih-tap-button {
+  border-radius: 50% !important;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  box-shadow: none;
+}
+
+html[data-identity="trace"] .btn-tactile,
+html[data-identity="trace"] .btn-tactile.rounded-2xl,
+html[data-identity="trace"] .btn-tactile.rounded-xl {
+  border-radius: 2px !important;
+  box-shadow: none;
+}
+
+html[data-identity="trace"] .btn-tactile::after {
+  display: none;
+}
+
+html[data-identity="trace"] #tv-cards-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-block: 1px solid var(--border-subtle);
+}
+
+html[data-identity="trace"] #tv-cards-container > * {
+  flex: 1 1 13rem;
+  min-width: 0;
+  border-radius: 0 !important;
+  border-inline-start: 1px solid var(--border-subtle);
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-identity="trace"] #tv-live-preview-banner,
+html[data-identity="trace"] #community-review-form,
+html[data-identity="trace"] #feedback-items-container {
+  border-radius: 0 !important;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-identity="trace"] #community-review-form {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  padding: clamp(1.25rem, 3vw, 2.5rem) 0;
+}
+
+html[data-identity="trace"] .review-card {
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-identity="trace"] .ambient-orb,
+html[data-identity="trace"] #orb-1,
+html[data-identity="trace"] #orb-2 {
+  opacity: 0.08;
+  filter: blur(120px);
+}
+
+html[data-identity="trace"] .modal-backdrop > div,
+html[data-identity="trace"] .modal-backdrop .bento-card {
+  border-radius: 4px !important;
+  box-shadow: none;
+}
+
+html[data-identity="trace"] a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+
+html[data-identity="trace"] :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  html[data-identity="trace"] main {
+    width: min(100% - 28px, 1320px);
+    padding-top: 1.5rem;
+    gap: 5rem;
+  }
+
+  html[data-identity="trace"] .floating-pill {
+    min-height: 60px;
+  }
+
+  html[data-identity="trace"] .noor-hero-section {
+    min-height: auto;
+    padding-block: 2.5rem;
+    padding-inline: 1rem;
+    border-inline-start-width: 2px;
+  }
+
+  html[data-identity="trace"] #noor-hero h1 {
+    font-size: clamp(3.6rem, 17vw, 5.4rem);
+  }
+
+  html[data-identity="trace"] #bento-tools > .grid > .bento-card {
+    padding-inline: 0;
+  }
+
+  html[data-identity="trace"] #tv-cards-container > * {
+    flex-basis: 10rem;
+    border-inline-start: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-identity="trace"] *,
+  html[data-identity="trace"] *::before,
+  html[data-identity="trace"] *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

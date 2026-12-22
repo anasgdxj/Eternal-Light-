@@ -1,13 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  updateProfile,
-  signOut
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { firebaseConfig, firebaseConfigured } from "../firebase-config.js";
 
 const $ = id => document.getElementById(id);
@@ -88,6 +78,8 @@ let currentLang = detectInitialLang();
 let currentAuthMode = "signin";
 let cachedPlansPayload = null;
 let auth = null;
+let firebaseSdk = null;
+let firebaseInitPromise = null;
 let currentUser = null;
 
 function detectInitialLang() {
@@ -188,7 +180,12 @@ function renderPlans(payload) {
   const gatewayEnabled = Boolean(payload?.paymentGateway?.enabled);
 
   if (!plans.length) {
-    grid.innerHTML = `<div class="plan-card"><p>${currentLang === "en" ? "No plans found." : "لم يتم العثور على باقات حالياً."}</p></div>`;
+    const card = document.createElement("article");
+    card.className = "plan-card";
+    const message = document.createElement("p");
+    message.textContent = currentLang === "en" ? "No plans found." : "لم يتم العثور على باقات حالياً.";
+    card.append(message);
+    grid.replaceChildren(card);
     return;
   }
 
@@ -232,7 +229,12 @@ function renderPlans(payload) {
     const features = Array.isArray(plan.features) ? plan.features : [];
     features.forEach(item => {
       const li = document.createElement("li");
-      li.textContent = String(item);
+      const featureLabel = typeof item === "string"
+        ? item
+        : currentLang === "en"
+          ? (item?.titleEn || item?.titleAr || item?.labelEn || item?.labelAr || item?.key)
+          : (item?.titleAr || item?.titleEn || item?.labelAr || item?.labelEn || item?.key);
+      li.textContent = String(featureLabel ?? "");
       list.append(li);
     });
     card.append(list);
@@ -258,7 +260,15 @@ async function loadPlans() {
     renderPlans(data);
   } catch (err) {
     renderPaymentBanner({ enabled: false, notice: t().paymentDisabled });
-    $("plans-grid").innerHTML = `<div class="plan-card"><p>${err.message || "تعذر تحميل الباقات حالياً."}</p></div>`;
+    const grid = $("plans-grid");
+    if (grid) {
+      const card = document.createElement("article");
+      card.className = "plan-card";
+      const message = document.createElement("p");
+      message.textContent = String(err?.message || "تعذر تحميل الباقات حالياً.").slice(0, 240);
+      card.append(message);
+      grid.replaceChildren(card);
+    }
   }
 }
 
@@ -404,24 +414,64 @@ function friendlyAuthError(err) {
   return err?.message || (currentLang === "en" ? "Authentication failed." : "تعذر إتمام العملية.");
 }
 
-function initFirebase() {
+async function initFirebase() {
   if (!firebaseConfigured) {
-    $("auth-config-warning").hidden = false;
+    const warning = $("auth-config-warning");
+    if (warning) warning.hidden = false;
+    return null;
+  }
+  if (auth) return auth;
+  if (firebaseInitPromise) return firebaseInitPromise;
+
+  firebaseInitPromise = (async () => {
+    // Keep the sizeable Firebase SDK off the initial PLUS render. It is fetched
+    // only when the account panel approaches the viewport or the user submits auth.
+    const [appModule, authModule] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js")
+    ]);
+    firebaseSdk = authModule;
+    const app = appModule.initializeApp(firebaseConfig);
+    auth = authModule.getAuth(app);
+    authModule.onAuthStateChanged(auth, async user => {
+      currentUser = user;
+      $("auth-guest-panel").hidden = Boolean(user);
+      $("auth-member-panel").hidden = !user;
+      if (user) {
+        $("member-email-display").textContent = user.email || user.displayName || "ANASQOR";
+        $("member-uid-display").textContent = "UID: " + user.uid;
+        showFeedback("");
+        await refreshMembershipStatus();
+      }
+    });
+    return auth;
+  })().catch(error => {
+    firebaseInitPromise = null;
+    console.error("Firebase account initialization failed.", error);
+    showFeedback(currentLang === "en"
+      ? "Account services could not be loaded. Please try again."
+      : "تعذر تحميل خدمة الحساب. حاول مرة أخرى.", "error");
+    return null;
+  });
+
+  return firebaseInitPromise;
+}
+
+function scheduleFirebaseInit() {
+  const target = $("account-heading")?.closest("section")
+    || $("auth-guest-panel")?.closest("section")
+    || $("auth-guest-panel");
+  if (!target || !("IntersectionObserver" in window)) {
+    void initFirebase();
     return;
   }
-  const app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  onAuthStateChanged(auth, async user => {
-    currentUser = user;
-    $("auth-guest-panel").hidden = Boolean(user);
-    $("auth-member-panel").hidden = !user;
-    if (user) {
-      $("member-email-display").textContent = user.email || user.displayName || "ANASQOR";
-      $("member-uid-display").textContent = "UID: " + user.uid;
-      showFeedback("");
-      await refreshMembershipStatus();
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect();
+      void initFirebase();
     }
-  });
+  }, { rootMargin: "180px 0px" });
+  observer.observe(target);
 }
 
 document.querySelectorAll("[data-auth-tab]").forEach(btn => {
@@ -430,7 +480,8 @@ document.querySelectorAll("[data-auth-tab]").forEach(btn => {
 
 $("plus-auth-form")?.addEventListener("submit", async event => {
   event.preventDefault();
-  if (!auth) return;
+  await initFirebase();
+  if (!auth || !firebaseSdk) return;
   const email = $("auth-email").value.trim();
   const password = $("auth-password").value;
   const displayName = $("auth-display-name").value.trim();
@@ -439,16 +490,16 @@ $("plus-auth-form")?.addEventListener("submit", async event => {
   showFeedback("");
   try {
     if (currentAuthMode === "signup") {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      const cred = await firebaseSdk.createUserWithEmailAndPassword(auth, email, password);
       if (displayName) {
-        await updateProfile(cred.user, { displayName });
+        await firebaseSdk.updateProfile(cred.user, { displayName });
       }
       showFeedback(currentLang === "en" ? "Account created and verified." : "تم إنشاء حسابك وربطه بمنظومة أَنْسَقُور.", "ok");
     } else if (currentAuthMode === "reset") {
-      await sendPasswordResetEmail(auth, email);
+      await firebaseSdk.sendPasswordResetEmail(auth, email);
       showFeedback(currentLang === "en" ? "Password reset email sent." : "تم إرسال رسالة استعادة كلمة المرور إلى بريدك.", "ok");
     } else {
-      await signInWithEmailAndPassword(auth, email, password);
+      await firebaseSdk.signInWithEmailAndPassword(auth, email, password);
     }
   } catch (err) {
     showFeedback(friendlyAuthError(err), "error");
@@ -458,7 +509,8 @@ $("plus-auth-form")?.addEventListener("submit", async event => {
 });
 
 $("signout-btn")?.addEventListener("click", async () => {
-  if (auth) await signOut(auth);
+  await initFirebase();
+  if (auth && firebaseSdk) await firebaseSdk.signOut(auth);
 });
 $("refresh-me-btn")?.addEventListener("click", refreshMembershipStatus);
 $("refresh-sync-btn")?.addEventListener("click", async () => {
@@ -477,5 +529,5 @@ let savedTheme = "dark";
 try { savedTheme = localStorage.getItem("noor_theme") || "dark"; } catch (_) {}
 applyLanguage(currentLang);
 applyTheme(savedTheme);
-initFirebase();
+scheduleFirebaseInit();
 loadPlans();

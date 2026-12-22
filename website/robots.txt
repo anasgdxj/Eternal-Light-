@@ -1,5 +1,8 @@
 User-agent: *
+# This is the production host; Cloudflare Pages preview deployments are noindexed automatically.
 Allow: /
 Disallow: /admin/
+Disallow: /api/
+Disallow: /update.json
 
 Sitemap: https://noor-alabad.pages.dev/sitemap.xml

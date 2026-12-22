@@ -34,3 +34,8 @@ body { background: #171411 !important; background-image: none !important; color:
 .status-pill.inactive { background: rgba(168, 155, 141, .16) !important; color: #A89B8D !important; }
 .warning { border-color: rgba(139, 86, 59, .42) !important; background: rgba(139, 86, 59, .12) !important; color: #D9A18A !important; }
 .ghost-button { background: #302923 !important; color: var(--text) !important; border-color: var(--line) !important; }
+
+/* Keep admin surfaces within the ANSIT editorial system. */
+:root{--radius:16px;--radius-xl:16px;--radius-lg:16px;--panel:#25211D;--panel2:#302923;--green:#C17A5B;--font-display:"Amiri",Georgia,serif}
+.login-panel,.brand-mark,.brand-mark.small,.topbar,.metric-card,.panel,.external-card,.ghost-button,.primary-button,.notice,.login-panel input{border-radius:16px!important}
+.login-panel h1,.page-heading h1,.panel-heading h2,.brand-lockup strong{font-family:"Amiri",Georgia,serif;font-weight:400}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="dark" data-identity="trace">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -626,6 +626,7 @@
 
     [hidden] { display: none !important; }
   </style>
+  <link rel="stylesheet" href="/anasqor-trace.css?v=20261222" />
   <meta property="og:image" content="https://noor-alabad.pages.dev/assets/screens/home-dark.jpg" />
   <meta property="og:image:alt" content="واجهة أَنْسَقُور" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -693,27 +694,18 @@
         </div>
 
         <div id="auth-guest-panel">
-          <div class="auth-tabs" role="tablist">
-            <button type="button" class="auth-tab active" data-auth-tab="signin" id="tab-signin">تسجيل الدخول</button>
-            <button type="button" class="auth-tab" data-auth-tab="signup" id="tab-signup">إنشاء حساب</button>
-            <button type="button" class="auth-tab" data-auth-tab="reset" id="tab-reset">استعادة كلمة المرور</button>
-          </div>
-
-          <form id="plus-auth-form">
-            <div class="field" id="display-name-field" hidden>
-              <label for="auth-display-name" id="label-display-name">الاسم الظاهر (اختياري)</label>
-              <input id="auth-display-name" type="text" maxlength="60" placeholder="مثال: أحمد" />
-            </div>
-            <div class="field">
-              <label for="auth-email" id="label-email">البريد الإلكتروني</label>
-              <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" required />
-            </div>
-            <div class="field" id="password-field">
-              <label for="auth-password" id="label-password">كلمة المرور</label>
-              <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="••••••••" required />
-            </div>
-            <button id="auth-submit-btn" type="submit" class="btn btn-accent" style="width: 100%;">دخول إلى الحساب</button>
-          </form>
+          <button id="google-signin-btn" type="button" class="btn btn-accent" style="width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.7-.4-4H24v7.6h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-14.9Z"/>
+              <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.1c-1.8 1.2-4 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/>
+              <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18Z"/>
+              <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1Z"/>
+            </svg>
+            <span id="google-signin-label">المتابعة باستخدام Google</span>
+          </button>
+          <p style="margin:12px 0 0;color:var(--text-muted);font-size:.82rem;line-height:1.8;">
+            يتم تسجيل الدخول عبر Google فقط، واستخدم الحساب نفسه داخل تطبيق ANASQOR لمزامنة حالة العضوية.
+          </p>
         </div>
 
         <div id="auth-member-panel" hidden>

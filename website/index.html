@@ -40,6 +40,7 @@
         <a href="#mushaf" data-i18n="navMushaf">المصحف</a>
         <a href="#prayer" data-i18n="navPrayer">المواقيت والقبلة</a>
         <a href="#wird" data-i18n="navWird">الورد اليومي</a>
+        <a href="#feedback" data-i18n="navFeedback">آراء القرّاء</a>
         <a href="#tools" data-i18n="navTools">أدوات الموقع</a>
       </nav>
 
@@ -174,6 +175,48 @@
           <h2 id="tools-title" data-i18n="toolsTitle">أدواتٌ تصل إليها بلا تثبيت.</h2>
         </div>
         <a class="button button-primary tools-cta" href="/tools/" data-i18n="toolsCta">استعراض أدوات الموقع</a>
+      </div>
+    </section>
+
+    <section class="feedback-section section-wrap" id="feedback" aria-labelledby="feedback-title">
+      <div class="feedback-layout">
+        <div class="feedback-intro">
+          <p class="eyebrow" data-i18n="feedbackEyebrow">من قرّائنا</p>
+          <h2 id="feedback-title" class="feedback-title">
+            <span data-i18n="feedbackTitleFirst">تجربتك تُعيننا،</span>
+            <em data-i18n="feedbackTitleSecond">ورأيك يُحسّنها.</em>
+          </h2>
+          <p class="section-description" data-i18n="feedbackDescription">نعرض الأرقام المعتمدة فقط، ونراجع التقييمات قبل نشرها.</p>
+          <dl class="feedback-metrics" aria-label="إحصاءات الموقع" data-i18n-aria="feedbackMetricsLabel">
+            <div><dt data-i18n="feedbackDownloadsLabel">تنزيلات الموقع</dt><dd id="feedback-downloads">—</dd></div>
+            <div><dt data-i18n="feedbackAverageLabel">متوسط التقييم</dt><dd><span id="feedback-average">—</span><small>/ 5</small></dd></div>
+            <div><dt data-i18n="feedbackCountLabel">تقييم معتمد</dt><dd id="feedback-count">—</dd></div>
+          </dl>
+          <div class="feedback-reviews" id="feedback-reviews" aria-live="polite"></div>
+        </div>
+        <div class="feedback-form-wrap">
+          <h3 data-i18n="feedbackFormTitle">شاركنا انطباعك</h3>
+          <form id="feedback-form">
+            <label for="feedback-name" data-i18n="feedbackNameLabel">الاسم أو اللقب · اختياري</label>
+            <input id="feedback-name" name="name" maxlength="32" autocomplete="nickname" data-i18n-placeholder="feedbackNamePlaceholder" placeholder="اسم أو لقب">
+            <fieldset class="feedback-rating">
+              <legend data-i18n="feedbackRatingLabel">تقييمك للتجربة</legend>
+              <div class="feedback-stars">
+                <label><input type="radio" name="rating" value="1" required><span aria-hidden="true">★</span><span class="sr-only" data-i18n="feedbackStarOne">نجمة واحدة</span></label>
+                <label><input type="radio" name="rating" value="2"><span aria-hidden="true">★</span><span class="sr-only" data-i18n="feedbackStarTwo">نجمتان</span></label>
+                <label><input type="radio" name="rating" value="3"><span aria-hidden="true">★</span><span class="sr-only" data-i18n="feedbackStarThree">ثلاث نجوم</span></label>
+                <label><input type="radio" name="rating" value="4"><span aria-hidden="true">★</span><span class="sr-only" data-i18n="feedbackStarFour">أربع نجوم</span></label>
+                <label><input type="radio" name="rating" value="5"><span aria-hidden="true">★</span><span class="sr-only" data-i18n="feedbackStarFive">خمس نجوم</span></label>
+              </div>
+            </fieldset>
+            <label for="feedback-comment" data-i18n="feedbackCommentLabel">تعليقك · من 12 إلى 400 حرف</label>
+            <textarea id="feedback-comment" name="comment" rows="4" minlength="12" maxlength="400" required data-i18n-placeholder="feedbackCommentPlaceholder" placeholder="اكتب انطباعك أو اقتراحك..."></textarea>
+            <input class="feedback-honeypot" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="button button-primary" id="feedback-submit" type="submit" data-i18n="feedbackSubmit">إرسال التقييم</button>
+            <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+            <small class="feedback-note" data-i18n="feedbackNote">لن يظهر تقييمك للعامة إلا بعد مراجعته واعتماده.</small>
+          </form>
+        </div>
       </div>
     </section>
 

@@ -292,10 +292,11 @@ html[dir="ltr"] .mihrab-line { transform: translateX(-50%); }
 .device-window {
   position: relative;
   width: min(100%, 338px);
-  height: 568px;
+  aspect-ratio: 338 / 568;
+  height: auto;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--ink) 72%, var(--paper));
-  border-radius: 34px;
+  border-radius: var(--radius);
   background: var(--ink);
   box-shadow: var(--shadow);
 }
@@ -310,7 +311,7 @@ html[dir="ltr"] .mihrab-line { transform: translateX(-50%); }
   transform: translate(-15%, -33.5%);
   border-radius: 0;
 }
-.prayer-device-window { width: min(100%, 300px); height: 534px; }
+.prayer-device-window { width: min(100%, 300px); }
 .prayer-device-window img { width: 142%; transform: translate(-15%, -33.5%); }
 .hero-visual figcaption,
 .prayer-visual figcaption {
@@ -604,8 +605,8 @@ html[dir="ltr"] .mihrab-line { transform: translateX(-50%); }
   .hero-description { margin-block: 18px 24px; font-size: 16px; }
   .hero-actions { gap: 18px; }
   .hero-note { margin-top: 22px; }
-  .device-window { width: min(100%, 310px); height: 520px; }
-  .prayer-device-window { width: min(100%, 280px); height: 498px; }
+  .device-window { width: min(100%, 310px); }
+  .prayer-device-window { width: min(100%, 280px); }
   .mihrab-line { height: 440px; }
   .mushaf-section { padding-block: 76px 84px; }
   .section-rule { margin-bottom: 48px; }

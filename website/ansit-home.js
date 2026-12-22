@@ -138,13 +138,18 @@
       languageToggle.setAttribute("aria-label", strings.languageLabel);
       languageToggle.setAttribute("aria-pressed", String(language === "en"));
     }
-    try { localStorage.setItem("ansit-site-language", language); } catch (_) {}
+    try {
+      localStorage.setItem("noor-site-lang", language);
+      localStorage.setItem("ansit-site-language", language);
+    } catch (_) {}
   }
 
   let initialLanguage = "ar";
   try {
-    const saved = localStorage.getItem("ansit-site-language");
-    if (saved === "ar" || saved === "en") initialLanguage = saved;
+    const requested = new URLSearchParams(window.location.search).get("lang");
+    const saved = localStorage.getItem("noor-site-lang") || localStorage.getItem("ansit-site-language");
+    const preferred = requested === "ar" || requested === "en" ? requested : saved;
+    if (preferred === "ar" || preferred === "en") initialLanguage = preferred;
   } catch (_) {}
   applyLanguage(initialLanguage);
 

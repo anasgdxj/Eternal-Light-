@@ -36,9 +36,9 @@
   progress.setAttribute("aria-label","مقدار التمرير في الصفحة");
   progress.setAttribute("aria-valuemin","0");
   progress.setAttribute("aria-valuemax","100");
-  progress.innerHTML='<span></span>';
+  const progressFill=document.createElement("span");
+  progress.append(progressFill);
   body.append(progress);
-  const progressFill=progress.firstElementChild;
 
   // Mark selected content for reveal; HTML remains visible if JS is unavailable.
   const revealGroups=[
@@ -98,7 +98,7 @@
     }
     const duration=650,start=performance.now();
     const frame=now=>{
-      const progressValue=Math.min(1,(now-start)/duration);
+      const progressValue=Math.min(1,Math.max(0,(performance.now()-start)/duration));
       const eased=1-Math.pow(1-progressValue,3);
       el.textContent=formatCounter(Math.round(target*eased),pad);
       if(progressValue<1)requestAnimationFrame(frame);

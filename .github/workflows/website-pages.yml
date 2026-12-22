@@ -119,7 +119,7 @@ jobs:
               if 'lang="ar"' not in source or 'dir="rtl"' not in source:
                   raise SystemExit(f"Document must declare Arabic and RTL direction: {html_doc}")
 
-          for required in (css_path, root / "tv" / "tv.css", root / "admin" / "admin.css", js_path, svg_path):
+          for required in (css_path, root / "tv" / "tv.css", root / "admin" / "admin.css", root / "home.css", js_path, svg_path):
               if not required.is_file():
                   raise SystemExit(f"Required file is missing: {required}")
               if required.suffix == ".css":

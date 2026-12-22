@@ -172,7 +172,11 @@ function renderPaymentBanner(gateway) {
   if (!banner) return;
   const enabled = Boolean(gateway?.enabled);
   const label = currentLang === "en" ? "Payment Status:" : "حالة بوابة الدفع:";
-  const msg = enabled ? t().paymentEnabled : (gateway?.notice || t().paymentDisabled);
+  const msg = enabled
+    ? t().paymentEnabled
+    : (currentLang === "en"
+        ? (gateway?.noticeEn || t().paymentDisabled)
+        : (gateway?.noticeAr || gateway?.notice || t().paymentDisabled));
   banner.replaceChildren();
   const strong = document.createElement("strong");
   strong.textContent = label + " ";
@@ -195,12 +199,16 @@ function renderPlans(payload) {
   grid.replaceChildren();
   plans.forEach(plan => {
     const card = document.createElement("article");
-    card.className = "plan-card" + (plan.id === "yearly" ? " highlighted" : "");
+    const planCode = plan.code || plan.id;
+    card.className = "plan-card" + (planCode === "yearly" ? " highlighted" : "");
 
-    if (plan.badgeText) {
+    const badgeText = currentLang === "en"
+      ? (plan.badgeEn || plan.badgeText)
+      : (plan.badgeAr || plan.badgeText);
+    if (badgeText) {
       const badge = document.createElement("span");
       badge.className = "plan-badge";
-      badge.textContent = plan.badgeText;
+      badge.textContent = badgeText;
       card.append(badge);
     }
 
@@ -220,9 +228,9 @@ function renderPlans(payload) {
 
     const dur = document.createElement("div");
     dur.className = "plan-duration";
-    dur.textContent = plan.id === "free"
+    dur.textContent = planCode === "free"
       ? t().freeAlwaysNote
-      : plan.durationDays == null
+      : planCode === "lifetime" || plan.durationDays == null
         ? t().lifetime
         : `${plan.durationDays} ${t().daysUnit}`;
     card.append(dur);
@@ -232,17 +240,21 @@ function renderPlans(payload) {
     const features = Array.isArray(plan.features) ? plan.features : [];
     features.forEach(item => {
       const li = document.createElement("li");
-      li.textContent = String(item);
+      const label = item && typeof item === "object"
+        ? (currentLang === "en" ? (item.titleEn || item.titleAr || "") : (item.titleAr || item.titleEn || ""))
+        : String(item ?? "");
+      li.textContent = label;
       list.append(li);
     });
     card.append(list);
 
-    if (plan.id !== "free") {
+    if (planCode !== "free") {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn " + (gatewayEnabled ? "btn-accent" : "");
       btn.textContent = gatewayEnabled ? t().checkoutBtn : t().gatewayPendingBtn;
-      btn.addEventListener("click", () => handlePlanAction(plan.id));
+      btn.disabled = !gatewayEnabled;
+      btn.addEventListener("click", () => handlePlanAction(planCode));
       card.append(btn);
     }
 
@@ -277,7 +289,7 @@ async function handlePlanAction(planId) {
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({ planId })
+      body: JSON.stringify({ planCode: planId })
     });
     const payload = await res.json().catch(() => ({}));
     showFeedback(payload.message || payload.error || t().paymentDisabled, res.ok ? "ok" : "info");

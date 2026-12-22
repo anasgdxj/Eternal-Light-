@@ -258,3 +258,8 @@ html.motion-ready [data-reveal][data-revealed="true"]{
   .header nav a[aria-current="location"]:not(.nav-cta)::after{display:none}
   .header.is-hidden:not(.menu-open){transform:translate3d(0,-110%,0)}
 }
+
+@media(prefers-reduced-motion:reduce){
+  .feature:hover,.steps article:hover,.principles article:hover,.tool-list>a:hover,
+  .btn:hover,.nav-cta:hover{transform:none;box-shadow:none}
+}

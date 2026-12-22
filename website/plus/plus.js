@@ -1,11 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
   getAuth,
+  GoogleAuthProvider,
   onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  updateProfile,
+  signInWithPopup,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { firebaseConfig, firebaseConfigured } from "../firebase-config.js";
@@ -144,27 +142,6 @@ function showFeedback(message, tone = "info") {
   box.hidden = false;
   box.className = "notice-banner" + (tone === "error" ? " notice-error" : tone === "ok" ? " notice-ok" : "");
   box.textContent = message;
-}
-
-function setAuthTab(mode) {
-  currentAuthMode = mode;
-  document.querySelectorAll("[data-auth-tab]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.authTab === mode);
-  });
-  $("display-name-field").hidden = mode !== "signup";
-  $("password-field").hidden = mode === "reset";
-  const passwordInput = $("auth-password");
-  if (passwordInput) passwordInput.required = mode !== "reset";
-  const submit = $("auth-submit-btn");
-  if (submit) {
-    submit.textContent =
-      mode === "signup"
-        ? (currentLang === "en" ? "Create Account" : "إنشاء حساب جديد")
-        : mode === "reset"
-          ? (currentLang === "en" ? "Send Reset Email" : "إرسال رابط استعادة كلمة المرور")
-          : (currentLang === "en" ? "Sign In" : "دخول إلى الحساب");
-  }
-  showFeedback("");
 }
 
 function renderPaymentBanner(gateway) {
@@ -404,16 +381,16 @@ async function loadCloudSyncSnapshot(token) {
 
 function friendlyAuthError(err) {
   const code = String(err?.code || "");
-  if (code.includes("auth/invalid-credential") || code.includes("auth/wrong-password") || code.includes("auth/user-not-found")) {
-    return currentLang === "en" ? "Invalid email or password." : "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+  if (code.includes("auth/popup-closed-by-user")) {
+    return currentLang === "en" ? "Google sign-in was cancelled." : "تم إلغاء تسجيل الدخول عبر Google.";
   }
-  if (code.includes("auth/email-already-in-use")) {
-    return currentLang === "en" ? "Email is already registered." : "هذا البريد مسجّل بالفعل، يمكنك تسجيل الدخول.";
+  if (code.includes("auth/popup-blocked")) {
+    return currentLang === "en" ? "Your browser blocked the Google sign-in window. Allow pop-ups and try again." : "حظر المتصفح نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.";
   }
-  if (code.includes("auth/weak-password")) {
-    return currentLang === "en" ? "Password should be at least 6 characters." : "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+  if (code.includes("auth/unauthorized-domain")) {
+    return currentLang === "en" ? "This website domain is not authorized in Firebase Authentication." : "نطاق الموقع غير مصرّح به في إعدادات Firebase Authentication.";
   }
-  return err?.message || (currentLang === "en" ? "Authentication failed." : "تعذر إتمام العملية.");
+  return err?.message || (currentLang === "en" ? "Google sign-in failed. Please try again." : "تعذر تسجيل الدخول عبر Google. حاول مرة أخرى.");
 }
 
 function initFirebase() {
@@ -436,36 +413,19 @@ function initFirebase() {
   });
 }
 
-document.querySelectorAll("[data-auth-tab]").forEach(btn => {
-  btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
-});
-
-$("plus-auth-form")?.addEventListener("submit", async event => {
-  event.preventDefault();
+$("google-signin-btn")?.addEventListener("click", async () => {
   if (!auth) return;
-  const email = $("auth-email").value.trim();
-  const password = $("auth-password").value;
-  const displayName = $("auth-display-name").value.trim();
-  const submit = $("auth-submit-btn");
-  submit.disabled = true;
+  const button = $("google-signin-btn");
+  button.disabled = true;
   showFeedback("");
   try {
-    if (currentAuthMode === "signup") {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      if (displayName) {
-        await updateProfile(cred.user, { displayName });
-      }
-      showFeedback(currentLang === "en" ? "Account created and verified." : "تم إنشاء حسابك وربطه بمنظومة أَنْسَقُور.", "ok");
-    } else if (currentAuthMode === "reset") {
-      await sendPasswordResetEmail(auth, email);
-      showFeedback(currentLang === "en" ? "Password reset email sent." : "تم إرسال رسالة استعادة كلمة المرور إلى بريدك.", "ok");
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
-    }
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithPopup(auth, provider);
   } catch (err) {
     showFeedback(friendlyAuthError(err), "error");
   } finally {
-    submit.disabled = false;
+    button.disabled = false;
   }
 });
 

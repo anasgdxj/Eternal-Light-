@@ -1,0 +1,58 @@
+:root{
+  --bg:#F3EEE5;--bg-ivory:#F3EEE5;--surface:#FAF8F3;--surface-muted:#EAE2D6;
+  --ink:#211D19;--muted:#756B61;--green:#9E5D43;--emerald-soft:rgba(158,93,67,.12);
+  --gold:#9E5D43;--gold-bright:#C17A5B;--gold-soft:rgba(158,93,67,.12);
+  --line:rgba(42,34,27,.16);--line-strong:rgba(42,34,27,.30);
+  --hero-grad:linear-gradient(130deg,#29211C,#4B3025);
+  --shadow:0 22px 60px rgba(41,31,24,.10);--shadow-soft:0 12px 30px rgba(41,31,24,.06);
+  --header-bg:rgba(243,238,229,.96);--header-border:rgba(42,34,27,.14);
+  --header-blur:0px;--glass-blur-rest:0px;--glass-blur-hover:0px;
+  --glass-sat-rest:100%;--glass-sat-hover:100%;
+  --font-ui:"Cairo",system-ui,sans-serif;--font-display:"Cairo",system-ui,sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#F3EEE5;--surface:#FAF8F3;--surface-muted:#EAE2D6;--ink:#211D19;
+  --muted:#756B61;--green:#9E5D43;--gold:#9E5D43;--gold-bright:#C17A5B;
+  --line:rgba(42,34,27,.16);--line-strong:rgba(42,34,27,.30);
+  --hero-grad:linear-gradient(130deg,#29211C,#4B3025);
+  --header-bg:rgba(243,238,229,.96);--header-border:rgba(42,34,27,.14);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;--bg:#151311;--surface:#1D1A17;--surface-muted:#24201C;
+  --ink:#F1EAE0;--muted:#A89B8D;--green:#C17A5B;--gold:#C17A5B;
+  --gold-bright:#D9A18A;--line:rgba(241,234,224,.15);--line-strong:rgba(241,234,224,.30);
+  --hero-grad:linear-gradient(130deg,#1D1815,#32231D);
+  --header-bg:rgba(21,19,17,.96);--header-border:rgba(241,234,224,.14);
+}
+body{background:var(--bg)!important;color:var(--ink)}
+a:hover{color:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(--gold)!important}
+.site-header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.ambient{opacity:.12}
+.online-dot{background:#C17A5B!important;box-shadow:0 0 10px rgba(193,122,91,.3)!important}
+
+
+/* Editorial treatment for legacy legal and TV documents. */
+body{font-family:"Cairo",system-ui,sans-serif!important}
+.privacy-banner,.privacy-article,.tv-home-copy,.home-tile,.resume-spotlight,
+.surah-panel,.mushaf-panel,.rec-panel,.share-panel,.topbar,.panel{
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.privacy-banner{
+  background:var(--hero-grad)!important;
+  border:1px solid var(--line-strong)!important;
+}
+.privacy-article,.surah-panel,.mushaf-panel,.rec-panel,.home-tile,.resume-spotlight{
+  background:var(--surface)!important;
+  border:1px solid var(--line)!important;
+}
+.privacy-article h2,.home-copy h1 em,.tile-symbol,.tile-arrow,.eyebrow,
+.view-title span,.surah-panel-head h2,.rec-panel h3,.home-footnote a{
+  color:var(--gold)!important;
+}
+.privacy-pill,.lang-toggle,.lang-menu,.lang-option,.soft-button,.filter-button,
+.primary-button,.tv-search-input,kbd,.remote-focus-badge{
+  border-radius:4px!important;
+}
+.privacy-hero{padding-top:60px!important}

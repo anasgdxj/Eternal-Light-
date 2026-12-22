@@ -20,15 +20,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://noor-alabad.pages.dev/plus/</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/plus/?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/plus/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/plus/"/>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://noor-alabad.pages.dev/tv/</loc>
     <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/tv/?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/tv/?lang=en"/>
@@ -124,4 +115,5 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  
 </urlset>

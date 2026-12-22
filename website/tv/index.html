@@ -16,15 +16,10 @@
   <meta property="og:description" content="واجهة أفقية للتلفاز الذكي تضم المصحف العثماني واستوديو التلاوات والأذكار مع تحكم كامل بالريموت.">
   <meta property="og:url" content="https://noor-alabad.pages.dev/tv/">
   <meta property="og:locale" content="ar_AR">
-  <meta property="og:locale:alternate" content="tr_TR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:locale:alternate" content="de_DE">
-  <meta property="og:locale:alternate" content="fr_FR">
-  <meta property="og:locale:alternate" content="id_ID">
-  <meta property="og:locale:alternate" content="ur_PK">
   <script>
     (() => {
-      const supported = { ar: "rtl", tr: "ltr", en: "ltr", de: "ltr", fr: "ltr", id: "ltr", ur: "rtl" };
+      const supported = { ar: "rtl", en: "ltr" };
       const norm = v => {
         if (!v) return "";
         const b = String(v).trim().toLowerCase().split(/[-_]/)[0];

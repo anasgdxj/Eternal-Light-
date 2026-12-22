@@ -686,27 +686,13 @@
         </div>
 
         <div id="auth-guest-panel">
-          <div class="auth-tabs" role="tablist">
-            <button type="button" class="auth-tab active" data-auth-tab="signin" id="tab-signin">تسجيل الدخول</button>
-            <button type="button" class="auth-tab" data-auth-tab="signup" id="tab-signup">إنشاء حساب</button>
-            <button type="button" class="auth-tab" data-auth-tab="reset" id="tab-reset">استعادة كلمة المرور</button>
-          </div>
-
-          <form id="plus-auth-form">
-            <div class="field" id="display-name-field" hidden>
-              <label for="auth-display-name" id="label-display-name">الاسم الظاهر (اختياري)</label>
-              <input id="auth-display-name" type="text" maxlength="60" placeholder="مثال: أحمد" />
-            </div>
-            <div class="field">
-              <label for="auth-email" id="label-email">البريد الإلكتروني</label>
-              <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" required />
-            </div>
-            <div class="field" id="password-field">
-              <label for="auth-password" id="label-password">كلمة المرور</label>
-              <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="••••••••" required />
-            </div>
-            <button id="auth-submit-btn" type="submit" class="btn btn-accent" style="width: 100%;">دخول إلى الحساب</button>
-          </form>
+          <button id="google-signin-btn" type="button" class="btn btn-accent" style="width:100%;min-height:52px;">
+            <span aria-hidden="true" style="font-weight:900;font-size:1.1rem;">G</span>
+            <span>المتابعة باستخدام Google</span>
+          </button>
+          <p class="muted" style="margin:12px 0 0;font-size:.78rem;text-align:center;">
+            تسجيل موحّد وآمن للموقع وتطبيق Android باستخدام حساب Google فقط.
+          </p>
         </div>
 
         <div id="auth-member-panel" hidden>

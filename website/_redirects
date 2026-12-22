@@ -1,4 +1,2 @@
-/admin /404.html 404
-/admin/* /404.html 404
 /plus /#download 301
 /plus/ /#download 301

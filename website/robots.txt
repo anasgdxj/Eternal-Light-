@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /api/
+Disallow: /update.json
 
 Sitemap: https://noor-alabad.pages.dev/sitemap.xml

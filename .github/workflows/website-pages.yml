@@ -4,12 +4,14 @@ on:
   pull_request:
     branches:
       - main
+      - fix/anasqor-technical-audit-2026-12
     paths:
       - "website/**"
       - ".github/workflows/website-pages.yml"
   push:
     branches:
       - main
+      - redesign/anasqor-product-site-2026-12
     paths:
       - "website/**"
       - ".github/workflows/website-pages.yml"
@@ -46,10 +48,10 @@ jobs:
         run: |
           node --check website/script.js
           node --check website/home-interactions.js
-          node --check website/plus/plus.js
           node --check website/tools.js
           node --check website/tools-i18n.js
           node --check website/share.js
+          node --check website/redesign.js
           node --check website/tv/tv.js
           node --check website/tv/service-worker.js
           node --check website/admin/admin.js

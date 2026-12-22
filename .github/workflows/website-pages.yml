@@ -115,8 +115,8 @@ jobs:
           if missing_translations:
               raise SystemExit(f"Missing Arabic/English translation keys: {missing_translations}")
 
-          tools_section = re.search(r'<section\\b(?=[^>]*\\bid="tools")[^>]*>(.*?)</section>', html_text, re.S)
-          if not tools_section or len(re.findall(r'href=[\"\\\']/tools/[\"\\\']', tools_section.group(1))) != 1:
+          tools_section = re.search(r'<section\b(?=[^>]*\bid="tools")[^>]*>(.*?)</section>', html_text, re.S)
+          if not tools_section or tools_section.group(1).count('href="/tools/"') != 1:
               raise SystemExit("The tools section must contain exactly one /tools/ call to action.")
 
           missing_root_links = []

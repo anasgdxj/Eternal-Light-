@@ -45,6 +45,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check website/script.js
+          node --check website/home-interactions.js
+          node --check website/plus/plus.js
           node --check website/tv/tv.js
           node --check website/tv/service-worker.js
           node --check website/admin/admin.js

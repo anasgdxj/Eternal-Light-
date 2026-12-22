@@ -15,7 +15,16 @@
       description: "أنصتْ: تطبيق للقرآن يجمع المصحف بالرسم العثماني والتلاوات الصوتية والتفسير والأذكار ومواقيت الصلاة والقبلة.",
       skip: "تجاوز إلى المحتوى", brand: "أَنْصِتْ",
       menuOpen: "فتح القائمة", menuClose: "إغلاق القائمة", navLabel: "التنقل الرئيسي",
-      navMushaf: "المصحف", navPrayer: "المواقيت والقبلة", navWird: "الورد اليومي", navTools: "أدوات الموقع", navDownload: "تنزيل التطبيق",
+      navMushaf: "المصحف", navPrayer: "المواقيت والقبلة", navWird: "الورد اليومي", navFeedback: "آراء القرّاء", navTools: "أدوات الموقع", navDownload: "تنزيل التطبيق",
+      feedbackEyebrow: "من قرّائنا", feedbackTitleFirst: "تجربتك تُعيننا،", feedbackTitleSecond: "ورأيك يُحسّنها.",
+      feedbackDescription: "نعرض الأرقام المعتمدة فقط، ونراجع التقييمات قبل نشرها.",
+      feedbackMetricsLabel: "إحصاءات الموقع", feedbackDownloadsLabel: "تنزيلات الموقع", feedbackAverageLabel: "متوسط التقييم", feedbackCountLabel: "تقييم معتمد",
+      feedbackFormTitle: "شاركنا انطباعك", feedbackNameLabel: "الاسم أو اللقب · اختياري", feedbackNamePlaceholder: "اسم أو لقب",
+      feedbackRatingLabel: "تقييمك للتجربة", feedbackStarOne: "نجمة واحدة", feedbackStarTwo: "نجمتان", feedbackStarThree: "ثلاث نجوم", feedbackStarFour: "أربع نجوم", feedbackStarFive: "خمس نجوم",
+      feedbackCommentLabel: "تعليقك · من 12 إلى 400 حرف", feedbackCommentPlaceholder: "اكتب انطباعك أو اقتراحك...",
+      feedbackSubmit: "إرسال التقييم", feedbackNote: "لن يظهر تقييمك للعامة إلا بعد مراجعته واعتماده.",
+      feedbackSuccess: "وصل تقييمك، وسيظهر بعد المراجعة.", feedbackError: "تعذر إرسال التقييم الآن. حاول مرة أخرى لاحقاً.",
+      feedbackLoadError: "تعذر تحميل الإحصاءات حالياً.", feedbackNoReviews: "لا توجد تقييمات منشورة بعد.", feedbackGuest: "قارئ", feedbackSending: "جارٍ الإرسال...";
       heroEyebrow: "مَساحةٌ للقرآنِ والذِّكر", heroTitleFirst: "اقرأ على مهلٍ،", heroTitleSecond: "وأصغِ لما يُتلى.",
       heroDescription: "المصحف بالرسم العثماني، والتلاوات الصوتية، والتفسير، والأذكار اليومية؛ في تطبيق يجمع ما تحتاجه ويترك للقراءة مساحتها.",
       heroDownload: "تنزيل تطبيق Android", heroExplore: "تعرّف على المصحف", heroNote: "قراءة · تلاوة · تفسير · ذِكر",
@@ -48,7 +57,17 @@
       description: "ANSIT brings the Uthmani Quran text, recitations, tafsir, daily adhkar, prayer times and Qibla together in one focused app.",
       skip: "Skip to content", brand: "ANSIT",
       menuOpen: "Open menu", menuClose: "Close menu", navLabel: "Main navigation",
-      navMushaf: "Quran", navPrayer: "Prayer & Qibla", navWird: "Daily wird", navTools: "Web tools", navDownload: "Get the app",
+      navMushaf: "Quran", navPrayer: "Prayer & Qibla", navWird: "Daily wird", navFeedback: "Reader reviews", navTools: "Web tools", navDownload: "Get the app",
+      feedbackEyebrow: "From our readers", feedbackTitleFirst: "Your experience helps,",
+      feedbackTitleSecond: "your feedback improves it.",
+      feedbackDescription: "Only verified figures are shown. Reviews are moderated before publication.",
+      feedbackMetricsLabel: "Website statistics", feedbackDownloadsLabel: "Website downloads", feedbackAverageLabel: "Average rating", feedbackCountLabel: "Approved ratings",
+      feedbackFormTitle: "Share your experience", feedbackNameLabel: "Name or nickname · optional", feedbackNamePlaceholder: "Name or nickname",
+      feedbackRatingLabel: "Rate your experience", feedbackStarOne: "One star", feedbackStarTwo: "Two stars", feedbackStarThree: "Three stars", feedbackStarFour: "Four stars", feedbackStarFive: "Five stars",
+      feedbackCommentLabel: "Your comment · 12 to 400 characters", feedbackCommentPlaceholder: "Share a brief comment or suggestion...",
+      feedbackSubmit: "Submit review", feedbackNote: "Your review will appear publicly only after moderation.",
+      feedbackSuccess: "Your review was received and will appear after moderation.", feedbackError: "Your review could not be sent. Please try again later.",
+      feedbackLoadError: "Statistics are temporarily unavailable.", feedbackNoReviews: "No published reviews yet.", feedbackGuest: "Reader", feedbackSending: "Sending...";
       heroEyebrow: "A quieter space for Quran and remembrance", heroTitleFirst: "Read at your pace,", heroTitleSecond: "listen with care.",
       heroDescription: "Uthmani Quran text, audio recitations, tafsir and daily adhkar—brought together while leaving room for the reading itself.",
       heroDownload: "Get the Android app", heroExplore: "Explore the Quran", heroNote: "Reading · Recitation · Tafsir · Remembrance",
@@ -90,6 +109,10 @@
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.getAttribute("data-i18n");
       if (Object.prototype.hasOwnProperty.call(strings, key)) node.textContent = strings[key];
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+      const key = node.getAttribute("data-i18n-placeholder");
+      if (Object.prototype.hasOwnProperty.call(strings, key)) node.setAttribute("placeholder", strings[key]);
     });
     document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
       const key = node.getAttribute("data-i18n-aria");
@@ -213,4 +236,99 @@
   }, { passive: true });
   window.addEventListener("resize", updateScrollState, { passive: true });
   updateScrollState();
+
+  const feedbackForm = document.getElementById("feedback-form");
+  const feedbackStatus = document.getElementById("feedback-status");
+  const feedbackSubmit = document.getElementById("feedback-submit");
+  const feedbackCopy = () => copy[root.lang === "en" ? "en" : "ar"];
+  const numberFormat = value => new Intl.NumberFormat(root.lang === "en" ? "en" : "ar").format(value);
+
+  function renderApprovedReviews(items) {
+    const list = document.getElementById("feedback-reviews");
+    if (!list) return;
+    list.replaceChildren();
+    const reviews = Array.isArray(items) ? items.slice(0, 2) : [];
+    if (!reviews.length) {
+      const empty = document.createElement("p");
+      empty.className = "feedback-empty";
+      empty.textContent = feedbackCopy().feedbackNoReviews;
+      list.append(empty);
+      return;
+    }
+    reviews.forEach(review => {
+      const article = document.createElement("article");
+      article.className = "feedback-quote";
+      const heading = document.createElement("div");
+      heading.className = "feedback-quote-heading";
+      const author = document.createElement("strong");
+      author.textContent = review.name || feedbackCopy().feedbackGuest;
+      const score = document.createElement("span");
+      const rating = Math.max(1, Math.min(5, Number(review.rating) || 0));
+      score.textContent = "★".repeat(rating);
+      score.setAttribute("aria-label", numberFormat(rating) + " / 5");
+      heading.append(author, score);
+      const comment = document.createElement("p");
+      comment.textContent = String(review.comment || "");
+      article.append(heading, comment);
+      list.append(article);
+    });
+  }
+
+  async function loadFeedback() {
+    try {
+      const response = await fetch("/api/site-stats", { headers: { Accept: "application/json" }, credentials: "same-origin" });
+      if (!response.ok) throw new Error("stats unavailable");
+      const data = await response.json();
+      const downloads = document.getElementById("feedback-downloads");
+      const average = document.getElementById("feedback-average");
+      const count = document.getElementById("feedback-count");
+      if (downloads) downloads.textContent = data.downloads == null ? "—" : numberFormat(data.downloads);
+      if (average) average.textContent = data.ratingAverage == null ? "—" : Number(data.ratingAverage).toFixed(1);
+      if (count) count.textContent = numberFormat(Number(data.ratingCount) || 0);
+      renderApprovedReviews(data.reviews);
+    } catch (_) {
+      if (feedbackStatus) feedbackStatus.textContent = feedbackCopy().feedbackLoadError;
+    }
+  }
+  loadFeedback();
+
+  feedbackForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const values = new FormData(feedbackForm);
+    const rating = Number(values.get("rating"));
+    const comment = String(values.get("comment") || "").trim();
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length < 12 || comment.length > 400) {
+      if (feedbackStatus) feedbackStatus.textContent = feedbackCopy().feedbackError;
+      return;
+    }
+    if (feedbackSubmit) {
+      feedbackSubmit.disabled = true;
+      feedbackSubmit.textContent = feedbackCopy().feedbackSending;
+    }
+    if (feedbackStatus) feedbackStatus.textContent = "";
+    try {
+      const response = await fetch("/api/reviews", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: String(values.get("name") || "").trim(),
+          rating,
+          comment,
+          company: String(values.get("company") || "")
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.ok !== true) throw new Error("review submission failed");
+      feedbackForm.reset();
+      if (feedbackStatus) feedbackStatus.textContent = feedbackCopy().feedbackSuccess;
+    } catch (_) {
+      if (feedbackStatus) feedbackStatus.textContent = feedbackCopy().feedbackError;
+    } finally {
+      if (feedbackSubmit) {
+        feedbackSubmit.disabled = false;
+        feedbackSubmit.textContent = feedbackCopy().feedbackSubmit;
+      }
+    }
+  });
 })();

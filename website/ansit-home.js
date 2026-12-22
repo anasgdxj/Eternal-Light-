@@ -24,7 +24,7 @@
       feedbackCommentLabel: "تعليقك · من 12 إلى 400 حرف", feedbackCommentPlaceholder: "اكتب انطباعك أو اقتراحك...",
       feedbackSubmit: "إرسال التقييم", feedbackNote: "لن يظهر تقييمك للعامة إلا بعد مراجعته واعتماده.",
       feedbackSuccess: "وصل تقييمك، وسيظهر بعد المراجعة.", feedbackError: "تعذر إرسال التقييم الآن. حاول مرة أخرى لاحقاً.",
-      feedbackLoadError: "تعذر تحميل الإحصاءات حالياً.", feedbackNoReviews: "لا توجد تقييمات منشورة بعد.", feedbackGuest: "قارئ", feedbackSending: "جارٍ الإرسال...";
+      feedbackLoadError: "تعذر تحميل الإحصاءات حالياً.", feedbackNoReviews: "لا توجد تقييمات منشورة بعد.", feedbackGuest: "قارئ", feedbackSending: "جارٍ الإرسال...",
       heroEyebrow: "مَساحةٌ للقرآنِ والذِّكر", heroTitleFirst: "اقرأ على مهلٍ،", heroTitleSecond: "وأصغِ لما يُتلى.",
       heroDescription: "المصحف بالرسم العثماني، والتلاوات الصوتية، والتفسير، والأذكار اليومية؛ في تطبيق يجمع ما تحتاجه ويترك للقراءة مساحتها.",
       heroDownload: "تنزيل تطبيق Android", heroExplore: "تعرّف على المصحف", heroNote: "قراءة · تلاوة · تفسير · ذِكر",
@@ -67,7 +67,7 @@
       feedbackCommentLabel: "Your comment · 12 to 400 characters", feedbackCommentPlaceholder: "Share a brief comment or suggestion...",
       feedbackSubmit: "Submit review", feedbackNote: "Your review will appear publicly only after moderation.",
       feedbackSuccess: "Your review was received and will appear after moderation.", feedbackError: "Your review could not be sent. Please try again later.",
-      feedbackLoadError: "Statistics are temporarily unavailable.", feedbackNoReviews: "No published reviews yet.", feedbackGuest: "Reader", feedbackSending: "Sending...";
+      feedbackLoadError: "Statistics are temporarily unavailable.", feedbackNoReviews: "No published reviews yet.", feedbackGuest: "Reader", feedbackSending: "Sending...",
       heroEyebrow: "A quieter space for Quran and remembrance", heroTitleFirst: "Read at your pace,", heroTitleSecond: "listen with care.",
       heroDescription: "Uthmani Quran text, audio recitations, tafsir and daily adhkar—brought together while leaving room for the reading itself.",
       heroDownload: "Get the Android app", heroExplore: "Explore the Quran", heroNote: "Reading · Recitation · Tafsir · Remembrance",

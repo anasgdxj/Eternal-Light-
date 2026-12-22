@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - fix/anasqor-technical-audit-2026-12
     paths:
       - "website/**"
       - ".github/workflows/website-pages.yml"

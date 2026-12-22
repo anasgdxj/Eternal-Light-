@@ -99,13 +99,15 @@ jobs:
           raw_body = (release.get("body") or "").strip()
           generated_changelog = raw_body.startswith("**Full Changelog**") or raw_body.startswith("## What's Changed")
           release_notes = raw_body[:1400].strip() if raw_body and not generated_changelog else default_notes
+          release_notes = re.sub(r"ANASQOR", "ANSIT", release_notes, flags=re.IGNORECASE)
+          release_notes = re.sub(r"أَنْسَقُور|أنسقور|نُور الأَبَد|نور الأبد", "أنصتْ", release_notes)
           manifest = {
               "appName": "أنصتْ",
               "packageName": "com.aistudio.nooralabad.qmrkzt",
               "versionName": name.group(1),
               "versionCode": int(code.group(1)),
               "releaseTag": release.get("tagName", ""),
-              "releaseName": release.get("name", ""),
+              "releaseName": f"أنصتْ {name.group(1)} ({code.group(1)})",
               "publishedAt": release.get("publishedAt", ""),
               "releaseNotes": release_notes,
               "downloadUrl": "https://noor-alabad.pages.dev/downloads/app-release.apk",

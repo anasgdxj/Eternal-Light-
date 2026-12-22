@@ -188,7 +188,12 @@ function renderPlans(payload) {
   const gatewayEnabled = Boolean(payload?.paymentGateway?.enabled);
 
   if (!plans.length) {
-    grid.innerHTML = `<div class="plan-card"><p>${currentLang === "en" ? "No plans found." : "لم يتم العثور على باقات حالياً."}</p></div>`;
+    const card = document.createElement("article");
+    card.className = "plan-card";
+    const message = document.createElement("p");
+    message.textContent = currentLang === "en" ? "No plans found." : "لم يتم العثور على باقات حالياً.";
+    card.append(message);
+    grid.replaceChildren(card);
     return;
   }
 
@@ -232,7 +237,12 @@ function renderPlans(payload) {
     const features = Array.isArray(plan.features) ? plan.features : [];
     features.forEach(item => {
       const li = document.createElement("li");
-      li.textContent = String(item);
+      const featureLabel = typeof item === "string"
+        ? item
+        : currentLang === "en"
+          ? (item?.titleEn || item?.titleAr || item?.labelEn || item?.labelAr || item?.key)
+          : (item?.titleAr || item?.titleEn || item?.labelAr || item?.labelEn || item?.key);
+      li.textContent = String(featureLabel ?? "");
       list.append(li);
     });
     card.append(list);
@@ -258,7 +268,15 @@ async function loadPlans() {
     renderPlans(data);
   } catch (err) {
     renderPaymentBanner({ enabled: false, notice: t().paymentDisabled });
-    $("plans-grid").innerHTML = `<div class="plan-card"><p>${err.message || "تعذر تحميل الباقات حالياً."}</p></div>`;
+    const grid = $("plans-grid");
+    if (grid) {
+      const card = document.createElement("article");
+      card.className = "plan-card";
+      const message = document.createElement("p");
+      message.textContent = String(err?.message || "تعذر تحميل الباقات حالياً.").slice(0, 240);
+      card.append(message);
+      grid.replaceChildren(card);
+    }
   }
 }
 

@@ -33,7 +33,7 @@ setControl("[data-share-whatsapp]",l.shareWhatsapp);
 setControl("[data-share-telegram]",l.shareTelegram);
 setControl("[data-share-copy]",l.shareCopyLink);
 setControl("[data-verse-privacy]",l.privacy);
-const title=page==="directory"?l.directoryTitle:l.verse[page]+" — "+((lang==="ar"||lang==="ur")?"أَنْصِتْ":"ANSIT");
+const title=page==="directory"?l.directoryTitle:l.verse[page]+" — "+(lang==="ar"?"أَنْصِتْ":"ANSIT");
 const description=page==="directory"?l.directoryDescription:(l.verse[page]+" · "+l.refs[page]+" · "+l.shareDescription);
 document.title=title;meta('meta[name="description"]',description);meta('meta[property="og:title"]',title);meta('meta[property="og:description"]',description);meta('meta[name="twitter:title"]',title);meta('meta[name="twitter:description"]',description);
 const canonical=document.querySelector('link[rel="canonical"]');if(canonical){const url=canonical.href;const clean=new URL(url);clean.search="";if(lang!=="ar")clean.searchParams.set("lang",lang);canonical.href=clean.toString();meta('meta[property="og:url"]',clean.toString());}

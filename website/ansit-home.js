@@ -266,7 +266,9 @@
       const heading = document.createElement("div");
       heading.className = "feedback-quote-heading";
       const author = document.createElement("strong");
-      author.textContent = review.name || feedbackCopy().feedbackGuest;
+      const reviewerName = String(review.name || "").trim();
+      const legacyBrandName = /(?:أَنْسَقُور|أنسقور|ANASQOR|نُور الأَبَد|نور الأبد)/i.test(reviewerName);
+      author.textContent = !reviewerName || legacyBrandName ? feedbackCopy().feedbackGuest : reviewerName;
       const score = document.createElement("span");
       const rating = Math.max(1, Math.min(5, Number(review.rating) || 0));
       score.textContent = "★".repeat(rating);

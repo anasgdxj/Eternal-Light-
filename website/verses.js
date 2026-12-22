@@ -33,7 +33,7 @@ setControl("[data-share-whatsapp]",l.shareWhatsapp);
 setControl("[data-share-telegram]",l.shareTelegram);
 setControl("[data-share-copy]",l.shareCopyLink);
 setControl("[data-verse-privacy]",l.privacy);
-const title=page==="directory"?l.directoryTitle:l.verse[page]+" — "+((lang==="ar"||lang==="ur")?"أَنْسَقُور":"ANASQOR");
+const title=page==="directory"?l.directoryTitle:l.verse[page]+" — "+((lang==="ar"||lang==="ur")?"أَنْصِتْ":"ANSIT");
 const description=page==="directory"?l.directoryDescription:(l.verse[page]+" · "+l.refs[page]+" · "+l.shareDescription);
 document.title=title;meta('meta[name="description"]',description);meta('meta[property="og:title"]',title);meta('meta[property="og:description"]',description);meta('meta[name="twitter:title"]',title);meta('meta[name="twitter:description"]',description);
 const canonical=document.querySelector('link[rel="canonical"]');if(canonical){const url=canonical.href;const clean=new URL(url);clean.search="";if(lang!=="ar")clean.searchParams.set("lang",lang);canonical.href=clean.toString();meta('meta[property="og:url"]',clean.toString());}
@@ -65,7 +65,7 @@ ctx.strokeStyle="rgba(217,185,120,.75)";ctx.lineWidth=2;ctx.strokeRect(28,28,114
 ctx.strokeStyle="rgba(217,185,120,.25)";ctx.lineWidth=1;ctx.strokeRect(42,42,1116,546);
 for(const x of [74,1126])for(const y of [74,556]){ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fillStyle="#d9b978";ctx.fill();}
 ctx.direction="rtl";ctx.textAlign="center";ctx.fillStyle="#d9b978";ctx.font="700 27px Cairo,Arial,sans-serif";
-ctx.fillText("أَنْسَقُور",600,91);
+ctx.fillText("أَنْصِتْ",600,91);
 ctx.fillStyle="#f4f0e6";ctx.font="700 38px Cairo,Arial,sans-serif";
 ctx.fillText(locale().verse[page],600,145);
 ctx.fillStyle="#d9b978";ctx.font="600 23px Cairo,Arial,sans-serif";

@@ -500,7 +500,16 @@ if (form) {
     const nameVal = $("#review-name") ? $("#review-name").value.trim() : "";
     const commentVal = commentEl ? commentEl.value.trim() : "";
     const companyVal = $("#review-company") ? $("#review-company").value.trim() : "";
+    if (commentVal.length < 12) {
+      if (status) {
+        status.textContent = "اكتب تعليقاً لا يقل عن 12 حرفاً.";
+        status.classList.add("is-error");
+      }
+      return;
+    }
 
+    // Anonymous review: only the optional display name, rating, comment and honeypot are sent.
+    // No account, email address, or contact detail is requested or included in this payload.
     const payload = {
       name: nameVal,
       rating: Number(selected.value),

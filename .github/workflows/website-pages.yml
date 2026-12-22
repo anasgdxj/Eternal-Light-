@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - main
+      - redesign/anasqor-trace-audit-v3
     paths:
       - "website/**"
       - ".github/workflows/website-pages.yml"

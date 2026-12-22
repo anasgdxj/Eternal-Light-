@@ -1,0 +1,115 @@
+/* ANASQOR TV — Trace palette. Preserve TV layout, D-pad and remote navigation. */
+:root {
+  color-scheme: dark;
+  --bg: #121110;
+  --panel: #1A1815;
+  --panel-soft: #211E1A;
+  --text: #F2ECE0;
+  --muted: #B8AB9B;
+  --gold: #B06B50;
+  --gold-bright: #D09A7D;
+  --emerald: #B06B50;
+  --line: rgba(242, 236, 224, .18);
+  --focus: #D09A7D;
+}
+body {
+  background: #121110 !important;
+  color: var(--text);
+}
+.online-dot { background: #B06B50; box-shadow: 0 0 10px rgba(176,107,80,.5); }
+.resume-spotlight,
+.home-tile,
+.tile-juz,
+.tile-favorites,
+.tile-recitations,
+.tile-dua {
+  border-radius: 0 !important;
+  border: 1px solid var(--line);
+  background: #1A1815 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.resume-copy strong,
+.home-copy h1 em,
+.tile-symbol,
+.tile-arrow,
+.eyebrow,
+.view-title span,
+.surah-panel-head h2,
+.rec-panel h3,
+.home-footnote a { color: var(--gold-bright); }
+.resume-kicker { color: var(--muted); }
+.home-tile:hover,
+.home-tile:focus-visible,
+.home-tile.tv-focused,
+.resume-spotlight:hover {
+  background: #211E1A !important;
+  border-color: var(--gold-bright);
+  transform: none;
+  box-shadow: none !important;
+}
+.home-tile::after,
+.resume-spotlight::after { display: none; }
+.surah-panel,
+.mushaf-panel,
+.rec-panel {
+  border-radius: 0;
+  border-color: var(--line);
+  background: #1A1815;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.soft-button,
+.filter-button,
+.primary-button,
+.lang-toggle,
+.tv-search-input,
+.remote-focus-badge,
+kbd,
+.lang-menu,
+.lang-option {
+  border-radius: 2px;
+}
+.soft-button,
+.filter-button,
+.lang-toggle {
+  background: #211E1A;
+  border-color: var(--line);
+}
+.soft-button:hover,
+.filter-button:hover,
+.filter-button.active,
+.lang-toggle:hover,
+.lang-switcher.is-open .lang-toggle,
+.lang-option:hover,
+.lang-option:focus-visible,
+.lang-option.is-active {
+  background: rgba(176,107,80,.16);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+.primary-button {
+  background: var(--gold);
+  color: #171310;
+}
+.lang-menu {
+  background: #1A1815;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.lang-option { background: transparent; }
+.tv-focused,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 3px solid var(--gold-bright) !important;
+  outline-offset: 4px;
+  border-color: var(--gold-bright) !important;
+  box-shadow: 0 0 0 6px rgba(176,107,80,.22) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

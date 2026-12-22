@@ -1,4 +1,5 @@
 User-agent: *
+# This is the production host; Cloudflare Pages preview deployments are noindexed automatically.
 Allow: /
 Disallow: /admin/
 Disallow: /api/

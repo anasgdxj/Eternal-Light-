@@ -26,7 +26,7 @@ Product IDs are immutable after creation. Do not invent IDs in the app or assume
 6. Website and Android continue reading the same server-authoritative membership snapshot. A Play purchase must not be represented as a website gateway transaction.
 7. On app start/resume, query owned purchases and ask the backend to reconcile them. Never unlock access for PENDING, canceled-before-completion, invalid, expired, refunded, or revoked purchases.
 
-## Backend work still required
+## Database foundation added in migration 0003\n\nThe `0003_google_play_billing.sql` migration adds a purchase ledger with unique purchase-token hashes, encrypted-token storage, product/package binding, plan mapping, lifecycle state, expiry and acknowledgement fields, plus a deduplicated RTDN inbox. The migration intentionally does not grant membership or change the existing `memberships.source` constraint. The server integration must use the existing `payment_webhook` membership source and preserve the provider identity in the membership note/audit metadata until a reviewed schema migration formally expands source types.\n\n## Backend work still required
 
 - Add a dedicated authenticated Play purchase verification endpoint.
 - Add server-only Google Play Developer API credentials through protected deployment secrets; never commit service-account JSON or private keys.

@@ -155,6 +155,15 @@ function renderPaymentBanner(gateway) {
   banner.append(strong, document.createTextNode(msg));
 }
 
+function brandPlanLabel(value) {
+  return String(value ?? "")
+    .replaceAll("نُور الأَبَد بلس", "أَنْسَقُور بلس")
+    .replaceAll("نُور الأَبَد", "أَنْسَقُور")
+    .replaceAll("نور الأبد", "أَنْسَقُور")
+    .replaceAll("Noor Al-Abad Plus", "ANASQOR PLUS")
+    .replaceAll("Noor Al-Abad", "ANASQOR");
+}
+
 function renderPlans(payload) {
   cachedPlansPayload = payload;
   renderPaymentBanner(payload?.paymentGateway);
@@ -175,20 +184,26 @@ function renderPlans(payload) {
 
   grid.replaceChildren();
   plans.forEach(plan => {
+    const planCode = String(plan?.code || plan?.id || "");
     const card = document.createElement("article");
-    card.className = "plan-card" + (plan.id === "yearly" ? " highlighted" : "");
+    card.className = "plan-card" + (planCode === "yearly" ? " highlighted" : "");
 
-    if (plan.badgeText) {
+    const badgeText = currentLang === "en"
+      ? (plan.badgeEn || plan.badgeText || plan.badgeAr)
+      : (plan.badgeAr || plan.badgeText || plan.badgeEn);
+    if (badgeText) {
       const badge = document.createElement("span");
       badge.className = "plan-badge";
-      badge.textContent = plan.badgeText;
+      badge.textContent = brandPlanLabel(badgeText);
       card.append(badge);
     }
 
     const title = document.createElement("h3");
     title.style.margin = "0";
     title.style.fontSize = "1.15rem";
-    title.textContent = currentLang === "en" ? (plan.nameEn || plan.nameAr) : (plan.nameAr || plan.nameEn);
+    title.textContent = brandPlanLabel(
+      currentLang === "en" ? (plan.nameEn || plan.nameAr) : (plan.nameAr || plan.nameEn)
+    );
     card.append(title);
 
     const price = document.createElement("div");
@@ -199,37 +214,39 @@ function renderPlans(payload) {
       : `$${(cents / 100).toFixed(2)} ${plan.currency || "USD"}`;
     card.append(price);
 
-    const dur = document.createElement("div");
-    dur.className = "plan-duration";
-    dur.textContent = plan.id === "free"
+    const duration = document.createElement("div");
+    duration.className = "plan-duration";
+    duration.textContent = planCode === "free"
       ? t().freeAlwaysNote
-      : plan.durationDays == null
+      : planCode === "lifetime" || plan.durationDays == null
         ? t().lifetime
         : `${plan.durationDays} ${t().daysUnit}`;
-    card.append(dur);
+    card.append(duration);
 
     const list = document.createElement("ul");
     list.className = "plan-features";
     const features = Array.isArray(plan.features) ? plan.features : [];
     features.forEach(item => {
       const li = document.createElement("li");
-      const featureLabel = typeof item === "string"
-        ? item
-        : currentLang === "en"
-          ? (item?.titleEn || item?.titleAr || item?.labelEn || item?.labelAr || item?.key)
-          : (item?.titleAr || item?.titleEn || item?.labelAr || item?.labelEn || item?.key);
-      li.textContent = String(featureLabel ?? "");
+      const featureLabel = item && typeof item === "object"
+        ? currentLang === "en"
+          ? (item.titleEn || item.titleAr || item.labelEn || item.labelAr || item.key)
+          : (item.titleAr || item.titleEn || item.labelAr || item.labelEn || item.key)
+        : item;
+      li.textContent = brandPlanLabel(featureLabel);
       list.append(li);
     });
     card.append(list);
 
-    if (plan.id !== "free") {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn " + (gatewayEnabled ? "btn-accent" : "");
-      btn.textContent = gatewayEnabled ? t().checkoutBtn : t().gatewayPendingBtn;
-      btn.addEventListener("click", () => handlePlanAction(plan.id));
-      card.append(btn);
+    if (planCode !== "free") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn " + (gatewayEnabled ? "btn-accent" : "");
+      button.textContent = gatewayEnabled ? t().checkoutBtn : t().gatewayPendingBtn;
+      button.disabled = !gatewayEnabled;
+      button.setAttribute("aria-disabled", String(!gatewayEnabled));
+      button.addEventListener("click", () => handlePlanAction(planCode));
+      card.append(button);
     }
 
     grid.append(card);
@@ -256,7 +273,11 @@ async function loadPlans() {
   }
 }
 
-async function handlePlanAction(planId) {
+async function handlePlanAction(planCode) {
+  if (!cachedPlansPayload?.paymentGateway?.enabled) {
+    showFeedback(t().paymentDisabled, "info");
+    return;
+  }
   if (!currentUser) {
     showFeedback(currentLang === "en" ? "Please sign in first." : "سجّل الدخول أولاً للمتابعة.", "info");
     $("google-signin-btn")?.focus();
@@ -271,12 +292,12 @@ async function handlePlanAction(planId) {
         "Content-Type": "application/json",
         Accept: "application/json"
       },
-      body: JSON.stringify({ planId })
+      body: JSON.stringify({ planCode })
     });
     const payload = await res.json().catch(() => ({}));
     showFeedback(payload.message || payload.error || t().paymentDisabled, res.ok ? "ok" : "info");
-  } catch (err) {
-    showFeedback(err.message || t().paymentDisabled, "error");
+  } catch (error) {
+    showFeedback(error.message || t().paymentDisabled, "error");
   }
 }
 

@@ -49,6 +49,7 @@ jobs:
           node --check website/script.js
           node --check website/home-interactions.js
           node --check website/home.js
+          node --check website/site-reviews.js
           node --check website/tools.js
           node --check website/tools-i18n.js
           node --check website/share.js

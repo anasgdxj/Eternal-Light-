@@ -613,6 +613,10 @@
       linkCommunity: "التقييمات والإحصاءات المباشرة",
       linkDownload: "تنزيل أحدث إصدار Android APK",
       linkPrivacy: "سياسة الخصوصية",
+      linkPricing: "الأسعار والاشتراكات",
+      linkTerms: "الشروط والأحكام",
+      linkRefund: "الاسترداد والإلغاء",
+      linkContact: "التواصل",
       linkTv: "نسخة الشاشات الذكية",
       backCta: "العودة إلى سَكِينَة"
     }
@@ -1229,6 +1233,10 @@
       linkCommunity: "Ratings & Live Statistics",
       linkDownload: "Download Latest Android APK",
       linkPrivacy: "Privacy Policy",
+      linkPricing: "Pricing & Subscriptions",
+      linkTerms: "Terms of Service",
+      linkRefund: "Refunds & Cancellation",
+      linkContact: "Contact",
       linkTv: "Smart TV Edition",
       backCta: "Return to سَكِينَة"
     }

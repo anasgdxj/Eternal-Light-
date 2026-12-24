@@ -1,0 +1,53 @@
+name: Validate Sakina admin workspace
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/validate-sakina-admin.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate private Sakina admin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check dashboard/admin.js
+      - name: Validate admin identity and access guard
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          page = Path("dashboard/index.html").read_text(encoding="utf-8")
+          script = Path("dashboard/admin.js").read_text(encoding="utf-8")
+          required_page = (
+              'name="robots" content="noindex,nofollow"',
+              "SAKINA — سَكِينَة | مركز الإدارة",
+              "SAKINA PLUS",
+              'id="login-panel"',
+              'id="dashboard"',
+          )
+          required_script = (
+              'doc(db, "admins", user.uid)',
+              "adminSnapshot.data().enabled !== true",
+              "signInWithEmailAndPassword",
+              "getIdToken()",
+          )
+          for marker in required_page:
+              if marker not in page:
+                  raise SystemExit(f"Admin page missing required marker: {marker}")
+          for marker in required_script:
+              if marker not in script:
+                  raise SystemExit(f"Admin access guard missing required marker: {marker}")
+          if "ANASQOR" in page or "أَنْسَقُور" in page:
+              raise SystemExit("Legacy brand remains in Sakina admin page.")
+          print("Sakina admin identity and access validation passed.")
+          PY

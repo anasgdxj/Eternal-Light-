@@ -11,9 +11,9 @@
 
   const copy = {
     ar: {
-      title: "أَنْصِتْ — اقرأ على مهل، وأصغِ لما يُتلى",
-      description: "أنصتْ: تطبيق للقرآن يجمع المصحف بالرسم العثماني والتلاوات الصوتية والتفسير والأذكار ومواقيت الصلاة والقبلة.",
-      skip: "تجاوز إلى المحتوى", brand: "أَنْصِتْ",
+      title: "سَكِينَة — مساحة هادئة للقرآن والذِّكر",
+      description: "سكينة: تطبيق للقرآن يجمع المصحف بالرسم العثماني والتلاوات الصوتية والتفسير والأذكار ومواقيت الصلاة والقبلة.",
+      skip: "تجاوز إلى المحتوى", brand: "سَكِينَة",
       menuOpen: "فتح القائمة", menuClose: "إغلاق القائمة", navLabel: "التنقل الرئيسي",
       navMushaf: "المصحف", navPrayer: "المواقيت والقبلة", navWird: "الورد اليومي", navFeedback: "آراء القرّاء", navTools: "أدوات الموقع", navDownload: "تنزيل التطبيق",
       feedbackEyebrow: "من قرّائنا", feedbackTitleFirst: "تجربتك تُعيننا،", feedbackTitleSecond: "ورأيك يُحسّنها.",
@@ -43,7 +43,7 @@
       wirdTwoLabel: "التأمل", wirdTwoTitle: "أسماء الله الحسنى", wirdTwoText: "تصفّح الأسماء ومعانيها.",
       wirdThreeLabel: "المتابعة", wirdThreeTitle: "الختمة والورد", wirdThreeText: "تابع تقدّم قراءتك وخطتك اليومية.",
       toolsEyebrow: "من المتصفح مباشرة", toolsTitle: "أدواتٌ تصل إليها بلا تثبيت.", toolsCta: "استعراض أدوات الموقع",
-      downloadEyebrow: "أنصتْ · للقرآن والذكر", downloadTitleFirst: "ابدأ من آية،", downloadTitleSecond: "واترك لها وقتًا.",
+      downloadEyebrow: "سكينة · للقرآن والذكر", downloadTitleFirst: "ابدأ من آية،", downloadTitleSecond: "واترك لها وقتًا.",
       downloadDescription: "افتح المصحف، اختر ما تقرأ، ودع التلاوة ترافقك حين تريد.",
       downloadButton: "تنزيل تطبيق Android", downloadNote: "ملف تثبيت Android · APK",
       footerTagline: "مساحة للقراءة والذكر، بهدوء.", footerPrivacy: "الخصوصية", footerTV: "نسخة الشاشات",
@@ -53,9 +53,9 @@
       languageLabel: "Switch to English"
     },
     en: {
-      title: "ANSIT — Read at your pace, listen with care",
-      description: "ANSIT brings the Uthmani Quran text, recitations, tafsir, daily adhkar, prayer times and Qibla together in one focused app.",
-      skip: "Skip to content", brand: "ANSIT",
+      title: "SAKINA — A calm space for Quran and remembrance",
+      description: "Sakina brings the Uthmani Quran text, recitations, tafsir, daily adhkar, prayer times and Qibla together in one focused app.",
+      skip: "Skip to content", brand: "SAKINA",
       menuOpen: "Open menu", menuClose: "Close menu", navLabel: "Main navigation",
       navMushaf: "Quran", navPrayer: "Prayer & Qibla", navWird: "Daily wird", navFeedback: "Reader reviews", navTools: "Web tools", navDownload: "Get the app",
       feedbackEyebrow: "From our readers", feedbackTitleFirst: "Your experience helps,",
@@ -86,7 +86,7 @@
       wirdTwoLabel: "REFLECTION", wirdTwoTitle: "The Beautiful Names", wirdTwoText: "Explore the names and their meanings.",
       wirdThreeLabel: "PROGRESS", wirdThreeTitle: "Khatmah and wird", wirdThreeText: "Keep track of your reading plan and progress.",
       toolsEyebrow: "Available in your browser", toolsTitle: "Useful tools, without installing the app.", toolsCta: "Explore all tools",
-      downloadEyebrow: "ANSIT · Quran and remembrance", downloadTitleFirst: "Begin with an ayah,", downloadTitleSecond: "and give it time.",
+      downloadEyebrow: "SAKINA · Quran and remembrance", downloadTitleFirst: "Begin with an ayah,", downloadTitleSecond: "and give it time.",
       downloadDescription: "Open the Quran, choose what to read, and let recitation accompany you when you wish.",
       downloadButton: "Get the Android app", downloadNote: "Android installer · APK",
       footerTagline: "A calm space for reading and remembrance.", footerPrivacy: "Privacy", footerTV: "TV edition",

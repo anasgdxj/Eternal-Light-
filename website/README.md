@@ -46,3 +46,13 @@
 تعتمد الصفحة الرئيسية الحالية على هوية أنصت التحريرية: الحبر الدافئ والعاجي والنحاس المعتّق، مع Amiri للعناوين وIBM Plex Sans Arabic للنصوص. لقطات الهاتف في الصفحة مأخوذة من شاشات التطبيق الفعلية الموجودة في المستودع؛ ولا تُعرض إحصاءات أو تقييمات غير موثقة. تبقى صفحات الأدوات والخصوصية والتلفاز ووظائف API خارج نطاق إعادة تصميم الصفحة الرئيسية.
 
 **النشر:** راجع معاينة فرع التصميم قبل أي اعتماد. مشروع Cloudflare الإنتاجي يعتمد Direct Upload ويحتوي Pages Functions وارتباط D1؛ لا تنشر مجلد `website` كأصول ثابتة منفردة على الإنتاج، لأن ذلك قد يفصل الواجهة عن وظائف الموقع وقاعدة بياناته.
+
+
+## Sakina migration staging
+
+This branch is the review-only Sakina rebrand of the existing Noor website and admin workspace. It keeps the existing page structure and tools while changing the visible identity to Sakina.
+
+- Cloudflare preview project: `noor-alabad-preview`.
+- Production project remains `noor-alabad` and is not deployed from this branch.
+- The admin dashboard source remains in `../dashboard/`; production admin publishing remains restricted to pushes to `main`.
+- Keep the existing Firebase project and API origins until the Sakina membership/payment migration has passed its acceptance checks.

@@ -18,11 +18,13 @@ let currentView = "overview";
 const API_BASE = "https://noor-alabad.pages.dev";
 let cachedMemberships = [];
 let cachedPlans = [];
+let cachedContactMessages = [];
 
 const viewMeta = {
   overview: { title: "نظرة عامة", heading: "أهلاً بك، هذه حالة سَكِينَة (SAKINA).", description: "نظرة دقيقة على نشاط التطبيق والأجهزة المتصلة خلال آخر 30 يوماً.", eyebrow: "OVERVIEW" },
   installations: { title: "الأجهزة والتثبيتات", heading: "الأجهزة والتثبيتات", description: "تابع آخر الأجهزة التي اتصلت بالخدمة وابحث في بياناتها التقنية.", eyebrow: "DEVICES" },
   reviews: { title: "مراجعة الآراء", heading: "مراجعة آراء المستخدمين", description: "راجع التقييمات الواردة واتخذ قرار النشر للموقع العام.", eyebrow: "MODERATION" },
+  messages: { title: "رسائل التواصل", heading: "صندوق رسائل سكينة", description: "راجع رسائل المستخدمين وعلّم الرسائل المقروءة أو التي تمت معالجتها.", eyebrow: "CONTACT INBOX" },
   memberships: { title: "SAKINA PLUS", heading: "إدارة عضويات SAKINA PLUS", description: "إدارة شاملة للمشتركين ومنح أو تمديد أو إلغاء العضويات وسجل التدقيق.", eyebrow: "MEMBERSHIPS" },
   plans: { title: "الخطط والدفع", heading: "الخطط وجاهزية الدفع", description: "تعديل أسعار ومدد الباقات من الخادم ومراجعة جاهزية الدفع.", eyebrow: "PLANS & PAYMENTS" }
 };
@@ -214,6 +216,7 @@ async function refreshDashboard() {
     $("device-count").textContent = formatNumber(recentInstalls.size) + " جهاز";
     await Promise.all([
       refreshPendingReviews(),
+      refreshContactMessages(),
       refreshMembershipsAndAudit(),
       refreshAdminPlans()
     ]);
@@ -290,6 +293,68 @@ function renderInstallations(installs, search = "") {
   });
   $("installations-body").innerHTML = rows.length ? rows.join("") : '<tr><td colspan="6" class="empty-cell">لا توجد اتصالات تطابق البحث.</td></tr>';
   $("installation-empty").hidden = true;
+}
+
+async function refreshContactMessages() {
+  const list = $("admin-contact-messages-list");
+  if (!list || !auth?.currentUser) return;
+  try {
+    const result = await adminApiFetch("/api/admin/contact-messages?status=NEW&limit=100");
+    cachedContactMessages = Array.isArray(result.messages) ? result.messages : [];
+    const count = Number(result.summary?.newCount || 0);
+    $("messages-nav-count").textContent = formatNumber(count);
+    $("messages-nav-count").hidden = count === 0;
+    $("contact-messages-count").textContent = formatNumber(count) + " رسالة جديدة";
+    $("contact-messages-status").textContent = "إجمالي الرسائل: " + formatNumber(result.summary?.totalCount || 0);
+    list.replaceChildren();
+    if (!cachedContactMessages.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "لا توجد رسائل جديدة حالياً.";
+      list.append(empty);
+      return;
+    }
+    cachedContactMessages.forEach(message => {
+      const card = document.createElement("article");
+      card.className = "admin-contact-card";
+      const head = document.createElement("div");
+      head.className = "admin-contact-head";
+      const identity = document.createElement("strong");
+      identity.textContent = message.name || "مستخدم سكينة";
+      const date = document.createElement("small");
+      date.textContent = formatDate(message.created_at);
+      head.append(identity, date);
+      const email = document.createElement("a");
+      email.className = "admin-contact-email";
+      email.href = "mailto:" + encodeURIComponent(message.email || "");
+      email.textContent = message.email || "بريد غير متاح";
+      const subject = document.createElement("h3");
+      subject.textContent = message.subject || "بدون موضوع";
+      const body = document.createElement("p");
+      body.className = "admin-contact-body";
+      body.textContent = message.message || "";
+      const actions = document.createElement("div");
+      actions.className = "admin-contact-actions";
+      const read = document.createElement("button");
+      read.type = "button";
+      read.className = "review-action";
+      read.textContent = "تحديد كمقروءة";
+      read.dataset.messageId = message.id;
+      read.dataset.messageStatus = "READ";
+      const resolved = document.createElement("button");
+      resolved.type = "button";
+      resolved.className = "review-action approve";
+      resolved.textContent = "تمت المعالجة";
+      resolved.dataset.messageId = message.id;
+      resolved.dataset.messageStatus = "RESOLVED";
+      actions.append(read, resolved);
+      card.append(head, email, subject, body, actions);
+      list.append(card);
+    });
+  } catch (error) {
+    $("contact-messages-status").textContent = error.message || "تعذر تحميل الرسائل.";
+    $("messages-nav-count").hidden = true;
+  }
 }
 
 async function refreshPendingReviews() {
@@ -581,6 +646,24 @@ function updateModalFieldVisibility() {
 }
 
 $("refresh-memberships-btn")?.addEventListener("click", refreshMembershipsAndAudit);
+$("refresh-contact-messages-btn")?.addEventListener("click", refreshContactMessages);
+$("admin-contact-messages-list")?.addEventListener("click", async event => {
+  const button = event.target.closest("[data-message-status]");
+  if (!button || !button.dataset.messageId || !auth?.currentUser) return;
+  button.disabled = true;
+  $("contact-messages-status").textContent = "جارٍ تحديث حالة الرسالة…";
+  try {
+    await adminApiFetch("/api/admin/contact-messages/" + encodeURIComponent(button.dataset.messageId), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: button.dataset.messageStatus })
+    });
+    await refreshContactMessages();
+  } catch (error) {
+    $("contact-messages-status").textContent = error.message || "تعذر تحديث الرسالة.";
+    button.disabled = false;
+  }
+});
 $("membership-search")?.addEventListener("input", renderMembershipsTable);
 $("membership-tier-filter")?.addEventListener("change", renderMembershipsTable);
 $("membership-status-filter")?.addEventListener("change", renderMembershipsTable);

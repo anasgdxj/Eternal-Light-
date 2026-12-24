@@ -53,3 +53,13 @@ body[data-theme="light"] .admin-modal-form input,body[data-theme="light"] .admin
 .table-action-row{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:820px){.plans-editor-grid{grid-template-columns:1fr}.plan-editor-fields{grid-template-columns:1fr}}
 
+
+.admin-contact-list{display:grid;gap:12px;padding:14px 0}
+.admin-contact-card{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface,rgba(255,255,255,.035));display:grid;gap:9px}
+.admin-contact-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-contact-head strong{font-size:13px}
+.admin-contact-head small,.admin-contact-email{font-size:11px;color:var(--muted)}
+.admin-contact-email{width:max-content;text-decoration:underline;text-underline-offset:3px}
+.admin-contact-card h3{font-size:13px;margin:4px 0 0}
+.admin-contact-body{font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text,inherit);margin:0}
+.admin-contact-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}

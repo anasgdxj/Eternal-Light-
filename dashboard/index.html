@@ -45,8 +45,9 @@
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span><span>نظرة عامة</span><kbd>01</kbd></button>
         <button class="nav-item" data-view="installations"><span class="nav-icon">▤</span><span>الأجهزة والتثبيتات</span><kbd>02</kbd></button>
         <button class="nav-item" data-view="reviews"><span class="nav-icon">✧</span><span>مراجعة الآراء</span><kbd>03</kbd><i id="reviews-nav-count" class="nav-count" hidden>0</i></button>
-        <button class="nav-item" data-view="memberships"><span class="nav-icon">◈</span><span>SAKINA PLUS</span><kbd>04</kbd><i id="plus-nav-count" class="nav-count" hidden>0</i></button>
-        <button class="nav-item" data-view="plans"><span class="nav-icon">❖</span><span>الخطط والدفع</span><kbd>05</kbd></button>
+        <button class="nav-item" data-view="messages"><span class="nav-icon">✉</span><span>رسائل التواصل</span><kbd>04</kbd><i id="messages-nav-count" class="nav-count" hidden>0</i></button>
+        <button class="nav-item" data-view="memberships"><span class="nav-icon">◈</span><span>SAKINA PLUS</span><kbd>05</kbd><i id="plus-nav-count" class="nav-count" hidden>0</i></button>
+        <button class="nav-item" data-view="plans"><span class="nav-icon">❖</span><span>الخطط والدفع</span><kbd>06</kbd></button>
       </nav>
       <div class="sidebar-divider"></div>
       <div class="workspace-label">روابط المنظومة</div>
@@ -130,6 +131,17 @@
           <article class="surface reviews-surface">
             <div class="reviews-toolbar"><div><strong>قائمة المراجعة</strong><span id="admin-reviews-status" aria-live="polite">جارٍ تحميل قائمة المراجعة…</span></div><span class="moderation-badge">مراجعة يدوية</span></div>
             <div id="admin-reviews-list" class="admin-reviews-list"></div>
+          </article>
+        </section>
+
+        <section class="view-panel" data-panel="messages" hidden>
+          <div class="section-topline">
+            <div><span class="section-index">04 / CONTACT INBOX</span><h2>رسائل التواصل</h2><p class="section-description">الرسائل الواردة من نموذج موقع سكينة. لا تظهر الرسائل للعموم.</p></div>
+            <button id="refresh-contact-messages-btn" type="button" class="button button-secondary">↻ تحديث الرسائل</button>
+          </div>
+          <article class="surface reviews-surface">
+            <div class="reviews-toolbar"><div><strong>صندوق الوارد</strong><span id="contact-messages-status" aria-live="polite">جارٍ تحميل الرسائل…</span></div><span id="contact-messages-count" class="moderation-badge">0 رسالة جديدة</span></div>
+            <div id="admin-contact-messages-list" class="admin-contact-list"></div>
           </article>
         </section>
 

@@ -19,7 +19,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const where = status === "ALL" ? "" : "WHERE status = ?";
     const query = env.SITE_DB.prepare(
-      `SELECT id, name, email, subject, message, created_at, status, updated_at, handled_by
+      `SELECT id, name, email, subject, message, created_at, status
        FROM contact_messages ${where}
        ORDER BY created_at DESC
        LIMIT ?`

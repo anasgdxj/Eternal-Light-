@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - "dashboard/**"
+      - "functions/api/contact.js"
+      - "functions/api/admin/contact-messages.js"
+      - "functions/api/admin/contact-messages/**"
       - ".github/workflows/validate-sakina-admin.yml"
 
 permissions:
@@ -21,7 +24,11 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check dashboard/admin.js
+        run: |
+          node --check dashboard/admin.js
+          node --check functions/api/contact.js
+          node --check functions/api/admin/contact-messages.js
+          node --check "functions/api/admin/contact-messages/[id].js"
       - name: Validate admin identity and access guard
         run: |
           python - <<'PY'
@@ -34,12 +41,17 @@ jobs:
               "SAKINA PLUS",
               'id="login-panel"',
               'id="dashboard"',
+              'data-view="messages"',
+              'data-panel="messages"',
+              'id="admin-contact-messages-list"',
           )
           required_script = (
               'doc(db, "admins", user.uid)',
               "adminSnapshot.data().enabled !== true",
               "signInWithEmailAndPassword",
               "getIdToken()",
+              "refreshContactMessages",
+              "/api/admin/contact-messages",
           )
           for marker in required_page:
               if marker not in page:

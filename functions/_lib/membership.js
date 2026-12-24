@@ -1,7 +1,7 @@
 export const VALID_PLANS = ["free", "monthly", "yearly", "lifetime"];
 export const PAID_PLANS = ["monthly", "yearly", "lifetime"];
-export const FREE_CUSTOM_REMINDER_LIMIT = 2;
-export const FREE_FLOATING_STYLE_LIMIT = 8;
+export const FREE_CUSTOM_REMINDER_LIMIT = 0;
+export const FREE_FLOATING_STYLE_LIMIT = 0;
 
 const PLAN_DEFAULT_DURATIONS = {
   free: null,
@@ -13,7 +13,7 @@ const PLAN_DEFAULT_DURATIONS = {
 export function resolveEntitlements(isPlus) {
   const plus = Boolean(isPlus);
   return {
-    // Core religious features remain 100% Free forever.
+    // Core religious features remain free forever.
     coreQuran: true,
     coreTafsir: true,
     coreAdhkar: true,
@@ -24,17 +24,19 @@ export function resolveEntitlements(isPlus) {
     coreAsmaAllah: true,
     coreHadithLibrary: true,
 
-    // ANASQOR PLUS value-add features (server-governed).
-    cloudBackupSync: plus,
-    premiumTypographyAndIcons: plus,
-    allFloatingOverlayStyles: plus,
-    unlimitedCustomReminders: plus,
-    extendedKhatmahAnalytics: plus,
-    plusSupporterBadge: plus,
+    // Cloud sync is already available to signed-in users in the current app.
+    cloudBackupSync: true,
 
-    // Numeric limits for partial features.
-    maxCustomReminders: plus ? 100 : FREE_CUSTOM_REMINDER_LIMIT,
-    maxFloatingOverlayStyles: plus ? 30 : FREE_FLOATING_STYLE_LIMIT
+    // Only the advanced 30-day analytics are currently implemented as a Plus gate.
+    premiumTypographyAndIcons: false,
+    allFloatingOverlayStyles: false,
+    unlimitedCustomReminders: false,
+    extendedKhatmahAnalytics: plus,
+    plusSupporterBadge: false,
+
+    // These capabilities are not shipped yet, so no plan advertises numeric quotas.
+    maxCustomReminders: FREE_CUSTOM_REMINDER_LIMIT,
+    maxFloatingOverlayStyles: FREE_FLOATING_STYLE_LIMIT
   };
 }
 

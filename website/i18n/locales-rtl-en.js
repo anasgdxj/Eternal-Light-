@@ -52,14 +52,14 @@
         navArrow: "↙",
         privacyNavArrow: "↗",
         mobileMenuCta: "تنزيل التطبيق الآن ↙",
-        heroCtaLabel: "تنزيل تطبيق أَنْصِتْ مجاناً لأجهزة أندرويد",
-        heroCtaText: "حمّل أَنْصِتْ مجاناً",
+        heroCtaLabel: "تنزيل تطبيق سَكِينَة مجاناً لأجهزة أندرويد",
+        heroCtaText: "حمّل سَكِينَة مجاناً",
         heroCtaArrow: "↙",
         heroNoteHtml: 'تنزيل مباشر لأندرويد <span aria-hidden="true">·</span> مجاني بالكامل <span aria-hidden="true">·</span> بلا إعلانات',
         tvCta: "تنزيل APK للشاشات",
-        footerCta: "تنزيل أَنْصِتْ (APK)",
-        dockLabel: "تنزيل أَنْصِتْ مجاناً",
-        dockTitle: "نزّل أَنْصِتْ الآن",
+        footerCta: "تنزيل سَكِينَة (APK)",
+        dockLabel: "تنزيل سَكِينَة مجاناً",
+        dockTitle: "نزّل سَكِينَة الآن",
         dockSubtitle: "مجاني · بلا إعلانات · Android",
         dockArrow: "←",
         ledgerLink: "تنزيل APK ↙"
@@ -74,61 +74,61 @@
         followTelegram: "تيليجرام ↗",
         followInstagram: "إنستغرام ↗",
         followYoutube: "يوتيوب ↗",
-        copyrightHtml: '© <span id="current-year">2026</span> أَنْصِتْ · تطوير <b>anasgdxj</b>',
+        copyrightHtml: '© <span id="current-year">2026</span> سَكِينَة · تطوير <b>anasgdxj</b>',
         backToTopLabel: "العودة إلى الأعلى"
       }
     },
     meta: {
       home: {
-        title: "أَنْصِتْ — المعرض الرسمي للتطبيق",
-        description: "أَنْصِتْ: المصحف العثماني، التلاوات الصوتية، مدار الختمة، الأذكار، ومواقيت الصلاة والقبلة — مجاناً ودون إعلانات لـ Android وAndroid TV.",
-        keywords: "أَنْصِتْ, أَنْصِتْ, المصحف العثماني, القرآن الكريم, مدار الختمة, أذكار الصباح والمساء, مواقيت الصلاة, القبلة, أسماء الله الحسنى, Android, Android TV",
-        ogTitle: "أَنْصِتْ — طُمأنينةُ الوحي، في كفِّ يدك",
+        title: "سَكِينَة — المعرض الرسمي للتطبيق",
+        description: "سَكِينَة: المصحف العثماني، التلاوات الصوتية، مدار الختمة، الأذكار، ومواقيت الصلاة والقبلة — مجاناً ودون إعلانات لـ Android وAndroid TV.",
+        keywords: "سَكِينَة, سَكِينَة, المصحف العثماني, القرآن الكريم, مدار الختمة, أذكار الصباح والمساء, مواقيت الصلاة, القبلة, أسماء الله الحسنى, Android, Android TV",
+        ogTitle: "سَكِينَة — طُمأنينةُ الوحي، في كفِّ يدك",
         ogDescription: "تجربة إسلامية صافية بلا إعلانات: المصحف العثماني، مدار الختمة، المواقيت والقبلة، ومنارة الأسماء الحسنى.",
-        ogImageAlt: "واجهة تطبيق أَنْصِتْ",
-        twitterTitle: "أَنْصِتْ — المصحف والأذكار ومواقيت الصلاة",
+        ogImageAlt: "واجهة تطبيق سَكِينَة",
+        twitterTitle: "سَكِينَة — المصحف والأذكار ومواقيت الصلاة",
         twitterDescription: "المصحف العثماني والختمة والمواقيت والأذكار دون إعلانات.",
         schemaDescription: "تطبيق عربي يضم المصحف العثماني والتلاوة الصوتية ومدار الختمة وأذكار الصباح والمساء ومواقيت الصلاة والقبلة وأسماء الله الحسنى مجاناً ودون إعلانات."
       },
       privacy: {
-        title: "سياسة الخصوصية — أَنْصِتْ",
-        description: "سياسة الخصوصية والأذونات والشفافية لتطبيق أَنْصِتْ على Android ونسخة الشاشات الذكية.",
-        ogTitle: "سياسة الخصوصية — أَنْصِتْ",
-        ogDescription: "خصوصيتك محفوظة، وأذوناتك بوضوح تام لتطبيق أَنْصِتْ دون إعلانات أو تتبع شخصي.",
-        schemaDescription: "سياسة الخصوصية والأذونات والشفافية لتطبيق أَنْصِتْ."
+        title: "سياسة الخصوصية — سَكِينَة",
+        description: "سياسة الخصوصية والأذونات والشفافية لتطبيق سَكِينَة على Android ونسخة الشاشات الذكية.",
+        ogTitle: "سياسة الخصوصية — سَكِينَة",
+        ogDescription: "خصوصيتك محفوظة، وأذوناتك بوضوح تام لتطبيق سَكِينَة دون إعلانات أو تتبع شخصي.",
+        schemaDescription: "سياسة الخصوصية والأذونات والشفافية لتطبيق سَكِينَة."
       },
       tv: {
-        title: "أَنْصِتْ — نسخة الشاشة",
-        description: "نسخة أَنْصِتْ للشاشات الذكية: المصحف العثماني المتصل، الأجزاء، استوديو التلاوات، والأذكار بواجهة أفقية تدعم جهاز التحكم.",
-        ogTitle: "أَنْصِتْ للشاشات الذكية — المصحف والأذكار",
+        title: "سَكِينَة — نسخة الشاشة",
+        description: "نسخة سَكِينَة للشاشات الذكية: المصحف العثماني المتصل، الأجزاء، استوديو التلاوات، والأذكار بواجهة أفقية تدعم جهاز التحكم.",
+        ogTitle: "سَكِينَة للشاشات الذكية — المصحف والأذكار",
         ogDescription: "واجهة عربية أفقية للتلفاز الذكي، تضم المصحف العثماني المتصل واستوديو التلاوات وأذكار اليوم مع تحكم كامل بالريموت.",
         schemaDescription: "واجهة تلفاز لقراءة القرآن الكريم المتصل والتلاوات والأذكار باستخدام جهاز التحكم عن بُعد."
       },
       notFound: {
-        title: "الصفحة غير موجودة — أَنْصِتْ",
-        description: "هذه الصفحة غير متاحة ضمن موقع أَنْصِتْ."
+        title: "الصفحة غير موجودة — سَكِينَة",
+        description: "هذه الصفحة غير متاحة ضمن موقع سَكِينَة."
       },
       sitemap: {
-        title: "فهرس الموقع | أَنْصِتْ",
-        description: "فهرس صفحات موقع أَنْصِتْ الرسمي وروابط المصحف والتنزيل والخصوصية ونسخة الشاشات."
+        title: "فهرس الموقع | سَكِينَة",
+        description: "فهرس صفحات موقع سَكِينَة الرسمي وروابط المصحف والتنزيل والخصوصية ونسخة الشاشات."
       }
     },
     home: {
       hero: {
-        brandAriaLabel: "أَنْصِتْ — الرئيسية",
+        brandAriaLabel: "سَكِينَة — الرئيسية",
         tagline: "المصحفُ العثماني، والأذكار، ومواقيتُ الصلاة.",
         exploreBtn: "استكشف التطبيق",
         trustDownloadsSuffix: "تنزيل من الموقع",
         trustRatingsSuffix: "تقييم",
         trustTvLink: "نسخة التلفاز TV ←",
-        screenDarkAlt: "لقطة حقيقية لشاشة أَنْصِتْ الرئيسية في وضع الليل القدسي",
-        screenLightAlt: "لقطة حقيقية لشاشة أَنْصِتْ الرئيسية في وضع أصيل دافئ",
+        screenDarkAlt: "لقطة حقيقية لشاشة سَكِينَة الرئيسية في وضع الليل القدسي",
+        screenLightAlt: "لقطة حقيقية لشاشة سَكِينَة الرئيسية في وضع أصيل دافئ",
         moodGroupLabel: "اختر مظهر شاشة التطبيق",
         moodDark: "☾ الليل القدسي",
         moodLight: "☀ أصيل دافئ"
       },
       cinema: {
-        sectionLabel: "العرض السينمائي الكامل لشاشات تطبيق أَنْصِتْ",
+        sectionLabel: "العرض السينمائي الكامل لشاشات تطبيق سَكِينَة",
         dotsLabel: "الانتقال السريع بين المشاهد السينمائية",
         dot0Label: "المشهد الأول: البوابة اليومية",
         dot1Label: "المشهد الثاني: مدار الختمة",
@@ -275,7 +275,7 @@
         }
       },
       community: {
-        titleHtml: "رأيك يُحسّن <em>أَنْصِتْ.</em>",
+        titleHtml: "رأيك يُحسّن <em>سَكِينَة.</em>",
         rateCta: "قيّم تجربتك",
         approvedSuffix: "تقييماً معتمداً",
         captionEmpty: "بانتظار التقييمات الحقيقية من القرّاء.",
@@ -357,14 +357,14 @@
         errorSubmit: "تعذر إرسال التقييم.",
         errorNetwork: "تعذر إرسال التقييم. تحقق من اتصالك وحاول مجدداً.",
         submitSuccess: "شكراً لمشاركتك! وصل تقييمك، وسيظهر للجميع فور مراجعته واعتماده.",
-        defaultGuestName: "زائر أَنْصِتْ",
+        defaultGuestName: "زائر سَكِينَة",
         pendingDateText: "بانتظار اعتماد المراجعة",
         pendingTagText: "تقييمك",
         starsAriaLabel: "التقييم {rating} من 5"
       },
       footerDownload: {
         titleHtml: "ابدأ وردَك <em>اليوم.</em>",
-        subtitle: "تنزيل مباشر لحزمة أَنْصِتْ الرسمية لأجهزة Android وAndroid TV.",
+        subtitle: "تنزيل مباشر لحزمة سَكِينَة الرسمية لأجهزة Android وAndroid TV.",
         statusDefault: "رابط التنزيل الرسمي",
         statusLatest: "أحدث إصدار رسمي",
         statusUpdatedPrefix: "آخر تحديث · ",
@@ -374,13 +374,13 @@
     privacy: {
       pillHtml: '<span class="eyebrow-dot"></span> سياسة الخصوصية الرسمية',
       title: "خصوصيتك محفوظة، وأذوناتك بوضوح تام.",
-      intro: "توضح هذه الصفحة كيفية تعامل تطبيق «أَنْصِتْ» (لأجهزة Android وAndroid TV) وموقعه الرسمي وتجربة المتصفح على الشاشات الذكية مع البيانات والأذونات، مع الالتزام الكامل بعدم جمع البيانات الشخصية الحساسة أو بيعها أو عرض إعلانات مزعجة.",
+      intro: "توضح هذه الصفحة كيفية تعامل تطبيق «سَكِينَة» (لأجهزة Android وAndroid TV) وموقعه الرسمي وتجربة المتصفح على الشاشات الذكية مع البيانات والأذونات، مع الالتزام الكامل بعدم جمع البيانات الشخصية الحساسة أو بيعها أو عرض إعلانات مزعجة.",
       metaDomain: "النطاق الرسمي: noor-alabad.pages.dev",
       metaUpdated: "آخر تحديث: ديسمبر ٢٠٢٦",
       metaPackage: "الحزمة: com.aistudio.nooralabad.qmrkzt",
       sectionsAriaLabel: "بنود سياسة الخصوصية",
       s1Title: "١. بيانات لا نجمعها مطلقاً",
-      s1Intro: "لا يتطلب استخدام تطبيق «أَنْصِتْ» إنشاء حساب شخصي، ولا يجمع أو يطلب أياً من البيانات التالية:",
+      s1Intro: "لا يتطلب استخدام تطبيق «سَكِينَة» إنشاء حساب شخصي، ولا يجمع أو يطلب أياً من البيانات التالية:",
       s1Item1: "الاسم الحقيقي أو البريد الإلكتروني أو رقم الهاتف أو قائمة جهات الاتصال.",
       s1Item2: "الموقع الجغرافي الدقيق (GPS الدقيق) أو سجل تنقلاتك.",
       s1Item3: "نصوص قراءتك للقرآن الكريم، أو خواطرك في «دفتر الأثر»، أو قوائم المفضلة والعلامات المرجعية، إذ تُحفظ جميعها محلياً على جهازك فقط.",
@@ -415,7 +415,7 @@
       btnHome: "العودة إلى الموقع الرئيسي"
     },
     tv: {
-      brandAriaLabel: "العودة إلى موقع أَنْصِتْ",
+      brandAriaLabel: "العودة إلى موقع سَكِينَة",
       statusDefault: "تجربة الشاشة الكبيرة",
       statusOfflineReady: "تجربة الشاشة جاهزة دون انقطاع",
       statusBrowser: "تجربة الشاشة عبر المتصفح",
@@ -582,7 +582,7 @@
         ayahTitleFmt: "{surah} · الآية {ayah}"
       },
       footer: {
-        textHtml: 'أَنْصِتْ · المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · التلاوات من EveryAyah.',
+        textHtml: 'سَكِينَة · المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · التلاوات من EveryAyah.',
         privacyLink: "سياسة الخصوصية",
         returnSite: "موقع التطبيق ↗",
         selectedPrefix: "المحدد: ",
@@ -600,11 +600,11 @@
     notFound: {
       eyebrow: "404 · NOT FOUND",
       heading: "هذه الصفحة غير متاحة",
-      message: "الرابط الذي فتحته غير موجود ضمن صفحات أَنْصِتْ العامة.",
+      message: "الرابط الذي فتحته غير موجود ضمن صفحات سَكِينَة العامة.",
       homeCta: "العودة إلى الموقع"
     },
     sitemap: {
-      eyebrow: "أَنْصِتْ · الفهرس",
+      eyebrow: "سَكِينَة · الفهرس",
       heading: "صفحات الموقع",
       subtitle: "روابط الموقع الرسمي وصفحاته المساندة.",
       linkHome: "الرئيسية — المعرض الرسمي للتطبيق",
@@ -613,7 +613,7 @@
       linkDownload: "تنزيل أحدث إصدار Android APK",
       linkPrivacy: "سياسة الخصوصية",
       linkTv: "نسخة الشاشات الذكية",
-      backCta: "العودة إلى أَنْصِتْ"
+      backCta: "العودة إلى سَكِينَة"
     }
   });
 
@@ -667,14 +667,14 @@
         navArrow: "↘",
         privacyNavArrow: "↗",
         mobileMenuCta: "Download App Now ↘",
-        heroCtaLabel: "Download أَنْصِتْ free for Android",
-        heroCtaText: "Download أَنْصِتْ Free",
+        heroCtaLabel: "Download سَكِينَة free for Android",
+        heroCtaText: "Download سَكِينَة Free",
         heroCtaArrow: "↘",
         heroNoteHtml: 'Direct Android download <span aria-hidden="true">·</span> 100% Free <span aria-hidden="true">·</span> No Ads',
         tvCta: "Download APK for TV",
-        footerCta: "Download أَنْصِتْ (APK)",
-        dockLabel: "Download أَنْصِتْ free",
-        dockTitle: "Download أَنْصِتْ",
+        footerCta: "Download سَكِينَة (APK)",
+        dockLabel: "Download سَكِينَة free",
+        dockTitle: "Download سَكِينَة",
         dockSubtitle: "Free · Zero Ads · Android",
         dockArrow: "→",
         ledgerLink: "Download APK ↘"
@@ -689,61 +689,61 @@
         followTelegram: "Telegram ↗",
         followInstagram: "Instagram ↗",
         followYoutube: "YouTube ↗",
-        copyrightHtml: '© <span id="current-year">2026</span> أَنْصِتْ · Built by <b>anasgdxj</b>',
+        copyrightHtml: '© <span id="current-year">2026</span> سَكِينَة · Built by <b>anasgdxj</b>',
         backToTopLabel: "Back to top"
       }
     },
     meta: {
       home: {
-        title: "أَنْصِتْ — Official App Showcase",
-        description: "أَنْصِتْ: The Uthmani Mushaf, audio recitations, Khatmah Orbit, daily Adhkar, prayer times, and Qibla compass — completely free and ad-free for Android & Android TV.",
-        keywords: "أَنْصِتْ, ANSIT, Uthmani Mushaf, Quran app, Khatmah Orbit, Adhkar, Prayer Times, Qibla, Names of Allah, Android, Android TV",
-        ogTitle: "أَنْصِتْ — Serenity of Revelation, in the Palm of Your Hand",
+        title: "سَكِينَة — Official App Showcase",
+        description: "سَكِينَة: The Uthmani Mushaf, audio recitations, Khatmah Orbit, daily Adhkar, prayer times, and Qibla compass — completely free and ad-free for Android & Android TV.",
+        keywords: "سَكِينَة, SAKINA, Uthmani Mushaf, Quran app, Khatmah Orbit, Adhkar, Prayer Times, Qibla, Names of Allah, Android, Android TV",
+        ogTitle: "سَكِينَة — Serenity of Revelation, in the Palm of Your Hand",
         ogDescription: "A pure, ad-free Islamic experience: Uthmani Mushaf, Khatmah Orbit, prayer times & Qibla, and the 99 Names of Allah.",
-        ogImageAlt: "أَنْصِتْ app interface",
-        twitterTitle: "أَنْصِتْ — Quran, Adhkar & Prayer Times",
+        ogImageAlt: "سَكِينَة app interface",
+        twitterTitle: "سَكِينَة — Quran, Adhkar & Prayer Times",
         twitterDescription: "Uthmani Mushaf, Khatmah tracker, prayer times, and daily dhikr with zero ads.",
         schemaDescription: "An Islamic companion featuring the Uthmani Mushaf, audio recitations, Khatmah Orbit, morning & evening Adhkar, prayer times, Qibla, and the 99 Names of Allah — free and ad-free."
       },
       privacy: {
-        title: "Privacy Policy — أَنْصِتْ",
-        description: "Official Privacy Policy, permissions, and transparency commitment for أَنْصِتْ on Android and Smart TV browsers.",
-        ogTitle: "Privacy Policy — أَنْصِتْ",
+        title: "Privacy Policy — سَكِينَة",
+        description: "Official Privacy Policy, permissions, and transparency commitment for سَكِينَة on Android and Smart TV browsers.",
+        ogTitle: "Privacy Policy — سَكِينَة",
         ogDescription: "Your privacy is respected with full clarity on optional permissions and zero advertising.",
-        schemaDescription: "Privacy Policy, optional permissions, and data transparency for أَنْصِتْ."
+        schemaDescription: "Privacy Policy, optional permissions, and data transparency for سَكِينَة."
       },
       tv: {
-        title: "أَنْصِتْ — Big Screen Edition",
-        description: "أَنْصِتْ for Smart TVs: Connected Uthmani Mushaf, 30 Juz browser, Recitations Studio, and daily Adhkar with full D-pad remote control.",
-        ogTitle: "أَنْصِتْ for Smart TV — Quran & Adhkar",
+        title: "سَكِينَة — Big Screen Edition",
+        description: "سَكِينَة for Smart TVs: Connected Uthmani Mushaf, 30 Juz browser, Recitations Studio, and daily Adhkar with full D-pad remote control.",
+        ogTitle: "سَكِينَة for Smart TV — Quran & Adhkar",
         ogDescription: "Widescreen Smart TV experience featuring the Uthmani Mushaf, continuous recitations, and daily Adhkar with full remote navigation.",
         schemaDescription: "Smart TV web experience for reading the Quran, listening to recitations, and browsing Adhkar with a TV remote."
       },
       notFound: {
-        title: "Page Not Found — أَنْصِتْ",
-        description: "This page does not exist on the official أَنْصِتْ website."
+        title: "Page Not Found — سَكِينَة",
+        description: "This page does not exist on the official سَكِينَة website."
       },
       sitemap: {
-        title: "Sitemap | أَنْصِتْ",
-        description: "Directory of official pages on أَنْصِتْ including app showcase, download, privacy policy, and Smart TV edition."
+        title: "Sitemap | سَكِينَة",
+        description: "Directory of official pages on سَكِينَة including app showcase, download, privacy policy, and Smart TV edition."
       }
     },
     home: {
       hero: {
-        brandAriaLabel: "أَنْصِتْ — Home",
+        brandAriaLabel: "سَكِينَة — Home",
         tagline: "The Uthmani Mushaf, daily Adhkar, and prayer times.",
         exploreBtn: "Explore the App",
         trustDownloadsSuffix: "website downloads",
         trustRatingsSuffix: "reviews",
         trustTvLink: "Smart TV Edition →",
-        screenDarkAlt: "Live screenshot of أَنْصِتْ home screen in Sacred Night dark mode",
-        screenLightAlt: "Live screenshot of أَنْصِتْ home screen in Warm Dusk ivory mode",
+        screenDarkAlt: "Live screenshot of سَكِينَة home screen in Sacred Night dark mode",
+        screenLightAlt: "Live screenshot of سَكِينَة home screen in Warm Dusk ivory mode",
         moodGroupLabel: "Choose app screen appearance",
         moodDark: "☾ Sacred Night",
         moodLight: "☀ Warm Dusk"
       },
       cinema: {
-        sectionLabel: "Interactive visual tour of أَنْصِتْ screens",
+        sectionLabel: "Interactive visual tour of سَكِينَة screens",
         dotsLabel: "Quick jump between app showcase scenes",
         dot0Label: "Scene 1: Daily Sanctuary",
         dot1Label: "Scene 2: Khatmah Orbit",
@@ -890,7 +890,7 @@
         }
       },
       community: {
-        titleHtml: "Your feedback refines <em>أَنْصِتْ.</em>",
+        titleHtml: "Your feedback refines <em>سَكِينَة.</em>",
         rateCta: "Rate your experience",
         approvedSuffix: "verified reviews",
         captionEmpty: "Awaiting genuine feedback from readers.",
@@ -972,14 +972,14 @@
         errorSubmit: "Unable to submit your review.",
         errorNetwork: "Could not submit your review. Please check your connection and try again.",
         submitSuccess: "Thank you for sharing! Your review was received and will appear to everyone once approved.",
-        defaultGuestName: "أَنْصِتْ Reader",
+        defaultGuestName: "سَكِينَة Reader",
         pendingDateText: "Pending moderation",
         pendingTagText: "Your review",
         starsAriaLabel: "Rated {rating} out of 5"
       },
       footerDownload: {
         titleHtml: "Begin your daily Wird <em>today.</em>",
-        subtitle: "Direct download for the official أَنْصِتْ package for Android and Android TV.",
+        subtitle: "Direct download for the official سَكِينَة package for Android and Android TV.",
         statusDefault: "Official download link",
         statusLatest: "Latest official release",
         statusUpdatedPrefix: "Last updated · ",
@@ -989,13 +989,13 @@
     privacy: {
       pillHtml: '<span class="eyebrow-dot"></span> Official Privacy Policy',
       title: "Your privacy is protected, with complete clarity.",
-      intro: "This page explains how «أَنْصِتْ» (for Android and Android TV), its official website, and its Smart TV web experience handle data and permissions—strictly adhering to zero personal data collection, zero data selling, and zero intrusive ads.",
+      intro: "This page explains how «سَكِينَة» (for Android and Android TV), its official website, and its Smart TV web experience handle data and permissions—strictly adhering to zero personal data collection, zero data selling, and zero intrusive ads.",
       metaDomain: "Official domain: noor-alabad.pages.dev",
       metaUpdated: "Last updated: December 2026",
       metaPackage: "Package: com.aistudio.nooralabad.qmrkzt",
       sectionsAriaLabel: "Privacy policy sections",
       s1Title: "1. Data We Never Collect",
-      s1Intro: "Using «أَنْصِتْ» never requires creating a personal account, and the app never collects or requests any of the following:",
+      s1Intro: "Using «سَكِينَة» never requires creating a personal account, and the app never collects or requests any of the following:",
       s1Item1: "Your legal name, email address, phone number, or contact list.",
       s1Item2: "Precise GPS location coordinates or movement history.",
       s1Item3: "Your Quran reading logs, personal reflections in «Athar Journal», favorites, or bookmarks — all of which remain stored strictly on your device.",
@@ -1030,7 +1030,7 @@
       btnHome: "Back to Main Website"
     },
     tv: {
-      brandAriaLabel: "Return to أَنْصِتْ website",
+      brandAriaLabel: "Return to سَكِينَة website",
       statusDefault: "Big Screen Edition",
       statusOfflineReady: "Ready offline & uninterrupted",
       statusBrowser: "Browser TV Experience",
@@ -1197,7 +1197,7 @@
         ayahTitleFmt: "{surah} · Ayah {ayah}"
       },
       footer: {
-        textHtml: 'أَنْصِتْ · Quran text by <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Audio by EveryAyah.',
+        textHtml: 'سَكِينَة · Quran text by <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · Audio by EveryAyah.',
         privacyLink: "Privacy Policy",
         returnSite: "App Website ↗",
         selectedPrefix: "Focused: ",
@@ -1215,11 +1215,11 @@
     notFound: {
       eyebrow: "404 · NOT FOUND",
       heading: "Page Not Available",
-      message: "The link you followed does not exist among the public pages of أَنْصِتْ.",
+      message: "The link you followed does not exist among the public pages of سَكِينَة.",
       homeCta: "Back to Website"
     },
     sitemap: {
-      eyebrow: "أَنْصِتْ · Sitemap",
+      eyebrow: "سَكِينَة · Sitemap",
       heading: "Website Pages",
       subtitle: "Direct links to all official pages and sections.",
       linkHome: "Home — Official App Showcase",
@@ -1228,7 +1228,7 @@
       linkDownload: "Download Latest Android APK",
       linkPrivacy: "Privacy Policy",
       linkTv: "Smart TV Edition",
-      backCta: "Return to أَنْصِتْ"
+      backCta: "Return to سَكِينَة"
     }
   });
 
@@ -1282,14 +1282,14 @@
         navArrow: "↙",
         privacyNavArrow: "↗",
         mobileMenuCta: "ابھی ایپ ڈاؤن لوڈ کریں ↙",
-        heroCtaLabel: "اینڈرائیڈ کے لیے أَنْصِتْ مفت ڈاؤن لوڈ کریں",
-        heroCtaText: "أَنْصِتْ مفت ڈاؤن لوڈ کریں",
+        heroCtaLabel: "اینڈرائیڈ کے لیے سَكِينَة مفت ڈاؤن لوڈ کریں",
+        heroCtaText: "سَكِينَة مفت ڈاؤن لوڈ کریں",
         heroCtaArrow: "↙",
         heroNoteHtml: 'اینڈرائیڈ کے لیے براہِ راست ڈاؤن لوڈ <span aria-hidden="true">·</span> مکمل مفت <span aria-hidden="true">·</span> اشتہارات سے پاک',
         tvCta: "ٹی وی کے لیے APK ڈاؤن لوڈ",
-        footerCta: "أَنْصِتْ (APK) ڈاؤن لوڈ کریں",
-        dockLabel: "أَنْصِتْ مفت ڈاؤن لوڈ کریں",
-        dockTitle: "ابھی أَنْصِتْ ڈاؤن لوڈ کریں",
+        footerCta: "سَكِينَة (APK) ڈاؤن لوڈ کریں",
+        dockLabel: "سَكِينَة مفت ڈاؤن لوڈ کریں",
+        dockTitle: "ابھی سَكِينَة ڈاؤن لوڈ کریں",
         dockSubtitle: "مفت · بغیر اشتہارات · Android",
         dockArrow: "←",
         ledgerLink: "APK ڈاؤن لوڈ ↙"
@@ -1304,61 +1304,61 @@
         followTelegram: "ٹیلیگرام ↗",
         followInstagram: "انسٹاگرام ↗",
         followYoutube: "یوٹیوب ↗",
-        copyrightHtml: '© <span id="current-year">2026</span> أَنْصِتْ · تیاری <b>anasgdxj</b>',
+        copyrightHtml: '© <span id="current-year">2026</span> سَكِينَة · تیاری <b>anasgdxj</b>',
         backToTopLabel: "اوپر واپس جائیں"
       }
     },
     meta: {
       home: {
-        title: "أَنْصِتْ — سرکاری ایپ نمائش",
-        description: "أَنْصِتْ: عثمانی مصحف، آڈیو تلاوتیں، مدارِ ختمہ، روزانہ اذکار، اوقاتِ نماز اور قبلہ رخ — Android اور Android TV کے لیے بالکل مفت اور اشتہارات کے بغیر۔",
-        keywords: "أَنْصِتْ, عثمانی مصحف, قرآن مجید, ختمہ پلان, صبح و شام کے اذکار, اوقات نماز, قبلہ, اسماء الحسنیٰ, Android, Android TV",
-        ogTitle: "أَنْصِتْ — وحی کا اطمینان، آپ کے ہاتھ میں",
+        title: "سَكِينَة — سرکاری ایپ نمائش",
+        description: "سَكِينَة: عثمانی مصحف، آڈیو تلاوتیں، مدارِ ختمہ، روزانہ اذکار، اوقاتِ نماز اور قبلہ رخ — Android اور Android TV کے لیے بالکل مفت اور اشتہارات کے بغیر۔",
+        keywords: "سَكِينَة, عثمانی مصحف, قرآن مجید, ختمہ پلان, صبح و شام کے اذکار, اوقات نماز, قبلہ, اسماء الحسنیٰ, Android, Android TV",
+        ogTitle: "سَكِينَة — وحی کا اطمینان، آپ کے ہاتھ میں",
         ogDescription: "اشتہارات سے پاک خالص اسلامی تجربہ: عثمانی مصحف، مدارِ ختمہ، اوقاتِ نماز و قبلہ اور اسماء الحسنیٰ۔",
-        ogImageAlt: "أَنْصِتْ ایپ کا انٹرفیس",
-        twitterTitle: "أَنْصِتْ — مصحف، اذکار اور اوقاتِ نماز",
+        ogImageAlt: "سَكِينَة ایپ کا انٹرفیس",
+        twitterTitle: "سَكِينَة — مصحف، اذکار اور اوقاتِ نماز",
         twitterDescription: "عثمانی مصحف، ختمۂ قرآن، اوقاتِ نماز اور اذکار بغیر کسی اشتہار کے۔",
         schemaDescription: "مفت اور اشتہارات سے پاک اسلامی ایپ جس میں عثمانی مصحف، تلاوتِ قرآن، مدارِ ختمہ، صبح و شام کے اذکار، اوقاتِ نماز، قبلہ اور اسماء الحسنیٰ شامل ہیں۔"
       },
       privacy: {
-        title: "رازداری کی پالیسی — أَنْصِتْ",
-        description: "Android اور اسمارٹ ٹی وی براؤزر کے لیے أَنْصِتْ کی سرکاری رازداری پالیسی، اجازتیں اور شفافیت کا بیان۔",
-        ogTitle: "رازداری کی پالیسی — أَنْصِتْ",
+        title: "رازداری کی پالیسی — سَكِينَة",
+        description: "Android اور اسمارٹ ٹی وی براؤزر کے لیے سَكِينَة کی سرکاری رازداری پالیسی، اجازتیں اور شفافیت کا بیان۔",
+        ogTitle: "رازداری کی پالیسی — سَكِينَة",
         ogDescription: "آپ کی رازداری محفوظ ہے اور ایپ کی تمام اجازتیں مکمل شفافیت کے ساتھ واضح ہیں۔",
-        schemaDescription: "أَنْصِتْ کی رازداری پالیسی اور اجازتوں کی تفصیلات۔"
+        schemaDescription: "سَكِينَة کی رازداری پالیسی اور اجازتوں کی تفصیلات۔"
       },
       tv: {
-        title: "أَنْصِتْ — اسمارٹ ٹی وی ایڈیشن",
-        description: "اسمارٹ ٹی وی کے لیے أَنْصِتْ: مسلسل عثمانی مصحف، تیس پارے، تلاوت اسٹوڈیو اور روزانہ اذکار ریموٹ کنٹرول کے مکمل تعاون کے ساتھ۔",
-        ogTitle: "اسمارٹ ٹی وی کے لیے أَنْصِتْ — قرآن اور اذکار",
+        title: "سَكِينَة — اسمارٹ ٹی وی ایڈیشن",
+        description: "اسمارٹ ٹی وی کے لیے سَكِينَة: مسلسل عثمانی مصحف، تیس پارے، تلاوت اسٹوڈیو اور روزانہ اذکار ریموٹ کنٹرول کے مکمل تعاون کے ساتھ۔",
+        ogTitle: "اسمارٹ ٹی وی کے لیے سَكِينَة — قرآن اور اذکار",
         ogDescription: "اسمارٹ ٹی وی کی بڑی اسکرین کے لیے عثمانی مصحف، مسلسل تلاوت اور روزانہ اذکار کا پرسکون تجربہ۔",
         schemaDescription: "ریموٹ کنٹرول کے ساتھ بڑی اسکرین پر قرآن، تلاوت اور اذکار پڑھنے کا ویب انٹرفیس۔"
       },
       notFound: {
-        title: "صفحہ موجود نہیں — أَنْصِتْ",
-        description: "یہ صفحہ أَنْصِتْ کی ویب سائٹ پر دستیاب نہیں ہے۔"
+        title: "صفحہ موجود نہیں — سَكِينَة",
+        description: "یہ صفحہ سَكِينَة کی ویب سائٹ پر دستیاب نہیں ہے۔"
       },
       sitemap: {
-        title: "سائٹ کا نقشہ | أَنْصِتْ",
-        description: "أَنْصِتْ کی سرکاری ویب سائٹ کے تمام صفحات اور روابط کی فہرست۔"
+        title: "سائٹ کا نقشہ | سَكِينَة",
+        description: "سَكِينَة کی سرکاری ویب سائٹ کے تمام صفحات اور روابط کی فہرست۔"
       }
     },
     home: {
       hero: {
-        brandAriaLabel: "أَنْصِتْ — صفحۂ اول",
+        brandAriaLabel: "سَكِينَة — صفحۂ اول",
         tagline: "عثمانی مصحف، روزانہ اذکار اور اوقاتِ نماز۔",
         exploreBtn: "ایپ دریافت کریں",
         trustDownloadsSuffix: "ویب سائٹ ڈاؤن لوڈز",
         trustRatingsSuffix: "تبصرے",
         trustTvLink: "اسمارٹ ٹی وی ورژن ←",
-        screenDarkAlt: "شبِ قدسی تاریک موڈ میں أَنْصِتْ کی مرکزی اسکرین کا حقیقی منظر",
-        screenLightAlt: "گرم شفق روشن موڈ میں أَنْصِتْ کی مرکزی اسکرین کا حقیقی منظر",
+        screenDarkAlt: "شبِ قدسی تاریک موڈ میں سَكِينَة کی مرکزی اسکرین کا حقیقی منظر",
+        screenLightAlt: "گرم شفق روشن موڈ میں سَكِينَة کی مرکزی اسکرین کا حقیقی منظر",
         moodGroupLabel: "ایپ اسکرین کا منظر منتخب کریں",
         moodDark: "☾ شبِ قدسی",
         moodLight: "☀ گرم شفق"
       },
       cinema: {
-        sectionLabel: "أَنْصِتْ کی اسکرینوں کا جامع بصری تعارف",
+        sectionLabel: "سَكِينَة کی اسکرینوں کا جامع بصری تعارف",
         dotsLabel: "نمائشی مناظر کے درمیان فوری منتقلی",
         dot0Label: "پہلا منظر: روزانہ دریچہ",
         dot1Label: "دوسرا منظر: مدارِ ختمہ",
@@ -1505,7 +1505,7 @@
         }
       },
       community: {
-        titleHtml: "آپ کی رائے <em>أَنْصِتْ</em> کو بہتر بناتی ہے۔",
+        titleHtml: "آپ کی رائے <em>سَكِينَة</em> کو بہتر بناتی ہے۔",
         rateCta: "اپنا تجربہ تحریر کریں",
         approvedSuffix: "تصدیق شدہ آراء",
         captionEmpty: "قارئین کی حقیقی آراء کا انتظار ہے۔",
@@ -1587,14 +1587,14 @@
         errorSubmit: "تبصرہ ارسال نہیں ہو سکا۔",
         errorNetwork: "تبصرہ ارسال نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",
         submitSuccess: "شیئر کرنے کا شکریہ! آپ کی رائے موصول ہو گئی ہے اور منظوری کے فوراً بعد ظاہر ہو جائے گی۔",
-        defaultGuestName: "أَنْصِتْ کے قاری",
+        defaultGuestName: "سَكِينَة کے قاری",
         pendingDateText: "منظوری کے انتظار میں",
         pendingTagText: "آپ کی رائے",
         starsAriaLabel: "۵ میں سے {rating} ستارے"
       },
       footerDownload: {
         titleHtml: "اپنا روزانہ ورد <em>آج ہی</em> شروع کریں۔",
-        subtitle: "Android اور Android TV کے لیے أَنْصِتْ کے سرکاری پیکج کا براہِ راست ڈاؤن لوڈ۔",
+        subtitle: "Android اور Android TV کے لیے سَكِينَة کے سرکاری پیکج کا براہِ راست ڈاؤن لوڈ۔",
         statusDefault: "سرکاری ڈاؤن لوڈ لنک",
         statusLatest: "تازہ ترین سرکاری ورژن",
         statusUpdatedPrefix: "آخری اپڈیٹ · ",
@@ -1604,13 +1604,13 @@
     privacy: {
       pillHtml: '<span class="eyebrow-dot"></span> سرکاری رازداری پالیسی',
       title: "آپ کی رازداری محفوظ، اور ہر اجازت مکمل واضح ہے۔",
-      intro: "یہ صفحہ واضح کرتا ہے کہ «أَنْصِتْ» (Android اور Android TV کے لیے)، اس کی سرکاری ویب سائٹ اور اسمارٹ ٹی وی ویب تجربہ ڈیٹا اور اجازتوں سے کیسے نمٹتے ہیں — اس مکمل عہد کے ساتھ کہ کوئی ذاتی یا حساس معلومات اکٹھی نہیں کی جاتی، نہ بیچی جاتی ہے اور نہ ہی کوئی اشتہار دکھایا جاتا ہے۔",
+      intro: "یہ صفحہ واضح کرتا ہے کہ «سَكِينَة» (Android اور Android TV کے لیے)، اس کی سرکاری ویب سائٹ اور اسمارٹ ٹی وی ویب تجربہ ڈیٹا اور اجازتوں سے کیسے نمٹتے ہیں — اس مکمل عہد کے ساتھ کہ کوئی ذاتی یا حساس معلومات اکٹھی نہیں کی جاتی، نہ بیچی جاتی ہے اور نہ ہی کوئی اشتہار دکھایا جاتا ہے۔",
       metaDomain: "سرکاری ڈومین: noor-alabad.pages.dev",
       metaUpdated: "آخری اپڈیٹ: دسمبر ۲۰۲۶",
       metaPackage: "پیکیج: com.aistudio.nooralabad.qmrkzt",
       sectionsAriaLabel: "رازداری پالیسی کی دفعات",
       s1Title: "۱. وہ ڈیٹا جو ہم ہرگز جمع نہیں کرتے",
-      s1Intro: "«أَنْصِتْ» استعمال کرنے کے لیے کسی ذاتی اکاؤنٹ کی ضرورت نہیں، اور ایپ درج ذیل میں سے کوئی بھی معلومات طلب یا جمع نہیں کرتی:",
+      s1Intro: "«سَكِينَة» استعمال کرنے کے لیے کسی ذاتی اکاؤنٹ کی ضرورت نہیں، اور ایپ درج ذیل میں سے کوئی بھی معلومات طلب یا جمع نہیں کرتی:",
       s1Item1: "آپ کا اصل نام، ای میل ایڈریس، فون نمبر یا رابطوں کی فہرست۔",
       s1Item2: "درست جی پی ایس (GPS) لوکیشن یا آپ کی نقل و حرکت کی تاریخ۔",
       s1Item3: "قرآنِ کریم کی تلاوت کا ریکارڈ، «دفتر الأثر» میں آپ کی تحریریں، پسندیدہ فہرستیں اور نشانیاں — یہ سب صرف آپ کے اپنے آلے پر محفوظ رہتی ہیں۔",
@@ -1645,7 +1645,7 @@
       btnHome: "مرکزی ویب سائٹ پر واپس جائیں"
     },
     tv: {
-      brandAriaLabel: "أَنْصِتْ ویب سائٹ پر واپس جائیں",
+      brandAriaLabel: "سَكِينَة ویب سائٹ پر واپس جائیں",
       statusDefault: "بڑی اسکرین ایڈیشن",
       statusOfflineReady: "بغیر انقطاع تیار ہے",
       statusBrowser: "براؤزر ٹی وی تجربہ",
@@ -1812,7 +1812,7 @@
         ayahTitleFmt: "{surah} · آیت {ayah}"
       },
       footer: {
-        textHtml: 'أَنْصِتْ · متنِ قرآن از <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · تلاوت از EveryAyah۔',
+        textHtml: 'سَكِينَة · متنِ قرآن از <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a> · تلاوت از EveryAyah۔',
         privacyLink: "رازداری کی پالیسی",
         returnSite: "ایپ ویب سائٹ ↗",
         selectedPrefix: "منتخب: ",
@@ -1830,11 +1830,11 @@
     notFound: {
       eyebrow: "404 · NOT FOUND",
       heading: "یہ صفحہ دستیاب نہیں",
-      message: "آپ نے جو لنک کھولا ہے وہ أَنْصِتْ کے عوامی صفحات میں موجود نہیں۔",
+      message: "آپ نے جو لنک کھولا ہے وہ سَكِينَة کے عوامی صفحات میں موجود نہیں۔",
       homeCta: "ویب سائٹ پر واپس جائیں"
     },
     sitemap: {
-      eyebrow: "أَنْصِتْ · فہرست",
+      eyebrow: "سَكِينَة · فہرست",
       heading: "ویب سائٹ کے صفحات",
       subtitle: "سرکاری ویب سائٹ اور اس کے ذیلی صفحات کے روابط۔",
       linkHome: "صفحۂ اول — سرکاری ایپ تعارف",
@@ -1843,7 +1843,7 @@
       linkDownload: "تازہ ترین Android APK ڈاؤن لوڈ",
       linkPrivacy: "رازداری کی پالیسی",
       linkTv: "اسمارٹ ٹی وی ایڈیشن",
-      backCta: "أَنْصِتْ پر واپس جائیں"
+      backCta: "سَكِينَة پر واپس جائیں"
     }
   });
 })();

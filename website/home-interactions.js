@@ -518,7 +518,7 @@
     function copyDailyAyah(e) {
       if (e) createRipple(e);
       const item = ayahsCollection[ayahIdx];
-      copyStringToClipboard(`${item.text}\n(${item.surah}) — تطبيق أَنْسَقُور`, 'تم نسخ الآية الكريمة');
+      copyStringToClipboard(`${item.text}\n(${item.surah}) — تطبيق سَكِينَة`, 'تم نسخ الآية الكريمة');
     }
 
     /* ==========================================================================
@@ -606,7 +606,7 @@
         header.className = 'flex items-center justify-between gap-3';
         const author = document.createElement('strong');
         author.className = 'text-xs font-bold text-main';
-        author.textContent = String(rev.name || 'زائر أَنْسَقُور');
+        author.textContent = String(rev.name || 'زائر سَكِينَة');
         const stars = document.createElement('span');
         stars.className = 'text-xs text-accent shrink-0';
         const rating = Math.max(0, Math.min(5, Math.floor(Number(rev.rating) || 0)));
@@ -678,7 +678,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            name: 'زائر أَنْسَقُور',
+            name: 'زائر سَكِينَة',
             rating: currentRating,
             comment: txt,
             company: ''
@@ -741,7 +741,7 @@
       link.remove();
 
       closeDownloadModal();
-      showToast('بدأ تنزيل ' + (label || 'أَنْسَقُور') + '؛ تحقق من إشعارات التنزيل.');
+      showToast('بدأ تنزيل ' + (label || 'سَكِينَة') + '؛ تحقق من إشعارات التنزيل.');
     }
 
     function openPrivacyModal() {
@@ -802,7 +802,7 @@
     }
 
     function copyShareLink() {
-      copyStringToClipboard('https://noor-alabad.pages.dev/', 'تم نسخ رابط موقع أَنْسَقُور');
+      copyStringToClipboard('https://noor-alabad.pages.dev/', 'تم نسخ رابط موقع سَكِينَة');
     }
 
     let toastTimeout;

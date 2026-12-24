@@ -7,14 +7,14 @@
 
   const copy = {
     ar: {
-      title: "ANASQOR — أَنْسَقُور | مساحة قرآنية لوردك اليومي",
-      description: "أَنْسَقُور مساحة قرآنية تجمع المصحف العثماني والأذكار والتلاوات ومواقيت الصلاة وأدوات يومية للهواتف والشاشات الذكية.",
+      title: "SAKINA — سَكِينَة | مساحة قرآنية لوردك اليومي",
+      description: "سَكِينَة مساحة قرآنية تجمع المصحف العثماني والأذكار والتلاوات ومواقيت الصلاة وأدوات يومية للهواتف والشاشات الذكية.",
       skip: "تجاوز إلى المحتوى",
       menuOpen: "فتح القائمة",
       menuClose: "إغلاق القائمة",
       themeLight: "تفعيل الوضع الفاتح",
       themeDark: "تفعيل الوضع الداكن",
-      emailSubject: "رسالة من موقع أَنْسَقُور",
+      emailSubject: "رسالة من موقع سَكِينَة",
       emailBody: "الاسم: ",
       email: "البريد: ",
       message: "الرسالة: ",
@@ -23,14 +23,14 @@
       reviewLabel: "متوسط تقييم القرّاء"
     },
     en: {
-      title: "ANASQOR | A calmer space for your daily Quran routine",
-      description: "ANASQOR brings the Uthmani Quran, daily adhkar, recitations, prayer times and useful tools to phones and smart screens.",
+      title: "SAKINA | A calmer space for your daily Quran routine",
+      description: "SAKINA brings the Uthmani Quran, daily adhkar, recitations, prayer times and useful tools to phones and smart screens.",
       skip: "Skip to content",
       menuOpen: "Open menu",
       menuClose: "Close menu",
       themeLight: "Switch to light mode",
       themeDark: "Switch to dark mode",
-      emailSubject: "Message from the ANASQOR website",
+      emailSubject: "Message from the SAKINA website",
       emailBody: "Name: ",
       email: "Email: ",
       message: "Message: ",
@@ -253,7 +253,7 @@
         comment.textContent = String(review.comment || "").slice(0, 400);
 
         const author = document.createElement("strong");
-        author.textContent = String(review.name || "زائر أَنْسَقُور").slice(0, 40);
+        author.textContent = String(review.name || "زائر سَكِينَة").slice(0, 40);
 
         card.append(stars, comment, author);
         grid.append(card);

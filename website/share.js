@@ -21,9 +21,9 @@
     const title = document.querySelector('meta[property="og:title"]')?.content || document.title;
     const description = document.querySelector('meta[property="og:description"]')?.content
       || document.querySelector('meta[name="description"]')?.content
-      || translate("share.description", "Free tools from ANASQOR.");
+      || translate("share.description", "Free tools from SAKINA.");
     const messagePrefix = translate("share.messagePrefix", "Sharing");
-    const text = messagePrefix + " " + title + " — " + description + " | ANASQOR.";
+    const text = messagePrefix + " " + title + " — " + description + " | SAKINA.";
     return { canonical, title, description, text };
   };
 

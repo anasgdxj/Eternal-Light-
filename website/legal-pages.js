@@ -25,8 +25,13 @@
         const description=document.createElement("p");description.className="plan-description";description.textContent=plan.descriptionAr||"";
         const list=document.createElement("ul");list.className="plan-features";
         (Array.isArray(plan.features)?plan.features:[]).forEach(feature=>{const li=document.createElement("li");li.textContent=feature.titleAr||"";list.append(li);});
-        const button=document.createElement("button");button.className="button";button.type="button";button.disabled=!data.paymentGateway?.enabled||plan.code==="free";button.textContent=plan.code==="free"?"متاحة للجميع":data.paymentGateway?.enabled?"اشترك الآن":"الدفع غير مفعّل حالياً";
-        card.append(badge,title,price,cycle,description,list,button);grid.append(card);
+        let action;
+        if(plan.code==="free"){
+          action=document.createElement("a");action.className="button";action.href="/downloads/app-release.apk";action.textContent="تنزيل سكينة";
+        }else{
+          action=document.createElement("button");action.className="button";action.type="button";action.disabled=!data.paymentGateway?.enabled;action.textContent=data.paymentGateway?.enabled?"اشترك الآن":"الدفع غير مفعّل حالياً";
+        }
+        card.append(badge,title,price,cycle,description,list,action);grid.append(card);
       });
       const status=document.querySelector("[data-plans-status]");
       if(status)status.textContent=data.paymentGateway?.enabled?"بوابة الدفع مفعّلة.":"الأسعار معروضة للشفافية فقط. الدفع غير مفعّل حالياً ولن يتم تحصيل أي مبلغ.";

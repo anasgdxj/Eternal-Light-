@@ -19,8 +19,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="/assets/ansit-khatmah-screen.jpg" fetchpriority="high">
   <link rel="stylesheet" href="/ansit-home.css?v=20261222-ansit2">
+  <link rel="stylesheet" href="/sakina-preview-visuals.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">تجاوز إلى المحتوى</a>
@@ -68,12 +68,18 @@
           <p class="hero-note" data-i18n="heroNote">قراءة · تلاوة · تفسير · ذِكر</p>
         </div>
 
-        <figure class="hero-visual reveal" aria-label="معاينة توضيحية لسكينة">
+        <figure class="hero-visual reveal" aria-label="تصور بصري لهوية سكينة">
           <div class="mihrab-line" aria-hidden="true"></div>
-          <div class="device-window hero-device-window">
-            <img src="/assets/ansit-khatmah-screen.jpg" alt="معاينة توضيحية لتجربة القراءة والورد في سكينة" width="1080" height="1919" fetchpriority="high" decoding="async">
+          <div class="device-window hero-device-window sakina-screen-preview">
+            <div class="sakina-screen-top"><span>سَكِينَة</span><span>الوِرد اليومي</span></div>
+            <div class="sakina-screen-mushaf">
+              <span class="sakina-screen-kicker">سورة الشرح · ٦</span>
+              <p lang="ar">فَإِنَّ مَعَ الْعُسْرِ يُسْرًا</p>
+              <span class="sakina-screen-footnote">اقرأ على مهلٍ</span>
+            </div>
+            <div class="sakina-screen-bottom"><span>المصحف</span><span>الأذكار</span><span>المواقيت</span></div>
           </div>
-          <figcaption data-i18n="heroCaption">معاينة لتجربة القراءة والورد في سكينة</figcaption>
+          <figcaption>تصوّر بصري للهوية، وليس لقطة من إصدار التطبيق.</figcaption>
         </figure>
       </div>
     </section>
@@ -127,10 +133,13 @@
     <section class="prayer-section" id="prayer" aria-labelledby="prayer-title">
       <div class="section-wrap prayer-layout">
         <figure class="prayer-visual reveal">
-          <div class="device-window prayer-device-window">
-            <img src="/assets/ansit-prayer-screen.jpg" alt="شاشة المواقيت والقبلة من واجهة تطبيق أنصت" width="1080" height="1921" loading="lazy" decoding="async">
+          <div class="device-window prayer-device-window sakina-prayer-preview">
+            <div class="sakina-prayer-heading"><span>مواقيت الصلاة</span><span>حسب مدينتك</span></div>
+            <div class="sakina-prayer-orbit" aria-hidden="true"><span></span><i></i></div>
+            <div class="sakina-prayer-detail"><strong>المواقيت اليومية</strong><span>تُعرض بعد اختيار المدينة</span></div>
+            <div class="sakina-qibla-line"><span class="sakina-qibla-arrow" aria-hidden="true">↑</span><span><strong>اتجاه القبلة</strong><small>بحسب موقع جهازك عند منح الإذن</small></span></div>
           </div>
-          <figcaption data-i18n="prayerCaption">من داخل التطبيق · المواقيت والقبلة</figcaption>
+          <figcaption>تصوّر بصري للأدوات اليومية، وليس لقطة من إصدار التطبيق.</figcaption>
         </figure>
         <div class="prayer-copy reveal">
           <p class="eyebrow" data-i18n="prayerEyebrow">حين تحتاج إلى معرفة الوقت والاتجاه</p>

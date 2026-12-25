@@ -1,0 +1,24 @@
+.sakina-screen-preview,.sakina-prayer-preview{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,4vw,34px);color:#354b40;background:radial-gradient(circle at 78% 12%,rgba(224,211,172,.55),transparent 35%),linear-gradient(155deg,#f6f1e5 0%,#e9eee4 58%,#dce7df 100%);border:1px solid rgba(89,112,92,.18);box-shadow:0 28px 80px rgba(48,64,50,.12)}
+.sakina-screen-preview:before,.sakina-prayer-preview:before{content:"";position:absolute;inset:12px;border:1px solid rgba(92,119,96,.18);border-radius:inherit;pointer-events:none}
+.sakina-screen-top,.sakina-screen-bottom,.sakina-prayer-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:12px;color:#627567}
+.sakina-screen-top span:first-child{font-weight:700;letter-spacing:.08em;color:#3e5b4b}
+.sakina-screen-mushaf{position:relative;z-index:1;margin:auto 0;padding:clamp(24px,5vw,44px) 18px;text-align:center;border-block:1px solid rgba(89,112,92,.2)}
+.sakina-screen-kicker,.sakina-screen-footnote{display:block;color:#718174;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:11px}
+.sakina-screen-mushaf p{margin:22px 0;font-family:Amiri,serif;font-size:clamp(30px,5vw,48px);line-height:1.9;color:#344b3f}
+.sakina-screen-bottom{justify-content:space-around;padding-top:18px;border-top:1px solid rgba(89,112,92,.18)}
+.sakina-prayer-preview{gap:24px;align-items:stretch}
+.sakina-prayer-heading{font-size:13px;font-weight:600}
+.sakina-prayer-heading span:last-child{font-size:11px;font-weight:400}
+.sakina-prayer-orbit{width:min(190px,52%);aspect-ratio:1;border:1px solid rgba(91,119,96,.34);border-radius:50%;margin:0 auto;display:grid;place-items:center;position:relative;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(230,235,222,.2) 68%,transparent 69%)}
+.sakina-prayer-orbit:before,.sakina-prayer-orbit:after{content:"";position:absolute;border:1px solid rgba(91,119,96,.2);border-radius:50%;inset:14%}
+.sakina-prayer-orbit:after{inset:28%}
+.sakina-prayer-orbit span{width:7px;height:7px;border-radius:50%;background:#738e72;box-shadow:0 0 0 8px rgba(115,142,114,.12)}
+.sakina-prayer-orbit i{position:absolute;width:1px;height:45%;top:5%;left:50%;transform:translateX(-50%);background:linear-gradient(#8c9f7a,transparent)}
+.sakina-prayer-detail{text-align:center;display:grid;gap:5px;color:#526b59}
+.sakina-prayer-detail strong{font-family:Amiri,serif;font-size:24px;font-weight:700}
+.sakina-prayer-detail span,.sakina-qibla-line small{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:11px;color:#758275}
+.sakina-qibla-line{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:18px;border-top:1px solid rgba(89,112,92,.18)}
+.sakina-qibla-arrow{width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(91,119,96,.3);border-radius:50%;font-size:22px;color:#526b59}
+.sakina-qibla-line span:last-child{display:grid;gap:4px}
+.sakina-qibla-line strong{font-size:13px;color:#526b59}
+@media(max-width:640px){.sakina-screen-preview,.sakina-prayer-preview{padding:20px}.sakina-screen-mushaf p{font-size:30px}}

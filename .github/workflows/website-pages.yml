@@ -99,15 +99,17 @@ jobs:
 
           ansit_js_path = root / "ansit-home.js"
           ansit_css_path = root / "ansit-home.css"
-          required_images = (
-              root / "assets" / "ansit-khatmah-screen.jpg",
-              root / "assets" / "ansit-prayer-screen.jpg",
-          )
           if not ansit_js_path.is_file() or not ansit_css_path.is_file():
-              raise SystemExit("ANSIT homepage CSS or JavaScript is missing.")
-          missing_images = [str(path) for path in required_images if not path.is_file() or path.stat().st_size == 0]
-          if missing_images:
-              raise SystemExit(f"ANSIT homepage screenshots are missing or empty: {missing_images}")
+              raise SystemExit("Sakina homepage CSS or JavaScript is missing.")
+          download_page = root / "download" / "index.html"
+          if not download_page.is_file():
+              raise SystemExit("Sakina download status page is missing.")
+          if "noor-alabad.pages.dev/downloads/app-release.apk" in html_text or "/downloads/app-release.apk" in html_text:
+              raise SystemExit("Sakina homepage must not link to the legacy Noor APK.")
+          if "لم يصدر بعد" not in download_page.read_text(encoding="utf-8"):
+              raise SystemExit("Sakina download status must state that the app has not been released yet.")
+          if "ansit-khatmah-screen.jpg" in html_text or "ansit-prayer-screen.jpg" in html_text:
+              raise SystemExit("Sakina homepage must not display legacy ANSIT app screenshots.")
 
           ansit_js = ansit_js_path.read_text(encoding="utf-8")
           translation_keys = set(re.findall(r'data-i18n(?:-aria)?="([^"]+)"', html_text))
@@ -209,7 +211,7 @@ jobs:
                   json.loads(json_file.read_text(encoding="utf-8"))
 
           ET.parse(svg_path)
-          print("Website validation passed: ANSIT translations and assets, local links, CTA uniqueness, HTML anchors, admin/TV RTL, JSON configs, CSS braces and SVG.")
+          print("Website validation passed: Sakina download boundary, homepage translations, local links, CTA uniqueness, HTML anchors, admin/TV RTL, JSON configs, CSS braces and SVG.")
           PY
 
 

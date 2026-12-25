@@ -729,19 +729,8 @@
     function startApkDownload(label, e) {
       if (e) createRipple(e);
 
-      // One signed Android package supports both phone and Android TV launchers.
-      const downloadUrl = new URL('/downloads/app-release.apk', window.location.origin);
-      const link = document.createElement('a');
-      link.href = downloadUrl.toString();
-      link.download = 'noor-alabad.apk';
-      link.rel = 'noopener';
-      link.hidden = true;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
       closeDownloadModal();
-      showToast('بدأ تنزيل ' + (label || 'سَكِينَة') + '؛ تحقق من إشعارات التنزيل.');
+      window.location.assign('/download/');
     }
 
     function openPrivacyModal() {

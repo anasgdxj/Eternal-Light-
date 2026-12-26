@@ -88,3 +88,13 @@ test("Sakina admin does not present Noor Firebase installations as Sakina analyt
   assert.ok(admin.includes("لا نعرض أرقام نور القديمة"));
   assert.ok(admin.includes("refreshPendingReviews()"));
 });
+
+
+test("preview site and private admin paths are excluded from indexing", () => {
+  const robots = read("website/robots.txt");
+  const headers = read("website/_headers");
+  assert.ok(robots.includes("Disallow: /dashboard/"));
+  assert.ok(headers.includes("/dashboard/*"));
+  assert.ok(headers.includes("X-Robots-Tag: noindex, nofollow"));
+  assert.ok(headers.includes("https://:version.noor-alabad-preview.pages.dev/*"));
+});

@@ -251,3 +251,13 @@ test("Dodo webhook protects legacy payment summaries and records duplicate event
   assert.ok(webhook.includes("transaction.status !== \"pending\""));
   assert.ok(webhook.includes("eventId.length > 200"));
 });
+
+
+test("Dodo dispute reversals restore only the matching unexpired entitlement", () => {
+  const webhook = read("functions/api/payments/webhook.js");
+  assert.ok(webhook.includes('const shouldRestore = disputeReversed && transaction.status === "chargeback_lost"'));
+  assert.ok(webhook.includes("Dodo dispute resolved in merchant favor"));
+  assert.ok(webhook.includes('revoked_reason = ?'));
+  assert.ok(webhook.includes("(plan_code = 'lifetime' OR (expires_at IS NOT NULL AND expires_at > ?))"));
+  assert.ok(webhook.includes('["disputed", "chargeback_lost"].includes(transaction.status)'));
+});

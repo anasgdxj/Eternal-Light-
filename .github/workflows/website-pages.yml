@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: github-pages
+  group: ${{ github.ref == 'refs/heads/migration/sakina-site-admin' && 'sakina-preview-validation' || 'github-pages' }}
   cancel-in-progress: true
 
 jobs:

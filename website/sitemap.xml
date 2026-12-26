@@ -6,7 +6,7 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/"/>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -15,7 +15,7 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://noor-alabad.pages.dev/privacy/?lang=ar"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://noor-alabad.pages.dev/privacy/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noor-alabad.pages.dev/privacy/"/>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -118,7 +118,7 @@
   
   <url>
     <loc>https://noor-alabad.pages.dev/pricing/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -133,6 +133,12 @@
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://noor-alabad.pages.dev/download/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://noor-alabad.pages.dev/contact/</loc>

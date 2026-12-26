@@ -22,7 +22,7 @@ test("primary navigation exposes exactly the three Sakina worlds", () => {
   assert.notEqual(end, -1);
   const nav = home.slice(start, end);
   for (const id of ["#mushaf", "#wird", "#prayer"]) assert.match(nav, new RegExp('href="' + id.replace("#", "\\#") + '"'));
-  assert.equal((nav.match(/<a\\s/g) || []).length, 3);
+  assert.equal((nav.match(/<a\s/g) || []).length, 3);
 });
 
 test("automatic time palette and manual appearance modes are wired", () => {

@@ -534,7 +534,7 @@ function renderAuditLogs(logs) {
     <td>${escapeHtml(formatDate(log.created_at))}</td>
     <td><code>${escapeHtml(log.action || "")}</code></td>
     <td><code>${escapeHtml(String(log.target_uid || "").slice(0, 12))}</code></td>
-    <td>${escapeHtml((log.previous_plan_id || "—") + " → " + (log.new_plan_id || "—"))} (${escapeHtml(log.new_status || "—")})</td>
+    <td>${escapeHtml((log.previous_plan || "—") + " → " + (log.new_plan || "—"))} (${escapeHtml(log.new_status || "—")})</td>
     <td>${escapeHtml(log.actor_email || log.actor_uid || "system")}<br><small>${escapeHtml(log.reason || "")}</small></td>
   </tr>`).join("");
 }

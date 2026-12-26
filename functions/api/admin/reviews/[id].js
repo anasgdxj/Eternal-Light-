@@ -24,7 +24,7 @@ export async function onRequestPatch({request,env,params}) {
 
   try {
     const result = await env.SITE_DB.prepare(
-      "UPDATE site_reviews SET status = ?, moderated_at = ?, moderated_by = ? WHERE id = ?"
+      "UPDATE sakina_site_reviews SET status = ?, moderated_at = ?, moderated_by = ? WHERE id = ?"
     ).bind(status,new Date().toISOString(),admin.uid,id).run();
     if (!result.meta?.changes) return jsonResponse(request,{error:"لم يتم العثور على التقييم."},404);
     return jsonResponse(request,{ok:true,status});

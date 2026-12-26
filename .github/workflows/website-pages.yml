@@ -61,6 +61,10 @@ jobs:
           node --check website/site-analytics.js
           node --check website/ansit-home.js
           node --check website/sakina-home.js
+          node --input-type=module --check < dashboard/admin.js
+          node --input-type=module --check < website/dashboard/admin.js
+          node --input-type=module --check < dashboard/firebase-config.js
+          node --input-type=module --check < website/dashboard/firebase-config.js
 
       - name: Validate HTML, local links, JSON, SVG and CSS
         shell: bash
@@ -190,14 +194,14 @@ jobs:
               if 'const supported = { ar: "rtl", en: "ltr" };' not in page_text:
                   raise SystemExit(f"Public language options must be exactly Arabic and English: {page}")
 
-          for html_doc in (html_path, root / "privacy" / "index.html", root / "admin" / "index.html", root / "tv" / "index.html"):
+          for html_doc in (html_path, root / "privacy" / "index.html", root / "admin" / "index.html", root / "dashboard" / "index.html", root / "tv" / "index.html"):
               if not html_doc.is_file():
                   raise SystemExit(f"Missing required HTML page: {html_doc}")
               source = html_doc.read_text(encoding="utf-8")
               if 'lang="ar"' not in source or 'dir="rtl"' not in source:
                   raise SystemExit(f"Document must declare Arabic and RTL direction: {html_doc}")
 
-          for required in (css_path, root / "tv" / "tv.css", root / "admin" / "admin.css", root / "admin" / "sakina-admin.css", root / "home.css", ansit_css_path, sakina_css_path, js_path, svg_path):
+          for required in (css_path, root / "tv" / "tv.css", root / "admin" / "admin.css", root / "admin" / "sakina-admin.css", root / "dashboard" / "admin.css", root / "dashboard" / "sakina-admin.css", root / "dashboard" / "admin.js", root / "dashboard" / "firebase-config.js", root / "home.css", ansit_css_path, sakina_css_path, js_path, svg_path):
               if not required.is_file():
                   raise SystemExit(f"Required file is missing: {required}")
               if required.suffix == ".css":
@@ -213,8 +217,12 @@ jobs:
               if json_file.is_file():
                   json.loads(json_file.read_text(encoding="utf-8"))
 
+          headers_text = (root / "_headers").read_text(encoding="utf-8")
+          if not re.search(r"/dashboard/\*\s+X-Robots-Tag: noindex, nofollow", headers_text):
+              raise SystemExit("Admin dashboard must be excluded from search indexing.")
+
           ET.parse(svg_path)
-          print("Website validation passed: Sakina download boundary, homepage translations, local links, CTA uniqueness, HTML anchors, admin/TV RTL, JSON configs, CSS braces and SVG.")
+          print("Website validation passed: Sakina download boundary, homepage translations, local links, CTA uniqueness, HTML anchors, admin/TV RTL, private dashboard assets, noindex headers, JSON configs, CSS braces and SVG.")
           PY
 
 

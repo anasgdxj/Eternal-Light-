@@ -191,7 +191,7 @@ test("Sakina website account sign-in and pricing checkout handoff are wired", ()
   assert.ok(pricingPage.includes('type="module" src="/pricing.js"'));
   assert.ok(plansScript.includes("action.dataset.planCode=plan.code"));
   assert.ok(pricingScript.includes('fetch("/api/payments/checkout"'));
-  assert.ok(pricingScript.includes('Authorization: "Bearer " + token'));
+  assert.ok(pricingScript.includes('"Authorization": "Bearer " + token'));
   assert.ok(pricingScript.includes("checkoutUrl"));
   assert.ok(pricingScript.includes("/account/?next="));
 });

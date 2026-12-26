@@ -106,3 +106,13 @@ test("Sakina sitemap includes the release page and excludes private admin routes
   assert.ok(!sitemap.includes("/dashboard/"));
   assert.ok(!sitemap.includes("/admin/"));
 });
+
+test("Sakina production data migration is isolated and additive", () => {
+  const migration = read("migrations/noor-alabad-public-site/0006_sakina_site_isolation.sql");
+  assert.ok(migration.includes("CREATE TABLE IF NOT EXISTS sakina_site_reviews"));
+  assert.ok(migration.includes("CREATE TABLE IF NOT EXISTS sakina_site_metrics"));
+  assert.ok(migration.includes("idx_sakina_site_reviews_status_created"));
+  assert.ok(!/\b(DROP|ALTER|DELETE|UPDATE|INSERT)\s+(TABLE|FROM|INTO)?\s*site_reviews\b/i.test(migration));
+  assert.ok(!migration.includes("INSERT INTO sakina_site_reviews"));
+  assert.ok(!migration.includes("INSERT INTO sakina_site_metrics"));
+});

@@ -229,7 +229,7 @@ test("Dodo webhook reconciles full refunds and dispute outcomes idempotently", (
   assert.ok(webhook.includes('"Dodo payment " + paymentId'));
   assert.ok(webhook.includes("lifecycleTimestamp"));
   assert.ok(webhook.includes("acknowledgeDuplicate"));
-  assert.ok(webhook.includes("json_extract(raw_status_summary, '$.paymentId')"));
+  assert.ok(webhook.includes("json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId')"));
   assert.ok(webhook.includes("WHERE uid = ? AND note = ?"));
   assert.ok(!webhook.includes("eventType !== \"payment.succeeded\""));
 });

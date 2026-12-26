@@ -11,7 +11,7 @@ export function adminCorsHeaders(request, methods = "GET, POST, PATCH, OPTIONS")
   const origin = request.headers.get("Origin");
   const headers = { ...JSON_HEADERS, Vary: "Origin" };
   if (origin === ADMIN_ORIGIN || origin === PUBLIC_ORIGIN) {
-    headers["Access-Control-Allow-Origin"] = ADMIN_ORIGIN;
+    headers["Access-Control-Allow-Origin"] = origin;
     headers["Access-Control-Allow-Methods"] = methods;
     headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type, Accept";
     headers["Access-Control-Max-Age"] = "86400";

@@ -75,7 +75,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const recent = await env.SITE_DB.prepare(
-      "SELECT COUNT(*) AS total FROM contact_messages WHERE ip_digest = ? AND julianday(created_at) >= julianday('now', ?)"
+      "SELECT COUNT(*) AS total FROM sakina_site_contact_messages WHERE ip_digest = ? AND julianday(created_at) >= julianday('now', ?)"
     ).bind(ipDigest, "-" + RATE_WINDOW_MINUTES + " minutes").first();
 
     if (Number(recent?.total || 0) >= RATE_LIMIT) {
@@ -83,7 +83,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     await env.SITE_DB.prepare(
-      "INSERT INTO contact_messages (id, name, email, subject, message, created_at, status, ip_digest) VALUES (?, ?, ?, ?, ?, ?, 'NEW', ?)"
+      "INSERT INTO sakina_site_contact_messages (id, name, email, subject, message, created_at, status, ip_digest) VALUES (?, ?, ?, ?, ?, ?, 'NEW', ?)"
     ).bind(id, name, email, subject, message, createdAt, ipDigest).run();
 
     return publicJsonResponse(request, { ok: true, message: "وصلت رسالتك بنجاح. شكراً لتواصلك مع سكينة." }, 202, "POST, OPTIONS");

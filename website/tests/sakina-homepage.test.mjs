@@ -149,3 +149,22 @@ test("Sakina admin API preflight allows the production dashboard origin only", (
   assert.ok(!adminApi.includes("Access-Control-Allow-Origin: *"));
   assert.ok(dashboardScript.includes('API_BASE = IS_SAKINA_PREVIEW ? window.location.origin : "https://noor-alabad.pages.dev"'));
 });
+
+
+test("Sakina contact inbox uses its isolated table and supported statuses", () => {
+  const migration = read("migrations/noor-alabad-public-site/0007_sakina_contact_messages.sql");
+  const submit = read("functions/api/contact.js");
+  const list = read("functions/api/admin/contact-messages.js");
+  const update = read("functions/api/admin/contact-messages/[id].js");
+  assert.ok(migration.includes("CREATE TABLE IF NOT EXISTS sakina_site_contact_messages"));
+  assert.ok(migration.includes("CHECK (status IN ('NEW', 'READ', 'RESOLVED'))"));
+  assert.ok(migration.includes("idx_sakina_contact_messages_status_created"));
+  assert.ok(migration.includes("idx_sakina_contact_messages_ip_created"));
+  assert.ok(submit.includes("FROM sakina_site_contact_messages"));
+  assert.ok(submit.includes("INSERT INTO sakina_site_contact_messages"));
+  assert.ok(list.includes("FROM sakina_site_contact_messages"));
+  assert.ok(update.includes("UPDATE sakina_site_contact_messages"));
+  for (const source of [submit, list, update]) {
+    assert.ok(!source.includes("contact_messages"));
+  }
+});

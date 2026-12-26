@@ -26,7 +26,7 @@ export async function onRequestPatch({ request, env, params }) {
 
   try {
     const result = await env.SITE_DB.prepare(
-      "UPDATE contact_messages SET status = ? WHERE id = ?"
+      "UPDATE sakina_site_contact_messages SET status = ? WHERE id = ?"
     ).bind(status, id).run();
     if (!result.meta?.changes) return jsonResponse(request, { error: "الرسالة غير موجودة." }, 404, "PATCH, OPTIONS");
     return jsonResponse(request, { ok: true, id, status }, 200, "PATCH, OPTIONS");

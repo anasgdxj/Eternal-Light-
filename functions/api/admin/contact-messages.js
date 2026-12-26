@@ -20,13 +20,13 @@ export async function onRequestGet({ request, env }) {
     const where = status === "ALL" ? "" : "WHERE status = ?";
     const query = env.SITE_DB.prepare(
       `SELECT id, name, email, subject, message, created_at, status
-       FROM contact_messages ${where}
+       FROM sakina_site_contact_messages ${where}
        ORDER BY created_at DESC
        LIMIT ?`
     );
     const result = status === "ALL" ? await query.bind(limit).all() : await query.bind(status, limit).all();
     const counts = await env.SITE_DB.prepare(
-      "SELECT SUM(CASE WHEN status = 'NEW' THEN 1 ELSE 0 END) AS new_count, COUNT(*) AS total_count FROM contact_messages"
+      "SELECT SUM(CASE WHEN status = 'NEW' THEN 1 ELSE 0 END) AS new_count, COUNT(*) AS total_count FROM sakina_site_contact_messages"
     ).first();
 
     return jsonResponse(request, {

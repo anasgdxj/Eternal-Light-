@@ -9,10 +9,10 @@ const themeJs = read("website/sakina-home.js");
 const dashboard = read("website/dashboard/index.html");
 
 test("Sakina homepage carries the Sanctuary Light identity", () => {
-  assert.match(home, /سَكِينَة/);
-  assert.match(home, /ضوء المحراب/);
-  assert.match(home, /sakina-home\.css/);
-  assert.match(home, /sakina-home\.js/);
+  assert.ok(home.includes("سَكِينَة"));
+  assert.ok(home.includes("ضوء المحراب"));
+  assert.ok(home.includes("sakina-home.css"));
+  assert.ok(home.includes("sakina-home.js"));
 });
 
 test("primary navigation exposes exactly the three Sakina worlds", () => {
@@ -21,24 +21,26 @@ test("primary navigation exposes exactly the three Sakina worlds", () => {
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const nav = home.slice(start, end);
-  for (const id of ["#mushaf", "#wird", "#prayer"]) assert.match(nav, new RegExp('href="' + id.replace("#", "\\#") + '"'));
+  for (const id of ['href="#mushaf"', 'href="#wird"', 'href="#prayer"']) {
+    assert.ok(nav.includes(id), "Missing navigation destination: " + id);
+  }
   assert.equal((nav.match(/<a\s/g) || []).length, 3);
 });
 
 test("automatic time palette and manual appearance modes are wired", () => {
   for (const period of ["dawn", "morning", "day", "sunset", "night", "tahajjud"]) {
-    assert.match(themeCss, new RegExp('data-sakina-time="' + period + '"'));
+    assert.ok(themeCss.includes('data-sakina-time="' + period + '"'));
   }
-  assert.match(themeCss, /data-sakina-theme="dark"/);
-  assert.match(themeCss, /data-sakina-theme="light"/);
-  assert.match(themeJs, /localStorage\.getItem\("sakina-theme-mode"\)/);
-  assert.match(themeJs, /mode==="auto"\?"dark":mode==="dark"\?"light":"auto"/);
+  assert.ok(themeCss.includes('data-sakina-theme="dark"'));
+  assert.ok(themeCss.includes('data-sakina-theme="light"'));
+  assert.ok(themeJs.includes('localStorage.getItem("sakina-theme-mode")'));
+  assert.ok(themeJs.includes('mode==="auto"?"dark":mode==="dark"?"light":"auto"'));
 });
 
 test("private dashboard has noindex and uses the Sakina preview skin", () => {
-  assert.match(dashboard, /name="robots" content="noindex,nofollow"/);
-  assert.match(dashboard, /sakina-admin\.css/);
-  assert.match(dashboard, /src="\.\/admin\.js"/);
+  assert.ok(dashboard.includes('name="robots" content="noindex,nofollow"'));
+  assert.ok(dashboard.includes("sakina-admin.css"));
+  assert.ok(dashboard.includes('src="./admin.js"'));
 });
 
 test("public review APIs read and write only Sakina review tables", () => {
@@ -46,43 +48,43 @@ test("public review APIs read and write only Sakina review tables", () => {
   const submit = read("functions/api/reviews.js");
   const list = read("functions/api/admin/reviews.js");
   const moderate = read("functions/api/admin/reviews/[id].js");
-  assert.match(stats, /FROM sakina_site_reviews/);
-  assert.match(stats, /FROM sakina_site_metrics/);
-  assert.match(submit, /INSERT INTO sakina_site_reviews/);
-  assert.match(list, /FROM sakina_site_reviews/);
-  assert.match(moderate, /UPDATE sakina_site_reviews/);
+  assert.ok(stats.includes("FROM sakina_site_reviews"));
+  assert.ok(stats.includes("FROM sakina_site_metrics"));
+  assert.ok(submit.includes("INSERT INTO sakina_site_reviews"));
+  assert.ok(list.includes("FROM sakina_site_reviews"));
+  assert.ok(moderate.includes("UPDATE sakina_site_reviews"));
   for (const source of [stats, submit, list, moderate]) {
-    assert.doesNotMatch(source, /(?:INSERT INTO|FROM|UPDATE) site_reviews\\b/);
+    assert.ok(!source.includes("FROM site_reviews"));
+    assert.ok(!source.includes("INSERT INTO site_reviews"));
+    assert.ok(!source.includes("UPDATE site_reviews"));
   }
 });
 
 test("local pending review storage is isolated from the Noor site", () => {
   const reviews = read("website/site-reviews.js");
-  assert.match(reviews, /sakina-pending-review-v1/);
-  assert.doesNotMatch(reviews, /noor-pending-review-v1/);
+  assert.ok(reviews.includes("sakina-pending-review-v1"));
+  assert.ok(!reviews.includes("noor-pending-review-v1"));
 });
-
 
 test("Sakina release pages never distribute the archived Noor APK", () => {
   const pricing = read("website/pricing/index.html");
   const privacy = read("website/privacy/index.html");
   const release = read("website/download/index.html");
   for (const source of [pricing, privacy]) {
-    assert.doesNotMatch(source, /noor-alabad\\.pages\\.dev\\/downloads\\/app-release\\.apk/);
-    assert.doesNotMatch(source, /com\\.aistudio\\.nooralabad\\.qmrkzt/);
-    assert.match(source, /href="\\/download\\/"/);
+    assert.ok(!source.includes("noor-alabad.pages.dev/downloads/app-release.apk"));
+    assert.ok(!source.includes("com.aistudio.nooralabad.qmrkzt"));
+    assert.ok(source.includes('href="/download/"'));
   }
-  assert.match(release, /لم يصدر بعد/);
-  assert.doesNotMatch(release, /downloads\\/app-release\\.apk/);
+  assert.ok(release.includes("لم يصدر بعد"));
+  assert.ok(!release.includes("downloads/app-release.apk"));
 });
-
 
 test("Sakina admin does not present Noor Firebase installations as Sakina analytics", () => {
   const admin = read("dashboard/admin.js");
   const previewAdmin = read("website/dashboard/admin.js");
   assert.equal(previewAdmin, admin);
-  assert.doesNotMatch(admin, /collection\\(db, ["']installations["']\\)/);
-  assert.doesNotMatch(admin, /collection\\(db, ["']usage_events["']\\)/);
-  assert.match(admin, /لا نعرض أرقام نور القديمة/);
-  assert.match(admin, /refreshPendingReviews\\(\\)/);
+  assert.ok(!admin.includes('collection(db, "installations")'));
+  assert.ok(!admin.includes('collection(db, "usage_events")'));
+  assert.ok(admin.includes("لا نعرض أرقام نور القديمة"));
+  assert.ok(admin.includes("refreshPendingReviews()"));
 });

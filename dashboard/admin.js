@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, getCountFromServer, getDocs, query, where, orderBy, limit, Timestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { firebaseConfig, firebaseConfigured } from "./firebase-config.js";
 
 const $ = id => document.getElementById(id);
@@ -24,8 +24,8 @@ let cachedPlans = [];
 let cachedContactMessages = [];
 
 const viewMeta = {
-  overview: { title: "نظرة عامة", heading: "أهلاً بك، هذه حالة سَكِينَة (SAKINA).", description: "نظرة دقيقة على نشاط التطبيق والأجهزة المتصلة خلال آخر 30 يوماً.", eyebrow: "OVERVIEW" },
-  installations: { title: "الأجهزة والتثبيتات", heading: "الأجهزة والتثبيتات", description: "تابع آخر الأجهزة التي اتصلت بالخدمة وابحث في بياناتها التقنية.", eyebrow: "DEVICES" },
+  overview: { title: "نظرة عامة", heading: "أهلاً بك، هذه حالة سَكِينَة (SAKINA).", description: "نظرة على خدمات سكينة والبيانات التي أصبحت جاهزة للإدارة.", eyebrow: "OVERVIEW" },
+  installations: { title: "الأجهزة والتثبيتات", heading: "الأجهزة والتثبيتات", description: "ستظهر بيانات أجهزة سكينة بعد ربط قياس التثبيتات من التطبيق.", eyebrow: "DEVICES" },
   reviews: { title: "مراجعة الآراء", heading: "مراجعة آراء المستخدمين", description: "راجع التقييمات الواردة واتخذ قرار النشر للموقع العام.", eyebrow: "MODERATION" },
   messages: { title: "رسائل التواصل", heading: "صندوق رسائل سكينة", description: "راجع رسائل المستخدمين وعلّم الرسائل المقروءة أو التي تمت معالجتها.", eyebrow: "CONTACT INBOX" },
   memberships: { title: "SAKINA PLUS", heading: "إدارة عضويات SAKINA PLUS", description: "إدارة شاملة للمشتركين ومنح أو تمديد أو إلغاء العضويات وسجل التدقيق.", eyebrow: "MEMBERSHIPS" },
@@ -180,43 +180,29 @@ function formatDate(value) {
   return new Intl.DateTimeFormat("ar", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-async function countSince(field, days) {
-  const cutoff = Timestamp.fromDate(new Date(Date.now() - days * 86400000));
-  const result = await getCountFromServer(query(collection(db, "installations"), where(field, ">=", cutoff)));
-  return result.data().count;
-}
-
 async function refreshDashboard() {
-  if (!db || refreshInProgress || dashboard.hidden) return;
+  if (!auth?.currentUser || refreshInProgress || dashboard.hidden) return;
   refreshInProgress = true;
   const refreshButton = $("refresh-button");
   refreshButton.disabled = true;
   refreshButton.innerHTML = '<span class="refresh-icon">↻</span> جارٍ التحديث…';
   dashboardError.hidden = true;
   try {
-    const installs = collection(db, "installations");
-    const events = collection(db, "usage_events");
-    const eventsCutoff = Timestamp.fromDate(new Date(Date.now() - 30 * 86400000));
-    const [total, active7, active30, usageCount, recentEvents, recentInstalls] = await Promise.all([
-      getCountFromServer(installs),
-      countSince("lastSeenAt", 7),
-      countSince("lastSeenAt", 30),
-      getCountFromServer(query(events, where("createdAt", ">=", eventsCutoff))),
-      getDocs(query(events, where("createdAt", ">=", eventsCutoff), orderBy("createdAt", "desc"), limit(500))),
-      getDocs(query(installs, orderBy("lastSeenAt", "desc"), limit(100)))
-    ]);
-
-    $("total-installs").textContent = formatNumber(total.data().count);
-    $("active-seven").textContent = formatNumber(active7);
-    $("active-thirty").textContent = formatNumber(active30);
-    $("usage-total").textContent = formatNumber(usageCount.data().count);
+    // Do not display Noor's historical Firestore telemetry as Sakina activity.
+    $("total-installs").textContent = "—";
+    $("active-seven").textContent = "—";
+    $("active-thirty").textContent = "—";
+    $("usage-total").textContent = "—";
     $("updated-at").textContent = formatDate(new Date());
-    const eventData = recentEvents.docs.map(item => item.data());
-    renderFeatures(eventData);
-    renderVersions(recentInstalls.docs.map(item => item.data()));
-    cachedInstallations = recentInstalls.docs.map(item => item.data());
-    renderInstallations(cachedInstallations, $("installation-search")?.value || "");
-    $("device-count").textContent = formatNumber(recentInstalls.size) + " جهاز";
+    cachedInstallations = [];
+    renderFeatures([]);
+    renderVersions([]);
+    renderInstallations([], "");
+    $("device-count").textContent = "قيد الربط";
+    const telemetryStatus = $("sakina-telemetry-status");
+    if (telemetryStatus) {
+      telemetryStatus.textContent = "لم نربط قياس التثبيتات والاستخدام بتطبيق سكينة بعد. لذلك لا نعرض أرقام نور القديمة.";
+    }
     await Promise.all([
       refreshPendingReviews(),
       refreshContactMessages(),
@@ -225,10 +211,7 @@ async function refreshDashboard() {
     ]);
   } catch (error) {
     dashboardError.hidden = false;
-    const isIndexError = String(error?.code || "").includes("failed-precondition");
-    dashboardError.textContent = friendlyError(error) + (
-      isIndexError ? " قد تحتاج إلى إنشاء الفهارس التي يطلبها Firestore من رابط الخطأ في وحدة التحكم." : ""
-    );
+    dashboardError.textContent = friendlyError(error);
   } finally {
     refreshInProgress = false;
     refreshButton.disabled = false;

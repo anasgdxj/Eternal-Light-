@@ -226,7 +226,7 @@ test("Dodo webhook reconciles full refunds and dispute outcomes idempotently", (
   assert.ok(webhook.includes('DISPUTE_EVENTS.has(eventType)'));
   assert.ok(webhook.includes("data.is_partial === false"));
   assert.ok(webhook.includes('"chargeback_lost"'));
-  assert.ok(webhook.includes("Dodo payment " + "paymentId"));
+  assert.ok(webhook.includes('"Dodo payment " + paymentId'));
   assert.ok(webhook.includes("lifecycleTimestamp"));
   assert.ok(webhook.includes("acknowledgeDuplicate"));
   assert.ok(webhook.includes("json_extract(raw_status_summary, '$.paymentId')"));

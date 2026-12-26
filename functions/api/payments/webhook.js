@@ -203,12 +203,13 @@ async function processLifecycleEvent({ request, env, event, eventId, rawBody, no
   const nextStatus = fullRefund ? "refunded"
     : disputeFinalLoss ? "chargeback_lost"
     : disputeOngoing ? "disputed"
-    : disputeReversed && transaction.status === "disputed" ? "verified"
+    : disputeReversed && ["disputed", "chargeback_lost"].includes(transaction.status) ? "verified"
     : transaction.status;
   const digest = await sha256Hex(rawBody);
   const auditId = crypto.randomUUID();
   const membershipReason = fullRefund ? "Full Dodo refund: " + paymentId : "Dodo dispute lost: " + paymentId;
   const shouldRevoke = fullRefund || disputeFinalLoss;
+  const shouldRestore = disputeReversed && transaction.status === "chargeback_lost";
 
   try {
     const statements = [
@@ -242,10 +243,37 @@ async function processLifecycleEvent({ request, env, event, eventId, rawBody, no
         env.SITE_DB.prepare(
           `UPDATE memberships
            SET status = 'revoked', revoked_at = ?, revoked_reason = ?,
-               updated_at = ?, updated_by = 'dodo_webhook', note = ?
+               updated_at = ?, updated_by = 'dodo_webhook'
            WHERE uid = ? AND note = ?
              AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
-        ).bind(nowIso, membershipReason, nowIso, membershipReason, transaction.uid, "Dodo payment " + paymentId, eventId)
+        ).bind(nowIso, membershipReason, nowIso, transaction.uid, "Dodo payment " + paymentId, eventId)
+      );
+    }
+
+    if (shouldRestore) {
+      statements.push(
+        env.SITE_DB.prepare(
+          `INSERT INTO membership_audit_logs (
+            id, target_uid, actor_uid, actor_role, action,
+            previous_plan, new_plan, previous_status, new_status,
+            previous_expires_at, new_expires_at, reason, metadata_json, created_at
+          )
+          SELECT ?, uid, 'dodo_webhook', 'webhook', 'restore',
+            plan_code, plan_code, status, 'active', expires_at, expires_at,
+            'Dodo dispute resolved in merchant favor', ?, ?
+          FROM memberships
+          WHERE uid = ? AND note = ? AND revoked_reason = ?
+            AND (plan_code = 'lifetime' OR (expires_at IS NOT NULL AND expires_at > ?))
+            AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
+        ).bind(crypto.randomUUID(), JSON.stringify({ provider: "dodo", paymentId, eventType: event.type }), nowIso, transaction.uid, "Dodo payment " + paymentId, "Dodo dispute lost: " + paymentId, nowIso, eventId),
+        env.SITE_DB.prepare(
+          `UPDATE memberships
+           SET status = 'active', revoked_at = NULL, revoked_reason = NULL,
+               updated_at = ?, updated_by = 'dodo_webhook'
+           WHERE uid = ? AND note = ? AND revoked_reason = ?
+             AND (plan_code = 'lifetime' OR (expires_at IS NOT NULL AND expires_at > ?))
+             AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
+        ).bind(nowIso, transaction.uid, "Dodo payment " + paymentId, "Dodo dispute lost: " + paymentId, nowIso, eventId)
       );
     }
 

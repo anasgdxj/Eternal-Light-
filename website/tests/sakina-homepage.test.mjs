@@ -242,3 +242,12 @@ test("Dodo webhook binds paid entitlements to a unique provider payment", () => 
   assert.ok(webhook.includes('note = ?'));
   assert.ok(webhook.includes("membershipNote"));
 });
+
+
+test("Dodo webhook protects legacy payment summaries and records duplicate event IDs", () => {
+  const webhook = read("functions/api/payments/webhook.js");
+  assert.ok(webhook.includes("VALUES (?, 'dodo', ?, ?, 'processed', ?, ?)"));
+  assert.ok(webhook.includes("json_valid(raw_status_summary)"));
+  assert.ok(webhook.includes("transaction.status !== \"pending\""));
+  assert.ok(webhook.includes("eventId.length > 200"));
+});

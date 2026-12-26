@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101A18">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="لوحة الإدارة الخاصة بمنظومة سَكِينَة (SAKINA)">
+  <title>SAKINA — سَكِينَة | مركز الإدارة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+  <link rel="stylesheet" href="./sakina-admin.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <main class="login-screen" id="login-panel">
+    <section class="login-card">
+      <div class="brand-symbol">س</div>
+      <div class="login-kicker">SAKINA <span>·</span> SANCTUARY LIGHT</div>
+      <h1>مساحة الإدارة</h1>
+      <p class="login-copy">إدارة آمنة ومستقلة لمنظومة سَكِينَة (SAKINA).</p>
+      <div id="config-warning" class="notice warning" hidden>إعدادات Firebase غير مكتملة. راجع ملف firebase-config.js.</div>
+      <form id="login-form" class="login-form">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" autocomplete="username" placeholder="admin@example.com" required>
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••••" required>
+        <button class="button button-primary login-submit" type="submit">دخول إلى مساحة الإدارة <span>←</span></button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+      <div class="login-foot"><span class="secure-dot"></span> اتصال محمي · وصول للمشرفين المعتمدين فقط</div>
+    </section>
+    <a class="public-link" href="/">العودة إلى سكينة ↗</a>
+  </main>
+
+  <div id="dashboard" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="سَكِينَة">
+        <span class="brand-symbol brand-symbol-small">س</span>
+        <span class="brand-copy"><strong>سَكِينَة</strong><small>SANCTUARY LIGHT · ADMIN</small></span>
+      </a>
+      <div class="workspace-label">مساحة العمل</div>
+      <nav class="main-nav" aria-label="التنقل الرئيسي">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span><span>نظرة عامة</span><kbd>01</kbd></button>
+        <button class="nav-item" data-view="installations"><span class="nav-icon">▤</span><span>الأجهزة والتثبيتات</span><kbd>02</kbd></button>
+        <button class="nav-item" data-view="reviews"><span class="nav-icon">✧</span><span>مراجعة الآراء</span><kbd>03</kbd><i id="reviews-nav-count" class="nav-count" hidden>0</i></button>
+        <button class="nav-item" data-view="messages"><span class="nav-icon">✉</span><span>رسائل التواصل</span><kbd>04</kbd><i id="messages-nav-count" class="nav-count" hidden>0</i></button>
+        <button class="nav-item" data-view="memberships"><span class="nav-icon">◈</span><span>SAKINA PLUS</span><kbd>05</kbd><i id="plus-nav-count" class="nav-count" hidden>0</i></button>
+        <button class="nav-item" data-view="plans"><span class="nav-icon">❖</span><span>الخطط والدفع</span><kbd>06</kbd></button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <div class="workspace-label">روابط المنظومة</div>
+      <a class="nav-link" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer"><span class="nav-icon">⌘</span> Firebase Console <span class="external">↗</span></a>
+      <a class="nav-link" href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer"><span class="nav-icon">⌁</span> Google Analytics <span class="external">↗</span></a>
+      <a class="nav-link" href="/" target="_blank" rel="noopener noreferrer"><span class="nav-icon">↗</span> الموقع العام</a>
+      <div class="sidebar-bottom">
+        <div class="environment"><span class="secure-dot"></span><span><strong id="deployment-environment-label">بيئة الإنتاج</strong><small>لوحة مستقلة ومحمية</small></span></div>
+        <div class="profile-row"><div class="avatar">ن</div><div class="profile-info"><strong id="sidebar-admin-email">مدير النظام</strong><small>مشرف معتمد</small></div><button id="logout-button" class="icon-button" title="تسجيل الخروج" aria-label="تسجيل الخروج">⇥</button></div>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>سكينة</span><b>/</b><strong id="breadcrumb-current">نظرة عامة</strong></div>
+        <div class="topbar-actions">
+          <span class="live-status"><i></i> جلسة موثقة</span>
+          <span class="topbar-date" id="current-date"></span>
+          <button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="التبديل إلى الوضع النهاري" title="تبديل المظهر">☼</button>
+          <button id="refresh-button" class="button button-secondary"><span class="refresh-icon">↻</span> تحديث البيانات</button>
+          <button id="mobile-menu" class="icon-button mobile-menu" aria-label="فتح القائمة">☰</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <div class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-mark"></span> CONTROL CENTER <span class="eyebrow-divider">/</span> <span id="page-eyebrow">OVERVIEW</span></div>
+            <h1 id="page-title">صباح النور، هذه حالة سكينة.</h1>
+            <p id="page-description">نظرة دقيقة على نشاط التطبيق والأجهزة المتصلة خلال آخر 30 يوماً.</p>
+          </div>
+          <div class="heading-meta"><span class="meta-label">آخر مزامنة</span><strong id="updated-at">بانتظار البيانات</strong></div>
+        </div>
+        <div id="dashboard-error" class="notice warning" hidden></div>
+
+        <section class="view-panel active" data-panel="overview">
+          <div class="notice warning" role="note">
+            <strong>ملاحظة حول الإحصائيات</strong>
+            مؤشرات التثبيت والاستخدام الحالية لا تمثل تثبيتات سكينة الجديدة بعد. إصدار سكينة الحالي لا يرسل تحليلات استخدام أو تقارير أعطال تلقائية؛ سيظهر قياس سكينة بعد تنفيذ موافقة خصوصية واضحة وربطه بالتطبيق.
+          </div>
+          <div class="section-topline"><div><span class="section-index">01 / METRICS</span><h2>مؤشرات الأداء</h2></div><span class="period-chip"><i></i> آخر 30 يوماً</span></div>
+          <div class="metric-grid">
+            <article class="metric-card metric-primary"><div class="metric-top"><span>إجمالي التثبيتات المسجلة</span><span class="metric-icon">▤</span></div><strong id="total-installs">—</strong><div class="metric-bottom"><span class="metric-caption">معرّفات تثبيت مجهولة</span><span class="metric-foot-icon">↗</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>نشط خلال 7 أيام</span><span class="metric-icon">◷</span></div><strong id="active-seven">—</strong><div class="metric-bottom"><span class="metric-caption">آخر اتصال خلال أسبوع</span><span class="metric-foot-icon">7D</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>نشط خلال 30 يوماً</span><span class="metric-icon">◎</span></div><strong id="active-thirty">—</strong><div class="metric-bottom"><span class="metric-caption">آخر اتصال خلال شهر</span><span class="metric-foot-icon">30D</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>أحداث الاستخدام</span><span class="metric-icon">⌁</span></div><strong id="usage-total">—</strong><div class="metric-bottom"><span class="metric-caption">الأحداث المسجلة خلال 30 يوماً</span><span class="metric-foot-icon">↗</span></div></article>
+          </div>
+
+          <div class="overview-grid">
+            <article class="surface engagement-surface">
+              <div class="surface-heading"><div><span class="section-index">ENGAGEMENT</span><h2>الأقسام الأكثر استخداماً</h2><p>توزيع فتح الأقسام ضمن أحدث 500 حدث مسجل خلال 30 يوماً.</p></div><span class="surface-icon">⌁</span></div>
+              <div id="feature-chart" class="feature-chart"><div class="empty-state">ستظهر بيانات الاستخدام هنا بعد المزامنة.</div></div>
+            </article>
+            <article class="surface versions-surface">
+              <div class="surface-heading"><div><span class="section-index">DISTRIBUTION</span><h2>إصدارات التطبيق</h2><p>أحدث 100 جهاز اتصل بالخدمة.</p></div><span class="surface-icon">⌘</span></div>
+              <div id="version-list" class="version-list"><div class="empty-state">لا توجد بيانات إصدارات بعد.</div></div>
+            </article>
+          </div>
+
+          <div class="bottom-grid">
+            <article class="surface health-surface">
+              <div class="surface-heading"><div><span class="section-index">SYSTEM HEALTH</span><h2>حالة الخدمات</h2></div><span class="health-label"><i></i> متصل بعد المصادقة</span></div>
+              <div class="service-row"><span class="service-symbol">F</span><span class="service-name"><strong>Firebase Authentication</strong><small>التحقق من هوية المشرف</small></span><span class="service-state">مفعّل</span></div>
+              <div class="service-row"><span class="service-symbol">D</span><span class="service-name"><strong>Cloud Firestore</strong><small>بيانات التثبيت والاستخدام</small></span><span class="service-state">متصل</span></div>
+              <div class="service-row"><span class="service-symbol">API</span><span class="service-name"><strong>مراجعات الموقع</strong><small>واجهة إدارة الآراء</small></span><span id="reviews-api-state" class="service-state neutral">بانتظار الفحص</span></div>
+            </article>
+            <article class="surface note-surface">
+              <span class="note-symbol">✦</span><span class="section-index">DATA PRIVACY</span><h2>الخصوصية أولاً</h2>
+              <p>تعرض اللوحة معرّفات تثبيت مجهولة وبيانات تقنية محدودة. لا تعرض أسماء المستخدمين أو أرقام الهواتف أو المواقع الدقيقة.</p>
+              <span class="note-link">لا يُعد غياب الاتصال دليلاً على حذف التطبيق.</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="view-panel" data-panel="installations" hidden>
+          <div class="section-topline"><div><span class="section-index">02 / DEVICES</span><h2>الأجهزة والتثبيتات</h2><p class="section-description">آخر 100 جهاز اتصل بالخدمة، مرتبة حسب آخر نشاط.</p></div><span id="device-count" class="count-chip">0 جهاز</span></div>
+          <article class="surface table-surface">
+            <div class="table-toolbar"><div class="table-title"><strong>سجل الأجهزة</strong><span>بيانات مجهولة الهوية</span></div><label class="search-box"><span>⌕</span><input id="installation-search" type="search" placeholder="ابحث عن جهاز أو إصدار…" autocomplete="off"><kbd>/</kbd></label></div>
+            <div class="table-wrap"><table><thead><tr><th>معرّف التثبيت</th><th>الجهاز</th><th>Android</th><th>الإصدار</th><th>آخر نشاط</th><th>الحالة</th></tr></thead><tbody id="installations-body"><tr><td colspan="6" class="empty-cell">لا توجد اتصالات مسجلة حتى الآن.</td></tr></tbody></table></div>
+            <div id="installation-empty" class="empty-state" hidden>لا توجد نتائج تطابق بحثك.</div>
+          </article>
+        </section>
+
+        <section class="view-panel" data-panel="reviews" hidden>
+          <div class="section-topline"><div><span class="section-index">03 / COMMUNITY</span><h2>مراجعة آراء المستخدمين</h2><p class="section-description">راجع التقييمات قبل ظهورها في الموقع العام.</p></div><span id="pending-review-count" class="count-chip">0 بانتظار المراجعة</span></div>
+          <article class="surface reviews-surface">
+            <div class="reviews-toolbar"><div><strong>قائمة المراجعة</strong><span id="admin-reviews-status" aria-live="polite">جارٍ تحميل قائمة المراجعة…</span></div><span class="moderation-badge">مراجعة يدوية</span></div>
+            <div id="admin-reviews-list" class="admin-reviews-list"></div>
+          </article>
+        </section>
+
+        <section class="view-panel" data-panel="messages" hidden>
+          <div class="section-topline">
+            <div><span class="section-index">04 / CONTACT INBOX</span><h2>رسائل التواصل</h2><p class="section-description">الرسائل الواردة من نموذج موقع سكينة. لا تظهر الرسائل للعموم.</p></div>
+            <button id="refresh-contact-messages-btn" type="button" class="button button-secondary">↻ تحديث الرسائل</button>
+          </div>
+          <article class="surface reviews-surface">
+            <div class="reviews-toolbar"><div><strong>صندوق الوارد</strong><span id="contact-messages-status" aria-live="polite">جارٍ تحميل الرسائل…</span></div><span id="contact-messages-count" class="moderation-badge">0 رسالة جديدة</span></div>
+            <div id="admin-contact-messages-list" class="admin-contact-list"></div>
+          </article>
+        </section>
+
+        <section class="view-panel" data-panel="memberships" hidden>
+          <div class="section-topline">
+            <div><span class="section-index">04 / MEMBERSHIPS</span><h2>إدارة عضويات SAKINA PLUS</h2><p class="section-description">المشتركون النشطون والمجانيون ومنتهيو الصلاحية وسجل التعديلات الإدارية الموثق.</p></div>
+            <button id="refresh-memberships-btn" type="button" class="button button-secondary">↻ تحديث العضويات</button>
+          </div>
+
+          <div class="metric-grid" style="margin-bottom:14px;">
+            <article class="metric-card metric-primary"><div class="metric-top"><span>العضويات المدفوعة النشطة</span><span class="metric-icon">◈</span></div><strong id="kpi-plus-active">—</strong><div class="metric-bottom"><span class="metric-caption">Monthly / Yearly / Lifetime</span><span class="metric-foot-icon">PLUS</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>العضوية المجانية Free</span><span class="metric-icon">◎</span></div><strong id="kpi-free-users">—</strong><div class="metric-bottom"><span class="metric-caption">المجاني يغطي كامل العبادات</span><span class="metric-foot-icon">FREE</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>سنوي + دائم</span><span class="metric-icon">✦</span></div><strong id="kpi-yearly-lifetime">—</strong><div class="metric-bottom"><span class="metric-caption">توزيع الباقات الممتدة</span><span class="metric-foot-icon">Y/L</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>منتهي / ملغى / موقوف</span><span class="metric-icon">◷</span></div><strong id="kpi-expired-revoked">—</strong><div class="metric-bottom"><span class="metric-caption">متاح لإعادة التفعيل أو التمديد</span><span class="metric-foot-icon">!</span></div></article>
+          </div>
+
+          <article class="surface table-surface" style="margin-bottom:14px;">
+            <div class="table-toolbar">
+              <div class="table-title"><strong>سجل المستخدمين والعضويات</strong><span id="memberships-status-line">جارٍ المزامنة…</span></div>
+              <div class="filter-controls">
+                <select id="membership-tier-filter" class="admin-select" aria-label="تصفية حسب الباقة">
+                  <option value="all">كل الباقات</option>
+                  <option value="free">Free</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                  <option value="lifetime">Lifetime</option>
+                </select>
+                <select id="membership-status-filter" class="admin-select" aria-label="تصفية حسب الحالة">
+                  <option value="all">كل الحالات</option>
+                  <option value="active">نشط</option>
+                  <option value="free">مجاني</option>
+                  <option value="expired">منتهي</option>
+                  <option value="revoked">ملغى</option>
+                  <option value="disabled">حساب موقوف</option>
+                </select>
+                <label class="search-box"><span>⌕</span><input id="membership-search" type="search" placeholder="ابحث بالبريد أو UID أو الاسم…" autocomplete="off"></label>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>المستخدم</th><th>الباقة</th><th>الحالة</th><th>الانتهاء</th><th>المصدر</th><th>إجراءات</th></tr></thead>
+                <tbody id="memberships-body"><tr><td colspan="6" class="empty-cell">جارٍ تحميل العضويات…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="surface table-surface">
+            <div class="table-toolbar">
+              <div class="table-title"><strong>سجل التدقيق الإداري (Audit Log)</strong><span>آخر 80 عملية مسجلة على العضويات والحسابات</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>التاريخ</th><th>العملية</th><th>المستخدم المستهدف</th><th>التغيير</th><th>المشرف والسبب</th></tr></thead>
+                <tbody id="audit-logs-body"><tr><td colspan="5" class="empty-cell">لا توجد سجلات بعد.</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="view-panel" data-panel="plans" hidden>
+          <div class="section-topline">
+            <div><span class="section-index">05 / PLANS &amp; PAYMENTS</span><h2>الخطط وجاهزية الدفع</h2><p class="section-description">تحكم ديناميكي بأسعار ومدد باقات SAKINA PLUS ومراقبة جاهزية بوابات الدفع.</p></div>
+            <span id="gateway-mode-chip" class="count-chip">بوابة الدفع: معطّلة</span>
+          </div>
+
+          <article class="surface" style="margin-bottom:14px;">
+            <div class="surface-heading">
+              <div><span class="section-index">PAYMENT READINESS</span><h2>حالة بوابة الدفع الدولي</h2><p id="gateway-status-description">الدفع معطّل افتراضياً حتى تفعيل وإقرار الحساب التجاري وبوابة الدفع.</p></div>
+              <span class="surface-icon">❖</span>
+            </div>
+          </article>
+
+          <div id="admin-plans-grid" class="plans-editor-grid"></div>
+
+          <article class="surface table-surface" style="margin-top:14px;">
+            <div class="table-toolbar">
+              <div class="table-title"><strong>سجل محاولات ومعاملات الدفع</strong><span>تشمل المحاولات المحجوبة أثناء تعطيل البوابة</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>التاريخ</th><th>المزود</th><th>المستخدم</th><th>الباقة والمبلغ</th><th>الحالة</th></tr></thead>
+                <tbody id="payment-transactions-body"><tr><td colspan="5" class="empty-cell">لا توجد معاملات مسجلة.</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <footer class="app-footer"><span>SAKINA — سَكِينَة <b>·</b> مساحة إدارية خاصة</span><span>مبنيّة لخدمة القرآن والسكينة</span></footer>
+      </div>
+    </section>
+  </div>
+
+  <div id="membership-action-modal" class="admin-modal-backdrop" hidden>
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-action-title">
+      <div class="admin-modal-head">
+        <strong id="modal-action-title">تعديل عضوية المستخدم</strong>
+        <button id="modal-close-btn" type="button" class="icon-button" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="membership-action-form" class="admin-modal-form">
+        <input id="modal-target-uid" type="hidden">
+        <p id="modal-target-summary" class="modal-summary"></p>
+
+        <label for="modal-action-type">نوع الإجراء</label>
+        <select id="modal-action-type" class="admin-select" required>
+          <option value="grant">منح / ترقية عضوية PLUS</option>
+          <option value="extend">تمديد العضوية الحالية</option>
+          <option value="revoke">إلغاء العضوية وإرجاعها للمجانية</option>
+          <option value="account_disabled">إيقاف الحساب</option>
+          <option value="account_enabled">إعادة تفعيل الحساب</option>
+        </select>
+
+        <div id="modal-plan-group">
+          <label for="modal-plan-id">الباقة</label>
+          <select id="modal-plan-id" class="admin-select">
+            <option value="monthly">SAKINA PLUS الشهري</option>
+            <option value="yearly">SAKINA PLUS السنوي</option>
+            <option value="lifetime">SAKINA PLUS الدائم</option>
+            <option value="free">العضوية المجانية</option>
+          </select>
+        </div>
+
+        <div id="modal-days-group">
+          <label for="modal-duration-days">عدد الأيام (اختياري لغير الدائم)</label>
+          <input id="modal-duration-days" type="number" min="1" max="3650" placeholder="30">
+        </div>
+
+        <label for="modal-action-reason">سبب الإجراء (يُسجّل في سجل التدقيق)</label>
+        <input id="modal-action-reason" type="text" minlength="3" maxlength="240" placeholder="مثال: منح ترقية تجربة معتمدة" required>
+
+        <p id="modal-action-error" class="error" role="alert"></p>
+        <div class="admin-modal-actions">
+          <button type="button" id="modal-cancel-btn" class="button button-secondary">إلغاء</button>
+          <button type="submit" id="modal-submit-btn" class="button button-primary">حفظ وتوثيق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

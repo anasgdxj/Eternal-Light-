@@ -61,3 +61,17 @@ test("local pending review storage is isolated from the Noor site", () => {
   assert.match(reviews, /sakina-pending-review-v1/);
   assert.doesNotMatch(reviews, /noor-pending-review-v1/);
 });
+
+
+test("Sakina release pages never distribute the archived Noor APK", () => {
+  const pricing = read("website/pricing/index.html");
+  const privacy = read("website/privacy/index.html");
+  const release = read("website/download/index.html");
+  for (const source of [pricing, privacy]) {
+    assert.doesNotMatch(source, /noor-alabad\\.pages\\.dev\\/downloads\\/app-release\\.apk/);
+    assert.doesNotMatch(source, /com\\.aistudio\\.nooralabad\\.qmrkzt/);
+    assert.match(source, /href="\\/download\\/"/);
+  }
+  assert.match(release, /لم يصدر بعد/);
+  assert.doesNotMatch(release, /downloads\\/app-release\\.apk/);
+});

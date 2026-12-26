@@ -14,7 +14,7 @@ export async function onRequestGet({request,env}) {
   const status = allowed.includes(requestedStatus) ? requestedStatus : "pending";
   try {
     const result = await env.SITE_DB.prepare(
-      "SELECT id,display_name,rating,comment,status,created_at FROM site_reviews WHERE status = ? ORDER BY created_at DESC LIMIT 100"
+      "SELECT id,display_name,rating,comment,status,created_at FROM sakina_site_reviews WHERE status = ? ORDER BY created_at DESC LIMIT 100"
     ).bind(status).all();
     return jsonResponse(request,{reviews:result.results || []});
   } catch (error) {

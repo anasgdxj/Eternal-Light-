@@ -1,0 +1,33 @@
+/* Sakina private workspace — aligned with the Sanctuary Light identity. */
+:root{--bg:#0c1713;--bg-soft:#13221b;--panel:#15241d;--panel-2:#1a2b23;--panel-3:#20352a;--line:rgba(222,198,150,.13);--line-strong:rgba(222,198,150,.24);--text:#f2ecdd;--muted:#a9b5a9;--muted-2:#78877b;--green:#9db99b;--green-deep:#20382c;--green-soft:rgba(157,185,155,.12);--gold:#d8b77b;--gold-soft:rgba(216,183,123,.13);--red:#df8f82;--radius:16px}
+body{background:radial-gradient(ellipse at 78% -18%,rgba(216,183,123,.09),transparent 34%),radial-gradient(ellipse at 3% 95%,rgba(91,132,95,.12),transparent 30%),var(--bg)}
+.login-card{border-color:var(--line-strong);border-radius:22px;background:linear-gradient(145deg,rgba(23,39,31,.97),rgba(12,23,19,.98));box-shadow:0 34px 100px rgba(0,0,0,.38)}
+.brand-symbol{border-color:rgba(216,183,123,.42);background:linear-gradient(145deg,rgba(216,183,123,.14),rgba(91,132,95,.08));color:var(--gold);font-family:"Amiri",serif}
+.login-kicker,.eyebrow,.section-index{color:var(--gold)}
+.login-form input,.admin-select,.plan-editor-field input,.admin-modal-form input,.admin-modal-form select{border-color:var(--line-strong);background:#0d1914;color:var(--text)}
+.login-form input:focus,.search-box:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,183,123,.1)}
+.button-primary,.login-submit{border:1px solid #d8b77b;background:linear-gradient(115deg,#c8a46a,#e7d19f);color:#18231b;box-shadow:0 9px 26px rgba(216,183,123,.12)}
+.button-primary:hover{background:linear-gradient(115deg,#d2b37e,#f0ddae)}
+.sidebar{background:rgba(11,23,18,.95);border-left-color:var(--line)}.brand-symbol-small{color:var(--gold)}
+.nav-item.active{border-color:rgba(216,183,123,.19);background:linear-gradient(90deg,rgba(216,183,123,.13),rgba(216,183,123,.035));color:#f5e8ca}.nav-item.active:before{background:var(--gold)}.nav-icon,.nav-item.active .nav-icon{color:var(--gold)}
+.secure-dot,.live-status i,.health-label i,.period-chip i{background:var(--green);box-shadow:0 0 12px rgba(157,185,155,.35)}.avatar{background:linear-gradient(145deg,#244634,#15271e);color:var(--gold)}
+.topbar{background:rgba(11,22,18,.78)}.metric-card,.surface{border-color:var(--line);background:linear-gradient(145deg,rgba(22,39,30,.97),rgba(15,27,21,.97));box-shadow:0 16px 42px rgba(0,0,0,.13)}
+.metric-primary{border-color:rgba(216,183,123,.24);background:radial-gradient(ellipse at 0 0,rgba(216,183,123,.12),transparent 70%),linear-gradient(145deg,#1b2d23,#14231c)}
+.metric-card>strong,.metric-primary>strong,.metric-icon,.metric-primary .metric-icon,.metric-foot-icon,.bar-value,.version-row strong,.note-symbol,.external-card strong{color:var(--gold)}
+.bar-fill{background:linear-gradient(90deg,#8b754c,#d8b77b)}.button-secondary,.icon-button,.ghost-button{border-color:var(--line-strong)}.theme-toggle{color:var(--gold)}
+.admin-contact-card,.admin-review-card{border-color:var(--line);background:var(--panel)}.admin-modal-card{border-color:var(--line-strong);background:var(--panel)}
+body[data-theme="light"]{--bg:#efede4;--bg-soft:#e5e5d8;--panel:#faf8f0;--panel-2:#f6f4eb;--panel-3:#e9ecdf;--line:rgba(48,65,49,.13);--line-strong:rgba(48,65,49,.22);--text:#29372f;--muted:#637267;--muted-2:#7b887e;--green:#6c886d;--green-deep:#e5ecdf;--green-soft:rgba(108,136,109,.11);--gold:#8a7049;--gold-soft:rgba(138,112,73,.12);background:radial-gradient(ellipse at 76% -18%,rgba(138,112,73,.12),transparent 36%),#efede4}
+body[data-theme="light"] .sidebar{background:rgba(246,246,237,.96)}body[data-theme="light"] .topbar{background:rgba(246,246,237,.88)}
+body[data-theme="light"] .metric-card,body[data-theme="light"] .surface{background:linear-gradient(145deg,#fffdf7,#f6f5eb);box-shadow:0 12px 32px rgba(38,57,41,.055)}
+body[data-theme="light"] .metric-primary{background:radial-gradient(ellipse at 0 0,rgba(138,112,73,.1),transparent 70%),#fffdf7}
+body[data-theme="light"] .metric-card>strong,body[data-theme="light"] .metric-primary>strong{color:#80643b}
+body[data-theme="light"] .nav-item.active{color:#4b5c45;background:rgba(138,112,73,.12);border-color:rgba(138,112,73,.18)}
+body[data-theme="light"] .nav-item.active .nav-icon,body[data-theme="light"] .metric-icon{color:#8a7049}
+body[data-theme="light"] .login-card{background:linear-gradient(145deg,#fffdf7,#f0efe4)}
+body[data-theme="light"] .login-form input,body[data-theme="light"] .search-box,body[data-theme="light"] .admin-select,body[data-theme="light"] .plan-editor-field input,body[data-theme="light"] .admin-modal-form input,body[data-theme="light"] .admin-modal-form select{background:#f7f6ee;color:#29372f;border-color:rgba(48,65,49,.2)}
+body[data-theme="light"] .login-form label{color:#49584c}
+body[data-theme="light"] .breadcrumbs strong,body[data-theme="light"] .heading-meta strong,body[data-theme="light"] .service-name strong,body[data-theme="light"] .admin-review-head strong{color:#344a39}
+body[data-theme="light"] .nav-item,body[data-theme="light"] .nav-link{color:#5d6d61}
+body[data-theme="light"] .metric-top>span:first-child,body[data-theme="light"] .bar-row>span,body[data-theme="light"] .version-row span,body[data-theme="light"] .admin-review-card p{color:#5c6c5e}
+body[data-theme="light"] .admin-contact-card,body[data-theme="light"] .admin-review-card{background:#fffdf7}body[data-theme="light"] .admin-modal-card{background:#fffdf7}
+@media(max-width:520px){.login-card{border-radius:20px}.sidebar{background:rgba(11,23,18,.98)}}

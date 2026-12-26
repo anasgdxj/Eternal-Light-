@@ -15,7 +15,8 @@ let refreshInProgress = false;
 let cachedInstallations = [];
 let currentView = "overview";
 
-const API_BASE = window.location.origin;
+const IS_SAKINA_PREVIEW = window.location.hostname.endsWith(".noor-alabad-preview.pages.dev") || window.location.hostname === "noor-alabad-preview.pages.dev";
+const API_BASE = IS_SAKINA_PREVIEW ? window.location.origin : "https://noor-alabad.pages.dev";
 let cachedMemberships = [];
 let cachedPlans = [];
 let cachedContactMessages = [];
@@ -141,7 +142,7 @@ if (adminReviewsList) {
     $("admin-reviews-status").textContent = "جارٍ حفظ القرار…";
     try {
       const token = await auth.currentUser.getIdToken();
-      const response = await fetch("https://noor-alabad.pages.dev/api/admin/reviews/" + encodeURIComponent(id), {
+      const response = await fetch(API_BASE + "/api/admin/reviews/" + encodeURIComponent(id), {
         method: "PATCH",
         headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ status })
@@ -362,7 +363,7 @@ async function refreshPendingReviews() {
   if (!list || !auth?.currentUser) return;
   try {
     const token = await auth.currentUser.getIdToken();
-    const response = await fetch("https://noor-alabad.pages.dev/api/admin/reviews?status=pending", {
+    const response = await fetch(API_BASE + "/api/admin/reviews?status=pending", {
       headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
       cache: "no-store"
     });

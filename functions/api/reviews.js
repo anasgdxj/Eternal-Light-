@@ -69,7 +69,7 @@ export async function onRequestPost({ request, env }) {
   const createdAt = new Date().toISOString();
   try {
     await env.SITE_DB.prepare(
-      "INSERT INTO site_reviews (id, display_name, rating, comment, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)"
+      "INSERT INTO sakina_site_reviews (id, display_name, rating, comment, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)"
     ).bind(id, displayName, rating, comment, createdAt).run();
     return reply({ ok: true, message: "وصل تقييمك، وسيظهر بعد المراجعة." }, 202);
   } catch (error) {

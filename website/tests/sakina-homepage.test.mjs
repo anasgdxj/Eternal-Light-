@@ -176,3 +176,22 @@ test("Sakina contact inbox uses its isolated table and supported statuses", () =
   assert.ok(adminScript.includes('read.dataset.messageStatus = "READ"'));
   assert.ok(adminScript.includes('resolved.dataset.messageStatus = "RESOLVED"'));
 });
+
+
+test("Sakina website account sign-in and pricing checkout handoff are wired", () => {
+  const accountPage = read("website/account/index.html");
+  const accountScript = read("website/account/account.js");
+  const pricingPage = read("website/pricing/index.html");
+  const pricingScript = read("website/pricing.js");
+  const plansScript = read("website/legal-pages.js");
+  assert.ok(accountPage.includes('id="google-signin-button"'));
+  assert.ok(accountScript.includes("GoogleAuthProvider"));
+  assert.ok(accountScript.includes("signInWithRedirect"));
+  assert.ok(accountScript.includes("getIdToken") === false);
+  assert.ok(pricingPage.includes('type="module" src="/pricing.js"'));
+  assert.ok(plansScript.includes("action.dataset.planCode=plan.code"));
+  assert.ok(pricingScript.includes('fetch("/api/payments/checkout"'));
+  assert.ok(pricingScript.includes('Authorization: "Bearer " + token'));
+  assert.ok(pricingScript.includes("checkoutUrl"));
+  assert.ok(pricingScript.includes("/account/?next="));
+});

@@ -29,7 +29,7 @@
         if(plan.code==="free"){
           action=document.createElement("a");action.className="button";action.href="/downloads/app-release.apk";action.textContent="تنزيل سكينة";
         }else{
-          action=document.createElement("button");action.className="button";action.type="button";action.disabled=!data.paymentGateway?.enabled;action.textContent=data.paymentGateway?.enabled?"اشترك الآن":"الدفع غير مفعّل حالياً";
+          action=document.createElement("button");action.className="button";action.type="button";action.dataset.planCode=plan.code;action.disabled=!data.paymentGateway?.enabled;action.textContent=data.paymentGateway?.enabled?"اشترك الآن":"الدفع غير مفعّل حالياً";
         }
         card.append(badge,title,price,cycle,description,list,action);grid.append(card);
       });

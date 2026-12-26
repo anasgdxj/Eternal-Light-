@@ -15,19 +15,19 @@ export async function onRequestGet({ env }) {
   try {
     const [downloads, aggregate, distribution, recent] = await Promise.all([
       env.SITE_DB
-        .prepare("SELECT value FROM site_metrics WHERE metric = ?")
+        .prepare("SELECT value FROM sakina_site_metrics WHERE metric = ?")
         .bind("apk_downloads")
         .first(),
       env.SITE_DB
-        .prepare("SELECT COUNT(*) AS count, AVG(rating) AS average FROM site_reviews WHERE status = ?")
+        .prepare("SELECT COUNT(*) AS count, AVG(rating) AS average FROM sakina_site_reviews WHERE status = ?")
         .bind("approved")
         .first(),
       env.SITE_DB
-        .prepare("SELECT rating, COUNT(*) AS count FROM site_reviews WHERE status = ? GROUP BY rating")
+        .prepare("SELECT rating, COUNT(*) AS count FROM sakina_site_reviews WHERE status = ? GROUP BY rating")
         .bind("approved")
         .all(),
       env.SITE_DB
-        .prepare("SELECT display_name, rating, comment, created_at FROM site_reviews WHERE status = ? ORDER BY created_at DESC LIMIT 12")
+        .prepare("SELECT display_name, rating, comment, created_at FROM sakina_site_reviews WHERE status = ? ORDER BY created_at DESC LIMIT 12")
         .bind("approved")
         .all()
     ]);

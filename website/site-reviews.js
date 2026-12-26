@@ -1,5 +1,5 @@
 const API_BASE = "";
-const PENDING_STORAGE_KEY = "noor-pending-review-v1";
+const PENDING_STORAGE_KEY = "sakina-pending-review-v1";
 const INITIAL_VISIBLE = 4;
 
 const $ = (selector, root = document) => root.querySelector(selector);

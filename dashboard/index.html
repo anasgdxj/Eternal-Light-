@@ -84,16 +84,16 @@
         <div id="dashboard-error" class="notice warning" hidden></div>
 
         <section class="view-panel active" data-panel="overview">
-          <div class="notice warning" role="note">
+          <div class="notice warning" id="sakina-telemetry-status" role="status">
             <strong>ملاحظة حول الإحصائيات</strong>
             مؤشرات التثبيت والاستخدام الحالية لا تمثل تثبيتات سكينة الجديدة بعد. إصدار سكينة الحالي لا يرسل تحليلات استخدام أو تقارير أعطال تلقائية؛ سيظهر قياس سكينة بعد تنفيذ موافقة خصوصية واضحة وربطه بالتطبيق.
           </div>
           <div class="section-topline"><div><span class="section-index">01 / METRICS</span><h2>مؤشرات الأداء</h2></div><span class="period-chip"><i></i> آخر 30 يوماً</span></div>
           <div class="metric-grid">
-            <article class="metric-card metric-primary"><div class="metric-top"><span>إجمالي التثبيتات المسجلة</span><span class="metric-icon">▤</span></div><strong id="total-installs">—</strong><div class="metric-bottom"><span class="metric-caption">معرّفات تثبيت مجهولة</span><span class="metric-foot-icon">↗</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>نشط خلال 7 أيام</span><span class="metric-icon">◷</span></div><strong id="active-seven">—</strong><div class="metric-bottom"><span class="metric-caption">آخر اتصال خلال أسبوع</span><span class="metric-foot-icon">7D</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>نشط خلال 30 يوماً</span><span class="metric-icon">◎</span></div><strong id="active-thirty">—</strong><div class="metric-bottom"><span class="metric-caption">آخر اتصال خلال شهر</span><span class="metric-foot-icon">30D</span></div></article>
-            <article class="metric-card"><div class="metric-top"><span>أحداث الاستخدام</span><span class="metric-icon">⌁</span></div><strong id="usage-total">—</strong><div class="metric-bottom"><span class="metric-caption">الأحداث المسجلة خلال 30 يوماً</span><span class="metric-foot-icon">↗</span></div></article>
+            <article class="metric-card metric-primary"><div class="metric-top"><span>إجمالي التثبيتات المسجلة</span><span class="metric-icon">▤</span></div><strong id="total-installs">—</strong><div class="metric-bottom"><span class="metric-caption">بانتظار ربط تطبيق سكينة</span><span class="metric-foot-icon">↗</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>نشط خلال 7 أيام</span><span class="metric-icon">◷</span></div><strong id="active-seven">—</strong><div class="metric-bottom"><span class="metric-caption">قياس سكينة قيد الربط</span><span class="metric-foot-icon">7D</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>نشط خلال 30 يوماً</span><span class="metric-icon">◎</span></div><strong id="active-thirty">—</strong><div class="metric-bottom"><span class="metric-caption">قياس سكينة قيد الربط</span><span class="metric-foot-icon">30D</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>أحداث الاستخدام</span><span class="metric-icon">⌁</span></div><strong id="usage-total">—</strong><div class="metric-bottom"><span class="metric-caption">لا نعرض بيانات نور القديمة</span><span class="metric-foot-icon">↗</span></div></article>
           </div>
 
           <div class="overview-grid">
@@ -111,7 +111,7 @@
             <article class="surface health-surface">
               <div class="surface-heading"><div><span class="section-index">SYSTEM HEALTH</span><h2>حالة الخدمات</h2></div><span class="health-label"><i></i> متصل بعد المصادقة</span></div>
               <div class="service-row"><span class="service-symbol">F</span><span class="service-name"><strong>Firebase Authentication</strong><small>التحقق من هوية المشرف</small></span><span class="service-state">مفعّل</span></div>
-              <div class="service-row"><span class="service-symbol">D</span><span class="service-name"><strong>Cloud Firestore</strong><small>بيانات التثبيت والاستخدام</small></span><span class="service-state">متصل</span></div>
+              <div class="service-row"><span class="service-symbol">D</span><span class="service-name"><strong>Cloud Firestore</strong><small>التحقق من صلاحية المشرف فقط</small></span><span class="service-state">مصادقة</span></div>
               <div class="service-row"><span class="service-symbol">API</span><span class="service-name"><strong>مراجعات الموقع</strong><small>واجهة إدارة الآراء</small></span><span id="reviews-api-state" class="service-state neutral">بانتظار الفحص</span></div>
             </article>
             <article class="surface note-surface">
@@ -123,7 +123,7 @@
         </section>
 
         <section class="view-panel" data-panel="installations" hidden>
-          <div class="section-topline"><div><span class="section-index">02 / DEVICES</span><h2>الأجهزة والتثبيتات</h2><p class="section-description">آخر 100 جهاز اتصل بالخدمة، مرتبة حسب آخر نشاط.</p></div><span id="device-count" class="count-chip">0 جهاز</span></div>
+          <div class="section-topline"><div><span class="section-index">02 / DEVICES</span><h2>الأجهزة والتثبيتات</h2><p class="section-description">ستظهر أجهزة سكينة بعد ربط قياس التثبيتات من التطبيق.</p></div><span id="device-count" class="count-chip">قيد الربط</span></div>
           <article class="surface table-surface">
             <div class="table-toolbar"><div class="table-title"><strong>سجل الأجهزة</strong><span>بيانات مجهولة الهوية</span></div><label class="search-box"><span>⌕</span><input id="installation-search" type="search" placeholder="ابحث عن جهاز أو إصدار…" autocomplete="off"><kbd>/</kbd></label></div>
             <div class="table-wrap"><table><thead><tr><th>معرّف التثبيت</th><th>الجهاز</th><th>Android</th><th>الإصدار</th><th>آخر نشاط</th><th>الحالة</th></tr></thead><tbody id="installations-body"><tr><td colspan="6" class="empty-cell">لا توجد اتصالات مسجلة حتى الآن.</td></tr></tbody></table></div>

@@ -430,12 +430,12 @@ function applyTheme(theme) {
   }
 }
 let savedTheme = "dark";
-try { savedTheme = localStorage.getItem("noor-admin-theme") || "dark"; } catch {}
+try { savedTheme = localStorage.getItem("sakina-admin-theme") || "dark"; } catch {}
 applyTheme(savedTheme);
 themeToggle?.addEventListener("click", () => {
   const next = document.body.dataset.theme === "light" ? "dark" : "light";
   applyTheme(next);
-  try { localStorage.setItem("noor-admin-theme", next); } catch {}
+  try { localStorage.setItem("sakina-admin-theme", next); } catch {}
 });
 
 async function adminApiFetch(path, options = {}) {

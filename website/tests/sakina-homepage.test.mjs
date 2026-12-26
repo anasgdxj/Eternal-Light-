@@ -165,6 +165,14 @@ test("Sakina contact inbox uses its isolated table and supported statuses", () =
   assert.ok(list.includes("FROM sakina_site_contact_messages"));
   assert.ok(update.includes("UPDATE sakina_site_contact_messages"));
   for (const source of [submit, list, update]) {
-    assert.ok(!/(?:FROM|INTO|UPDATE)\\s+contact_messages\\b/.test(source));
+    assert.ok(!source.includes("FROM contact_messages"));
+    assert.ok(!source.includes("INTO contact_messages"));
+    assert.ok(!source.includes("UPDATE contact_messages"));
   }
+  const contactPageScript = read("website/legal-pages.js");
+  const adminScript = read("website/dashboard/admin.js");
+  assert.ok(contactPageScript.includes('fetch("/api/contact"'));
+  assert.ok(adminScript.includes('/api/admin/contact-messages?status=NEW&limit=100'));
+  assert.ok(adminScript.includes('read.dataset.messageStatus = "READ"'));
+  assert.ok(adminScript.includes('resolved.dataset.messageStatus = "RESOLVED"'));
 });

@@ -79,6 +79,27 @@ test("Sakina release pages never distribute the archived Noor APK", () => {
   assert.ok(!release.includes("downloads/app-release.apk"));
 });
 
+test("Sakina admin uses the live membership and plan API field names", () => {
+  const admin = read("website/dashboard/admin.js");
+  const membershipsApi = read("functions/api/admin/memberships.js");
+  const plansApi = read("functions/api/admin/plans.js");
+  const membershipActions = read("functions/api/admin/memberships/manage.js");
+  assert.ok(membershipsApi.includes("{ summary, users: filtered, paymentGateway"));
+  assert.ok(admin.includes("membershipsData.users"));
+  assert.ok(admin.includes("membershipsData.summary"));
+  assert.ok(admin.includes("item.planCode"));
+  assert.ok(plansApi.includes("payload?.code"));
+  assert.ok(plansApi.includes("payload.isActive"));
+  assert.ok(admin.includes("plan.code"));
+  assert.ok(admin.includes("plan.isActive"));
+  assert.ok(admin.includes("code: planId"));
+  assert.ok(admin.includes("isActive: card.querySelector"));
+  assert.ok(membershipActions.includes("payload?.planCode"));
+  assert.ok(membershipActions.includes("payload?.durationDays"));
+  assert.ok(admin.includes("planCode: $(\"modal-plan-id\").value"));
+  assert.ok(admin.includes("durationDays: daysRaw ? Number(daysRaw) : undefined"));
+});
+
 test("Sakina admin does not present Noor Firebase installations as Sakina analytics", () => {
   const admin = read("dashboard/admin.js");
   const previewAdmin = read("website/dashboard/admin.js");

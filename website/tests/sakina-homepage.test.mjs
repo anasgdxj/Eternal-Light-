@@ -75,3 +75,14 @@ test("Sakina release pages never distribute the archived Noor APK", () => {
   assert.match(release, /لم يصدر بعد/);
   assert.doesNotMatch(release, /downloads\\/app-release\\.apk/);
 });
+
+
+test("Sakina admin does not present Noor Firebase installations as Sakina analytics", () => {
+  const admin = read("dashboard/admin.js");
+  const previewAdmin = read("website/dashboard/admin.js");
+  assert.equal(previewAdmin, admin);
+  assert.doesNotMatch(admin, /collection\\(db, ["']installations["']\\)/);
+  assert.doesNotMatch(admin, /collection\\(db, ["']usage_events["']\\)/);
+  assert.match(admin, /لا نعرض أرقام نور القديمة/);
+  assert.match(admin, /refreshPendingReviews\\(\\)/);
+});

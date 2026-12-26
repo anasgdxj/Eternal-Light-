@@ -100,28 +100,28 @@ async function processPaymentSucceeded({ request, env, event, eventId, rawBody, 
   try {
     await env.SITE_DB.batch([
       env.SITE_DB.prepare(
-        \`INSERT OR IGNORE INTO payment_webhook_events
+        `INSERT OR IGNORE INTO payment_webhook_events
           (event_id, provider_code, event_type, payload_digest, status, received_at)
-         VALUES (?, 'dodo', ?, ?, 'received', ?)\`
+         VALUES (?, 'dodo', ?, ?, 'received', ?)`
       ).bind(eventId, event.type, digest, nowIso),
       env.SITE_DB.prepare(
-        \`UPDATE payment_transactions
+        `UPDATE payment_transactions
          SET status = 'verified', webhook_event_id = ?, amount_cents = ?, currency = ?,
              raw_status_summary = ?, verified_at = ?
          WHERE id = ? AND provider_code = 'dodo' AND status = 'pending'
-           AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')\`
+           AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
       ).bind(eventId, amount, currency, summary, nowIso, transaction?.id || "", eventId),
       env.SITE_DB.prepare(
-        \`INSERT INTO payment_transactions (
+        `INSERT INTO payment_transactions (
           id, uid, provider_code, provider_session_id, webhook_event_id, plan_code,
           amount_cents, currency, status, raw_status_summary, created_at, verified_at
         )
         SELECT ?, ?, 'dodo', NULL, ?, ?, ?, ?, 'verified', ?, ?, ?
         WHERE EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')
-          AND NOT EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId') = ?)\`
+          AND NOT EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId') = ?)`
       ).bind(renewalTxId, uid, eventId, planCode, amount, currency, summary, nowIso, nowIso, eventId, paymentId),
       env.SITE_DB.prepare(
-        \`INSERT INTO membership_audit_logs (
+        `INSERT INTO membership_audit_logs (
           id, target_uid, actor_uid, actor_role, action,
           previous_plan, new_plan, previous_status, new_status,
           previous_expires_at, new_expires_at, reason, metadata_json, created_at
@@ -132,21 +132,21 @@ async function processPaymentSucceeded({ request, env, event, eventId, rawBody, 
         FROM memberships
         WHERE uid = ?
           AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ? AND status = 'verified')
-          AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')\`
+          AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
       ).bind(auditId, planCode, expiresAt, summary, nowIso, uid, paymentId, eventId),
       env.SITE_DB.prepare(
-        \`UPDATE memberships
+        `UPDATE memberships
          SET plan_code = ?, status = 'active', source = 'payment_webhook',
              started_at = ?, expires_at = ?, revoked_at = NULL, revoked_reason = NULL,
              updated_at = ?, updated_by = 'dodo_webhook', note = ?
          WHERE uid = ?
            AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ? AND status = 'verified')
-           AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')\`
+           AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
       ).bind(planCode, nowIso, expiresAt, nowIso, membershipNote, uid, paymentId, eventId),
       env.SITE_DB.prepare(
-        \`UPDATE payment_webhook_events SET status = 'processed', processed_at = ?
+        `UPDATE payment_webhook_events SET status = 'processed', processed_at = ?
          WHERE event_id = ? AND status = 'received'
-           AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ? AND status = 'verified')\`
+           AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ? AND status = 'verified')`
       ).bind(nowIso, eventId, paymentId)
     ]);
     return publicJsonResponse(request, { ok: true, received: true, processed: true }, 200, "POST");
@@ -162,10 +162,10 @@ async function processLifecycleEvent({ request, env, event, eventId, rawBody, no
   if (!paymentId) return publicJsonResponse(request, { ok: false, code: "MISSING_PAYMENT_REFERENCE" }, 400, "POST");
 
   const transaction = await env.SITE_DB.prepare(
-    \`SELECT id, uid, plan_code, status, raw_status_summary
+    `SELECT id, uid, plan_code, status, raw_status_summary
      FROM payment_transactions
      WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ?
-     ORDER BY verified_at DESC LIMIT 1\`
+     ORDER BY verified_at DESC LIMIT 1`
   ).bind(paymentId).first();
   if (!transaction) {
     return publicJsonResponse(request, { ok: true, received: true, ignored: true, reason: "PAYMENT_NOT_LINKED" }, 200, "POST");
@@ -213,21 +213,21 @@ async function processLifecycleEvent({ request, env, event, eventId, rawBody, no
   try {
     const statements = [
       env.SITE_DB.prepare(
-        \`INSERT OR IGNORE INTO payment_webhook_events
+        `INSERT OR IGNORE INTO payment_webhook_events
           (event_id, provider_code, event_type, payload_digest, status, received_at)
-         VALUES (?, 'dodo', ?, ?, 'received', ?)\`
+         VALUES (?, 'dodo', ?, ?, 'received', ?)`
       ).bind(eventId, event.type, digest, nowIso),
       env.SITE_DB.prepare(
-        \`UPDATE payment_transactions SET status = ?, raw_status_summary = ?
+        `UPDATE payment_transactions SET status = ?, raw_status_summary = ?
          WHERE id = ? AND provider_code = 'dodo'
-           AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')\`
+           AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
       ).bind(nextStatus, JSON.stringify(nextSummary), transaction.id, eventId)
     ];
 
     if (shouldRevoke) {
       statements.push(
         env.SITE_DB.prepare(
-          \`INSERT INTO membership_audit_logs (
+          `INSERT INTO membership_audit_logs (
             id, target_uid, actor_uid, actor_role, action,
             previous_plan, new_plan, previous_status, new_status,
             previous_expires_at, new_expires_at, reason, metadata_json, created_at
@@ -237,14 +237,14 @@ async function processLifecycleEvent({ request, env, event, eventId, rawBody, no
             ?, ?, ?
           FROM memberships
           WHERE uid = ? AND note = ?
-            AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')\`
+            AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
         ).bind(auditId, membershipReason, JSON.stringify({ provider: "dodo", paymentId, eventType: event.type }), nowIso, transaction.uid, "Dodo payment " + paymentId, eventId),
         env.SITE_DB.prepare(
-          \`UPDATE memberships
+          `UPDATE memberships
            SET status = 'revoked', revoked_at = ?, revoked_reason = ?,
                updated_at = ?, updated_by = 'dodo_webhook', note = ?
            WHERE uid = ? AND note = ?
-             AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')\`
+             AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
         ).bind(nowIso, membershipReason, nowIso, membershipReason, transaction.uid, "Dodo payment " + paymentId, eventId)
       );
     }

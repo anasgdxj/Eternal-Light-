@@ -10,7 +10,7 @@ const JSON_HEADERS = {
 export function adminCorsHeaders(request, methods = "GET, POST, PATCH, OPTIONS") {
   const origin = request.headers.get("Origin");
   const headers = { ...JSON_HEADERS, Vary: "Origin" };
-  if (origin === ADMIN_ORIGIN) {
+  if (origin === ADMIN_ORIGIN || origin === PUBLIC_ORIGIN) {
     headers["Access-Control-Allow-Origin"] = ADMIN_ORIGIN;
     headers["Access-Control-Allow-Methods"] = methods;
     headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type, Accept";
@@ -53,7 +53,7 @@ export function publicJsonResponse(request, data, status = 200, methods = "GET, 
 export function optionsResponse(request, methods = "GET, PATCH, OPTIONS") {
   const origin = request.headers.get("Origin");
   return new Response(null, {
-    status: origin === ADMIN_ORIGIN ? 204 : 403,
+    status: origin === ADMIN_ORIGIN || origin === PUBLIC_ORIGIN ? 204 : 403,
     headers: adminCorsHeaders(request, methods)
   });
 }

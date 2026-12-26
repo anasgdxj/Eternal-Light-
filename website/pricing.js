@@ -81,8 +81,20 @@ onAuthStateChanged(auth, user => {
   if (!user || autoCheckoutStarted) return;
   const planCode = new URLSearchParams(window.location.search).get("checkout");
   if (!validPlans.has(planCode)) return;
-  autoCheckoutStarted = true;
-  window.history.replaceState({}, "", "/pricing/");
-  const button = grid?.querySelector('button[data-plan-code="' + planCode + '"]');
-  if (button && !button.disabled) void startCheckout(planCode, button);
+
+  const launch = () => {
+    const button = grid?.querySelector('button[data-plan-code="' + planCode + '"]');
+    if (!button) return false;
+    autoCheckoutStarted = true;
+    window.history.replaceState({}, "", "/pricing/");
+    if (!button.disabled) void startCheckout(planCode, button);
+    return true;
+  };
+
+  if (launch() || !grid) return;
+  const observer = new MutationObserver(() => {
+    if (launch()) observer.disconnect();
+  });
+  observer.observe(grid, { childList: true });
+  window.setTimeout(() => observer.disconnect(), 10000);
 });

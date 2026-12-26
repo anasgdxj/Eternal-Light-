@@ -116,3 +116,13 @@ test("Sakina production data migration is isolated and additive", () => {
   assert.ok(!migration.includes("INSERT INTO sakina_site_reviews"));
   assert.ok(!migration.includes("INSERT INTO sakina_site_metrics"));
 });
+
+
+test("Sakina admin API preflight allows the production dashboard origin only", () => {
+  const adminApi = read("functions/_lib/admin.js");
+  const dashboardScript = read("website/dashboard/admin.js");
+  assert.ok(adminApi.includes("origin === ADMIN_ORIGIN || origin === PUBLIC_ORIGIN"));
+  assert.ok(adminApi.includes("status: origin === ADMIN_ORIGIN || origin === PUBLIC_ORIGIN ? 204 : 403"));
+  assert.ok(!adminApi.includes("Access-Control-Allow-Origin: *"));
+  assert.ok(dashboardScript.includes('API_BASE = IS_SAKINA_PREVIEW ? window.location.origin : "https://noor-alabad.pages.dev"'));
+});

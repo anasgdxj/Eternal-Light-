@@ -15,7 +15,7 @@ let refreshInProgress = false;
 let cachedInstallations = [];
 let currentView = "overview";
 
-const API_BASE = "https://noor-alabad.pages.dev";
+const API_BASE = window.location.origin;
 let cachedMemberships = [];
 let cachedPlans = [];
 let cachedContactMessages = [];

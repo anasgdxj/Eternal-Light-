@@ -12,6 +12,7 @@ on:
     branches:
       - main
       - redesign/anasqor-product-site-2026-12
+      - migration/sakina-site-admin
     paths:
       - "website/**"
       - ".github/workflows/website-pages.yml"
@@ -283,7 +284,7 @@ jobs:
   deploy:
     name: Publish GitHub Pages
     needs: validate
-    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: github.event_name != 'pull_request' && github.ref != 'refs/heads/migration/sakina-site-admin' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     permissions:
       contents: read
       pages: write

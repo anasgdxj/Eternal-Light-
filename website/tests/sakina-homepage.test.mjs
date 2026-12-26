@@ -165,6 +165,6 @@ test("Sakina contact inbox uses its isolated table and supported statuses", () =
   assert.ok(list.includes("FROM sakina_site_contact_messages"));
   assert.ok(update.includes("UPDATE sakina_site_contact_messages"));
   for (const source of [submit, list, update]) {
-    assert.ok(!source.includes("contact_messages"));
+    assert.ok(!/(?:FROM|INTO|UPDATE)\\s+contact_messages\\b/.test(source));
   }
 });

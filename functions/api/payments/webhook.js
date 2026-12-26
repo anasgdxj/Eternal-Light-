@@ -131,7 +131,7 @@ async function processPaymentSucceeded({ request, env, event, eventId, rawBody, 
           'Verified Dodo Payments payment', ?, ?
         FROM memberships
         WHERE uid = ?
-          AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ? AND status = 'verified')
+          AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId') = ? AND status = 'verified')
           AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
       ).bind(auditId, planCode, expiresAt, summary, nowIso, uid, paymentId, eventId),
       env.SITE_DB.prepare(
@@ -140,13 +140,13 @@ async function processPaymentSucceeded({ request, env, event, eventId, rawBody, 
              started_at = ?, expires_at = ?, revoked_at = NULL, revoked_reason = NULL,
              updated_at = ?, updated_by = 'dodo_webhook', note = ?
          WHERE uid = ?
-           AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ? AND status = 'verified')
+           AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId') = ? AND status = 'verified')
            AND EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')`
       ).bind(planCode, nowIso, expiresAt, nowIso, membershipNote, uid, paymentId, eventId),
       env.SITE_DB.prepare(
         `UPDATE payment_webhook_events SET status = 'processed', processed_at = ?
          WHERE event_id = ? AND status = 'received'
-           AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ? AND status = 'verified')`
+           AND EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId') = ? AND status = 'verified')`
       ).bind(nowIso, eventId, paymentId)
     ]);
     return publicJsonResponse(request, { ok: true, received: true, processed: true }, 200, "POST");
@@ -164,7 +164,7 @@ async function processLifecycleEvent({ request, env, event, eventId, rawBody, no
   const transaction = await env.SITE_DB.prepare(
     `SELECT id, uid, plan_code, status, raw_status_summary
      FROM payment_transactions
-     WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ?
+     WHERE provider_code = 'dodo' AND json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId') = ?
      ORDER BY verified_at DESC LIMIT 1`
   ).bind(paymentId).first();
   if (!transaction) {

@@ -17,7 +17,12 @@ function parseSummary(raw) {
   }
 }
 
-async function acknowledgeDuplicate(db, eventId, nowIso) {
+async function acknowledgeDuplicate(db, eventId, eventType, digest, nowIso) {
+  await db.prepare(
+    `INSERT OR IGNORE INTO payment_webhook_events
+      (event_id, provider_code, event_type, payload_digest, status, received_at, processed_at)
+     VALUES (?, 'dodo', ?, ?, 'processed', ?, ?)`
+  ).bind(eventId, eventType, digest, nowIso, nowIso).run();
   await db.prepare(
     "UPDATE payment_webhook_events SET status = 'processed', processed_at = ? WHERE event_id = ? AND status = 'received'"
   ).bind(nowIso, eventId).run();
@@ -47,8 +52,8 @@ async function processPaymentSucceeded({ request, env, event, eventId, rawBody, 
   }
 
   const priorSummary = parseSummary(transaction?.raw_status_summary);
-  if (transaction && paymentId && priorSummary.paymentId === paymentId && transaction.status === "verified") {
-    await acknowledgeDuplicate(env.SITE_DB, eventId, nowIso);
+  if (transaction && paymentId && priorSummary.paymentId === paymentId && transaction.status !== "pending") {
+    await acknowledgeDuplicate(env.SITE_DB, eventId, event.type, await sha256Hex(rawBody), nowIso);
     return publicJsonResponse(request, { ok: true, received: true, duplicatePayment: true }, 200, "POST");
   }
 
@@ -113,7 +118,7 @@ async function processPaymentSucceeded({ request, env, event, eventId, rawBody, 
         )
         SELECT ?, ?, 'dodo', NULL, ?, ?, ?, ?, 'verified', ?, ?, ?
         WHERE EXISTS (SELECT 1 FROM payment_webhook_events WHERE event_id = ? AND status = 'received')
-          AND NOT EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ?)\`
+          AND NOT EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId') = ?)\`
       ).bind(renewalTxId, uid, eventId, planCode, amount, currency, summary, nowIso, nowIso, eventId, paymentId),
       env.SITE_DB.prepare(
         \`INSERT INTO membership_audit_logs (
@@ -170,7 +175,7 @@ async function processLifecycleEvent({ request, env, event, eventId, rawBody, no
   const eventTime = Date.parse(event.timestamp || "");
   const previousTime = Date.parse(previous.lifecycleTimestamp || "");
   if (Number.isFinite(eventTime) && Number.isFinite(previousTime) && eventTime < previousTime) {
-    await acknowledgeDuplicate(env.SITE_DB, eventId, nowIso);
+    await acknowledgeDuplicate(env.SITE_DB, eventId, event.type, await sha256Hex(rawBody), nowIso);
     return publicJsonResponse(request, { ok: true, received: true, staleEvent: true }, 200, "POST");
   }
 

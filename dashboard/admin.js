@@ -17,6 +17,8 @@ let currentView = "overview";
 
 const IS_SAKINA_PREVIEW = window.location.hostname.endsWith(".noor-alabad-preview.pages.dev") || window.location.hostname === "noor-alabad-preview.pages.dev";
 const API_BASE = IS_SAKINA_PREVIEW ? window.location.origin : "https://noor-alabad.pages.dev";
+const deploymentEnvironmentLabel = $("deployment-environment-label");
+if (deploymentEnvironmentLabel) deploymentEnvironmentLabel.textContent = IS_SAKINA_PREVIEW ? "بيئة المعاينة" : "بيئة الإنتاج";
 let cachedMemberships = [];
 let cachedPlans = [];
 let cachedContactMessages = [];

@@ -68,7 +68,7 @@ jobs:
           node --input-type=module --check < website/dashboard/firebase-config.js
 
       - name: Run homepage and Sakina data-isolation tests
-        run: node --test website/tests/homepage-reliability.test.mjs
+        run: node --test website/tests/sakina-homepage.test.mjs
 
       - name: Validate HTML, local links, JSON, SVG and CSS
         shell: bash

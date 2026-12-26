@@ -40,6 +40,7 @@ test("automatic time palette and manual appearance modes are wired", () => {
 test("private dashboard has noindex and uses the Sakina preview skin", () => {
   assert.ok(dashboard.includes('name="robots" content="noindex,nofollow"'));
   assert.ok(dashboard.includes("sakina-admin.css"));
+  assert.ok(dashboard.includes('<div class="avatar">س</div>'));
   assert.ok(dashboard.includes('src="./admin.js"'));
 });
 

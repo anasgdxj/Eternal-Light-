@@ -98,3 +98,11 @@ test("preview site and private admin paths are excluded from indexing", () => {
   assert.ok(headers.includes("X-Robots-Tag: noindex, nofollow"));
   assert.ok(headers.includes("https://:version.noor-alabad-preview.pages.dev/*"));
 });
+
+
+test("Sakina sitemap includes the release page and excludes private admin routes", () => {
+  const sitemap = read("website/sitemap.xml");
+  assert.ok(sitemap.includes("https://noor-alabad.pages.dev/download/"));
+  assert.ok(!sitemap.includes("/dashboard/"));
+  assert.ok(!sitemap.includes("/admin/"));
+});

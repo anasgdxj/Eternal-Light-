@@ -195,3 +195,26 @@ test("Sakina website account sign-in and pricing checkout handoff are wired", ()
   assert.ok(pricingScript.includes("checkoutUrl"));
   assert.ok(pricingScript.includes("/account/?next="));
 });
+
+
+test("Dodo Payments foundation remains disabled until provider and secrets are configured", () => {
+  const migration = read("migrations/noor-alabad-public-site/0008_dodo_payments_foundation.sql");
+  const config = read("functions/_lib/dodo-payments.js");
+  const gateway = read("functions/_lib/payments.js");
+  const checkout = read("functions/api/payments/checkout.js");
+  const webhook = read("functions/api/payments/webhook.js");
+  assert.ok(migration.includes("CREATE TABLE IF NOT EXISTS payment_webhook_events"));
+  assert.ok(migration.includes("'dodo', 'Dodo Payments', 'disabled', 0"));
+  assert.ok(config.includes("https://test.dodopayments.com"));
+  assert.ok(config.includes("https://live.dodopayments.com"));
+  assert.ok(config.includes("webhook-id"));
+  assert.ok(config.includes("webhook-signature"));
+  assert.ok(config.includes("webhook-timestamp"));
+  assert.ok(gateway.includes('provider.code === "dodo"'));
+  assert.ok(gateway.includes("isDodoConfigurationReady(env, provider.mode)"));
+  assert.ok(checkout.includes("createDodoCheckoutSession"));
+  assert.ok(webhook.includes('eventType !== "payment.succeeded"'));
+  assert.ok(webhook.includes("await env.SITE_DB.batch"));
+  assert.ok(webhook.includes("payment_webhook_events"));
+  assert.ok(!webhook.includes("X-Payment-Signature"));
+});

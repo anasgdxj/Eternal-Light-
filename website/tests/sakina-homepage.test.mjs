@@ -213,7 +213,7 @@ test("Dodo Payments foundation remains disabled until provider and secrets are c
   assert.ok(gateway.includes('provider.code === "dodo"'));
   assert.ok(gateway.includes("isDodoConfigurationReady(env, provider.mode)"));
   assert.ok(checkout.includes("createDodoCheckoutSession"));
-  assert.ok(webhook.includes('eventType !== "payment.succeeded"'));
+  assert.ok(webhook.includes('eventType === "payment.succeeded"'));
   assert.ok(webhook.includes("await env.SITE_DB.batch"));
   assert.ok(webhook.includes("payment_webhook_events"));
   assert.ok(!webhook.includes("X-Payment-Signature"));
@@ -238,7 +238,7 @@ test("Dodo webhook binds paid entitlements to a unique provider payment", () => 
   const webhook = read("functions/api/payments/webhook.js");
   assert.ok(webhook.includes("priorSummary.paymentId === paymentId"));
   assert.ok(webhook.includes("duplicatePayment: true"));
-  assert.ok(webhook.includes("NOT EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(raw_status_summary, '$.paymentId') = ?)"));
+  assert.ok(webhook.includes("NOT EXISTS (SELECT 1 FROM payment_transactions WHERE provider_code = 'dodo' AND json_extract(CASE WHEN json_valid(raw_status_summary) THEN raw_status_summary ELSE '{}' END, '$.paymentId') = ?)"));
   assert.ok(webhook.includes('note = ?'));
   assert.ok(webhook.includes("membershipNote"));
 });

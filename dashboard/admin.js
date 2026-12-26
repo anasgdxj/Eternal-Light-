@@ -375,7 +375,7 @@ async function refreshPendingReviews() {
       const header = document.createElement("div");
       header.className = "admin-review-head";
       const identity = document.createElement("strong");
-      identity.textContent = review.display_name || "زائر نُور الأَبَد";
+      identity.textContent = review.display_name || "زائر سكينة";
       const date = document.createElement("small");
       date.textContent = formatDate(review.created_at);
       header.append(identity, date);
@@ -459,8 +459,8 @@ async function refreshMembershipsAndAudit() {
       adminApiFetch("/api/admin/memberships"),
       adminApiFetch("/api/admin/audit-logs")
     ]);
-    cachedMemberships = Array.isArray(membershipsData.memberships) ? membershipsData.memberships : [];
-    const kpi = membershipsData.kpis || {};
+    cachedMemberships = Array.isArray(membershipsData.users) ? membershipsData.users : [];
+    const kpi = membershipsData.summary || {};
     $("kpi-plus-active").textContent = formatNumber(kpi.paidActiveCount || 0);
     $("kpi-free-users").textContent = formatNumber(kpi.freeCount || 0);
     $("kpi-yearly-lifetime").textContent = formatNumber((kpi.yearlyCount || 0) + (kpi.lifetimeCount || 0));
@@ -487,10 +487,11 @@ function renderMembershipsTable() {
   const statusFilter = $("membership-status-filter")?.value || "all";
 
   const rows = cachedMemberships.filter(item => {
-    if (tierFilter !== "all" && item.planId !== tierFilter) return false;
+    if (tierFilter !== "all" && item.planCode !== tierFilter) return false;
     if (statusFilter !== "all" && item.effectiveStatus !== statusFilter) return false;
     if (searchTerm) {
-      const hay = [item.uid, item.email, item.displayName, item.planNameAr].join(" ").toLowerCase();
+      const planName = cachedPlans.find(plan => plan.code === item.planCode)?.nameAr || item.planCode || "free";
+      const hay = [item.uid, item.email, item.displayName, planName].join(" ").toLowerCase();
       if (!hay.includes(searchTerm)) return false;
     }
     return true;
@@ -504,10 +505,11 @@ function renderMembershipsTable() {
   const statusAr = { active: "نشط", free: "مجاني", expired: "منتهي", revoked: "ملغى", disabled: "حساب موقوف" };
   tbody.innerHTML = rows.map(item => {
     const pillClass = item.effectiveStatus === "active" ? "status-pill" : "status-pill inactive";
-    const expiry = item.planId === "lifetime" ? "دائم" : (item.expiresAt ? formatDate(item.expiresAt) : "—");
+    const planName = cachedPlans.find(plan => plan.code === item.planCode)?.nameAr || item.planCode || "free";
+    const expiry = item.planCode === "lifetime" ? "دائم" : (item.expiresAt ? formatDate(item.expiresAt) : "—");
     return `<tr>
       <td><strong>${escapeHtml(item.email || item.displayName || item.uid)}</strong><br><code>${escapeHtml(String(item.uid || "").slice(0, 12))}</code></td>
-      <td>${escapeHtml(item.planNameAr || item.planId || "free")}</td>
+      <td>${escapeHtml(planName)}</td>
       <td><span class="${pillClass}">${escapeHtml(statusAr[item.effectiveStatus] || item.effectiveStatus)}</span></td>
       <td>${escapeHtml(expiry)}</td>
       <td>${escapeHtml(item.source || "server")}</td>
@@ -563,6 +565,7 @@ async function refreshAdminPlans() {
     const data = await adminApiFetch("/api/admin/plans");
     cachedPlans = Array.isArray(data.plans) ? data.plans : [];
     renderPlansEditor(cachedPlans);
+    renderMembershipsTable();
   } catch (error) {
     const grid = $("admin-plans-grid");
     if (grid) grid.innerHTML = `<article class="surface"><p class="empty-state">${escapeHtml(error.message)}</p></article>`;
@@ -573,14 +576,14 @@ function renderPlansEditor(plans) {
   const grid = $("admin-plans-grid");
   if (!grid) return;
   grid.innerHTML = plans.map(plan => `
-    <article class="surface plan-editor-card" data-plan-card="${escapeHtml(plan.id)}">
+    <article class="surface plan-editor-card" data-plan-card="${escapeHtml(plan.code)}">
       <div class="plan-editor-head">
         <div>
-          <span class="section-index">${escapeHtml(plan.id.toUpperCase())}</span>
+          <span class="section-index">${escapeHtml(plan.code.toUpperCase())}</span>
           <h3 style="margin:4px 0 0;">${escapeHtml(plan.nameAr)} (${escapeHtml(plan.nameEn)})</h3>
         </div>
         <label style="display:flex;align-items:center;gap:6px;font-size:11px;">
-          <input type="checkbox" class="plan-active-input" ${plan.active ? "checked" : ""}> نشطة
+          <input type="checkbox" class="plan-active-input" ${plan.isActive ? "checked" : ""}> نشطة
         </label>
       </div>
       <div class="plan-editor-fields">
@@ -598,12 +601,12 @@ function renderPlansEditor(plans) {
         </div>
         <div class="plan-editor-field">
           <label>شارة العرض</label>
-          <input type="text" class="plan-badge-input" maxlength="40" value="${escapeHtml(plan.badgeText || "")}">
+          <input type="text" class="plan-badge-input" maxlength="40" value="${escapeHtml(plan.badgeAr || "")}">
         </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <small class="plan-save-msg" style="color:var(--muted);"></small>
-        <button type="button" class="button button-primary save-plan-btn" data-save-plan="${escapeHtml(plan.id)}">حفظ تعديلات الباقة</button>
+        <button type="button" class="button button-primary save-plan-btn" data-save-plan="${escapeHtml(plan.code)}">حفظ تعديلات الباقة</button>
       </div>
     </article>
   `).join("");
@@ -613,9 +616,9 @@ function openMembershipModal(uid, defaultAction = "grant") {
   const user = cachedMemberships.find(item => item.uid === uid);
   if (!user) return;
   $("modal-target-uid").value = user.uid;
-  $("modal-target-summary").textContent = `${user.email || user.displayName || user.uid} — الباقة الحالية: ${user.planNameAr || user.planId} (${user.effectiveStatus})`;
+  $("modal-target-summary").textContent = `${user.email || user.displayName || user.uid} — الباقة الحالية: ${cachedPlans.find(plan => plan.code === user.planCode)?.nameAr || user.planCode || "free"} (${user.effectiveStatus})`;
   $("modal-action-type").value = defaultAction;
-  $("modal-plan-id").value = user.planId && user.planId !== "free" ? user.planId : "monthly";
+  $("modal-plan-id").value = user.planCode && user.planCode !== "free" ? user.planCode : "monthly";
   $("modal-duration-days").value = "";
   $("modal-action-reason").value = "";
   $("modal-action-error").textContent = "";
@@ -676,8 +679,8 @@ $("membership-action-form")?.addEventListener("submit", async event => {
     const body = {
       uid: $("modal-target-uid").value,
       action,
-      planId: $("modal-plan-id").value,
-      days: daysRaw ? Number(daysRaw) : undefined,
+      planCode: $("modal-plan-id").value,
+      durationDays: daysRaw ? Number(daysRaw) : undefined,
       reason: $("modal-action-reason").value.trim()
     };
     await adminApiFetch("/api/admin/memberships/manage", {
@@ -708,12 +711,12 @@ $("admin-plans-grid")?.addEventListener("click", async event => {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        id: planId,
+        code: planId,
         priceCents: Number(card.querySelector(".plan-price-input").value || 0),
         currency: card.querySelector(".plan-currency-input").value.trim() || "USD",
-        durationDays: daysVal ? Number(daysVal) : null,
-        badgeText: card.querySelector(".plan-badge-input").value.trim(),
-        active: card.querySelector(".plan-active-input").checked
+        badgeAr: card.querySelector(".plan-badge-input").value.trim(),
+        isActive: card.querySelector(".plan-active-input").checked,
+        ...(daysVal ? { durationDays: Number(daysVal) } : {})
       })
     });
     if (msg) msg.textContent = "تم الحفظ ✓";

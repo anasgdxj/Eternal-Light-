@@ -9,6 +9,9 @@
 /admin/*
   X-Robots-Tag: noindex, nofollow
 
+/dashboard/*
+  X-Robots-Tag: noindex, nofollow
+
 /update.json
   Cache-Control: no-store, max-age=0
   Content-Type: application/json; charset=utf-8

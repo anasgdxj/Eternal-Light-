@@ -1,0 +1,14 @@
+/* Sakina legacy analytics dashboard — Sanctuary Light skin. */
+:root{color-scheme:dark;--bg:#0c1713;--panel:#15241d;--panel2:#1a2b23;--line:rgba(222,198,150,.15);--gold:#d8b77b;--gold2:#ecd39e;--text:#f2ecdd;--muted:#a9b5a9;--green:#9db99b;--red:#df8f82;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 12% 4%,#19392a 0,transparent 34%),radial-gradient(ellipse at 92% 88%,#263227 0,transparent 32%),var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+.login-panel,.topbar,.metric-card,.panel,.external-card{border-color:var(--line);background:linear-gradient(145deg,#172b21,#102018);box-shadow:0 20px 55px rgba(0,0,0,.16)}
+.login-panel{border-radius:22px;background:linear-gradient(145deg,rgba(23,39,31,.97),rgba(12,23,19,.98))}
+.brand-mark{border-color:#d8b77b66;background:linear-gradient(145deg,#d8b77b22,#9db99b12);color:var(--gold2);font-family:"Amiri",serif}
+.eyebrow,.bar-value,.metric-card strong,.external-card strong,.version-row strong{color:var(--gold2)}
+.login-panel input{background:#0d1914;color:var(--text);border-color:var(--line)}.login-panel input:focus{border-color:var(--gold)}
+.primary-button{border:0;background:linear-gradient(115deg,#c8a46a,#e7d19f);color:#18231b}
+.status-pill{background:rgba(157,185,155,.14);color:#a7c7a6}.status-pill.inactive{background:rgba(216,183,123,.13);color:var(--gold2)}
+.bar-track{background:#ffffff12}.bar-fill{background:linear-gradient(90deg,#8b754c,#d8b77b)}
+.footer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.external-card:hover{border-color:rgba(216,183,123,.35);transform:translateY(-2px)}
+.public-link,.back-link{color:var(--gold2)}
+@media(max-width:800px){.footer-grid{grid-template-columns:1fr}}

@@ -80,9 +80,24 @@ test("public statistics API uses same-origin Pages routing and approved D1 recor
   const api = readFileSync("functions/api/site-stats.js", "utf8");
   assert.match(api, /if \(!env\.SITE_DB\)/);
   assert.match(api, /status: 503/);
-  assert.match(api, /SELECT value FROM site_metrics/);
+  assert.match(api, /SELECT value FROM sakina_site_metrics/);
+  assert.match(api, /FROM sakina_site_reviews WHERE status = \?/);
+  assert.doesNotMatch(api, /FROM site_reviews WHERE status = \?/);
   assert.match(api, /WHERE status = \?/);
   assert.match(api, /\.bind\("approved"\)/);
   assert.match(api, /Cache-Control.*public, max-age=30/);
   assert.doesNotMatch(api, /Access-Control-Allow-Origin/);
+});
+
+
+test("Sakina review submissions and moderation never touch archived Noor reviews", () => {
+  const submit = readFileSync("functions/api/reviews.js", "utf8");
+  const list = readFileSync("functions/api/admin/reviews.js", "utf8");
+  const moderate = readFileSync("functions/api/admin/reviews/[id].js", "utf8");
+  assert.match(submit, /INSERT INTO sakina_site_reviews/);
+  assert.match(list, /FROM sakina_site_reviews/);
+  assert.match(moderate, /UPDATE sakina_site_reviews/);
+  for (const source of [submit, list, moderate]) {
+    assert.doesNotMatch(source, /(?:INSERT INTO|FROM|UPDATE) site_reviews\\b/);
+  }
 });

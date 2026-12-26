@@ -3,7 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F3EDE2">
+  <meta name="theme-color" id="sakina-theme-color" content="#101A18">
+  <script>
+    (() => {
+      const hour = new Date().getHours();
+      const period = hour < 4 ? "tahajjud" : hour < 6 ? "dawn" : hour < 11 ? "morning" : hour < 16 ? "day" : hour < 19 ? "sunset" : "night";
+      document.documentElement.dataset.sakinaTime = period;
+      document.documentElement.dataset.sakinaTheme = "auto";
+    })();
+  </script>
   <title>سَكِينَة — مساحة هادئة للقرآن والذِّكر</title>
   <meta name="description" content="سكينة: تطبيق للقرآن يجمع المصحف بالرسم العثماني والتلاوات الصوتية والتفسير والأذكار ومواقيت الصلاة والقبلة.">
   <meta name="robots" content="index,follow,max-image-preview:large">
@@ -21,6 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/ansit-home.css?v=20261222-ansit2">
   <link rel="stylesheet" href="/sakina-preview-visuals.css?v=1">
+  <link rel="stylesheet" href="/sakina-home.css?v=20261226-1">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">تجاوز إلى المحتوى</a>
@@ -30,6 +39,7 @@
       <a class="wordmark" href="#top" aria-label="سَكِينَة — الصفحة الرئيسية">
         <span class="wordmark-ar" data-i18n="brand">سَكِينَة</span>
         <span class="wordmark-en">SAKINA</span>
+        <span class="wordmark-tagline" data-i18n="brandTagline">ضوء المحراب</span>
       </a>
 
       <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="فتح القائمة" data-i18n-aria="menuOpen">
@@ -37,14 +47,13 @@
       </button>
 
       <nav class="primary-nav" id="site-nav" aria-label="التنقل الرئيسي" data-i18n-aria="navLabel">
-        <a href="#mushaf" data-i18n="navMushaf">المصحف</a>
+        <a href="#mushaf" data-i18n="navMushaf">القرآن</a>
+        <a href="#wird" data-i18n="navWird">الأذكار والورد</a>
         <a href="#prayer" data-i18n="navPrayer">المواقيت والقبلة</a>
-        <a href="#wird" data-i18n="navWird">الورد اليومي</a>
-        <a href="#feedback" data-i18n="navFeedback">آراء القرّاء</a>
-        <a href="#tools" data-i18n="navTools">أدوات الموقع</a>
       </nav>
 
       <div class="header-actions">
+        <button class="sakina-theme-toggle" id="sakina-theme-toggle" type="button" aria-label="المظهر التلقائي حسب وقت اليوم" title="المظهر التلقائي حسب وقت اليوم" aria-pressed="false">◐</button>
         <button class="language-toggle" id="language-toggle" type="button" aria-label="Switch to English">EN</button>
         <a class="button button-small" href="/download/" data-i18n="navDownload">التطبيق قريباً</a>
       </div>
@@ -55,7 +64,8 @@
     <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
       <div class="hero-layout">
         <div class="hero-copy reveal">
-          <p class="eyebrow" data-i18n="heroEyebrow">مَساحةٌ للقرآنِ والذِّكر</p>
+          <p class="eyebrow" data-i18n="heroEyebrow">ضَوْءُ المِحْرَاب · مَساحةٌ للقلب</p>
+          <div class="period-indicator"><span class="period-indicator-dot"></span><span id="sakina-period-label">سكون الليل</span></div>
           <h1 id="hero-title">
             <span data-i18n="heroTitleFirst">اقرأ على مهلٍ،</span>
             <em data-i18n="heroTitleSecond">وأصغِ لما يُتلى.</em>
@@ -68,7 +78,7 @@
           <p class="hero-note" data-i18n="heroNote">قراءة · تلاوة · تفسير · ذِكر</p>
         </div>
 
-        <figure class="hero-visual reveal" aria-label="تصور بصري لهوية سكينة">
+        <figure class="hero-visual reveal" aria-label="تصوّر بصري لتجربة سكينة">
           <div class="mihrab-line" aria-hidden="true"></div>
           <div class="device-window hero-device-window sakina-screen-preview">
             <div class="sakina-screen-top"><span>سَكِينَة</span><span>الوِرد اليومي</span></div>
@@ -253,17 +263,14 @@
         <a class="wordmark footer-wordmark" href="#top">
           <span class="wordmark-ar" data-i18n="brand">سَكِينَة</span>
           <span class="wordmark-en">SAKINA</span>
+          <span class="wordmark-tagline" data-i18n="brandTagline">ضوء المحراب</span>
         </a>
         <p data-i18n="footerTagline">مساحة للقراءة والذكر، بهدوء.</p>
       </div>
       <nav class="footer-links" aria-label="روابط إضافية">
         <a href="/pricing/">الأسعار والاشتراكات</a>
         <a href="/terms/">الشروط والأحكام</a>
-        <a href="/pricing/">الأسعار والاشتراكات</a>
-        <a href="/terms/">الشروط والأحكام</a>
         <a href="/privacy/" data-i18n="footerPrivacy">الخصوصية</a>
-        <a href="/refund/">الاسترداد والإلغاء</a>
-        <a href="/contact/">التواصل</a>
         <a href="/refund/">الاسترداد والإلغاء</a>
         <a href="/contact/">التواصل</a>
         <a href="/tv/" data-i18n="footerTV">نسخة الشاشات</a>
@@ -275,5 +282,6 @@
   </footer>
 
   <script src="/ansit-home.js?v=20261222-ansit5" defer></script>
+  <script src="/sakina-home.js?v=20261226-1" defer></script>
 </body>
 </html>
